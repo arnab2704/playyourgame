@@ -125,7 +125,7 @@ const SP = Object.fromEntries(SPECIES.map(s => [s.id, s]));
 
 // ---- input ----
 const held = new Set(), pressed = new Set(), taps = new Set();
-const KEYS = new Set(['Space', 'Enter', 'KeyF', 'KeyP', 'Escape', 'KeyM', 'ArrowUp', 'ArrowDown']);
+const KEYS = new Set(['Space', 'Enter', 'KeyF', 'KeyP', 'Escape', 'KeyM', 'KeyH', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 const keyboardHeld = new Set(), touchPointers = new Map(), touchHeld = new Set();
 const touchLayout = matchMedia('(any-pointer: coarse), (max-width: 900px)');
 const landscapeRequired = matchMedia('(any-pointer: coarse) and (orientation: portrait)');
@@ -142,6 +142,7 @@ const usernameInput = document.getElementById('username-input');
 const profilePreview = document.getElementById('profile-preview');
 const browserStorage = (() => { try { return window.localStorage; } catch { return null; } })();
 const ACTIVE_PLAYER_KEY = 'last-light-active-player';
+const HOWTO_SEEN_KEY = 'last-light-howto-seen';
 const playerStatsKey = name => 'last-light-player-' + encodeURIComponent(name.toLocaleLowerCase());
 function readCachedValue(key) { try { return browserStorage ? browserStorage.getItem(key) : null; } catch { return null; } }
 function readPlayerStats(name) {
@@ -189,7 +190,7 @@ usernameForm.addEventListener('submit', e => {
   savePlayerStats();
   usernameOverlay.hidden = true;
   usernameDialogPending = false;
-  startGame();
+  if (readCachedValue(HOWTO_SEEN_KEY)) startGame(); else openHowto('play');
 });
 addEventListener('keydown', e => {
   if (usernameForm.contains(e.target)) return;
@@ -229,6 +230,7 @@ addEventListener('blur', () => { keyboardHeld.clear(); touchPointers.clear(); to
 function updateTouchControls() {
   let title = 'Action', hint = 'Tap to strike';
   if (scene === 'title') { title = 'Tap to start'; hint = 'Hold and release to cast'; }
+  else if (scene === 'howto') { title = howto.i === HOWTO_SLIDES - 1 ? 'Start' : 'Next'; hint = 'Tap for the next tip'; }
   else if (scene === 'pause') { title = 'Resume'; hint = 'Tap to continue'; }
   else if (scene === 'results') { title = 'Fish again'; hint = 'Start another evening'; }
   else if (state.line === 'idle') { title = 'Cast'; hint = 'Hold, then release'; }
@@ -254,7 +256,7 @@ function updateTouchControls() {
   if (actionLabel.textContent !== title) actionLabel.textContent = title;
   if (actionHint.textContent !== hint) actionHint.textContent = hint;
   fastLabel.textContent = compactControls.matches ? 'Skip time' : 'Fast-forward';
-  pauseControl.textContent = scene === 'pause' ? 'Resume' : 'Pause';
+  pauseControl.textContent = scene === 'pause' ? 'Resume' : scene === 'title' ? 'How to play' : scene === 'howto' ? 'Skip' : 'Pause';
   muteControl.textContent = muted ? 'Sound on' : 'Mute';
   muteControl.setAttribute('aria-pressed', String(muted));
 }
@@ -338,7 +340,12 @@ function biteRate() { return (state.phase === 'dusk' ? tune.bite_rate_dusk : sta
 function update(dt) {
   state.t += dt;
   if (pressed.has('KeyM')) muted = !muted;
-  if (scene === 'title') { if (pressed.has('Enter') || pressed.has('Space')) showUsernameDialog(); }
+  if (scene === 'title') { if (pressed.has('KeyH') || pressed.has('KeyP')) openHowto('title'); else if (pressed.has('Enter') || pressed.has('Space')) showUsernameDialog(); }
+  else if (scene === 'howto') {
+    if (pressed.has('Escape') || pressed.has('KeyP')) closeHowto();
+    else if (pressed.has('ArrowLeft')) howto.i = Math.max(0, howto.i - 1);
+    else if (pressed.has('Space') || pressed.has('Enter') || pressed.has('ArrowRight')) { if (howto.i < HOWTO_SLIDES - 1) howto.i++; else closeHowto(); }
+  }
   else if (scene === 'pause') { if (pressed.has('KeyP') || pressed.has('Escape') || pressed.has('Enter')) scene = 'play'; }
   else if (scene === 'results') { if (pressed.has('Enter')) showUsernameDialog(); }
   else if (scene === 'play') { if (pressed.has('KeyP') || pressed.has('Escape')) scene = 'pause'; else updatePlay(dt); }
@@ -445,6 +452,7 @@ function updateFight(dt, reeling) {
     s.journal[sp.id] = Math.max(s.journal[sp.id] || 0, w);
     s.catches.push({ id: sp.id, w, day: s.day, at: fmtHour(s.hour) });
     s.score = Math.round((s.score + w) * 10) / 10;
+    playerStats.highScore = Math.max(playerStats.highScore, s.score);
     s.streak++;
     playerStats.fishCount++;
     playerStats.bestStreak = Math.max(playerStats.bestStreak, s.streak);
@@ -722,7 +730,8 @@ function drawLeap() {
   const ang = Math.atan2(p.y - prev.y, p.x - prev.x) - Math.PI + Math.sin(s.t * 28) * 0.18; // head leads, tail flaps
   c.save(); c.beginPath(); c.rect(0, 0, W, WATER_Y + 2); c.clip();
   c.translate(p.x, p.y); c.rotate(ang);
-  drawFish(sp.id, 0, 0, sp.id === 'pike' ? 0.62 : 0.75, -1, { glow: sp.rare });
+  const dk = darkness(s.hour);
+  drawFish(sp.id, 0, 0, sp.id === 'pike' ? 0.62 : 0.75, -1, { glow: sp.rare, rim: dk > 0.3 ? `rgba(200,220,255,${dk * 0.9})` : null, rimBlur: 16 });
   c.restore();
 }
 function drawParts() {
@@ -766,7 +775,9 @@ function drawLineAndBobber() {
     const sp = SP[s.fish], sc = sp.id === 'pike' ? 0.75 : 0.6;
     const wob = s.line === 'fight' ? Math.sin(s.t * (s.surge > 0 ? 20 : 8)) * 6 : 0;
     const fx = p.x + (s.line === 'fight' ? 30 : 12), fy = WATER_Y + 46 + wob;
-    drawFish(sp.id, fx, fy, sc, -1, { silhouette: sp.rare ? 'rgba(40,20,70,0.55)' : 'rgba(10,20,30,0.45)', glow: sp.rare && s.line === 'fight' });
+    // dark shadow by day; at night the shape turns moonlit so it still reads on dark water
+    const sil = sp.rare ? `rgba(${40 + dk * 160},${20 + dk * 120},${70 + dk * 185},${0.55 - dk * 0.1})` : `rgba(${10 + dk * 140},${20 + dk * 155},${30 + dk * 200},${0.45 - dk * 0.1})`;
+    drawFish(sp.id, fx, fy, sc, -1, { silhouette: sil, glow: sp.rare && s.line === 'fight', rim: dk > 0.3 ? `rgba(170,200,255,${dk * 0.8})` : null, rimBlur: 14 });
   }
 }
 
@@ -775,6 +786,7 @@ function drawFish(id, x, y, scale, facing, o = {}) {
   const sp = SP[id], sil = o.silhouette;
   c.save(); c.translate(x, y); c.scale(scale * facing, scale);
   const fill = (col) => { c.fillStyle = sil || col; c.fill(); };
+  if (o.rim) { c.shadowColor = o.rim; c.shadowBlur = o.rimBlur || 12; }
   if (o.glow) { c.shadowColor = sp.col2; c.shadowBlur = 18; }
   if (id === 'reedfin') {
     c.beginPath(); c.moveTo(-34, 0); c.lineTo(-60, -22); c.quadraticCurveTo(-52, 0, -60, 22); c.closePath(); fill('#6a8442');
@@ -967,7 +979,81 @@ function drawTitle() {
     ['P / M', 'pause · mute'],
   ];
   L.forEach(([k, v], i) => { text(k, W / 2 - 236, 242 + i * 34, 15, '#f4c06a', 'left', 800); text(v, W / 2 - 150, 242 + i * 34, 15, '#eef', 'left', 500); });
+  text(touchLayout.matches ? 'Tap How to play for a walkthrough' : 'Press H for how to play', W / 2, 488, 14, '#e6bf72', 'center', 700);
   if (Math.floor(state.t * 2) % 2 === 0) text(compactControls.matches ? 'Tap START on the left' : touchLayout.matches ? 'Tap the action button to start' : 'Press ENTER to start', W / 2, 450, 20, '#fff', 'center', 700);
+}
+// ---- how to play: five slides, shown before the first game and from the title (H) ----
+const HOWTO_SLIDES = 5;
+const howto = { i: 0, then: 'play' };
+function openHowto(then) { howto.i = 0; howto.then = then; scene = 'howto'; }
+function closeHowto() {
+  try { if (browserStorage) browserStorage.setItem(HOWTO_SEEN_KEY, '1'); } catch {}
+  if (howto.then === 'play') startGame(); else scene = 'title';
+}
+function drawHowtoBobber(x, y) {
+  c.fillStyle = '#f2efe6'; c.beginPath(); c.arc(x, y + 2, 7, 0, Math.PI); c.fill();
+  c.fillStyle = '#d8322a'; c.beginPath(); c.arc(x, y + 2, 7, Math.PI, 0); c.fill();
+  c.strokeStyle = '#222'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, y - 5); c.lineTo(x, y - 13); c.stroke();
+}
+function drawHowto() {
+  const t = state.t, i = howto.i, touch = touchLayout.matches;
+  const ds = tune.dusk_start, de = ds + tune.dusk_length;
+  state.hour = [16.5, 17.2, 18, 18.8, ds + tune.dusk_length * 0.4][i]; state.phase = phaseOf(state.hour);
+  drawWorld(); drawPierAndAngler();
+  c.fillStyle = 'rgba(5,6,20,0.6)'; c.fillRect(0, 0, W, H);
+  panel(W / 2 - 340, 52, 680, 420, 0.8);
+  text('HOW TO PLAY  ·  ' + (i + 1) + ' / ' + HOWTO_SLIDES, W / 2, 80, 12, '#e6bf72', 'center', 800);
+  const SL = [
+    ['Fill your journal', ['Five evenings on the old pier. Log all five species', 'in your journal before the last evening ends.', 'Two of them are rare, and they only bite at dusk.']],
+    ['Cast', [touch ? 'Hold CAST and the power meter swings back and forth.' : 'Hold SPACE and the power meter swings back and forth.', 'Release to cast. The further out, the deeper the water:', 'shallows, then open water, then the drop-off.']],
+    ['Strike on the dip', ['Small twitches are nibbles. Strike now and you spook the fish.', 'When the bobber DIPS under the water, strike right away', touch ? 'by tapping STRIKE. You only get a moment.' : 'with SPACE. You only get a moment.']],
+    ['Fight the fish', [touch ? 'Hold REEL to pull it in. Tension rises while you reel.' : 'Hold SPACE to reel in. Tension rises while you reel.', 'Let go before it runs red, or the line snaps.', 'Don\'t let it run out of line either. Fish tire as you fight.']],
+    ['Dusk is everything', ['The Duskfin and Ember Pike bite only from ' + fmtHour(ds) + ' to ' + fmtHour(de) + ',', 'in open water or at the drop-off. Watch the pink arc on the clock,', touch ? 'and hold Fast-forward to skip ahead while you wait.' : 'and hold F to skip ahead while you wait.']],
+  ][i];
+  text(SL[0], W / 2, 118, 30, '#fff', 'center', 800);
+  const cy = 235;
+  if (i === 0) {
+    SPECIES.forEach((sp, k) => {
+      const x = W / 2 + (k - 2) * 122;
+      drawFish(sp.id, x, cy - 8 + Math.sin(t * 2 + k) * 4, sp.id === 'pike' ? 0.42 : 0.5, 1, { glow: sp.rare });
+      text(sp.name, x, cy + 42, 13, sp.rare ? '#ff9fd6' : '#e9ecf8', 'center', 700);
+      text(sp.rare ? 'rare · dusk' : sp.when.toLowerCase(), x, cy + 60, 11, sp.rare ? '#ffb0dc' : '#a9b4ca', 'center', 600);
+    });
+  } else if (i === 1) {
+    const x = W / 2 - 220, w = 440, y = cy + 6, m = (Math.sin(t * 1.8) + 1) / 2;
+    ['#6aa860', '#3d7fb8', '#3a3a8a'].forEach((col, k) => { c.fillStyle = col; c.fillRect(x + w * [0, 0.28, 0.65][k], y, w * [0.28, 0.37, 0.35][k], 16); });
+    c.fillStyle = '#fff'; c.fillRect(x + m * w - 2, y - 8, 4, 32);
+    ['Shallows', 'Open water', 'Drop-off'].forEach((n, k) => text(n, x + w * [0.14, 0.465, 0.825][k], y + 38, 13, '#dfe4f6', 'center', 600));
+    text(ZONE_NAME[zoneOf(0.08 + m * 0.9)], x + w / 2, y - 26, 16, '#fff', 'center', 800);
+  } else if (i === 2) {
+    const k = t % 3.4, wy = cy + 10;
+    c.fillStyle = 'rgba(40,80,130,0.55)'; c.fillRect(W / 2 - 220, wy, 440, 60);
+    c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(W / 2 - 220, wy); c.lineTo(W / 2 + 220, wy); c.stroke();
+    const nib = (k > 0.7 && k < 0.9) || (k > 1.4 && k < 1.6), dip = k > 2.1;
+    let by = wy - 2 + Math.sin(t * 2.2) * 1.5; if (nib) by += Math.sin(t * 40) * 4; if (dip) by = wy + 12;
+    c.save(); if (dip) { c.beginPath(); c.rect(W / 2 - 30, 0, 60, wy); c.clip(); } drawHowtoBobber(W / 2, by); c.restore();
+    if (dip) { c.fillStyle = 'rgba(255,255,255,0.5)'; c.beginPath(); c.ellipse(W / 2, wy, 12, 3, 0, 0, Math.PI * 2); c.fill(); }
+    text(dip ? 'DIP! Strike now' : nib ? 'Nibble: wait...' : 'Waiting...', W / 2, cy - 44, 20, dip ? '#ffd86a' : nib ? '#9ad0ff' : '#c4cde0', 'center', 800);
+  } else if (i === 3) {
+    const x = W / 2 - 220, w = 300, y = cy - 4, ten = 0.5 + 0.47 * Math.sin(t * 1.3);
+    const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, '#3fb07a'); g.addColorStop(0.65, '#f1c04a'); g.addColorStop(1, '#e0403a');
+    c.fillStyle = 'rgba(255,255,255,0.12)'; c.fillRect(x, y, w, 16); c.fillStyle = g; c.fillRect(x, y, w * ten, 16);
+    c.strokeStyle = '#fff'; c.lineWidth = 1; c.strokeRect(x, y, w, 16);
+    text('TENSION', x, y - 16, 12, '#fff', 'left', 700);
+    text(ten > 0.82 ? 'Let go!' : 'Reel', x + w, y + 40, 18, ten > 0.82 ? '#ff7a6a' : '#9ad0ff', 'right', 800);
+    drawFish('perch', W / 2 + 170, y + 8 + Math.sin(t * 9) * 5, 0.6, 1);
+  } else {
+    const h = 15 + ((t * 1.6) % 8);
+    c.save(); c.translate(W / 2 - 140, cy); c.scale(2, 2); drawClock(0, 0, { hour: h }); c.restore();
+    text(fmtHour(h), W / 2 - 140, cy + 78, 15, phaseOf(h) === 'dusk' ? '#ff9fd6' : '#dfe4f6', 'center', 700);
+    drawFish('duskfin', W / 2 + 110, cy - 22, 0.48, 1, { glow: true });
+    drawFish('pike', W / 2 + 120, cy + 38, 0.4, 1, { glow: true });
+  }
+  SL[1].forEach((line, k) => text(line, W / 2, 350 + k * 24, 16, '#e9ecf8', 'center', 500));
+  for (let k = 0; k < HOWTO_SLIDES; k++) { c.fillStyle = k === i ? '#ffe2a0' : 'rgba(255,255,255,0.25)'; c.beginPath(); c.arc(W / 2 + (k - 2) * 18, 446, k === i ? 5 : 4, 0, Math.PI * 2); c.fill(); }
+  const last = i === HOWTO_SLIDES - 1;
+  text(touch ? (last ? 'Tap Start to fish  ·  Skip to close' : 'Tap Next  ·  Skip to close')
+    : (i > 0 ? '← Back    ' : '') + (last ? 'SPACE  Start fishing' : 'SPACE / →  Next') + '    ESC  Skip', W / 2, 500, 15, '#fff', 'center', 700);
 }
 function drawPause() { drawPlay(); c.fillStyle = 'rgba(5,6,20,0.6)'; c.fillRect(0, 0, W, H); text('Paused', W / 2, H / 2 - 10, 40, '#fff', 'center', 800); text(compactControls.matches ? 'Tap Resume on the right' : touchLayout.matches ? 'Tap Resume below' : 'P to resume', W / 2, H / 2 + 30, 16, '#dfe4f6', 'center', 500); }
 function drawResults() {
@@ -1002,6 +1088,7 @@ function draw() {
   if (scene === 'title') drawTitle();
   else if (scene === 'play') drawPlay();
   else if (scene === 'pause') drawPause();
+  else if (scene === 'howto') drawHowto();
   else if (scene === 'results') drawResults();
   else if (scene === 'figures') drawFigures();
   updateTouchControls();
