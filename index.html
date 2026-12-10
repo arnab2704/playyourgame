@@ -8,13 +8,62 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Last Light</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #07091a; }
-  body { display: flex; align-items: center; justify-content: center; }
-  canvas { width: min(100vw, calc(100vh * 16 / 9)); height: auto; display: block; image-rendering: auto; }
+  html, body { width: 100%; height: 100%; margin: 0; background: #07091a; }
+  body { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  #game-shell { display: flex; align-items: center; justify-content: center; width: 100%; }
+  canvas { width: min(100vw, calc(100vh * 16 / 9)); max-width: 100%; height: auto; display: block; image-rendering: auto; }
+  #touch-controls { display: none; }
+  #rotate-prompt { display: none; }
+  @media (any-pointer: coarse), (max-width: 900px) {
+    body { box-sizing: border-box; height: 100dvh; padding: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
+    #game-shell { height: 100%; flex-direction: column; gap: 8px; }
+    canvas { width: min(100%, calc((100dvh - 164px) * 16 / 9)); max-height: calc(100dvh - 164px); flex: 0 1 auto; }
+    #touch-controls { display: grid; flex: 0 0 108px; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 60px 40px; gap: 8px; width: min(100%, 560px); touch-action: none; user-select: none; -webkit-user-select: none; }
+    #touch-controls button { display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px; border: 1px solid #536078; border-radius: 8px; background: #182237; color: #f3eee0; font: 700 14px system-ui, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+    #touch-controls button small { color: #c4cce0; font: 500 11px system-ui, sans-serif; }
+    #touch-controls .control-main { grid-column: span 2; border-color: #bd9853; background: #42351f; }
+    #touch-controls .control-main small { color: #f3d9a3; }
+    #touch-controls button:active { filter: brightness(1.3); }
+    #touch-controls button:focus-visible { outline: 2px solid #ffe2a0; outline-offset: 2px; }
+  }
+  @media (any-pointer: coarse) and (orientation: portrait) {
+    #game-shell { visibility: hidden; }
+    #rotate-prompt { position: fixed; z-index: 5; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; box-sizing: border-box; padding: 24px; background: #07091a; color: #f3eee0; text-align: center; }
+    #rotate-icon { position: relative; display: grid; width: 54px; height: 88px; place-items: center; border: 3px solid #f3d9a3; border-radius: 10px; animation: rotate-device 1.8s ease-in-out infinite alternate; }
+    #rotate-icon::before { position: absolute; bottom: 5px; width: 4px; height: 4px; border-radius: 50%; background: #f3d9a3; content: ''; }
+    #rotate-prompt h1 { margin: 0; font: 700 28px system-ui, sans-serif; }
+    #rotate-prompt p { max-width: 30ch; margin: 0; color: #c4cce0; font: 500 16px/1.5 system-ui, sans-serif; }
+  }
+  @keyframes rotate-device { to { transform: rotate(90deg); } }
+  @media (any-pointer: coarse) and (orientation: landscape) and (max-height: 500px), (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
+    body { padding: 0 max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px)); }
+    #game-shell { height: 100%; gap: 0; }
+    canvas { width: min(100%, calc(100dvh * 16 / 9)); max-height: 100dvh; }
+    #touch-controls { position: fixed; z-index: 3; inset: 0; display: block; flex: none; width: auto; height: auto; pointer-events: none; }
+    #touch-controls button { position: absolute; width: 64px; height: 48px; padding: 3px; background: rgba(24,34,55,0.94); font-size: 11px; pointer-events: auto; }
+    #touch-controls button small { display: none; }
+    #touch-controls .control-main { top: 50%; left: max(8px, env(safe-area-inset-left, 0px)); width: 64px; height: 84px; transform: translateY(-50%); grid-column: auto; }
+    #fast-control { bottom: 12px; left: max(8px, env(safe-area-inset-left, 0px)); }
+    #pause-control { top: calc(50% - 26px); right: max(8px, env(safe-area-inset-right, 0px)); }
+    #mute-control { top: calc(50% + 30px); right: max(8px, env(safe-area-inset-right, 0px)); }
+  }
 </style>
 </head>
 <body>
-<canvas id="c" width="960" height="540"></canvas>
+<main id="game-shell">
+  <canvas id="c" width="960" height="540" aria-label="Last Light fishing game"></canvas>
+  <div id="touch-controls" aria-label="Touch controls">
+    <button class="control-main" id="action-control" type="button"><span id="action-label">Tap to start</span><small id="action-hint">Hold and release to cast</small></button>
+    <button id="fast-control" type="button" data-hold-key="KeyF"><span>Fast-forward</span><small>Hold</small></button>
+    <button id="pause-control" type="button" data-tap-key="KeyP">Pause</button>
+    <button id="mute-control" type="button" data-tap-key="KeyM">Mute</button>
+  </div>
+</main>
+<section id="rotate-prompt" role="status" aria-live="polite">
+  <div id="rotate-icon" aria-hidden="true"></div>
+  <h1>Rotate to landscape</h1>
+  <p>Turn your device sideways to play Last Light.</p>
+</section>
 <script src="config.js"></script>
 <script>
 // PROTOTYPE - NOT FOR PRODUCTION
@@ -51,9 +100,66 @@ const SP = Object.fromEntries(SPECIES.map(s => [s.id, s]));
 // ---- input ----
 const held = new Set(), pressed = new Set(), taps = new Set();
 const KEYS = new Set(['Space', 'Enter', 'KeyF', 'KeyP', 'Escape', 'KeyM', 'ArrowUp', 'ArrowDown']);
-addEventListener('keydown', e => { if (!KEYS.has(e.code)) return; e.preventDefault(); if (!e.repeat) pressed.add(e.code); held.add(e.code); audioInit(); });
-addEventListener('keyup', e => { held.delete(e.code); });
-addEventListener('blur', () => held.clear());
+const keyboardHeld = new Set(), touchPointers = new Map(), touchHeld = new Set();
+const touchLayout = matchMedia('(any-pointer: coarse), (max-width: 900px)');
+const landscapeRequired = matchMedia('(any-pointer: coarse) and (orientation: portrait)');
+const actionControl = document.getElementById('action-control');
+const actionLabel = document.getElementById('action-label');
+const actionHint = document.getElementById('action-hint');
+const pauseControl = document.getElementById('pause-control');
+const muteControl = document.getElementById('mute-control');
+addEventListener('keydown', e => {
+  if (!KEYS.has(e.code)) return;
+  e.preventDefault();
+  if (!e.repeat) pressed.add(e.code);
+  keyboardHeld.add(e.code); held.add(e.code); audioInit();
+});
+addEventListener('keyup', e => {
+  keyboardHeld.delete(e.code);
+  if (!touchHeld.has(e.code)) held.delete(e.code);
+});
+function holdTouchPointer(e, key) {
+  e.preventDefault();
+  if (touchPointers.has(e.pointerId)) return;
+  touchPointers.set(e.pointerId, key);
+  if (!held.has(key)) pressed.add(key);
+  touchHeld.add(key); held.add(key); audioInit();
+  e.currentTarget.setPointerCapture(e.pointerId);
+}
+function releaseTouchPointer(e) {
+  const key = touchPointers.get(e.pointerId);
+  if (!key) return;
+  touchPointers.delete(e.pointerId);
+  if (![...touchPointers.values()].includes(key)) {
+    touchHeld.delete(key);
+    if (!keyboardHeld.has(key)) held.delete(key);
+  }
+}
+function tapTouchKey(e, key) { e.preventDefault(); pressed.add(key); audioInit(); }
+actionControl.addEventListener('pointerdown', e => holdTouchPointer(e, scene === 'pause' || scene === 'results' ? 'Enter' : 'Space'));
+document.querySelectorAll('[data-hold-key]').forEach(button => button.addEventListener('pointerdown', e => holdTouchPointer(e, button.dataset.holdKey)));
+document.querySelectorAll('[data-tap-key]').forEach(button => button.addEventListener('pointerdown', e => tapTouchKey(e, button.dataset.tapKey)));
+for (const eventName of ['pointerup', 'pointercancel', 'lostpointercapture']) addEventListener(eventName, releaseTouchPointer, true);
+addEventListener('blur', () => { keyboardHeld.clear(); touchPointers.clear(); touchHeld.clear(); held.clear(); });
+
+function updateTouchControls() {
+  let title = 'Action', hint = 'Tap to strike';
+  if (scene === 'title') { title = 'Tap to start'; hint = 'Hold and release to cast'; }
+  else if (scene === 'pause') { title = 'Resume'; hint = 'Tap to continue'; }
+  else if (scene === 'results') { title = 'Fish again'; hint = 'Start another evening'; }
+  else if (state.line === 'idle') { title = 'Cast'; hint = 'Hold, then release'; }
+  else if (state.line === 'charging') { title = 'Release to cast'; hint = 'Aim your cast'; }
+  else if (state.line === 'waiting') { title = 'Strike / reel in'; hint = 'Tap when the bobber dips'; }
+  else if (state.line === 'nibble') { title = 'Wait for the dip'; hint = 'Tap when the bobber dives'; }
+  else if (state.line === 'dip') { title = 'Strike!'; hint = 'Tap now'; }
+  else if (state.line === 'fight') { title = 'Reel'; hint = 'Hold to reel · release to ease'; }
+  else if (state.line === 'landed') { title = 'Continue'; hint = 'Tap to cast again'; }
+  if (actionLabel.textContent !== title) actionLabel.textContent = title;
+  if (actionHint.textContent !== hint) actionHint.textContent = hint;
+  pauseControl.textContent = scene === 'pause' ? 'Resume' : 'Pause';
+  muteControl.textContent = muted ? 'Sound on' : 'Mute';
+  muteControl.setAttribute('aria-pressed', String(muted));
+}
 
 // ---- audio ----
 let ac = null, master = null, muted = false;
@@ -547,12 +653,12 @@ function drawHUD() {
   }
   // prompt
   const P = {
-    idle: 'Hold SPACE to cast, release at the power you want',
-    charging: 'Release SPACE to cast',
-    waiting: 'Watch the bobber. Strike with SPACE when it DIPS  ·  hold F to pass time',
-    nibble: 'Nibbling... wait for the dip',
-    dip: 'NOW! SPACE',
-    fight: 'Hold SPACE to reel, let go when the tension runs red',
+    idle: touchLayout.matches ? 'Hold CAST, then release at the power you want' : 'Hold SPACE to cast, release at the power you want',
+    charging: touchLayout.matches ? 'Release CAST to cast' : 'Release SPACE to cast',
+    waiting: touchLayout.matches ? 'Watch the bobber. Tap STRIKE when it DIPS' : 'Watch the bobber. Strike with SPACE when it DIPS  ·  hold F to pass time',
+    nibble: touchLayout.matches ? 'Nibbling... wait for the dip' : 'Nibbling... wait for the dip',
+    dip: touchLayout.matches ? 'TAP STRIKE!' : 'NOW! SPACE',
+    fight: touchLayout.matches ? 'Hold REEL, let go when the tension runs red' : 'Hold SPACE to reel, let go when the tension runs red',
     landed: '',
   }[s.line] || '';
   if (P && s.line !== 'charging' && s.line !== 'fight') { panel(W / 2 - 300, H - 44, 600, 30, 0.45); text(P, W / 2, H - 29, 14, s.line === 'dip' ? '#ffd86a' : '#e9ecf8', 'center', s.line === 'dip' ? 800 : 600); }
@@ -576,7 +682,7 @@ function drawHUD() {
     text(sp.name, W / 2, 312, 22, '#fff', 'center', 800);
     text(s.landed.w.toFixed(1) + ' lb', W / 2, 336, 15, '#dfe4f6', 'center', 600);
   }
-  text('P pause · M ' + (muted ? 'unmute' : 'mute'), 14, H - 14, 11, 'rgba(220,225,245,0.6)', 'left', 500);
+  text(touchLayout.matches ? 'Pause · sound controls below' : 'P pause · M ' + (muted ? 'unmute' : 'mute'), 14, H - 14, 11, 'rgba(220,225,245,0.6)', 'left', 500);
 }
 
 // ---- screens ----
@@ -586,7 +692,13 @@ function drawTitle() {
   text('LAST LIGHT', W / 2, 120, 58, '#ffe2c4', 'center', 800);
   text('The rare fish only bite at dusk.', W / 2, 168, 18, '#ffb0dc', 'center', 600);
   panel(W / 2 - 260, 210, 520, 200, 0.6);
-  const L = [
+  const L = touchLayout.matches ? [
+    ['Goal', 'Log all five fish in your journal within ' + tune.days + ' evenings.'],
+    ['Action', 'Tap to start or strike · hold & release to cast'],
+    ['Fight', 'Hold to reel · release to ease tension'],
+    ['Wait', 'Tap Fast-forward while the line is idle'],
+    ['Pause', 'Pause · sound controls below'],
+  ] : [
     ['Goal', 'Log all five fish in your journal within ' + tune.days + ' evenings.'],
     ['SPACE', 'hold & release to cast · tap on the dip to strike'],
     ['SPACE', 'hold to reel · let go when tension runs high'],
@@ -594,9 +706,9 @@ function drawTitle() {
     ['P / M', 'pause · mute'],
   ];
   L.forEach(([k, v], i) => { text(k, W / 2 - 236, 242 + i * 34, 15, '#f4c06a', 'left', 800); text(v, W / 2 - 150, 242 + i * 34, 15, '#eef', 'left', 500); });
-  if (Math.floor(state.t * 2) % 2 === 0) text('Press ENTER to start', W / 2, 450, 20, '#fff', 'center', 700);
+  if (Math.floor(state.t * 2) % 2 === 0) text(touchLayout.matches ? 'Tap the action button to start' : 'Press ENTER to start', W / 2, 450, 20, '#fff', 'center', 700);
 }
-function drawPause() { drawPlay(); c.fillStyle = 'rgba(5,6,20,0.6)'; c.fillRect(0, 0, W, H); text('Paused', W / 2, H / 2 - 10, 40, '#fff', 'center', 800); text('P to resume', W / 2, H / 2 + 30, 16, '#dfe4f6', 'center', 500); }
+function drawPause() { drawPlay(); c.fillStyle = 'rgba(5,6,20,0.6)'; c.fillRect(0, 0, W, H); text('Paused', W / 2, H / 2 - 10, 40, '#fff', 'center', 800); text(touchLayout.matches ? 'Tap Resume below' : 'P to resume', W / 2, H / 2 + 30, 16, '#dfe4f6', 'center', 500); }
 function drawResults() {
   const s = state; s.hour = Math.min(s.hour, 23); drawWorld(); drawPierAndAngler();
   c.fillStyle = 'rgba(5,6,20,0.65)'; c.fillRect(0, 0, W, H);
@@ -610,7 +722,7 @@ function drawResults() {
     text(sp.name, W / 2 - 120, y + 25, 18, g ? '#fff' : '#7a82a0', 'left', 700);
     text(g ? 'best ' + g.toFixed(1) + ' lb' : sp.when, W / 2 + 240, y + 25, 14, g ? '#dfe4f6' : (sp.rare ? '#ff9fd6' : '#7a82a0'), 'right', 600);
   });
-  text('Press ENTER to fish again', W / 2, 482, 18, '#fff', 'center', 700);
+  text(touchLayout.matches ? 'Tap Fish again below' : 'Press ENTER to fish again', W / 2, 482, 18, '#fff', 'center', 700);
 }
 function drawFigures() {
   c.fillStyle = '#10142c'; c.fillRect(0, 0, W, H);
@@ -629,6 +741,7 @@ function draw() {
   else if (scene === 'pause') drawPause();
   else if (scene === 'results') drawResults();
   else if (scene === 'figures') drawFigures();
+  updateTouchControls();
 }
 
 // ---- loop ----
@@ -637,8 +750,13 @@ const MANUAL = params.get('manual') === '1';
 const now = () => (typeof window.GAME_CLOCK === 'function' ? window.GAME_CLOCK() : performance.now());
 let last = now(), acc = 0;
 function frame() {
-  const t = now(); acc += Math.min(0.25, (t - last) / 1000); last = t;
-  while (acc >= STEP) { update(STEP); acc -= STEP; }
+  const t = now(), elapsed = Math.min(0.25, (t - last) / 1000); last = t;
+  if (landscapeRequired.matches) {
+    acc = 0; keyboardHeld.clear(); touchPointers.clear(); touchHeld.clear(); held.clear(); pressed.clear(); taps.clear();
+  } else {
+    acc += elapsed;
+    while (acc >= STEP) { update(STEP); acc -= STEP; }
+  }
   draw();
   if (!MANUAL) requestAnimationFrame(frame);
 }

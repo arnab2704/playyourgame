@@ -48,8 +48,10 @@ with the clock: blue afternoon, amber golden hour, violet dusk, deep blue night 
 fireflies. Each fish has its own shape.
 
 ## Controls
-Space: cast (hold/release), strike, reel (hold) · F: fast-forward time (hold) · P or Esc: pause ·
+Keyboard: Space: cast (hold/release), strike, reel (hold) · F: fast-forward time (hold) · P or Esc: pause ·
 M: mute · Enter: start / restart
+Touch: hold and release Action to cast, tap Action on the dip to strike, hold Action to reel ·
+hold Fast-forward to skip time · Pause and Mute buttons
 
 ## Out of scope
 Bait, shops, upgrades, boats, weather, saving between sessions.
