@@ -33,6 +33,14 @@ window.CONFIG = {
   str_duskfin:       { value: 0.8,  min: 0.1,  max: 1.5, step: 0.05 },
   str_pike:          { value: 1.0,  min: 0.1,  max: 1.5, step: 0.05 },
   volume:            { value: 0.5,  min: 0,    max: 1,   step: 0.05 },
+  // Rewards
+  golden_chance:     { value: 0.025, min: 0,   max: 0.5, step: 0.005 }, // chance a hooked fish is a golden variant
+  golden_points:     { value: 3,    min: 1,    max: 10,  step: 0.5 },  // points multiplier for a golden fish
+  trophy_share:      { value: 0.15, min: 0.05, max: 0.5, step: 0.05 }, // top share of a species' weight range that counts as a trophy
+  streak_bonus:      { value: 0.1,  min: 0,    max: 0.5, step: 0.05 }, // extra points multiplier per fish already in the streak
+  streak_max:        { value: 2,    min: 1,    max: 4,   step: 0.1 },  // cap on the streak multiplier
+  perfect_share:     { value: 0.35, min: 0.1,  max: 1,   step: 0.05 }, // early share of the dip window that counts as a perfect strike
+  perfect_stamina:   { value: 0.7,  min: 0.3,  max: 1,   step: 0.05 }, // fish stamina at the start of a fight after a perfect strike
   // Visuals
   reflection:        { value: 0.5,  min: 0,    max: 1,   step: 0.05 }, // strength of the sky mirrored in the lake
   reflection_wobble: { value: 3,    min: 0,    max: 10,  step: 0.5 },  // px the reflection ripples sideways

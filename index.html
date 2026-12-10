@@ -101,7 +101,7 @@ const W = 960, H = 540, WATER_Y = 300, X0 = 215, X1 = 925;
 const STEP = 1 / 60;
 const FONT = '"Avenir Next", "Trebuchet MS", "Segoe UI", sans-serif';
 const cv = document.getElementById('c');
-const c = cv.getContext('2d');
+let c = cv.getContext('2d'); // swapped briefly to an offscreen buffer to tint golden fish
 const params = new URLSearchParams(location.search);
 
 // ---- tuning: always read live ----
@@ -145,16 +145,23 @@ const ACTIVE_PLAYER_KEY = 'last-light-active-player';
 const HOWTO_SEEN_KEY = 'last-light-howto-seen';
 const playerStatsKey = name => 'last-light-player-' + encodeURIComponent(name.toLocaleLowerCase());
 function readCachedValue(key) { try { return browserStorage ? browserStorage.getItem(key) : null; } catch { return null; } }
+function speciesMap(o) {
+  const out = {};
+  if (o && typeof o === 'object') for (const sp of SPECIES) { const v = Number(o[sp.id]); if (Number.isFinite(v) && v > 0) out[sp.id] = v; }
+  return out;
+}
 function readPlayerStats(name) {
-  if (!name) return { highScore: 0, fishCount: 0, bestStreak: 0 };
+  if (!name) return { highScore: 0, fishCount: 0, bestStreak: 0, records: {}, golden: {} };
   try {
     const saved = JSON.parse(readCachedValue(playerStatsKey(name)) || '{}');
     return {
       highScore: Number.isFinite(Number(saved.highScore)) ? Math.max(0, Number(saved.highScore)) : 0,
       fishCount: Number.isFinite(Number(saved.fishCount)) ? Math.max(0, Math.floor(Number(saved.fishCount))) : 0,
       bestStreak: Number.isFinite(Number(saved.bestStreak)) ? Math.max(0, Math.floor(Number(saved.bestStreak))) : 0,
+      records: speciesMap(saved.records), // heaviest of each species, lb
+      golden: speciesMap(saved.golden),   // golden variants caught, per species
     };
-  } catch { return { highScore: 0, fishCount: 0, bestStreak: 0 }; }
+  } catch { return { highScore: 0, fishCount: 0, bestStreak: 0, records: {}, golden: {} }; }
 }
 let playerName = readCachedValue(ACTIVE_PLAYER_KEY) || '';
 let playerStats = readPlayerStats(playerName);
@@ -169,7 +176,7 @@ function savePlayerStats() {
 function updateProfilePreview() {
   const name = usernameInput.value.trim().replace(/\s+/g, ' ');
   const stats = readPlayerStats(name);
-  profilePreview.textContent = name ? `Best ${stats.highScore.toFixed(1)} lb · ${stats.fishCount} fish · best streak ×${stats.bestStreak}` : 'Enter a name to start a fishing log';
+  profilePreview.textContent = name ? `Best ${stats.highScore.toFixed(1)} pts · ${stats.fishCount} fish · best streak ×${stats.bestStreak}` : 'Enter a name to start a fishing log';
 }
 function showUsernameDialog() {
   if (!usernameOverlay.hidden) return;
@@ -293,6 +300,7 @@ const sfx = {
   snap: () => { tone(1400, 0.2, 'sawtooth', 0.12, 200); noise(0.2, 0.25, 3000); },
   lost: () => tone(300, 0.4, 'triangle', 0.12, 150),
   land: () => { noise(0.3, 0.35, 900); [523, 659, 784].forEach((f, i) => setTimeoutAudio(() => tone(f, 0.25, 'triangle', 0.1), i * 90)); },
+  perfect: () => { tone(1320, 0.12, 'triangle', 0.1); setTimeoutAudio(() => tone(1760, 0.16, 'triangle', 0.08), 70); },
   rare: () => { [440, 554, 659, 880].forEach((f, i) => setTimeoutAudio(() => tone(f, 0.5, 'sine', 0.08), i * 120)); },
   phase: () => { tone(392, 0.9, 'sine', 0.06); tone(587, 1.2, 'sine', 0.05); },
 };
@@ -309,11 +317,13 @@ function newState() {
     fish: null, nibbles: 0, timer: 0, twitch: 0, tension: 0, stamina: 1, surge: 0, clickT: 0,
     catches: [], journal: {}, score: 0, streak: 0, goalReached: false, ended: false,
     msg: '', msgT: 0, banner: '', bannerSub: '', bannerT: 0, rings: [], t: 0, landed: null, hintCast: true,
+    fishW: 0, golden: false, hookPerfect: false, dipLen: 0,
+    maxStreak: 0, runRecords: 0, runGolden: 0, runTrophies: 0, bestAtStart: 0, streakAtStart: 0,
     parts: [], leap: null, flash: 0, flashX: 0, flashY: 0, flashCol: [255, 255, 255],
   };
 }
 state = newState();
-function startGame() { rng = mulberry32(SEED); fxr = mulberry32(SEED * 7919 + 3); state = newState(); scene = 'play'; banner('Level 1', 'Your first evening. Dusk falls at ' + fmtHour(tune.dusk_start) + '.'); }
+function startGame() { rng = mulberry32(SEED); fxr = mulberry32(SEED * 7919 + 3); state = newState(); state.bestAtStart = playerStats.highScore; state.streakAtStart = playerStats.bestStreak; scene = 'play'; banner('Level 1', 'Your first evening. Dusk falls at ' + fmtHour(tune.dusk_start) + '.'); }
 
 function fmtHour(h) { const hh = Math.floor(h), mm = Math.floor((h - hh) * 60); return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0'); }
 function levelDifficulty() { return 1 + Math.max(0, state.day - 1) * 0.1; }
@@ -333,6 +343,16 @@ function pickFish() {
   const wR = z === 'shallows' ? 3 : z === 'open' ? 1.5 : 0.7;
   const wP = z === 'shallows' ? 0.6 : z === 'open' ? 2 : 2.2;
   return rng() * (wR + wP) < wR ? 'reedfin' : 'perch';
+}
+function isTrophy(sp, w) { return w >= sp.w[1] - (sp.w[1] - sp.w[0]) * tune.trophy_share; }
+function streakMult(streak) { return Math.min(tune.streak_max, 1 + tune.streak_bonus * streak); }
+function fishLabel(id, golden) { return (golden ? 'Golden ' : '') + SP[id].name; }
+// the fish is gone: say what it was, so the near miss stings
+function gotAway(prefix) {
+  const s = state, sp = SP[s.fish], big = sp.rare || s.golden || isTrophy(sp, s.fishW);
+  splash(bx(s.d), WATER_Y, big ? 16 : 8);
+  say(prefix + ' It was a ' + s.fishW.toFixed(1) + ' lb ' + fishLabel(s.fish, s.golden) + (big ? '!' : '.') + breakStreak(), big ? 3.6 : 2.8);
+  s.line = 'idle'; s.fish = null; s.golden = false;
 }
 function biteRate() { return (state.phase === 'dusk' ? tune.bite_rate_dusk : state.phase === 'night' ? tune.bite_rate_night : tune.bite_rate_day) / levelDifficulty(); }
 
@@ -407,11 +427,20 @@ function updatePlay(dt) {
       s.timer -= dt;
       if (s.timer <= 0) {
         if (s.nibbles > 0) { s.nibbles--; s.twitch = 0.16; sfx.nibble(); addRing(bx(s.d), WATER_Y, 0.4, false); s.timer = 0.45 + rng() * 0.9; }
-        else { s.line = 'dip'; s.timer = (SP[s.fish].rare ? tune.rare_hook_window : tune.hook_window) / levelDifficulty(); sfx.dip(); addRing(bx(s.d), WATER_Y, 0.9, false); }
+        else { s.line = 'dip'; s.timer = s.dipLen = (SP[s.fish].rare ? tune.rare_hook_window : tune.hook_window) / levelDifficulty(); sfx.dip(); addRing(bx(s.d), WATER_Y, 0.9, false); }
       }
       break;
     case 'dip':
-      if (space) { s.line = 'fight'; s.tension = 0.3; s.stamina = 1; s.surge = 0; s.spool = tune.spool; sfx.hook(); say(SP[s.fish].rare ? 'Something heavy!' : 'Hooked!'); break; }
+      if (space) {
+        const sp = SP[s.fish];
+        s.fishW = Math.round((sp.w[0] + rng() * (sp.w[1] - sp.w[0])) * 10) / 10;
+        s.golden = rng() < tune.golden_chance;
+        s.hookPerfect = s.dipLen - s.timer <= s.dipLen * tune.perfect_share;
+        s.line = 'fight'; s.tension = 0.3; s.stamina = s.hookPerfect ? tune.perfect_stamina : 1; s.surge = 0; s.spool = tune.spool; sfx.hook();
+        if (s.hookPerfect) { sparkle(bx(s.d), WATER_Y, 16, [255, 226, 160]); sfx.perfect(); }
+        say((s.hookPerfect ? 'PERFECT STRIKE! ' : '') + (s.golden ? 'Something golden on the line!' : sp.rare ? 'Something heavy!' : 'Hooked!'));
+        break;
+      }
       s.timer -= dt;
       if (s.timer <= 0) { s.line = 'waiting'; s.fish = null; say('Too slow. It took the bait.' + breakStreak()); sfx.lost(); }
       break;
@@ -451,22 +480,28 @@ function updateFight(dt, reeling) {
   if (s.surge > 0) s.tension += 0.35 * pull * dt;
   s.tension = Math.max(0, s.tension);
   if (s.tension > 0.3) s.stamina = Math.max(0, s.stamina - tune.fatigue_rate * dt * (0.5 + s.tension) / (0.6 + tune[sp.str]));
-  if (s.tension >= 1) { s.line = 'idle'; s.fish = null; say('SNAP! The line broke.' + breakStreak(), 2.6); sfx.snap(); return; }
-  if (s.spool <= 0) { s.line = 'idle'; s.fish = null; say('It ran out of line and got away.' + breakStreak(), 2.6); sfx.lost(); return; }
+  if (s.tension >= 1) { sfx.snap(); gotAway('SNAP!'); return; }
+  if (s.spool <= 0) { sfx.lost(); gotAway('It ran out of line.'); return; }
   if (s.d <= 0.02) {
-    const w = Math.round((sp.w[0] + rng() * (sp.w[1] - sp.w[0])) * 10) / 10;
-    const first = !s.journal[sp.id];
+    const w = s.fishW, golden = s.golden, trophy = isTrophy(sp, w);
+    const first = !s.journal[sp.id], prev = playerStats.records[sp.id] || 0, record = prev > 0 && w > prev;
+    const mult = streakMult(s.streak), pts = Math.round(w * mult * (golden ? tune.golden_points : 1) * 10) / 10;
     s.journal[sp.id] = Math.max(s.journal[sp.id] || 0, w);
-    s.catches.push({ id: sp.id, w, day: s.day, at: fmtHour(s.hour) });
-    s.score = Math.round((s.score + w) * 10) / 10;
+    s.catches.push({ id: sp.id, w, pts, golden, trophy, day: s.day, at: fmtHour(s.hour) });
+    s.score = Math.round((s.score + pts) * 10) / 10;
     playerStats.highScore = Math.max(playerStats.highScore, s.score);
-    s.streak++;
+    playerStats.records[sp.id] = Math.max(prev, w);
+    if (golden) { playerStats.golden[sp.id] = (playerStats.golden[sp.id] || 0) + 1; s.runGolden++; }
+    if (record) s.runRecords++;
+    if (trophy) s.runTrophies++;
+    s.streak++; s.maxStreak = Math.max(s.maxStreak, s.streak);
     playerStats.fishCount++;
     playerStats.bestStreak = Math.max(playerStats.bestStreak, s.streak);
     savePlayerStats();
-    s.landed = { id: sp.id, w, first }; s.line = 'leap'; s.leap = { id: sp.id, p: 0, peaked: false }; s.fish = null; s.d = 0;
+    s.landed = { id: sp.id, w, first, prev, record, trophy, golden, pts, mult, perfect: s.hookPerfect };
+    s.line = 'leap'; s.leap = { id: sp.id, p: 0, peaked: false, golden }; s.fish = null; s.golden = false; s.d = 0;
     const lp = leapPos(0); splash(lp.x, WATER_Y, 26); addRing(lp.x, WATER_Y + 2, 1.4, false);
-    sfx.land(); if (sp.rare) sfx.rare();
+    sfx.land(); if (sp.rare || golden || record) sfx.rare();
   }
 }
 
@@ -476,16 +511,16 @@ function leapPos(p) {
   return { x: sx + (ex - sx) * p, y: sy + (ey - sy) * p - Math.sin(Math.PI * Math.min(1, Math.max(0, p))) * 150 };
 }
 function updateLeap(dt) {
-  const s = state, L = s.leap, sp = SP[L.id];
+  const s = state, L = s.leap, sp = SP[L.id], special = sp.rare || L.golden, glowCol = L.golden ? [255, 214, 100] : hex(sp.col2);
   const nearTop = Math.max(0, 1 - Math.abs(L.p - 0.5) / 0.22); // slow motion eases in and out around the top
   L.p += dt / tune.leap_time * (1 - (1 - tune.leap_slowmo) * nearTop);
   const pos = leapPos(L.p);
   if (L.p < 0.6 && fxr() < 30 * dt * tune.particles) spawn(pos.x + (fxr() - 0.5) * 20, pos.y + 6, (fxr() - 0.5) * 40, 20 + fxr() * 40, 0.8, [215, 235, 255], 1 + fxr() * 1.4);
-  if (sp.rare && fxr() < 45 * dt * tune.particles) spawn(pos.x + (fxr() - 0.5) * 30, pos.y + (fxr() - 0.5) * 16, (fxr() - 0.5) * 30, (fxr() - 0.5) * 30, 0.6 + fxr() * 0.6, hex(sp.col2), 1.2 + fxr() * 1.6, 0, true);
+  if (special && fxr() < 45 * dt * tune.particles) spawn(pos.x + (fxr() - 0.5) * 30, pos.y + (fxr() - 0.5) * 16, (fxr() - 0.5) * 30, (fxr() - 0.5) * 30, 0.6 + fxr() * 0.6, glowCol, 1.2 + fxr() * 1.6, 0, true);
   if (!L.peaked && L.p >= 0.5) {
     L.peaked = true;
-    sparkle(pos.x, pos.y, sp.rare ? 34 : 10, sp.rare ? hex(sp.col2) : [255, 250, 225]);
-    s.flash = sp.rare ? 1 : 0.35; s.flashX = pos.x; s.flashY = pos.y; s.flashCol = sp.rare ? hex(sp.col2) : [255, 245, 220];
+    sparkle(pos.x, pos.y, special ? 34 : 10, special ? glowCol : [255, 250, 225]);
+    s.flash = special ? 1 : 0.35; s.flashX = pos.x; s.flashY = pos.y; s.flashCol = special ? glowCol : [255, 245, 220];
   }
   if (L.p >= 1) { s.leap = null; s.line = 'landed'; s.timer = 3; splash(pos.x, pos.y, 8); }
 }
@@ -738,7 +773,8 @@ function drawLeap() {
   c.save(); c.beginPath(); c.rect(0, 0, W, WATER_Y + 2); c.clip();
   c.translate(p.x, p.y); c.rotate(ang);
   const dk = darkness(s.hour);
-  drawFish(sp.id, 0, 0, sp.id === 'pike' ? 0.62 : 0.75, -1, { glow: sp.rare, rim: dk > 0.3 ? `rgba(200,220,255,${dk * 0.9})` : null, rimBlur: 16 });
+  if (L.golden) drawGoldenFish(sp.id, 0, 0, sp.id === 'pike' ? 0.62 : 0.75, -1);
+  else drawFish(sp.id, 0, 0, sp.id === 'pike' ? 0.62 : 0.75, -1, { glow: sp.rare, rim: dk > 0.3 ? `rgba(200,220,255,${dk * 0.9})` : null, rimBlur: 16 });
   c.restore();
 }
 function drawParts() {
@@ -784,7 +820,9 @@ function drawLineAndBobber() {
     const fx = p.x + (s.line === 'fight' ? 30 : 12), fy = WATER_Y + 46 + wob;
     // dark shadow by day; at night the shape turns moonlit so it still reads on dark water
     const sil = sp.rare ? `rgba(${40 + dk * 160},${20 + dk * 120},${70 + dk * 185},${0.55 - dk * 0.1})` : `rgba(${10 + dk * 140},${20 + dk * 155},${30 + dk * 200},${0.45 - dk * 0.1})`;
-    drawFish(sp.id, fx, fy, sc, -1, { silhouette: sil, glow: sp.rare && s.line === 'fight', rim: dk > 0.3 ? `rgba(170,200,255,${dk * 0.8})` : null, rimBlur: 14 });
+    const goldTease = s.line === 'fight' && s.golden;
+    if (goldTease) drawFish(sp.id, fx, fy, sc, -1, { silhouette: 'rgba(255,205,90,0.6)', rim: 'rgba(255,210,100,0.9)', rimBlur: 18 });
+    else drawFish(sp.id, fx, fy, sc, -1, { silhouette: sil, glow: sp.rare && s.line === 'fight', rim: dk > 0.3 ? `rgba(170,200,255,${dk * 0.8})` : null, rimBlur: 14 });
   }
 }
 
@@ -853,6 +891,22 @@ function drawFish(id, x, y, scale, facing, o = {}) {
   }
   c.restore();
 }
+const fishBuf = document.createElement('canvas'); fishBuf.width = 400; fishBuf.height = 260;
+const fishCtx = fishBuf.getContext('2d');
+function drawGoldenFish(id, x, y, scale, facing, o = {}) {
+  const main = c; c = fishCtx;
+  fishCtx.setTransform(1, 0, 0, 1, 0, 0); fishCtx.clearRect(0, 0, 400, 260);
+  drawFish(id, 200, 130, scale, facing, { ...o, glow: false, rim: null });
+  fishCtx.globalCompositeOperation = 'source-atop';
+  const g = fishCtx.createLinearGradient(0, 60, 0, 200); g.addColorStop(0, 'rgba(255,232,140,0.5)'); g.addColorStop(1, 'rgba(235,160,50,0.45)');
+  fishCtx.fillStyle = g; fishCtx.fillRect(0, 0, 400, 260);
+  const sx = ((state.t * 220) % 600) - 100; // a shine sweeps across
+  const sh = fishCtx.createLinearGradient(sx - 30, 0, sx + 30, 0); sh.addColorStop(0, 'rgba(255,255,255,0)'); sh.addColorStop(0.5, 'rgba(255,255,240,0.55)'); sh.addColorStop(1, 'rgba(255,255,255,0)');
+  fishCtx.fillStyle = sh; fishCtx.fillRect(0, 0, 400, 260);
+  fishCtx.globalCompositeOperation = 'source-over';
+  c = main;
+  c.save(); c.shadowColor = 'rgba(255,205,90,0.9)'; c.shadowBlur = 18; c.drawImage(fishBuf, x - 200, y - 130); c.restore();
+}
 function eye(x, y, r) { c.fillStyle = '#f4f0e0'; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.arc(x + r * 0.2, y, r * 0.55, 0, Math.PI * 2); c.fill(); }
 
 // ---- HUD ----
@@ -891,11 +945,12 @@ function drawHUD() {
     if (sp.rare) { c.strokeStyle = got ? sp.col2 : 'rgba(255,143,208,0.5)'; c.lineWidth = 1.5; roundRect(x, 18, 68, 46, 6); c.stroke(); }
     drawFish(sp.id, x + 36, 41, sp.id === 'pike' ? 0.3 : 0.36, 1, got ? {} : { silhouette: 'rgba(200,210,240,0.22)' });
     text(got ? sp.name : (sp.rare ? sp.when : '???'), x + 34, 74, 10, got ? '#fff' : (sp.rare ? '#ff9fd6' : '#8a92b0'), 'center', 600);
+    if (playerStats.golden[sp.id]) text('★', x + 61, 26, 11, '#ffd76a', 'center', 800);
   });
-  text('Score ' + s.score.toFixed(1) + ' lb', W - 16, 100, 13, '#cfd6f0', 'right', 600);
-  text('Best ' + playerStats.highScore.toFixed(1) + ' lb', W - 16, 116, 11, '#e6bf72', 'right', 700);
+  text('Score ' + s.score.toFixed(1) + ' pts', W - 16, 100, 13, '#cfd6f0', 'right', 600);
+  text('Best ' + playerStats.highScore.toFixed(1) + ' pts', W - 16, 116, 11, '#e6bf72', 'right', 700);
   text(playerStats.fishCount + ' fish total', W - 16, 131, 11, '#b7c3d9', 'right', 600);
-  text('Catch streak ×' + s.streak, W - 16, 146, 11, s.streak >= 3 ? '#ffe2a0' : '#b7c3d9', 'right', 700);
+  text('Catch streak ×' + s.streak + '  ·  next fish ×' + streakMult(s.streak).toFixed(1) + ' pts', W - 16, 146, 11, s.streak >= 3 ? '#ffe2a0' : '#b7c3d9', 'right', 700);
 
   // power meter
   if (s.line === 'charging') {
@@ -944,22 +999,30 @@ function drawHUD() {
   }
   // catch card
   if (s.line === 'landed' && s.landed) {
-    const sp = SP[s.landed.id], k = Math.min(1, (3 - s.timer) / 0.35), ease = 1 - Math.pow(1 - k, 3);
+    const L = s.landed, sp = SP[L.id], k = Math.min(1, (3 - s.timer) / 0.35), ease = 1 - Math.pow(1 - k, 3);
+    const shiny = sp.rare || L.golden || L.trophy || L.record, rayCol = L.golden || L.trophy || L.record ? [255, 214, 100] : hex(sp.col2);
+    const CY = 140, CH = 255;
     c.save(); c.globalAlpha = ease; c.translate(0, (1 - ease) * 40);
-    panel(W / 2 - 200, 150, 400, 225, 0.82);
-    if (sp.rare) {
-      c.save(); roundRect(W / 2 - 200, 150, 400, 225, 8); c.clip(); c.globalCompositeOperation = 'lighter';
-      c.translate(W / 2, 245); c.rotate(s.t * 0.4); c.fillStyle = rgb(hex(sp.col2), 0.16 * ease);
-      for (let i = 0; i < 12; i++) { c.rotate(Math.PI / 6); c.beginPath(); c.moveTo(0, 0); c.lineTo(260, -22); c.lineTo(260, 22); c.closePath(); c.fill(); }
+    panel(W / 2 - 210, CY, 420, CH, 0.84);
+    if (shiny) {
+      c.save(); roundRect(W / 2 - 210, CY, 420, CH, 8); c.clip(); c.globalCompositeOperation = 'lighter';
+      c.translate(W / 2, CY + 92); c.rotate(s.t * 0.4); c.fillStyle = rgb(rayCol, 0.16 * ease);
+      for (let i = 0; i < 12; i++) { c.rotate(Math.PI / 6); c.beginPath(); c.moveTo(0, 0); c.lineTo(280, -22); c.lineTo(280, 22); c.closePath(); c.fill(); }
       c.restore();
-      c.strokeStyle = sp.col2; c.lineWidth = 2; roundRect(W / 2 - 200, 150, 400, 225, 8); c.stroke();
+      c.strokeStyle = rgb(rayCol); c.lineWidth = 2; roundRect(W / 2 - 210, CY, 420, CH, 8); c.stroke();
     }
-    text(s.landed.first ? 'NEW SPECIES' : 'Caught', W / 2, 172, 13, sp.rare ? '#ff9fd6' : '#9ad0ff', 'center', 800);
-    drawFish(sp.id, W / 2, 245, sp.id === 'pike' ? 1.4 : 1.6, 1);
-    text(sp.name, W / 2, 312, 22, '#fff', 'center', 800);
-    text(s.landed.w.toFixed(1) + ' lb', W / 2, 336, 15, '#dfe4f6', 'center', 600);
+    const tags = [L.first ? 'NEW SPECIES' : L.record ? 'NEW RECORD' : '', L.trophy ? 'TROPHY' : '', L.golden ? 'GOLDEN' : ''].filter(Boolean);
+    text(tags.length ? tags.join('  ·  ') : 'Caught', W / 2, CY + 22, 13, L.golden || L.trophy || L.record ? '#ffd76a' : sp.rare ? '#ff9fd6' : '#9ad0ff', 'center', 800);
+    const cardScale = { duskfin: 1.1, pike: 1.3 }[sp.id] || 1.5; // the Duskfin's tall fins need room under the tags
+    if (L.golden) drawGoldenFish(sp.id, W / 2, CY + 95, cardScale, 1);
+    else drawFish(sp.id, W / 2, CY + 95, cardScale, 1);
+    text(fishLabel(sp.id, L.golden), W / 2, CY + 160, 22, L.golden ? '#ffe08a' : '#fff', 'center', 800);
+    const recNote = L.record ? '   (record was ' + L.prev.toFixed(1) + ')' : L.first ? '' : '   ·   record ' + playerStats.records[sp.id].toFixed(1);
+    text(L.w.toFixed(1) + ' lb' + recNote, W / 2, CY + 184, 15, '#dfe4f6', 'center', 600);
+    const bonus = [L.mult > 1 ? '×' + L.mult.toFixed(1) + ' streak' : '', L.golden ? '×' + tune.golden_points + ' golden' : ''].filter(Boolean).join('  ');
+    text('+' + L.pts.toFixed(1) + ' pts' + (bonus ? '   ' + bonus : ''), W / 2, CY + 210, 15, bonus ? '#ffe2a0' : '#e8edf8', 'center', 800);
     const streakLabel = s.streak >= 5 ? 'HOT STREAK ×' + s.streak : s.streak >= 3 ? 'ON A ROLL ×' + s.streak : 'CATCH STREAK ×' + s.streak;
-    text(streakLabel, W / 2, 359, 12, s.streak >= 3 ? '#ffe2a0' : '#c4cde0', 'center', 700);
+    text(streakLabel + (L.perfect ? '   ·   PERFECT STRIKE' : ''), W / 2, CY + 234, 12, s.streak >= 3 || L.perfect ? '#ffe2a0' : '#c4cde0', 'center', 700);
     c.restore();
   }
   text(touchLayout.matches ? 'Pause to restart or end the game' : 'P pause / restart / end · M ' + (muted ? 'unmute' : 'mute'), 14, H - 14, 11, 'rgba(220,225,245,0.6)', 'left', 500);
@@ -1098,16 +1161,34 @@ function drawResults() {
   const got = SPECIES.filter(sp => s.journal[sp.id]).length;
   text(s.goalReached ? 'Journal complete!' : s.endedEarly ? 'You ended the season early' : 'The season is over', W / 2, 76, 40, s.goalReached ? '#ffe2a0' : '#fff', 'center', 800);
   panel(W / 2 - 270, 99, 540, 38, 0.7);
-  text(got + ' of 5 species  ·  ' + s.catches.length + ' fish  ·  ' + s.score.toFixed(1) + ' lb' + (s.goalReached ? '  ·  finished on level ' + s.day : ''), W / 2, 118, 17, '#e8edf8', 'center', 600);
-  text(playerName + '  ·  Best ' + playerStats.highScore.toFixed(1) + ' lb  ·  ' + playerStats.fishCount + ' fish  ·  best streak ×' + playerStats.bestStreak, W / 2, 151, 13, '#c4cde0', 'center', 600);
+  text(got + ' of 5 species  ·  ' + s.catches.length + ' fish  ·  ' + s.score.toFixed(1) + ' pts' + (s.goalReached ? '  ·  finished on level ' + s.day : ''), W / 2, 118, 17, '#e8edf8', 'center', 600);
+  text(playerName + '  ·  Best ' + playerStats.highScore.toFixed(1) + ' pts  ·  ' + playerStats.fishCount + ' fish  ·  best streak ×' + playerStats.bestStreak, W / 2, 151, 13, '#c4cde0', 'center', 600);
   SPECIES.forEach((sp, i) => {
-    const y = 170 + i * 58, g = s.journal[sp.id];
-    panel(W / 2 - 260, y, 520, 50, 0.66);
-    drawFish(sp.id, W / 2 - 200, y + 25, sp.id === 'pike' ? 0.42 : 0.5, 1, g ? {} : { silhouette: 'rgba(200,210,240,0.2)' });
-    text(sp.name, W / 2 - 120, y + 25, 18, g ? '#fff' : '#b2bdd2', 'left', 700);
-    text(g ? 'best ' + g.toFixed(1) + ' lb' : sp.when, W / 2 + 240, y + 25, 14, g ? '#e5ebf7' : (sp.rare ? '#ff9fd6' : '#a9b4ca'), 'right', 600);
+    const y = 166 + i * 47, g = s.journal[sp.id], rec = playerStats.records[sp.id], gold = playerStats.golden[sp.id];
+    panel(W / 2 - 280, y, 560, 42, 0.66);
+    drawFish(sp.id, W / 2 - 222, y + 21, sp.id === 'pike' ? 0.36 : 0.42, 1, g ? {} : { silhouette: 'rgba(200,210,240,0.2)' });
+    text(sp.name + (gold ? '  ★' : ''), W / 2 - 150, y + 21, 17, g ? '#fff' : '#b2bdd2', 'left', 700);
+    text(g ? g.toFixed(1) + ' lb tonight' + (rec ? '  ·  record ' + rec.toFixed(1) : '') : rec ? 'not tonight  ·  record ' + rec.toFixed(1) : sp.when, W / 2 + 266, y + 21, 13, g ? '#e5ebf7' : (sp.rare ? '#ff9fd6' : '#a9b4ca'), 'right', 600);
   });
-  text(compactControls.matches ? 'Tap AGAIN on the left' : touchLayout.matches ? 'Tap Fish again below' : 'Press ENTER to fish again', W / 2, 482, 18, '#fff', 'center', 700);
+  const goals = resultGoals();
+  panel(W / 2 - 280, 406, 560, 62, 0.72);
+  text('NEXT TIME', W / 2, 419, 11, '#e6bf72', 'center', 800);
+  text(goals.slice(0, 2).join('   ·   '), W / 2, 438, 14, '#f3eee0', 'center', 600);
+  if (goals.length > 2) text(goals.slice(2, 4).join('   ·   '), W / 2, 457, 14, '#f3eee0', 'center', 600);
+  text(compactControls.matches ? 'Tap AGAIN on the left' : touchLayout.matches ? 'Tap Fish again below' : 'Press ENTER to fish again', W / 2, 494, 18, '#fff', 'center', 700);
+}
+// one-more-run prompts: what is still within reach
+function resultGoals() {
+  const s = state, goals = [];
+  const missing = SPECIES.filter(sp => !s.journal[sp.id]).map(sp => sp.name);
+  if (missing.length) goals.push(missing.length <= 2 ? 'Catch the ' + missing.join(' and ') : missing.length + ' species left to log');
+  if (s.score > s.bestAtStart && s.score > 0) goals.push('New best score!');
+  else if (s.bestAtStart > 0) goals.push((s.bestAtStart - s.score).toFixed(1) + ' pts short of your best');
+  if (s.maxStreak > s.streakAtStart && s.maxStreak > 1) goals.push('Streak record ×' + s.maxStreak + '!');
+  else goals.push('Beat your streak of ×' + playerStats.bestStreak);
+  if (s.runRecords) goals.push(s.runRecords + ' new species record' + (s.runRecords > 1 ? 's' : ''));
+  goals.push('Golden fish ' + Object.keys(playerStats.golden).length + ' / 5');
+  return goals.slice(0, 4);
 }
 function drawFigures() {
   c.fillStyle = '#10142c'; c.fillRect(0, 0, W, H);

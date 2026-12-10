@@ -13,7 +13,8 @@ bite only during the brief dusk hour. Fill your five-fish journal before the fif
 - Goal: log all five species in the journal.
 - Fail: soft. Five levels (15:00 to 23:00 each). When the fifth ends, the results screen shows
    what you caught and you can try again. No lives.
-- Score: total weight landed.
+- Score: points. Each fish scores its weight × the streak multiplier (× the golden bonus for a
+  golden fish).
 
 ## Level progression
 - Each level is one evening; the dusk window and species habitats stay the same.
@@ -21,6 +22,18 @@ bite only during the brief dusk hour. Fill your five-fish journal before the fif
    pull harder during fights.
 - Consecutive landed fish build a catch streak. Spooked or escaped fish break it; each angler's
    best streak is saved with their fishing log.
+
+## Rewards
+- **Perfect strike:** striking in the first part of the dip window starts the fight with the fish
+  already tired.
+- **Streak multiplier:** each fish already in the streak adds to the next fish's points, up to a cap.
+- **Golden fish:** a small chance per hooked fish of a golden variant, worth extra points. It shows
+  gold under the water during the fight. Golden finds are saved per species.
+- **Trophies and records:** the heaviest share of a species' weight range is a trophy. Each
+  angler's heaviest fish per species is saved, and beating it is called out on the catch card.
+- **What got away:** a lost fish reveals its weight and species.
+- **Results:** shows tonight's weight and the record per species, plus "Next time" goals (species
+  left, gap to best score, streak record, golden fish found).
 
 ## Core loop
 1. **Cast:** hold Space, a power meter swings back and forth; release to cast. Further out is
@@ -56,9 +69,11 @@ fireflies. Each fish has its own shape.
 
 ## Controls
 Keyboard: Space: cast (hold/release), strike, reel (hold) · F: fast-forward time (hold) · P or Esc: pause ·
-M: mute · Enter: start / restart
+M: mute · Enter: start / restart · H: how to play (title)
+Pause menu: Resume (P), Restart from Level 1 (R), End game and see results (Q)
 Touch: hold and release Action to cast, tap Action on the dip to strike, hold Action to reel ·
-hold Fast-forward to skip time · Pause and Mute buttons
+hold Fast-forward to skip time · Pause and Mute buttons · tap a pause menu option
 
 ## Out of scope
-Bait, shops, upgrades, boats, weather, saving between sessions.
+Bait, shops, upgrades, boats, weather, saving a run in progress (only angler stats, records and
+golden finds are kept between sessions).
