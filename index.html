@@ -237,6 +237,7 @@ function updateTouchControls() {
   else if (state.line === 'nibble') { title = 'Wait for the dip'; hint = 'Tap when the bobber dives'; }
   else if (state.line === 'dip') { title = 'Strike!'; hint = 'Tap now'; }
   else if (state.line === 'fight') { title = 'Reel'; hint = 'Hold to reel · release to ease'; }
+  else if (state.line === 'leap') { title = 'Landing...'; hint = 'Here it comes'; }
   else if (state.line === 'landed') { title = 'Continue'; hint = 'Tap to cast again'; }
   if (compactControls.matches) {
     if (scene === 'title') title = 'Start';
@@ -245,6 +246,7 @@ function updateTouchControls() {
     else if (state.line === 'charging') title = 'Release';
     else if (state.line === 'waiting') title = 'Strike';
     else if (state.line === 'nibble') title = 'Wait';
+    else if (state.line === 'leap') title = 'Wait';
     else if (state.line === 'landed') title = 'Next';
     else if (state.line === 'fight') title = 'Reel';
     else if (state.line === 'dip') title = 'Strike!';
@@ -305,6 +307,7 @@ function newState() {
     fish: null, nibbles: 0, timer: 0, twitch: 0, tension: 0, stamina: 1, surge: 0, clickT: 0,
     catches: [], journal: {}, score: 0, streak: 0, goalReached: false, ended: false,
     msg: '', msgT: 0, banner: '', bannerSub: '', bannerT: 0, rings: [], t: 0, landed: null, hintCast: true,
+    parts: [], leap: null, flash: 0, flashX: 0, flashY: 0, flashCol: [255, 255, 255],
   };
 }
 state = newState();
@@ -360,6 +363,8 @@ function updatePlay(dt) {
   if (s.bannerT > 0) s.bannerT -= dt;
   if (s.twitch > 0) s.twitch -= dt;
   updateRings(dt * ff);
+  updateParts(dt);
+  if (s.flash > 0) s.flash = Math.max(0, s.flash - dt * 2.2);
 
   const space = pressed.has('Space'), spaceHeld = held.has('Space');
   switch (s.line) {
@@ -397,6 +402,7 @@ function updatePlay(dt) {
       if (s.timer <= 0) { s.line = 'waiting'; s.fish = null; say('Too slow. It took the bait.' + breakStreak()); sfx.lost(); }
       break;
     case 'fight': updateFight(dt, spaceHeld); break;
+    case 'leap': updateLeap(dt); break;
     case 'landed':
       s.timer -= dt;
       if (s.timer <= 0 || (space && s.timer < 2.2)) {
@@ -443,9 +449,51 @@ function updateFight(dt, reeling) {
     playerStats.fishCount++;
     playerStats.bestStreak = Math.max(playerStats.bestStreak, s.streak);
     savePlayerStats();
-    s.landed = { id: sp.id, w, first }; s.line = 'landed'; s.timer = 3; s.fish = null; s.d = 0;
+    s.landed = { id: sp.id, w, first }; s.line = 'leap'; s.leap = { id: sp.id, p: 0, peaked: false }; s.fish = null; s.d = 0;
+    const lp = leapPos(0); splash(lp.x, WATER_Y, 26); addRing(lp.x, WATER_Y + 2, 1.4, false);
     sfx.land(); if (sp.rare) sfx.rare();
   }
+}
+
+// ---- the catch: the fish leaps out of the water and onto the pier ----
+function leapPos(p) {
+  const sx = bx(0.03), sy = WATER_Y + 14, ex = 150, ey = WATER_Y - 62;
+  return { x: sx + (ex - sx) * p, y: sy + (ey - sy) * p - Math.sin(Math.PI * Math.min(1, Math.max(0, p))) * 150 };
+}
+function updateLeap(dt) {
+  const s = state, L = s.leap, sp = SP[L.id];
+  const nearTop = Math.max(0, 1 - Math.abs(L.p - 0.5) / 0.22); // slow motion eases in and out around the top
+  L.p += dt / tune.leap_time * (1 - (1 - tune.leap_slowmo) * nearTop);
+  const pos = leapPos(L.p);
+  if (L.p < 0.6 && fxr() < 30 * dt * tune.particles) spawn(pos.x + (fxr() - 0.5) * 20, pos.y + 6, (fxr() - 0.5) * 40, 20 + fxr() * 40, 0.8, [215, 235, 255], 1 + fxr() * 1.4);
+  if (sp.rare && fxr() < 45 * dt * tune.particles) spawn(pos.x + (fxr() - 0.5) * 30, pos.y + (fxr() - 0.5) * 16, (fxr() - 0.5) * 30, (fxr() - 0.5) * 30, 0.6 + fxr() * 0.6, hex(sp.col2), 1.2 + fxr() * 1.6, 0, true);
+  if (!L.peaked && L.p >= 0.5) {
+    L.peaked = true;
+    sparkle(pos.x, pos.y, sp.rare ? 34 : 10, sp.rare ? hex(sp.col2) : [255, 250, 225]);
+    s.flash = sp.rare ? 1 : 0.35; s.flashX = pos.x; s.flashY = pos.y; s.flashCol = sp.rare ? hex(sp.col2) : [255, 245, 220];
+  }
+  if (L.p >= 1) { s.leap = null; s.line = 'landed'; s.timer = 3; splash(pos.x, pos.y, 8); }
+}
+
+// ---- particles: visuals only, driven by fxr ----
+function spawn(x, y, vx, vy, life, col, r, grav = 520, glow = false) {
+  if (state.parts.length < 500) state.parts.push({ x, y, vx, vy, t: 0, life, col, r, grav, glow });
+}
+function splash(x, y, n) {
+  for (let i = 0; i < Math.round(n * tune.particles); i++) spawn(x + (fxr() - 0.5) * 18, y, (fxr() - 0.5) * 170, -110 - fxr() * 230, 0.6 + fxr() * 0.6, [225, 240, 255], 1.2 + fxr() * 1.8);
+}
+function sparkle(x, y, n, col) {
+  for (let i = 0; i < Math.round(n * tune.particles); i++) {
+    const a = fxr() * Math.PI * 2, v = 60 + fxr() * 180;
+    spawn(x, y, Math.cos(a) * v, Math.sin(a) * v, 0.7 + fxr() * 0.6, col, 1.5 + fxr() * 1.5, 90, true);
+  }
+}
+function updateParts(dt) {
+  for (const p of state.parts) {
+    p.t += dt; p.vy += p.grav * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    if (!p.glow && p.vy > 0 && p.y > WATER_Y + 3) p.t = p.life; // a drop falls back into the lake
+  }
+  state.parts = state.parts.filter(p => p.t < p.life);
 }
 
 function endGame() {
@@ -498,6 +546,61 @@ function darkness(h) { const ds = tune.dusk_start, de = ds + tune.dusk_length; r
 const sceneryR = mulberry32(42);
 const STARS = Array.from({ length: 90 }, () => ({ x: sceneryR() * W, y: sceneryR() * 230, r: 0.5 + sceneryR() * 1.3, p: sceneryR() * 6 }));
 const FLIES = Array.from({ length: 22 }, () => ({ x: 20 + sceneryR() * 600, y: 190 + sceneryR() * 100, p: sceneryR() * 6, s: 0.5 + sceneryR() }));
+const CLOUDS = Array.from({ length: 14 }, () => {
+  const w = 70 + sceneryR() * 130, h = w * 0.22, n = 4 + Math.floor(sceneryR() * 3);
+  return { x: sceneryR() * (W + 2 * w), y: 45 + sceneryR() * 140, w, h, s: 0.5 + sceneryR(),
+    puffs: Array.from({ length: n }, (_, i) => ({ dx: (i / (n - 1) - 0.5) * w * 0.75, dy: -sceneryR() * h * 0.6, r: h * (0.55 + sceneryR() * 0.5) })) };
+});
+// cloud colours through the evening: [hour, lit top, underside, opacity]
+function cloudKeys() {
+  const ds = tune.dusk_start, de = ds + tune.dusk_length;
+  return [
+    [14, '#ffffff', '#c9d6e6', 0.85],
+    [ds - 1.2, '#fff1d8', '#e8b07a', 0.85],
+    [ds, '#ffd0a8', '#ff7a4a', 0.9],
+    [ds + tune.dusk_length * 0.5, '#8a5aa8', '#ff6a9a', 0.85],
+    [de, '#4a3470', '#9a4a8a', 0.75],
+    [de + 1, '#1c2250', '#262c5a', 0.6],
+    [24, '#10163a', '#161c44', 0.5],
+  ];
+}
+function cloudAt(h) {
+  const k = cloudKeys();
+  for (let i = 0; i < k.length - 1; i++) if (h <= k[i + 1][0]) {
+    const t = Math.max(0, Math.min(1, (h - k[i][0]) / (k[i + 1][0] - k[i][0])));
+    return { top: mixArr(k[i][1], k[i + 1][1], t), under: mixArr(k[i][2], k[i + 1][2], t), a: k[i][3] + (k[i + 1][3] - k[i][3]) * t };
+  }
+  const L = k[k.length - 1]; return { top: hex(L[1]), under: hex(L[2]), a: L[3] };
+}
+function drawClouds(h, t) {
+  const col = cloudAt(h), n = Math.min(CLOUDS.length, Math.round(tune.clouds));
+  c.globalAlpha = col.a;
+  for (let i = 0; i < n; i++) {
+    const cl = CLOUDS[i], span = W + 2 * cl.w;
+    const x = ((cl.x + t * tune.cloud_speed * cl.s) % span + span) % span - cl.w, y = cl.y;
+    const g = c.createLinearGradient(0, y - cl.h * 1.3, 0, y + cl.h * 0.5);
+    g.addColorStop(0, rgb(col.top)); g.addColorStop(1, rgb(col.under));
+    c.fillStyle = g; c.beginPath();
+    c.ellipse(x, y, cl.w * 0.5, cl.h * 0.45, 0, 0, Math.PI * 2);
+    for (const pf of cl.puffs) { c.moveTo(x + pf.dx + pf.r, y + pf.dy); c.arc(x + pf.dx, y + pf.dy, pf.r, 0, Math.PI * 2); }
+    c.fill();
+  }
+  c.globalAlpha = 1;
+}
+// the sky above the waterline, copied each frame and mirrored into the lake
+const reflCanvas = document.createElement('canvas'); reflCanvas.width = W; reflCanvas.height = WATER_Y;
+const reflCtx = reflCanvas.getContext('2d');
+function drawReflection(t) {
+  if (tune.reflection <= 0) return;
+  reflCtx.clearRect(0, 0, W, WATER_Y); reflCtx.drawImage(cv, 0, 0, W, WATER_Y, 0, 0, W, WATER_Y);
+  const RH = H - WATER_Y, STRIP = 2;
+  for (let y = 0; y < RH; y += STRIP) {
+    const k = y / RH, off = Math.sin(y * 0.18 + t * 2.2) * tune.reflection_wobble * (0.3 + k);
+    c.globalAlpha = tune.reflection * (1 - k * 0.85);
+    c.drawImage(reflCanvas, 0, WATER_Y - y - STRIP, W, STRIP, off - 10, WATER_Y + y, W + 20, STRIP);
+  }
+  c.globalAlpha = 1;
+}
 const HILLS = [[0, 250], [90, 228], [180, 240], [300, 210], [420, 232], [520, 222], [640, 238], [760, 205], [880, 228], [960, 218]];
 
 function drawWorld() {
@@ -524,6 +627,7 @@ function drawWorld() {
     c.fillStyle = `rgba(240,236,210,${Math.min(1, (dk - 0.4) * 2)})`; c.beginPath(); c.arc(mx, my, 16, 0, Math.PI * 2); c.fill();
     c.fillStyle = rgb(sky.top, Math.min(1, (dk - 0.4) * 2)); c.beginPath(); c.arc(mx + 7, my - 4, 14, 0, Math.PI * 2); c.fill();
   }
+  drawClouds(h, s.t);
   // far hills and treeline
   c.fillStyle = rgb(mixArr('#3b5d6e', '#0a0d22', dk), 1);
   c.beginPath(); c.moveTo(0, WATER_Y); HILLS.forEach(([x, y]) => c.lineTo(x, y)); c.lineTo(W, WATER_Y); c.fill();
@@ -536,6 +640,7 @@ function drawWorld() {
   g.addColorStop(0, rgb(mixArr(rgb2hex(sky.bot), rgb2hex(sky.water), 0.55)));
   g.addColorStop(1, rgb(sky.water.map(v => v * 0.45)));
   c.fillStyle = g; c.fillRect(0, WATER_Y, W, H - WATER_Y);
+  drawReflection(s.t);
   // depth bands: shallows lighter, drop-off darker
   { const dg = c.createLinearGradient(bx(0.6), 0, bx(0.72), 0); dg.addColorStop(0, 'rgba(0,0,20,0)'); dg.addColorStop(1, 'rgba(0,0,20,0.2)'); c.fillStyle = dg; c.fillRect(bx(0.6), WATER_Y, W - bx(0.6), H - WATER_Y); }
   { const sg = c.createLinearGradient(bx(0.25), 0, bx(0.38), 0); sg.addColorStop(0, 'rgba(120,160,90,0.08)'); sg.addColorStop(1, 'rgba(120,160,90,0)'); c.fillStyle = sg; c.fillRect(0, WATER_Y, bx(0.38), H - WATER_Y); }
@@ -568,13 +673,19 @@ function rgb2hex(a) { return '#' + a.map(v => Math.max(0, Math.min(255, Math.rou
 function drawPierAndAngler() {
   const s = state, dk = darkness(s.hour);
   const wood = rgb(mixArr('#6a4a30', '#140e12', dk)), woodD = rgb(mixArr('#4a321f', '#0b080c', dk));
+  const lit = Math.min(1, Math.max(0, (s.hour - tune.dusk_start + 0.5) * 1.5));
+  // the lantern's light on the water
+  if (lit > 0 && tune.reflection > 0) for (let i = 0; i < 12; i++) {
+    const y = WATER_Y + 4 + i * 9, w = 8 + i * 1.6 + Math.sin(s.t * 3 + i) * 4;
+    c.fillStyle = `rgba(255,200,110,${0.55 * lit * tune.reflection * 2 * (1 - i / 12)})`;
+    c.fillRect(30 - w / 2 + Math.sin(s.t * 2 + i * 1.3) * 2, y, w, 2);
+  }
   // posts
   c.fillStyle = woodD; for (const x of [18, 70, 122, 160]) c.fillRect(x, WATER_Y - 14, 9, 90);
   // deck
   c.fillStyle = wood; c.fillRect(0, WATER_Y - 22, 172, 12);
   c.fillStyle = woodD; for (let x = 0; x < 172; x += 17) c.fillRect(x, WATER_Y - 22, 1.5, 12);
   // lantern lights up at dusk
-  const lit = Math.min(1, Math.max(0, (s.hour - tune.dusk_start + 0.5) * 1.5));
   c.fillStyle = woodD; c.fillRect(28, WATER_Y - 70, 4, 48);
   c.fillStyle = rgb(mixArr('#3a3a3a', '#0a0a0e', dk)); c.fillRect(22, WATER_Y - 84, 16, 16);
   if (lit > 0) { const gg = c.createRadialGradient(30, WATER_Y - 76, 2, 30, WATER_Y - 76, 90); gg.addColorStop(0, `rgba(255,200,110,${0.55 * lit})`); gg.addColorStop(1, 'rgba(255,200,110,0)'); c.fillStyle = gg; c.fillRect(-60, WATER_Y - 170, 180, 200); c.fillStyle = `rgba(255,220,140,${lit})`; c.fillRect(25, WATER_Y - 81, 10, 10); }
@@ -605,8 +716,36 @@ function bobberPos() {
   }
   return null;
 }
+function drawLeap() {
+  const s = state, L = s.leap, sp = SP[L.id], p = leapPos(L.p), prev = leapPos(L.p - 0.02), tip = rodTip();
+  c.strokeStyle = 'rgba(235,235,235,0.8)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(tip.x, tip.y); c.lineTo(p.x, p.y); c.stroke();
+  const ang = Math.atan2(p.y - prev.y, p.x - prev.x) - Math.PI + Math.sin(s.t * 28) * 0.18; // head leads, tail flaps
+  c.save(); c.beginPath(); c.rect(0, 0, W, WATER_Y + 2); c.clip();
+  c.translate(p.x, p.y); c.rotate(ang);
+  drawFish(sp.id, 0, 0, sp.id === 'pike' ? 0.62 : 0.75, -1, { glow: sp.rare });
+  c.restore();
+}
+function drawParts() {
+  for (const p of state.parts) {
+    const a = 1 - p.t / p.life;
+    if (p.glow) {
+      c.globalCompositeOperation = 'lighter';
+      c.fillStyle = rgb(p.col, a * 0.25); c.beginPath(); c.arc(p.x, p.y, p.r * 3, 0, Math.PI * 2); c.fill();
+      c.fillStyle = rgb(p.col, a); c.beginPath(); c.arc(p.x, p.y, p.r, 0, Math.PI * 2); c.fill();
+      c.globalCompositeOperation = 'source-over';
+    } else { c.fillStyle = rgb(p.col, a * 0.85); c.beginPath(); c.arc(p.x, p.y, p.r, 0, Math.PI * 2); c.fill(); }
+  }
+}
+function drawFlash() {
+  const s = state; if (s.flash <= 0) return;
+  c.save(); c.globalCompositeOperation = 'lighter';
+  const g = c.createRadialGradient(s.flashX, s.flashY, 0, s.flashX, s.flashY, 420);
+  g.addColorStop(0, rgb(s.flashCol, 0.5 * s.flash)); g.addColorStop(1, rgb(s.flashCol, 0));
+  c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore();
+}
 function drawLineAndBobber() {
   const s = state, p = bobberPos(), tip = rodTip(), dk = darkness(s.hour);
+  if (s.line === 'leap' && s.leap) { drawLeap(); return; }
   if (!p) { c.strokeStyle = `rgba(230,230,230,${0.6 - dk * 0.3})`; c.lineWidth = 1; c.beginPath(); c.moveTo(tip.x, tip.y); c.lineTo(tip.x + 2, tip.y + 30); c.stroke(); return; }
   c.strokeStyle = s.line === 'fight' ? `rgba(255,${255 - s.tension * 200},${255 - s.tension * 200},0.85)` : `rgba(235,235,235,${0.7 - dk * 0.3})`;
   c.lineWidth = s.line === 'fight' ? 1.4 : 1;
@@ -786,15 +925,23 @@ function drawHUD() {
   }
   // catch card
   if (s.line === 'landed' && s.landed) {
-    const sp = SP[s.landed.id];
+    const sp = SP[s.landed.id], k = Math.min(1, (3 - s.timer) / 0.35), ease = 1 - Math.pow(1 - k, 3);
+    c.save(); c.globalAlpha = ease; c.translate(0, (1 - ease) * 40);
     panel(W / 2 - 200, 150, 400, 225, 0.82);
-    if (sp.rare) { c.strokeStyle = sp.col2; c.lineWidth = 2; roundRect(W / 2 - 200, 150, 400, 225, 8); c.stroke(); }
+    if (sp.rare) {
+      c.save(); roundRect(W / 2 - 200, 150, 400, 225, 8); c.clip(); c.globalCompositeOperation = 'lighter';
+      c.translate(W / 2, 245); c.rotate(s.t * 0.4); c.fillStyle = rgb(hex(sp.col2), 0.16 * ease);
+      for (let i = 0; i < 12; i++) { c.rotate(Math.PI / 6); c.beginPath(); c.moveTo(0, 0); c.lineTo(260, -22); c.lineTo(260, 22); c.closePath(); c.fill(); }
+      c.restore();
+      c.strokeStyle = sp.col2; c.lineWidth = 2; roundRect(W / 2 - 200, 150, 400, 225, 8); c.stroke();
+    }
     text(s.landed.first ? 'NEW SPECIES' : 'Caught', W / 2, 172, 13, sp.rare ? '#ff9fd6' : '#9ad0ff', 'center', 800);
     drawFish(sp.id, W / 2, 245, sp.id === 'pike' ? 1.4 : 1.6, 1);
     text(sp.name, W / 2, 312, 22, '#fff', 'center', 800);
     text(s.landed.w.toFixed(1) + ' lb', W / 2, 336, 15, '#dfe4f6', 'center', 600);
     const streakLabel = s.streak >= 5 ? 'HOT STREAK ×' + s.streak : s.streak >= 3 ? 'ON A ROLL ×' + s.streak : 'CATCH STREAK ×' + s.streak;
     text(streakLabel, W / 2, 359, 12, s.streak >= 3 ? '#ffe2a0' : '#c4cde0', 'center', 700);
+    c.restore();
   }
   text(touchLayout.matches ? 'Pause · sound controls below' : 'P pause · M ' + (muted ? 'unmute' : 'mute'), 14, H - 14, 11, 'rgba(220,225,245,0.6)', 'left', 500);
 }
@@ -850,7 +997,7 @@ function drawFigures() {
     text(sp.when, xx, y + 106, 13, '#aab', 'center', 500);
   });
 }
-function drawPlay() { drawWorld(); drawPierAndAngler(); drawLineAndBobber(); drawHUD(); }
+function drawPlay() { drawWorld(); drawPierAndAngler(); drawLineAndBobber(); drawParts(); drawFlash(); drawHUD(); }
 function draw() {
   if (scene === 'title') drawTitle();
   else if (scene === 'play') drawPlay();

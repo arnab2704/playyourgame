@@ -33,4 +33,12 @@ window.CONFIG = {
   str_duskfin:       { value: 0.8,  min: 0.1,  max: 1.5, step: 0.05 },
   str_pike:          { value: 1.0,  min: 0.1,  max: 1.5, step: 0.05 },
   volume:            { value: 0.5,  min: 0,    max: 1,   step: 0.05 },
+  // Visuals
+  reflection:        { value: 0.5,  min: 0,    max: 1,   step: 0.05 }, // strength of the sky mirrored in the lake
+  reflection_wobble: { value: 3,    min: 0,    max: 10,  step: 0.5 },  // px the reflection ripples sideways
+  clouds:            { value: 8,    min: 0,    max: 14,  step: 1 },    // number of clouds
+  cloud_speed:       { value: 5,    min: 0,    max: 30,  step: 1 },    // px per second
+  leap_time:         { value: 1.1,  min: 0.4,  max: 3,   step: 0.1 },  // seconds the landed fish spends in the air
+  leap_slowmo:       { value: 0.3,  min: 0.1,  max: 1,   step: 0.05 }, // speed at the top of the leap (1 = no slow motion)
+  particles:         { value: 1,    min: 0,    max: 2,   step: 0.1 },  // splash and sparkle amount
 };
