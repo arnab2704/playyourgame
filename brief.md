@@ -19,6 +19,8 @@ bite only during the brief dusk hour. Fill your five-fish journal before the fif
 - Each level is one evening; the dusk window and species habitats stay the same.
 - Each level raises difficulty by 10%: bites happen less often, dip windows get shorter, and fish
    pull harder during fights.
+- Consecutive landed fish build a catch streak. Spooked or escaped fish break it; each angler's
+   best streak is saved with their fishing log.
 
 ## Core loop
 1. **Cast:** hold Space, a power meter swings back and forth; release to cast. Further out is

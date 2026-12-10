@@ -37,6 +37,18 @@
     #rotate-prompt h1 { margin: 0; font: 700 28px system-ui, sans-serif; }
     #rotate-prompt p { max-width: 30ch; margin: 0; color: #c4cce0; font: 500 16px/1.5 system-ui, sans-serif; }
   }
+    #username-overlay { position: fixed; z-index: 4; inset: 0; display: grid; place-items: center; box-sizing: border-box; padding: 20px; background: rgba(5,8,22,0.72); backdrop-filter: blur(8px); }
+    #username-overlay[hidden] { display: none; }
+    #username-form { display: grid; gap: 14px; width: min(420px, 100%); box-sizing: border-box; padding: 28px; border: 1px solid rgba(226,202,148,0.42); border-radius: 12px; background: linear-gradient(155deg, rgba(28,38,61,0.98), rgba(11,17,34,0.98)); box-shadow: 0 22px 70px rgba(0,0,0,0.5), inset 0 1px rgba(255,255,255,0.08); color: #f3eee0; }
+    #username-form .eyebrow { margin: 0; color: #e6bf72; font: 700 11px 'Trebuchet MS', sans-serif; }
+    #username-form h2 { margin: 0; font: 700 30px Georgia, 'Times New Roman', serif; }
+    #username-form label { display: grid; gap: 7px; color: #d3dbeb; font: 600 13px 'Trebuchet MS', sans-serif; }
+    #username-input { width: 100%; min-height: 46px; box-sizing: border-box; padding: 0 12px; border: 1px solid #62718b; border-radius: 7px; outline: none; background: #0c1425; color: #fff; font: 600 16px 'Trebuchet MS', sans-serif; }
+    #username-input:focus { border-color: #e6bf72; box-shadow: 0 0 0 3px rgba(230,191,114,0.18); }
+    #profile-preview { min-height: 18px; color: #b7c3d9; font: 500 12px 'Trebuchet MS', sans-serif; }
+    #username-form button { min-height: 46px; border: 1px solid #d7b76c; border-radius: 7px; background: linear-gradient(155deg, #70582b, #3c301a); box-shadow: inset 0 1px rgba(255,236,190,0.2); color: #fff3d3; font: 700 15px 'Trebuchet MS', sans-serif; cursor: pointer; }
+    #username-form button:hover { filter: brightness(1.12); }
+    @media (any-pointer: coarse) and (orientation: portrait) { #username-overlay { display: none; } }
   @keyframes rotate-device { to { transform: rotate(90deg); } }
   @media (any-pointer: coarse) and (orientation: landscape) and (max-height: 500px), (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
     body { padding: 0 max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px)); }
@@ -66,6 +78,17 @@
   <div id="rotate-icon" aria-hidden="true"></div>
   <h1>Rotate to landscape</h1>
   <p>Turn your device sideways to play Last Light.</p>
+</section>
+<section id="username-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="username-heading">
+  <form id="username-form" aria-labelledby="username-heading">
+    <p class="eyebrow">LAST LIGHT · FISHING LOG</p>
+    <h2 id="username-heading">Who's fishing tonight?</h2>
+    <label for="username-input">Angler name
+      <input id="username-input" name="username" type="text" maxlength="20" autocomplete="nickname" required>
+    </label>
+    <div id="profile-preview" aria-live="polite"></div>
+    <button type="submit">Start fishing</button>
+  </form>
 </section>
 <script src="config.js"></script>
 <script>
@@ -113,7 +136,63 @@ const actionHint = document.getElementById('action-hint');
 const fastLabel = document.querySelector('#fast-control span');
 const pauseControl = document.getElementById('pause-control');
 const muteControl = document.getElementById('mute-control');
+const usernameOverlay = document.getElementById('username-overlay');
+const usernameForm = document.getElementById('username-form');
+const usernameInput = document.getElementById('username-input');
+const profilePreview = document.getElementById('profile-preview');
+const browserStorage = (() => { try { return window.localStorage; } catch { return null; } })();
+const ACTIVE_PLAYER_KEY = 'last-light-active-player';
+const playerStatsKey = name => 'last-light-player-' + encodeURIComponent(name.toLocaleLowerCase());
+function readCachedValue(key) { try { return browserStorage ? browserStorage.getItem(key) : null; } catch { return null; } }
+function readPlayerStats(name) {
+  if (!name) return { highScore: 0, fishCount: 0, bestStreak: 0 };
+  try {
+    const saved = JSON.parse(readCachedValue(playerStatsKey(name)) || '{}');
+    return {
+      highScore: Number.isFinite(Number(saved.highScore)) ? Math.max(0, Number(saved.highScore)) : 0,
+      fishCount: Number.isFinite(Number(saved.fishCount)) ? Math.max(0, Math.floor(Number(saved.fishCount))) : 0,
+      bestStreak: Number.isFinite(Number(saved.bestStreak)) ? Math.max(0, Math.floor(Number(saved.bestStreak))) : 0,
+    };
+  } catch { return { highScore: 0, fishCount: 0, bestStreak: 0 }; }
+}
+let playerName = readCachedValue(ACTIVE_PLAYER_KEY) || '';
+let playerStats = readPlayerStats(playerName);
+let usernameDialogPending = false;
+function savePlayerStats() {
+  if (!browserStorage || !playerName) return;
+  try {
+    browserStorage.setItem(ACTIVE_PLAYER_KEY, playerName);
+    browserStorage.setItem(playerStatsKey(playerName), JSON.stringify(playerStats));
+  } catch {}
+}
+function updateProfilePreview() {
+  const name = usernameInput.value.trim().replace(/\s+/g, ' ');
+  const stats = readPlayerStats(name);
+  profilePreview.textContent = name ? `Best ${stats.highScore.toFixed(1)} lb · ${stats.fishCount} fish · best streak ×${stats.bestStreak}` : 'Enter a name to start a fishing log';
+}
+function showUsernameDialog() {
+  if (!usernameOverlay.hidden) return;
+  usernameDialogPending = true;
+  if (landscapeRequired.matches) return;
+  usernameDialogPending = false;
+  usernameInput.value = playerName;
+  updateProfilePreview();
+  usernameOverlay.hidden = false;
+  requestAnimationFrame(() => usernameInput.focus({ preventScroll: true }));
+}
+usernameInput.addEventListener('input', updateProfilePreview);
+usernameForm.addEventListener('submit', e => {
+  e.preventDefault();
+  playerName = usernameInput.value.trim().replace(/\s+/g, ' ').slice(0, 20);
+  if (!playerName) { usernameInput.focus(); return; }
+  playerStats = readPlayerStats(playerName);
+  savePlayerStats();
+  usernameOverlay.hidden = true;
+  usernameDialogPending = false;
+  startGame();
+});
 addEventListener('keydown', e => {
+  if (usernameForm.contains(e.target)) return;
   if (!KEYS.has(e.code)) return;
   e.preventDefault();
   if (!e.repeat) pressed.add(e.code);
@@ -224,7 +303,7 @@ function newState() {
     day: 1, hour: 15, phase: 'afternoon', prevPhase: 'afternoon',
     line: 'idle', charge: 0, chargeDir: 1, d: 0, dTarget: 0, flyT: 0,
     fish: null, nibbles: 0, timer: 0, twitch: 0, tension: 0, stamina: 1, surge: 0, clickT: 0,
-    catches: [], journal: {}, score: 0, goalReached: false, ended: false,
+    catches: [], journal: {}, score: 0, streak: 0, goalReached: false, ended: false,
     msg: '', msgT: 0, banner: '', bannerSub: '', bannerT: 0, rings: [], t: 0, landed: null, hintCast: true,
   };
 }
@@ -237,6 +316,7 @@ function phaseOf(h) { const ds = tune.dusk_start, de = ds + tune.dusk_length; re
 function zoneOf(d) { return d < 0.33 ? 'shallows' : d < 0.66 ? 'open' : 'dropoff'; }
 const ZONE_NAME = { shallows: 'Shallows', open: 'Open water', dropoff: 'Drop-off' };
 function say(m, t = 2.2) { state.msg = m; state.msgT = t; }
+function breakStreak() { const previous = state.streak; state.streak = 0; return previous > 1 ? ` Catch streak of ${previous} ended.` : ''; }
 function banner(a, b) { state.banner = a; state.bannerSub = b; state.bannerT = 3.2; }
 
 function pickFish() {
@@ -255,9 +335,9 @@ function biteRate() { return (state.phase === 'dusk' ? tune.bite_rate_dusk : sta
 function update(dt) {
   state.t += dt;
   if (pressed.has('KeyM')) muted = !muted;
-  if (scene === 'title') { if (pressed.has('Enter') || pressed.has('Space')) startGame(); }
+  if (scene === 'title') { if (pressed.has('Enter') || pressed.has('Space')) showUsernameDialog(); }
   else if (scene === 'pause') { if (pressed.has('KeyP') || pressed.has('Escape') || pressed.has('Enter')) scene = 'play'; }
-  else if (scene === 'results') { if (pressed.has('Enter')) startGame(); }
+  else if (scene === 'results') { if (pressed.has('Enter')) showUsernameDialog(); }
   else if (scene === 'play') { if (pressed.has('KeyP') || pressed.has('Escape')) scene = 'pause'; else updatePlay(dt); }
   pressed.clear();
   for (const k of taps) held.delete(k); taps.clear();
@@ -304,7 +384,7 @@ function updatePlay(dt) {
       }
       break;
     case 'nibble':
-      if (space) { s.line = 'waiting'; s.fish = null; say('Too early. You spooked it.'); sfx.lost(); break; }
+      if (space) { s.line = 'waiting'; s.fish = null; say('Too early. You spooked it.' + breakStreak()); sfx.lost(); break; }
       s.timer -= dt;
       if (s.timer <= 0) {
         if (s.nibbles > 0) { s.nibbles--; s.twitch = 0.16; sfx.nibble(); addRing(bx(s.d), WATER_Y, 0.4, false); s.timer = 0.45 + rng() * 0.9; }
@@ -314,7 +394,7 @@ function updatePlay(dt) {
     case 'dip':
       if (space) { s.line = 'fight'; s.tension = 0.3; s.stamina = 1; s.surge = 0; s.spool = tune.spool; sfx.hook(); say(SP[s.fish].rare ? 'Something heavy!' : 'Hooked!'); break; }
       s.timer -= dt;
-      if (s.timer <= 0) { s.line = 'waiting'; s.fish = null; say('Too slow. It took the bait.'); sfx.lost(); }
+      if (s.timer <= 0) { s.line = 'waiting'; s.fish = null; say('Too slow. It took the bait.' + breakStreak()); sfx.lost(); }
       break;
     case 'fight': updateFight(dt, spaceHeld); break;
     case 'landed':
@@ -351,20 +431,28 @@ function updateFight(dt, reeling) {
   if (s.surge > 0) s.tension += 0.35 * pull * dt;
   s.tension = Math.max(0, s.tension);
   if (s.tension > 0.3) s.stamina = Math.max(0, s.stamina - tune.fatigue_rate * dt * (0.5 + s.tension) / (0.6 + tune[sp.str]));
-  if (s.tension >= 1) { s.line = 'idle'; s.fish = null; say('SNAP! The line broke.', 2.6); sfx.snap(); return; }
-  if (s.spool <= 0) { s.line = 'idle'; s.fish = null; say('It ran out of line and got away.', 2.6); sfx.lost(); return; }
+  if (s.tension >= 1) { s.line = 'idle'; s.fish = null; say('SNAP! The line broke.' + breakStreak(), 2.6); sfx.snap(); return; }
+  if (s.spool <= 0) { s.line = 'idle'; s.fish = null; say('It ran out of line and got away.' + breakStreak(), 2.6); sfx.lost(); return; }
   if (s.d <= 0.02) {
     const w = Math.round((sp.w[0] + rng() * (sp.w[1] - sp.w[0])) * 10) / 10;
     const first = !s.journal[sp.id];
     s.journal[sp.id] = Math.max(s.journal[sp.id] || 0, w);
     s.catches.push({ id: sp.id, w, day: s.day, at: fmtHour(s.hour) });
     s.score = Math.round((s.score + w) * 10) / 10;
+    s.streak++;
+    playerStats.fishCount++;
+    playerStats.bestStreak = Math.max(playerStats.bestStreak, s.streak);
+    savePlayerStats();
     s.landed = { id: sp.id, w, first }; s.line = 'landed'; s.timer = 3; s.fish = null; s.d = 0;
     sfx.land(); if (sp.rare) sfx.rare();
   }
 }
 
-function endGame() { state.ended = true; scene = 'results'; }
+function endGame() {
+  state.ended = true; scene = 'results';
+  playerStats.highScore = Math.max(playerStats.highScore, state.score);
+  savePlayerStats();
+}
 
 // ---- surface tells & ripples ----
 function addRing(x, y, life, fin) { state.rings.push({ x, y, t: 0, life, fin }); }
@@ -647,6 +735,9 @@ function drawHUD() {
     text(got ? sp.name : (sp.rare ? sp.when : '???'), x + 34, 74, 10, got ? '#fff' : (sp.rare ? '#ff9fd6' : '#8a92b0'), 'center', 600);
   });
   text('Score ' + s.score.toFixed(1) + ' lb', W - 16, 100, 13, '#cfd6f0', 'right', 600);
+  text('Best ' + playerStats.highScore.toFixed(1) + ' lb', W - 16, 116, 11, '#e6bf72', 'right', 700);
+  text(playerStats.fishCount + ' fish total', W - 16, 131, 11, '#b7c3d9', 'right', 600);
+  text('Catch streak ×' + s.streak, W - 16, 146, 11, s.streak >= 3 ? '#ffe2a0' : '#b7c3d9', 'right', 700);
 
   // power meter
   if (s.line === 'charging') {
@@ -696,12 +787,14 @@ function drawHUD() {
   // catch card
   if (s.line === 'landed' && s.landed) {
     const sp = SP[s.landed.id];
-    panel(W / 2 - 200, 150, 400, 200, 0.82);
-    if (sp.rare) { c.strokeStyle = sp.col2; c.lineWidth = 2; roundRect(W / 2 - 200, 150, 400, 200, 8); c.stroke(); }
+    panel(W / 2 - 200, 150, 400, 225, 0.82);
+    if (sp.rare) { c.strokeStyle = sp.col2; c.lineWidth = 2; roundRect(W / 2 - 200, 150, 400, 225, 8); c.stroke(); }
     text(s.landed.first ? 'NEW SPECIES' : 'Caught', W / 2, 172, 13, sp.rare ? '#ff9fd6' : '#9ad0ff', 'center', 800);
     drawFish(sp.id, W / 2, 245, sp.id === 'pike' ? 1.4 : 1.6, 1);
     text(sp.name, W / 2, 312, 22, '#fff', 'center', 800);
     text(s.landed.w.toFixed(1) + ' lb', W / 2, 336, 15, '#dfe4f6', 'center', 600);
+    const streakLabel = s.streak >= 5 ? 'HOT STREAK ×' + s.streak : s.streak >= 3 ? 'ON A ROLL ×' + s.streak : 'CATCH STREAK ×' + s.streak;
+    text(streakLabel, W / 2, 359, 12, s.streak >= 3 ? '#ffe2a0' : '#c4cde0', 'center', 700);
   }
   text(touchLayout.matches ? 'Pause · sound controls below' : 'P pause · M ' + (muted ? 'unmute' : 'mute'), 14, H - 14, 11, 'rgba(220,225,245,0.6)', 'left', 500);
 }
@@ -737,6 +830,7 @@ function drawResults() {
   text(s.goalReached ? 'Journal complete!' : 'The season is over', W / 2, 76, 40, s.goalReached ? '#ffe2a0' : '#fff', 'center', 800);
   panel(W / 2 - 270, 99, 540, 38, 0.7);
   text(got + ' of 5 species  ·  ' + s.catches.length + ' fish  ·  ' + s.score.toFixed(1) + ' lb' + (s.goalReached ? '  ·  finished on level ' + s.day : ''), W / 2, 118, 17, '#e8edf8', 'center', 600);
+  text(playerName + '  ·  Best ' + playerStats.highScore.toFixed(1) + ' lb  ·  ' + playerStats.fishCount + ' fish  ·  best streak ×' + playerStats.bestStreak, W / 2, 151, 13, '#c4cde0', 'center', 600);
   SPECIES.forEach((sp, i) => {
     const y = 170 + i * 58, g = s.journal[sp.id];
     panel(W / 2 - 260, y, 520, 50, 0.66);
@@ -776,6 +870,7 @@ function frame() {
   if (landscapeRequired.matches) {
     acc = 0; keyboardHeld.clear(); touchPointers.clear(); touchHeld.clear(); held.clear(); pressed.clear(); taps.clear();
   } else {
+    if (usernameDialogPending) showUsernameDialog();
     acc += elapsed;
     while (acc >= STEP) { update(STEP); acc -= STEP; }
   }
@@ -789,6 +884,7 @@ window.game = {
   release(k) { held.delete(k); },
   step(n = 1) { for (let i = 0; i < n; i++) update(STEP); draw(); },
 };
+showUsernameDialog();
 draw();
 if (!MANUAL) requestAnimationFrame(frame);
 })();
