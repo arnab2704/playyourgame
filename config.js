@@ -6,7 +6,7 @@ window.CONFIG = {
   // Time
   hour_seconds:      { value: 15,   min: 4,    max: 40,  step: 1 },    // real seconds per in-game hour
   fast_forward:      { value: 6,    min: 2,    max: 15,  step: 1 },    // time multiplier while F is held
-  days:              { value: 3,    min: 1,    max: 7,   step: 1 },
+  days:              { value: 5,    min: 1,    max: 7,   step: 1 },
   dusk_start:        { value: 19.5, min: 18,   max: 21,  step: 0.25 }, // hour
   dusk_length:       { value: 1.5,    min: 0.25, max: 3,   step: 0.25 }, // hours
   // Bites

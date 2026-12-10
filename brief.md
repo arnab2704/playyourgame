@@ -5,15 +5,20 @@
 **Question:** Does a short dusk window you can see coming make waiting, timing and casting
 feel like a real decision, rather than idle time between bites?
 
-**Pitch:** You fish off an old pier over three evenings. Common fish bite all afternoon, a
-catfish comes out at night, and two rare fish, the Duskfin and the Ember Pike, bite only during
-the brief dusk hour. Fill your five-fish journal before your third night ends.
+**Pitch:** You fish off an old pier across five levels, one evening per level. Common fish bite
+all afternoon, a catfish comes out at night, and two rare fish, the Duskfin and the Ember Pike,
+bite only during the brief dusk hour. Fill your five-fish journal before the fifth level ends.
 
 ## Goal & fail state
 - Goal: log all five species in the journal.
-- Fail: soft. Three evenings (15:00 to 23:00 each). When the third ends, the results screen shows
-  what you caught and you can try again. No lives.
+- Fail: soft. Five levels (15:00 to 23:00 each). When the fifth ends, the results screen shows
+   what you caught and you can try again. No lives.
 - Score: total weight landed.
+
+## Level progression
+- Each level is one evening; the dusk window and species habitats stay the same.
+- Each level raises difficulty by 10%: bites happen less often, dip windows get shorter, and fish
+   pull harder during fights.
 
 ## Core loop
 1. **Cast:** hold Space, a power meter swings back and forth; release to cast. Further out is

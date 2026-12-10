@@ -8,7 +8,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Last Light</title>
 <style>
+  :root { color-scheme: dark; }
   html, body { width: 100%; height: 100%; margin: 0; background: #07091a; }
+  body { background: radial-gradient(ellipse at center, #111b31 0%, #07091a 72%); }
   body { display: flex; align-items: center; justify-content: center; overflow: hidden; }
   #game-shell { display: flex; align-items: center; justify-content: center; width: 100%; }
   canvas { width: min(100vw, calc(100vh * 16 / 9)); max-width: 100%; height: auto; display: block; image-rendering: auto; }
@@ -19,11 +21,12 @@
     #game-shell { height: 100%; flex-direction: column; gap: 8px; }
     canvas { width: min(100%, calc((100dvh - 164px) * 16 / 9)); max-height: calc(100dvh - 164px); flex: 0 1 auto; }
     #touch-controls { display: grid; flex: 0 0 108px; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 60px 40px; gap: 8px; width: min(100%, 560px); touch-action: none; user-select: none; -webkit-user-select: none; }
-    #touch-controls button { display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px; border: 1px solid #536078; border-radius: 8px; background: #182237; color: #f3eee0; font: 700 14px system-ui, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+    #touch-controls button { display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px; border: 1px solid rgba(173,190,218,0.42); border-radius: 8px; background: linear-gradient(155deg, rgba(37,52,77,0.98), rgba(17,27,46,0.98)); box-shadow: 0 4px 14px rgba(0,0,0,0.32), inset 0 1px rgba(255,255,255,0.09); color: #f3eee0; font: 700 14px 'Avenir Next', 'Trebuchet MS', sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; transition: filter 120ms ease, border-color 120ms ease, box-shadow 120ms ease; }
     #touch-controls button small { color: #c4cce0; font: 500 11px system-ui, sans-serif; }
-    #touch-controls .control-main { grid-column: span 2; border-color: #bd9853; background: #42351f; }
+    #touch-controls .control-main { grid-column: span 2; border-color: #d7b76c; background: linear-gradient(155deg, #5b4926, #302714); box-shadow: 0 5px 16px rgba(0,0,0,0.36), inset 0 1px rgba(255,236,190,0.22); }
     #touch-controls .control-main small { color: #f3d9a3; }
-    #touch-controls button:active { filter: brightness(1.3); }
+    #fast-control { border-color: rgba(108,167,151,0.64); }
+    #touch-controls button:active { filter: brightness(1.24); box-shadow: 0 2px 8px rgba(0,0,0,0.38), inset 0 1px rgba(255,255,255,0.12); }
     #touch-controls button:focus-visible { outline: 2px solid #ffe2a0; outline-offset: 2px; }
   }
   @media (any-pointer: coarse) and (orientation: portrait) {
@@ -40,9 +43,9 @@
     #game-shell { height: 100%; gap: 0; }
     canvas { width: min(100%, calc(100dvh * 16 / 9)); max-height: 100dvh; }
     #touch-controls { position: fixed; z-index: 3; inset: 0; display: block; flex: none; width: auto; height: auto; pointer-events: none; }
-    #touch-controls button { position: absolute; width: 64px; height: 48px; padding: 3px; background: rgba(24,34,55,0.94); font-size: 11px; pointer-events: auto; }
+    #touch-controls button { position: absolute; width: 64px; height: 48px; padding: 3px; background: linear-gradient(155deg, rgba(37,52,77,0.98), rgba(17,27,46,0.98)); font-size: 11px; line-height: 1.05; pointer-events: auto; }
     #touch-controls button small { display: none; }
-    #touch-controls .control-main { top: 50%; left: max(8px, env(safe-area-inset-left, 0px)); width: 64px; height: 84px; transform: translateY(-50%); grid-column: auto; }
+    #touch-controls .control-main { top: 50%; left: max(8px, env(safe-area-inset-left, 0px)); width: 64px; height: 84px; transform: translateY(-50%); grid-column: auto; background: linear-gradient(155deg, #70582b, #3c301a); }
     #fast-control { bottom: 12px; left: max(8px, env(safe-area-inset-left, 0px)); }
     #pause-control { top: calc(50% - 26px); right: max(8px, env(safe-area-inset-right, 0px)); }
     #mute-control { top: calc(50% + 30px); right: max(8px, env(safe-area-inset-right, 0px)); }
@@ -73,7 +76,7 @@
 'use strict';
 const W = 960, H = 540, WATER_Y = 300, X0 = 215, X1 = 925;
 const STEP = 1 / 60;
-const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const FONT = '"Avenir Next", "Trebuchet MS", "Segoe UI", sans-serif';
 const cv = document.getElementById('c');
 const c = cv.getContext('2d');
 const params = new URLSearchParams(location.search);
@@ -103,9 +106,11 @@ const KEYS = new Set(['Space', 'Enter', 'KeyF', 'KeyP', 'Escape', 'KeyM', 'Arrow
 const keyboardHeld = new Set(), touchPointers = new Map(), touchHeld = new Set();
 const touchLayout = matchMedia('(any-pointer: coarse), (max-width: 900px)');
 const landscapeRequired = matchMedia('(any-pointer: coarse) and (orientation: portrait)');
+const compactControls = matchMedia('(max-width: 900px) and (orientation: landscape) and (max-height: 500px)');
 const actionControl = document.getElementById('action-control');
 const actionLabel = document.getElementById('action-label');
 const actionHint = document.getElementById('action-hint');
+const fastLabel = document.querySelector('#fast-control span');
 const pauseControl = document.getElementById('pause-control');
 const muteControl = document.getElementById('mute-control');
 addEventListener('keydown', e => {
@@ -154,8 +159,20 @@ function updateTouchControls() {
   else if (state.line === 'dip') { title = 'Strike!'; hint = 'Tap now'; }
   else if (state.line === 'fight') { title = 'Reel'; hint = 'Hold to reel · release to ease'; }
   else if (state.line === 'landed') { title = 'Continue'; hint = 'Tap to cast again'; }
+  if (compactControls.matches) {
+    if (scene === 'title') title = 'Start';
+    else if (scene === 'results') title = 'Again';
+    else if (scene === 'pause') title = 'Resume';
+    else if (state.line === 'charging') title = 'Release';
+    else if (state.line === 'waiting') title = 'Strike';
+    else if (state.line === 'nibble') title = 'Wait';
+    else if (state.line === 'landed') title = 'Next';
+    else if (state.line === 'fight') title = 'Reel';
+    else if (state.line === 'dip') title = 'Strike!';
+  }
   if (actionLabel.textContent !== title) actionLabel.textContent = title;
   if (actionHint.textContent !== hint) actionHint.textContent = hint;
+  fastLabel.textContent = compactControls.matches ? 'Skip time' : 'Fast-forward';
   pauseControl.textContent = scene === 'pause' ? 'Resume' : 'Pause';
   muteControl.textContent = muted ? 'Sound on' : 'Mute';
   muteControl.setAttribute('aria-pressed', String(muted));
@@ -212,9 +229,10 @@ function newState() {
   };
 }
 state = newState();
-function startGame() { rng = mulberry32(SEED); fxr = mulberry32(SEED * 7919 + 3); state = newState(); scene = 'play'; banner('Day 1', 'The afternoon is calm. Dusk falls at ' + fmtHour(tune.dusk_start) + '.'); }
+function startGame() { rng = mulberry32(SEED); fxr = mulberry32(SEED * 7919 + 3); state = newState(); scene = 'play'; banner('Level 1', 'Your first evening. Dusk falls at ' + fmtHour(tune.dusk_start) + '.'); }
 
 function fmtHour(h) { const hh = Math.floor(h), mm = Math.floor((h - hh) * 60); return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0'); }
+function levelDifficulty() { return 1 + Math.max(0, state.day - 1) * 0.1; }
 function phaseOf(h) { const ds = tune.dusk_start, de = ds + tune.dusk_length; return h < ds - 1 ? 'afternoon' : h < ds ? 'golden' : h < de ? 'dusk' : 'night'; }
 function zoneOf(d) { return d < 0.33 ? 'shallows' : d < 0.66 ? 'open' : 'dropoff'; }
 const ZONE_NAME = { shallows: 'Shallows', open: 'Open water', dropoff: 'Drop-off' };
@@ -231,7 +249,7 @@ function pickFish() {
   const wP = z === 'shallows' ? 0.6 : z === 'open' ? 2 : 2.2;
   return rng() * (wR + wP) < wR ? 'reedfin' : 'perch';
 }
-function biteRate() { return state.phase === 'dusk' ? tune.bite_rate_dusk : state.phase === 'night' ? tune.bite_rate_night : tune.bite_rate_day; }
+function biteRate() { return (state.phase === 'dusk' ? tune.bite_rate_dusk : state.phase === 'night' ? tune.bite_rate_night : tune.bite_rate_day) / levelDifficulty(); }
 
 // ---- update ----
 function update(dt) {
@@ -290,7 +308,7 @@ function updatePlay(dt) {
       s.timer -= dt;
       if (s.timer <= 0) {
         if (s.nibbles > 0) { s.nibbles--; s.twitch = 0.16; sfx.nibble(); addRing(bx(s.d), WATER_Y, 0.4, false); s.timer = 0.45 + rng() * 0.9; }
-        else { s.line = 'dip'; s.timer = SP[s.fish].rare ? tune.rare_hook_window : tune.hook_window; sfx.dip(); addRing(bx(s.d), WATER_Y, 0.9, false); }
+        else { s.line = 'dip'; s.timer = (SP[s.fish].rare ? tune.rare_hook_window : tune.hook_window) / levelDifficulty(); sfx.dip(); addRing(bx(s.d), WATER_Y, 0.9, false); }
       }
       break;
     case 'dip':
@@ -312,13 +330,13 @@ function updatePlay(dt) {
   if (s.hour >= 23 && (s.line === 'idle' || s.line === 'waiting')) {
     if (s.day >= tune.days) { endGame(); return; }
     s.day++; s.hour = 15; s.phase = s.prevPhase = 'afternoon'; s.line = 'idle'; s.fish = null; s.rings = [];
-    banner('Day ' + s.day, s.day === tune.days ? 'Last evening. Make the dusk count.' : 'Back on the pier.');
+    banner('Level ' + s.day, s.day === tune.days ? 'Final level. The fish are at their toughest.' : 'Bites slow down, strike windows shrink, and fish pull harder.');
   }
 }
 
 function updateFight(dt, reeling) {
   const s = state, sp = SP[s.fish];
-  const strength = tune[sp.str] * (0.35 + 0.65 * s.stamina);
+  const strength = tune[sp.str] * (0.35 + 0.65 * s.stamina) * levelDifficulty();
   if (s.surge > 0) s.surge -= dt;
   else if (rng() < tune.surge_rate * dt) { s.surge = 0.35 + rng() * 0.5; addRing(bx(s.d), WATER_Y, 0.8, false); }
   const pull = strength * (s.surge > 0 ? 2.2 : 1);
@@ -592,7 +610,10 @@ function drawFish(id, x, y, scale, facing, o = {}) {
 function eye(x, y, r) { c.fillStyle = '#f4f0e0'; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.arc(x + r * 0.2, y, r * 0.55, 0, Math.PI * 2); c.fill(); }
 
 // ---- HUD ----
-function panel(x, y, w, h, a = 0.45) { c.fillStyle = `rgba(8,10,28,${a})`; roundRect(x, y, w, h, 8); c.fill(); }
+function panel(x, y, w, h, a = 0.45) {
+  roundRect(x, y, w, h, 8); c.fillStyle = `rgba(8,10,28,${a})`; c.fill();
+  roundRect(x + 0.5, y + 0.5, w - 1, h - 1, 7.5); c.lineWidth = 1; c.strokeStyle = 'rgba(230,220,194,0.15)'; c.stroke();
+}
 function roundRect(x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 function text(t, x, y, size = 16, col = '#f3eee0', align = 'left', weight = 600) { c.font = `${weight} ${size}px ${FONT}`; c.fillStyle = col; c.textAlign = align; c.textBaseline = 'middle'; c.fillText(t, x, y); }
 
@@ -610,7 +631,7 @@ function drawHUD() {
   const s = state;
   panel(12, 12, 214, 70);
   drawClock(48, 49, s);
-  text('Day ' + s.day + ' of ' + tune.days, 84, 30, 14, '#cfd6f0', 'left', 600);
+  text('LEVEL ' + s.day + ' / ' + tune.days, 84, 30, 14, '#cfd6f0', 'left', 700);
   text(fmtHour(s.hour), 84, 52, 22, '#fff', 'left', 700);
   const PH = { afternoon: ['Afternoon', '#bfe0f6'], golden: ['Golden hour', '#f4c06a'], dusk: ['DUSK', '#ff8fd0'], night: ['Night', '#9aa8ff'] }[s.phase];
   text(PH[0], 150, 52, 14, PH[1], 'left', 700);
@@ -693,36 +714,37 @@ function drawTitle() {
   text('The rare fish only bite at dusk.', W / 2, 168, 18, '#ffb0dc', 'center', 600);
   panel(W / 2 - 260, 210, 520, 200, 0.6);
   const L = touchLayout.matches ? [
-    ['Goal', 'Log all five fish in your journal within ' + tune.days + ' evenings.'],
+    ['Goal', 'Log all five fish in your journal across ' + tune.days + ' levels.'],
     ['Action', 'Tap to start or strike · hold & release to cast'],
     ['Fight', 'Hold to reel · release to ease tension'],
     ['Wait', 'Tap Fast-forward while the line is idle'],
     ['Pause', 'Pause · sound controls below'],
   ] : [
-    ['Goal', 'Log all five fish in your journal within ' + tune.days + ' evenings.'],
+    ['Goal', 'Log all five fish in your journal across ' + tune.days + ' levels.'],
     ['SPACE', 'hold & release to cast · tap on the dip to strike'],
     ['SPACE', 'hold to reel · let go when tension runs high'],
     ['F', 'hold to fast-forward time while waiting'],
     ['P / M', 'pause · mute'],
   ];
   L.forEach(([k, v], i) => { text(k, W / 2 - 236, 242 + i * 34, 15, '#f4c06a', 'left', 800); text(v, W / 2 - 150, 242 + i * 34, 15, '#eef', 'left', 500); });
-  if (Math.floor(state.t * 2) % 2 === 0) text(touchLayout.matches ? 'Tap the action button to start' : 'Press ENTER to start', W / 2, 450, 20, '#fff', 'center', 700);
+  if (Math.floor(state.t * 2) % 2 === 0) text(compactControls.matches ? 'Tap START on the left' : touchLayout.matches ? 'Tap the action button to start' : 'Press ENTER to start', W / 2, 450, 20, '#fff', 'center', 700);
 }
-function drawPause() { drawPlay(); c.fillStyle = 'rgba(5,6,20,0.6)'; c.fillRect(0, 0, W, H); text('Paused', W / 2, H / 2 - 10, 40, '#fff', 'center', 800); text(touchLayout.matches ? 'Tap Resume below' : 'P to resume', W / 2, H / 2 + 30, 16, '#dfe4f6', 'center', 500); }
+function drawPause() { drawPlay(); c.fillStyle = 'rgba(5,6,20,0.6)'; c.fillRect(0, 0, W, H); text('Paused', W / 2, H / 2 - 10, 40, '#fff', 'center', 800); text(compactControls.matches ? 'Tap Resume on the right' : touchLayout.matches ? 'Tap Resume below' : 'P to resume', W / 2, H / 2 + 30, 16, '#dfe4f6', 'center', 500); }
 function drawResults() {
   const s = state; s.hour = Math.min(s.hour, 23); drawWorld(); drawPierAndAngler();
-  c.fillStyle = 'rgba(5,6,20,0.65)'; c.fillRect(0, 0, W, H);
+  c.fillStyle = 'rgba(5,6,20,0.56)'; c.fillRect(0, 0, W, H);
   const got = SPECIES.filter(sp => s.journal[sp.id]).length;
-  text(s.goalReached ? 'Journal complete!' : 'The season is over', W / 2, 80, 40, s.goalReached ? '#ffe2a0' : '#fff', 'center', 800);
-  text(got + ' of 5 species · ' + s.catches.length + ' fish · ' + s.score.toFixed(1) + ' lb' + (s.goalReached ? ' · finished on day ' + s.day : ''), W / 2, 120, 17, '#dfe4f6', 'center', 600);
+  text(s.goalReached ? 'Journal complete!' : 'The season is over', W / 2, 76, 40, s.goalReached ? '#ffe2a0' : '#fff', 'center', 800);
+  panel(W / 2 - 270, 99, 540, 38, 0.7);
+  text(got + ' of 5 species  ·  ' + s.catches.length + ' fish  ·  ' + s.score.toFixed(1) + ' lb' + (s.goalReached ? '  ·  finished on level ' + s.day : ''), W / 2, 118, 17, '#e8edf8', 'center', 600);
   SPECIES.forEach((sp, i) => {
     const y = 170 + i * 58, g = s.journal[sp.id];
-    panel(W / 2 - 260, y, 520, 50, 0.5);
+    panel(W / 2 - 260, y, 520, 50, 0.66);
     drawFish(sp.id, W / 2 - 200, y + 25, sp.id === 'pike' ? 0.42 : 0.5, 1, g ? {} : { silhouette: 'rgba(200,210,240,0.2)' });
-    text(sp.name, W / 2 - 120, y + 25, 18, g ? '#fff' : '#7a82a0', 'left', 700);
-    text(g ? 'best ' + g.toFixed(1) + ' lb' : sp.when, W / 2 + 240, y + 25, 14, g ? '#dfe4f6' : (sp.rare ? '#ff9fd6' : '#7a82a0'), 'right', 600);
+    text(sp.name, W / 2 - 120, y + 25, 18, g ? '#fff' : '#b2bdd2', 'left', 700);
+    text(g ? 'best ' + g.toFixed(1) + ' lb' : sp.when, W / 2 + 240, y + 25, 14, g ? '#e5ebf7' : (sp.rare ? '#ff9fd6' : '#a9b4ca'), 'right', 600);
   });
-  text(touchLayout.matches ? 'Tap Fish again below' : 'Press ENTER to fish again', W / 2, 482, 18, '#fff', 'center', 700);
+  text(compactControls.matches ? 'Tap AGAIN on the left' : touchLayout.matches ? 'Tap Fish again below' : 'Press ENTER to fish again', W / 2, 482, 18, '#fff', 'center', 700);
 }
 function drawFigures() {
   c.fillStyle = '#10142c'; c.fillRect(0, 0, W, H);
