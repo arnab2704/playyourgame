@@ -1,4 +1,0 @@
-word	built	where
-fishing game	yes	cast, bite, strike, tension fight, journal
-rare fish	yes	Duskfin and Ember Pike, pink-framed journal slots
-only bite at dusk	yes	pickFish(): rares only when phase is dusk; clock dial marks the dusk arc; golden-hour rings foreshadow it

@@ -1,0 +1,20 @@
+// Offline support. Pages and scripts: network first (always fresh when online), saved copy when offline.
+// Images: saved copy first. A game is saved the first time it is opened; the hub is saved on install.
+// Adding a game: add its folder's files to SHELL below only if it should work offline before its first play.
+const CACHE = 'pyg-v1';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'img/icon-192.png', 'img/icon-512.png', 'img/tuktuk-dash.jpg', 'img/last-light.jpg'];
+
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  const req = e.request, url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
+  const save = res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; };
+  if (req.destination === 'image') {
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(save)));
+    return;
+  }
+  e.respondWith(fetch(req).then(save).catch(() => caches.match(req).then(hit => hit || caches.match('index.html'))));
+});

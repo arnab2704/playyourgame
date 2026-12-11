@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Does a short dusk window you can see coming make waiting, timing and casting feel like a real decision? -->
+<!-- Date: 2026-12-10 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Last Light</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { width: 100%; height: 100%; margin: 0; background: #07091a; }
+  body { background: radial-gradient(ellipse at center, #111b31 0%, #07091a 72%); }
+  body { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  #game-shell { display: flex; align-items: center; justify-content: center; width: 100%; }
+  canvas { width: min(100vw, calc(100vh * 16 / 9)); max-width: 100%; height: auto; display: block; image-rendering: auto; }
+  #touch-controls { display: none; }
+  #rotate-prompt { display: none; }
+  @media (any-pointer: coarse), (max-width: 900px) {
+    body { box-sizing: border-box; height: 100dvh; padding: max(8px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
+    #game-shell { height: 100%; flex-direction: column; gap: 8px; }
+    canvas { width: min(100%, calc((100dvh - 164px) * 16 / 9)); max-height: calc(100dvh - 164px); flex: 0 1 auto; }
+    #touch-controls { display: grid; flex: 0 0 108px; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 60px 40px; gap: 8px; width: min(100%, 560px); touch-action: none; user-select: none; -webkit-user-select: none; }
+    #touch-controls button { display: flex; min-width: 0; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px; border: 1px solid rgba(173,190,218,0.42); border-radius: 8px; background: linear-gradient(155deg, rgba(37,52,77,0.98), rgba(17,27,46,0.98)); box-shadow: 0 4px 14px rgba(0,0,0,0.32), inset 0 1px rgba(255,255,255,0.09); color: #f3eee0; font: 700 14px 'Avenir Next', 'Trebuchet MS', sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; transition: filter 120ms ease, border-color 120ms ease, box-shadow 120ms ease; }
+    #touch-controls button small { color: #c4cce0; font: 500 11px system-ui, sans-serif; }
+    #touch-controls .control-main { grid-column: span 2; border-color: #d7b76c; background: linear-gradient(155deg, #5b4926, #302714); box-shadow: 0 5px 16px rgba(0,0,0,0.36), inset 0 1px rgba(255,236,190,0.22); }
+    #touch-controls .control-main small { color: #f3d9a3; }
+    #fast-control { border-color: rgba(108,167,151,0.64); }
+    #touch-controls button:active { filter: brightness(1.24); box-shadow: 0 2px 8px rgba(0,0,0,0.38), inset 0 1px rgba(255,255,255,0.12); }
+    #touch-controls button:focus-visible { outline: 2px solid #ffe2a0; outline-offset: 2px; }
+  }
+  @media (any-pointer: coarse) and (orientation: portrait) {
+    #game-shell { visibility: hidden; }
+    #rotate-prompt { position: fixed; z-index: 5; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; box-sizing: border-box; padding: 24px; background: #07091a; color: #f3eee0; text-align: center; }
+    #rotate-icon { position: relative; display: grid; width: 54px; height: 88px; place-items: center; border: 3px solid #f3d9a3; border-radius: 10px; animation: rotate-device 1.8s ease-in-out infinite alternate; }
+    #rotate-icon::before { position: absolute; bottom: 5px; width: 4px; height: 4px; border-radius: 50%; background: #f3d9a3; content: ''; }
+    #rotate-prompt h1 { margin: 0; font: 700 28px system-ui, sans-serif; }
+    #rotate-prompt p { max-width: 30ch; margin: 0; color: #c4cce0; font: 500 16px/1.5 system-ui, sans-serif; }
+  }
+    #username-overlay { position: fixed; z-index: 4; inset: 0; display: grid; place-items: center; box-sizing: border-box; padding: 20px; background: rgba(5,8,22,0.72); backdrop-filter: blur(8px); }
+    #username-overlay[hidden] { display: none; }
+    #username-form { display: grid; gap: 14px; width: min(420px, 100%); box-sizing: border-box; padding: 28px; border: 1px solid rgba(226,202,148,0.42); border-radius: 12px; background: linear-gradient(155deg, rgba(28,38,61,0.98), rgba(11,17,34,0.98)); box-shadow: 0 22px 70px rgba(0,0,0,0.5), inset 0 1px rgba(255,255,255,0.08); color: #f3eee0; }
+    #username-form .eyebrow { margin: 0; color: #e6bf72; font: 700 11px 'Trebuchet MS', sans-serif; }
+    #username-form h2 { margin: 0; font: 700 30px Georgia, 'Times New Roman', serif; }
+    #username-form label { display: grid; gap: 7px; color: #d3dbeb; font: 600 13px 'Trebuchet MS', sans-serif; }
+    #username-input { width: 100%; min-height: 46px; box-sizing: border-box; padding: 0 12px; border: 1px solid #62718b; border-radius: 7px; outline: none; background: #0c1425; color: #fff; font: 600 16px 'Trebuchet MS', sans-serif; }
+    #username-input:focus { border-color: #e6bf72; box-shadow: 0 0 0 3px rgba(230,191,114,0.18); }
+    #profile-preview { min-height: 18px; color: #b7c3d9; font: 500 12px 'Trebuchet MS', sans-serif; }
+    #username-form button { min-height: 46px; border: 1px solid #d7b76c; border-radius: 7px; background: linear-gradient(155deg, #70582b, #3c301a); box-shadow: inset 0 1px rgba(255,236,190,0.2); color: #fff3d3; font: 700 15px 'Trebuchet MS', sans-serif; cursor: pointer; }
+    #username-form button:hover { filter: brightness(1.12); }
+    @media (any-pointer: coarse) and (orientation: portrait) { #username-overlay { display: none; } }
+  @keyframes rotate-device { to { transform: rotate(90deg); } }
+  @media (any-pointer: coarse) and (orientation: landscape) and (max-height: 500px), (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
+    body { padding: 0 max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px)); }
+    #game-shell { height: 100%; gap: 0; }
+    canvas { width: min(100%, calc(100dvh * 16 / 9)); max-height: 100dvh; }
+    #touch-controls { position: fixed; z-index: 3; inset: 0; display: block; flex: none; width: auto; height: auto; pointer-events: none; }
+    #touch-controls button { position: absolute; width: 64px; height: 48px; padding: 3px; background: linear-gradient(155deg, rgba(37,52,77,0.98), rgba(17,27,46,0.98)); font-size: 11px; line-height: 1.05; pointer-events: auto; }
+    #touch-controls button small { display: none; }
+    #touch-controls .control-main { top: 50%; left: max(8px, env(safe-area-inset-left, 0px)); width: 64px; height: 84px; transform: translateY(-50%); grid-column: auto; background: linear-gradient(155deg, #70582b, #3c301a); }
+    #fast-control { bottom: 12px; left: max(8px, env(safe-area-inset-left, 0px)); }
+    #pause-control { top: calc(50% - 26px); right: max(8px, env(safe-area-inset-right, 0px)); }
+    #mute-control { top: calc(50% + 30px); right: max(8px, env(safe-area-inset-right, 0px)); }
+  }
+</style>
+</head>
+<body>
+<main id="game-shell">
+  <canvas id="c" width="960" height="540" aria-label="Last Light fishing game"></canvas>
+  <div id="touch-controls" aria-label="Touch controls">
+    <button class="control-main" id="action-control" type="button"><span id="action-label">Tap to start</span><small id="action-hint">Hold and release to cast</small></button>
+    <button id="fast-control" type="button" data-hold-key="KeyF"><span>Fast-forward</span><small>Hold</small></button>
+    <button id="pause-control" type="button" data-tap-key="KeyP">Pause</button>
+    <button id="mute-control" type="button" data-tap-key="KeyM">Mute</button>
+  </div>
+</main>
+<section id="rotate-prompt" role="status" aria-live="polite">
+  <div id="rotate-icon" aria-hidden="true"></div>
+  <h1>Rotate to landscape</h1>
+  <p>Turn your device sideways to play Last Light.</p>
+</section>
+<section id="username-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="username-heading">
+  <form id="username-form" aria-labelledby="username-heading">
+    <p class="eyebrow">LAST LIGHT · FISHING LOG</p>
+    <h2 id="username-heading">Who's fishing tonight?</h2>
+    <label for="username-input">Angler name
+      <input id="username-input" name="username" type="text" maxlength="20" autocomplete="nickname" required>
+    </label>
+    <div id="profile-preview" aria-live="polite"></div>
+    <button type="submit">Start fishing</button>
+  </form>
+</section>
+<script src="config.js"></script>
+<script>
+// PROTOTYPE - NOT FOR PRODUCTION
+// Question: Does a short dusk window you can see coming make waiting, timing and casting feel like a real decision?
+// Date: 2026-12-10
+(() => {
+'use strict';
+const W = 960, H = 540, WATER_Y = 300, X0 = 215, X1 = 925;
+const STEP = 1 / 60;
+const FONT = '"Avenir Next", "Trebuchet MS", "Segoe UI", sans-serif';
+const cv = document.getElementById('c');
+let c = cv.getContext('2d'); // swapped briefly to an offscreen buffer to tint golden fish
+const params = new URLSearchParams(location.search);
+
+// ---- tuning: always read live ----
+const tune = new Proxy({}, { get: (_, k) => (window.CONFIG[k] && typeof window.CONFIG[k] === 'object') ? window.CONFIG[k].value : window.CONFIG[k] });
+
+// ---- seeded randomness ----
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const SEED = params.has('seed') ? Number(params.get('seed')) : window.CONFIG.seed;
+let rng = mulberry32(SEED);           // gameplay
+let fxr = mulberry32(SEED * 7919 + 3); // visuals only
+
+// ---- species ----
+const SPECIES = [
+  { id: 'reedfin', name: 'Reedfin', rare: false, when: 'Afternoon · night', w: [0.3, 1.2], str: 'str_reedfin', col: '#7d9a4e', col2: '#e79a3f' },
+  { id: 'perch',   name: 'Stripe Perch', rare: false, when: 'Afternoon · dusk', w: [0.6, 2.2], str: 'str_perch', col: '#b8b23a', col2: '#3e4a1f' },
+  { id: 'mudcat',  name: 'Mudcat', rare: false, when: 'Night', w: [2, 7], str: 'str_mudcat', col: '#6b5a48', col2: '#3a2f25' },
+  { id: 'duskfin', name: 'Duskfin', rare: true, when: 'Dusk only', w: [1.5, 4], str: 'str_duskfin', col: '#6a4fb0', col2: '#ff8fd0' },
+  { id: 'pike',    name: 'Ember Pike', rare: true, when: 'Dusk · drop-off', w: [5, 14], str: 'str_pike', col: '#2a2430', col2: '#ff8a2a' },
+];
+const SP = Object.fromEntries(SPECIES.map(s => [s.id, s]));
+
+// ---- input ----
+const held = new Set(), pressed = new Set(), taps = new Set();
+const KEYS = new Set(['Space', 'Enter', 'KeyF', 'KeyP', 'Escape', 'KeyM', 'KeyH', 'KeyR', 'KeyQ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+const keyboardHeld = new Set(), touchPointers = new Map(), touchHeld = new Set();
+const touchLayout = matchMedia('(any-pointer: coarse), (max-width: 900px)');
+const landscapeRequired = matchMedia('(any-pointer: coarse) and (orientation: portrait)');
+const compactControls = matchMedia('(max-width: 900px) and (orientation: landscape) and (max-height: 500px)');
+const actionControl = document.getElementById('action-control');
+const actionLabel = document.getElementById('action-label');
+const actionHint = document.getElementById('action-hint');
+const fastLabel = document.querySelector('#fast-control span');
+const pauseControl = document.getElementById('pause-control');
+const muteControl = document.getElementById('mute-control');
+const usernameOverlay = document.getElementById('username-overlay');
+const usernameForm = document.getElementById('username-form');
+const usernameInput = document.getElementById('username-input');
+const profilePreview = document.getElementById('profile-preview');
+const browserStorage = (() => { try { return window.localStorage; } catch { return null; } })();
+const ACTIVE_PLAYER_KEY = 'last-light-active-player';
+const HOWTO_SEEN_KEY = 'last-light-howto-seen';
+const playerStatsKey = name => 'last-light-player-' + encodeURIComponent(name.toLocaleLowerCase());
+function readCachedValue(key) { try { return browserStorage ? browserStorage.getItem(key) : null; } catch { return null; } }
+function speciesMap(o) {
+  const out = {};
+  if (o && typeof o === 'object') for (const sp of SPECIES) { const v = Number(o[sp.id]); if (Number.isFinite(v) && v > 0) out[sp.id] = v; }
+  return out;
+}
+function readPlayerStats(name) {
+  if (!name) return { highScore: 0, fishCount: 0, bestStreak: 0, records: {}, golden: {} };
+  try {
+    const saved = JSON.parse(readCachedValue(playerStatsKey(name)) || '{}');
+    return {
+      highScore: Number.isFinite(Number(saved.highScore)) ? Math.max(0, Number(saved.highScore)) : 0,
+      fishCount: Number.isFinite(Number(saved.fishCount)) ? Math.max(0, Math.floor(Number(saved.fishCount))) : 0,
+      bestStreak: Number.isFinite(Number(saved.bestStreak)) ? Math.max(0, Math.floor(Number(saved.bestStreak))) : 0,
+      records: speciesMap(saved.records), // heaviest of each species, lb
+      golden: speciesMap(saved.golden),   // golden variants caught, per species
+    };
+  } catch { return { highScore: 0, fishCount: 0, bestStreak: 0, records: {}, golden: {} }; }
+}
+let playerName = readCachedValue(ACTIVE_PLAYER_KEY) || '';
+let playerStats = readPlayerStats(playerName);
+let usernameDialogPending = false;
+function savePlayerStats() {
+  if (!browserStorage || !playerName) return;
+  try {
+    browserStorage.setItem(ACTIVE_PLAYER_KEY, playerName);
+    browserStorage.setItem(playerStatsKey(playerName), JSON.stringify(playerStats));
+  } catch {}
+}
+function updateProfilePreview() {
+  const name = usernameInput.value.trim().replace(/\s+/g, ' ');
+  const stats = readPlayerStats(name);
+  profilePreview.textContent = name ? `Best ${stats.highScore.toFixed(1)} pts · ${stats.fishCount} fish · best streak ×${stats.bestStreak}` : 'Enter a name to start a fishing log';
+}
+function showUsernameDialog() {
+  if (!usernameOverlay.hidden) return;
+  usernameDialogPending = true;
+  if (landscapeRequired.matches) return;
+  usernameDialogPending = false;
+  usernameInput.value = playerName;
+  updateProfilePreview();
+  usernameOverlay.hidden = false;
+  requestAnimationFrame(() => usernameInput.focus({ preventScroll: true }));
+}
+usernameInput.addEventListener('input', updateProfilePreview);
+usernameForm.addEventListener('submit', e => {
+  e.preventDefault();
+  playerName = usernameInput.value.trim().replace(/\s+/g, ' ').slice(0, 20);
+  if (!playerName) { usernameInput.focus(); return; }
+  playerStats = readPlayerStats(playerName);
+  savePlayerStats();
+  usernameOverlay.hidden = true;
+  usernameDialogPending = false;
+  if (readCachedValue(HOWTO_SEEN_KEY)) startGame(); else openHowto('play');
+});
+addEventListener('keydown', e => {
+  if (usernameForm.contains(e.target)) return;
+  if (!KEYS.has(e.code)) return;
+  e.preventDefault();
+  if (!e.repeat) pressed.add(e.code);
+  keyboardHeld.add(e.code); held.add(e.code); audioInit();
+});
+addEventListener('keyup', e => {
+  keyboardHeld.delete(e.code);
+  if (!touchHeld.has(e.code)) held.delete(e.code);
+});
+function holdTouchPointer(e, key) {
+  e.preventDefault();
+  if (touchPointers.has(e.pointerId)) return;
+  touchPointers.set(e.pointerId, key);
+  if (!held.has(key)) pressed.add(key);
+  touchHeld.add(key); held.add(key); audioInit();
+  e.currentTarget.setPointerCapture(e.pointerId);
+}
+function releaseTouchPointer(e) {
+  const key = touchPointers.get(e.pointerId);
+  if (!key) return;
+  touchPointers.delete(e.pointerId);
+  if (![...touchPointers.values()].includes(key)) {
+    touchHeld.delete(key);
+    if (!keyboardHeld.has(key)) held.delete(key);
+  }
+}
+function tapTouchKey(e, key) { e.preventDefault(); pressed.add(key); audioInit(); }
+actionControl.addEventListener('pointerdown', e => holdTouchPointer(e, scene === 'pause' || scene === 'results' ? 'Enter' : 'Space'));
+document.querySelectorAll('[data-hold-key]').forEach(button => button.addEventListener('pointerdown', e => holdTouchPointer(e, button.dataset.holdKey)));
+document.querySelectorAll('[data-tap-key]').forEach(button => button.addEventListener('pointerdown', e => tapTouchKey(e, button.dataset.tapKey)));
+for (const eventName of ['pointerup', 'pointercancel', 'lostpointercapture']) addEventListener(eventName, releaseTouchPointer, true);
+addEventListener('blur', () => { keyboardHeld.clear(); touchPointers.clear(); touchHeld.clear(); held.clear(); });
+
+function updateTouchControls() {
+  let title = 'Action', hint = 'Tap to strike';
+  if (scene === 'title') { title = 'Tap to start'; hint = 'Hold and release to cast'; }
+  else if (scene === 'howto') { title = howto.i === HOWTO_SLIDES - 1 ? 'Start' : 'Next'; hint = 'Tap for the next tip'; }
+  else if (scene === 'pause') { title = PAUSE_ITEMS[pauseSel][0]; hint = 'Or tap an option on screen'; }
+  else if (scene === 'results') { title = 'Fish again'; hint = 'Start another evening'; }
+  else if (state.line === 'idle') { title = 'Cast'; hint = 'Hold, then release'; }
+  else if (state.line === 'charging') { title = 'Release to cast'; hint = 'Aim your cast'; }
+  else if (state.line === 'waiting') { title = 'Strike / reel in'; hint = 'Tap when the bobber dips'; }
+  else if (state.line === 'nibble') { title = 'Wait for the dip'; hint = 'Tap when the bobber dives'; }
+  else if (state.line === 'dip') { title = 'Strike!'; hint = 'Tap now'; }
+  else if (state.line === 'fight') { title = 'Reel'; hint = 'Hold to reel · release to ease'; }
+  else if (state.line === 'leap') { title = 'Landing...'; hint = 'Here it comes'; }
+  else if (state.line === 'landed') { title = 'Continue'; hint = 'Tap to cast again'; }
+  if (compactControls.matches) {
+    if (scene === 'title') title = 'Start';
+    else if (scene === 'results') title = 'Again';
+    else if (scene === 'pause') title = ['Resume', 'Restart', 'End'][pauseSel];
+    else if (state.line === 'charging') title = 'Release';
+    else if (state.line === 'waiting') title = 'Strike';
+    else if (state.line === 'nibble') title = 'Wait';
+    else if (state.line === 'leap') title = 'Wait';
+    else if (state.line === 'landed') title = 'Next';
+    else if (state.line === 'fight') title = 'Reel';
+    else if (state.line === 'dip') title = 'Strike!';
+  }
+  if (actionLabel.textContent !== title) actionLabel.textContent = title;
+  if (actionHint.textContent !== hint) actionHint.textContent = hint;
+  fastLabel.textContent = compactControls.matches ? 'Skip time' : 'Fast-forward';
+  pauseControl.textContent = scene === 'pause' ? 'Resume' : scene === 'title' ? 'How to play' : scene === 'howto' ? 'Skip' : 'Pause';
+  muteControl.textContent = muted ? 'Sound on' : 'Mute';
+  muteControl.setAttribute('aria-pressed', String(muted));
+}
+
+// ---- audio ----
+let ac = null, master = null, muted = false;
+function audioInit() {
+  if (ac) return;
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.connect(ac.destination); } catch (e) { ac = null; }
+}
+function vol() { return muted ? 0 : tune.volume; }
+function tone(f, dur, type = 'sine', v = 0.2, f2 = null) {
+  if (!ac || vol() === 0) return;
+  const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(v * vol(), t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
+}
+function noise(dur, v = 0.2, freq = 900) {
+  if (!ac || vol() === 0) return;
+  const n = Math.floor(ac.sampleRate * dur), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n); // audio texture only, not gameplay
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = b; f.type = 'lowpass'; f.frequency.value = freq; g.gain.value = v * vol();
+  s.connect(f); f.connect(g); g.connect(master); s.start();
+}
+const sfx = {
+  cast: () => { tone(900, 0.25, 'triangle', 0.08, 300); },
+  plop: () => { noise(0.18, 0.35, 700); tone(320, 0.12, 'sine', 0.15, 160); },
+  nibble: () => tone(520, 0.05, 'sine', 0.08),
+  dip: () => { noise(0.12, 0.3, 1200); tone(240, 0.15, 'sine', 0.2, 120); },
+  hook: () => { tone(660, 0.08, 'square', 0.08); tone(990, 0.12, 'square', 0.06); },
+  click: () => tone(1800, 0.02, 'square', 0.03),
+  snap: () => { tone(1400, 0.2, 'sawtooth', 0.12, 200); noise(0.2, 0.25, 3000); },
+  lost: () => tone(300, 0.4, 'triangle', 0.12, 150),
+  land: () => { noise(0.3, 0.35, 900); [523, 659, 784].forEach((f, i) => setTimeoutAudio(() => tone(f, 0.25, 'triangle', 0.1), i * 90)); },
+  perfect: () => { tone(1320, 0.12, 'triangle', 0.1); setTimeoutAudio(() => tone(1760, 0.16, 'triangle', 0.08), 70); },
+  rare: () => { [440, 554, 659, 880].forEach((f, i) => setTimeoutAudio(() => tone(f, 0.5, 'sine', 0.08), i * 120)); },
+  phase: () => { tone(392, 0.9, 'sine', 0.06); tone(587, 1.2, 'sine', 0.05); },
+};
+// audio-only scheduling; never used for game logic
+function setTimeoutAudio(fn, ms) { if (!ac) return; const o = ac.createOscillator(); o.onended = fn; o.connect(ac.createGain()); o.start(); o.stop(ac.currentTime + ms / 1000); }
+
+// ---- state ----
+let scene = params.get('scene') || 'title';
+let state = null;
+function newState() {
+  return {
+    day: 1, hour: 15, phase: 'afternoon', prevPhase: 'afternoon',
+    line: 'idle', charge: 0, chargeDir: 1, d: 0, dTarget: 0, flyT: 0,
+    fish: null, nibbles: 0, timer: 0, twitch: 0, tension: 0, stamina: 1, surge: 0, clickT: 0,
+    catches: [], journal: {}, score: 0, streak: 0, goalReached: false, ended: false,
+    msg: '', msgT: 0, banner: '', bannerSub: '', bannerT: 0, rings: [], t: 0, landed: null, hintCast: true,
+    fishW: 0, golden: false, hookPerfect: false, dipLen: 0,
+    maxStreak: 0, runRecords: 0, runGolden: 0, runTrophies: 0, bestAtStart: 0, streakAtStart: 0,
+    parts: [], leap: null, flash: 0, flashX: 0, flashY: 0, flashCol: [255, 255, 255],
+  };
+}
+state = newState();
+function startGame() { rng = mulberry32(SEED); fxr = mulberry32(SEED * 7919 + 3); state = newState(); state.bestAtStart = playerStats.highScore; state.streakAtStart = playerStats.bestStreak; scene = 'play'; banner('Level 1', 'Your first evening. Dusk falls at ' + fmtHour(tune.dusk_start) + '.'); }
+
+function fmtHour(h) { const hh = Math.floor(h), mm = Math.floor((h - hh) * 60); return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0'); }
+function levelDifficulty() { return 1 + Math.max(0, state.day - 1) * 0.1; }
+function phaseOf(h) { const ds = tune.dusk_start, de = ds + tune.dusk_length; return h < ds - 1 ? 'afternoon' : h < ds ? 'golden' : h < de ? 'dusk' : 'night'; }
+function zoneOf(d) { return d < 0.33 ? 'shallows' : d < 0.66 ? 'open' : 'dropoff'; }
+const ZONE_NAME = { shallows: 'Shallows', open: 'Open water', dropoff: 'Drop-off' };
+function say(m, t = 2.2) { state.msg = m; state.msgT = t; }
+function breakStreak() { const previous = state.streak; state.streak = 0; return previous > 1 ? ` Catch streak of ${previous} ended.` : ''; }
+function banner(a, b) { state.banner = a; state.bannerSub = b; state.bannerT = 3.2; }
+
+function pickFish() {
+  const ph = state.phase, z = zoneOf(state.d);
+  if (ph === 'dusk' && z !== 'shallows' && rng() < tune.rare_chance) {
+    return (z === 'dropoff' && rng() < tune.pike_share) ? 'pike' : 'duskfin';
+  }
+  if (ph === 'night') return rng() < 0.72 ? 'mudcat' : 'reedfin';
+  const wR = z === 'shallows' ? 3 : z === 'open' ? 1.5 : 0.7;
+  const wP = z === 'shallows' ? 0.6 : z === 'open' ? 2 : 2.2;
+  return rng() * (wR + wP) < wR ? 'reedfin' : 'perch';
+}
+function isTrophy(sp, w) { return w >= sp.w[1] - (sp.w[1] - sp.w[0]) * tune.trophy_share; }
+function streakMult(streak) { return Math.min(tune.streak_max, 1 + tune.streak_bonus * streak); }
+function fishLabel(id, golden) { return (golden ? 'Golden ' : '') + SP[id].name; }
+// the fish is gone: say what it was, so the near miss stings
+function gotAway(prefix) {
+  const s = state, sp = SP[s.fish], big = sp.rare || s.golden || isTrophy(sp, s.fishW);
+  splash(bx(s.d), WATER_Y, big ? 16 : 8);
+  say(prefix + ' It was a ' + s.fishW.toFixed(1) + ' lb ' + fishLabel(s.fish, s.golden) + (big ? '!' : '.') + breakStreak(), big ? 3.6 : 2.8);
+  s.line = 'idle'; s.fish = null; s.golden = false;
+}
+function biteRate() { return (state.phase === 'dusk' ? tune.bite_rate_dusk : state.phase === 'night' ? tune.bite_rate_night : tune.bite_rate_day) / levelDifficulty(); }
+
+// ---- update ----
+function update(dt) {
+  state.t += dt;
+  if (pressed.has('KeyM')) muted = !muted;
+  if (scene === 'title') { if (pressed.has('KeyH') || pressed.has('KeyP')) openHowto('title'); else if (pressed.has('Enter') || pressed.has('Space')) showUsernameDialog(); }
+  else if (scene === 'howto') {
+    if (pressed.has('Escape') || pressed.has('KeyP')) closeHowto();
+    else if (pressed.has('ArrowLeft')) howto.i = Math.max(0, howto.i - 1);
+    else if (pressed.has('Space') || pressed.has('Enter') || pressed.has('ArrowRight')) { if (howto.i < HOWTO_SLIDES - 1) howto.i++; else closeHowto(); }
+  }
+  else if (scene === 'pause') {
+    if (pressed.has('KeyP') || pressed.has('Escape')) scene = 'play';
+    else if (pressed.has('KeyR')) pauseAction(1);
+    else if (pressed.has('KeyQ')) pauseAction(2);
+    else if (pressed.has('ArrowUp')) pauseSel = (pauseSel + PAUSE_ITEMS.length - 1) % PAUSE_ITEMS.length;
+    else if (pressed.has('ArrowDown')) pauseSel = (pauseSel + 1) % PAUSE_ITEMS.length;
+    else if (pressed.has('Enter') || pressed.has('Space')) pauseAction(pauseSel);
+  }
+  else if (scene === 'results') { if (pressed.has('Enter')) showUsernameDialog(); }
+  else if (scene === 'play') { if (pressed.has('KeyP') || pressed.has('Escape')) { scene = 'pause'; pauseSel = 0; } else updatePlay(dt); }
+  pressed.clear();
+  for (const k of taps) held.delete(k); taps.clear();
+}
+
+function updatePlay(dt) {
+  const s = state;
+  const canFF = s.line === 'idle' || s.line === 'waiting';
+  const ff = held.has('KeyF') && canFF ? tune.fast_forward : 1;
+  s.ff = ff > 1;
+  s.hour += dt * ff / tune.hour_seconds;
+  s.phase = phaseOf(s.hour);
+  if (s.phase !== s.prevPhase) {
+    if (s.phase === 'golden') banner('Golden hour', 'Rings over open water. Something is waking up.');
+    if (s.phase === 'dusk') { banner('Dusk', 'The rare fish are biting. Cast far.'); sfx.rare(); }
+    if (s.phase === 'night') banner('Night', 'The dusk fish have gone deep. Mudcats are out.');
+    sfx.phase(); s.prevPhase = s.phase;
+  }
+  if (s.msgT > 0) s.msgT -= dt;
+  if (s.bannerT > 0) s.bannerT -= dt;
+  if (s.twitch > 0) s.twitch -= dt;
+  updateRings(dt * ff);
+  updateParts(dt);
+  if (s.flash > 0) s.flash = Math.max(0, s.flash - dt * 2.2);
+
+  const space = pressed.has('Space'), spaceHeld = held.has('Space');
+  switch (s.line) {
+    case 'idle':
+      if (space) { s.line = 'charging'; s.charge = 0; s.chargeDir = 1; }
+      break;
+    case 'charging': {
+      s.charge += s.chargeDir * dt / tune.charge_time;
+      if (s.charge >= 1) { s.charge = 1; s.chargeDir = -1; } else if (s.charge <= 0) { s.charge = 0; s.chargeDir = 1; }
+      if (!spaceHeld) { s.dTarget = 0.08 + s.charge * 0.9; s.line = 'flying'; s.flyT = 0; s.hintCast = false; sfx.cast(); }
+      break; }
+    case 'flying':
+      s.flyT += dt / 0.6;
+      if (s.flyT >= 1) { s.d = s.dTarget; s.line = 'waiting'; s.timer = 0; sfx.plop(); addRing(bx(s.d), WATER_Y, 1.2, false); say(ZONE_NAME[zoneOf(s.d)]); }
+      break;
+    case 'waiting':
+      if (space) { s.line = 'idle'; say('Reeled in.'); break; }
+      if (rng() < biteRate() * dt * ff) {
+        s.fish = pickFish(); const rare = SP[s.fish].rare;
+        s.nibbles = 1 + Math.floor(rng() * (rare ? 3 : 2)) + (rare ? 1 : 0);
+        s.line = 'nibble'; s.timer = 0.4 + rng() * 0.8;
+      }
+      break;
+    case 'nibble':
+      if (space) { s.line = 'waiting'; s.fish = null; say('Too early. You spooked it.' + breakStreak()); sfx.lost(); break; }
+      s.timer -= dt;
+      if (s.timer <= 0) {
+        if (s.nibbles > 0) { s.nibbles--; s.twitch = 0.16; sfx.nibble(); addRing(bx(s.d), WATER_Y, 0.4, false); s.timer = 0.45 + rng() * 0.9; }
+        else { s.line = 'dip'; s.timer = s.dipLen = (SP[s.fish].rare ? tune.rare_hook_window : tune.hook_window) / levelDifficulty(); sfx.dip(); addRing(bx(s.d), WATER_Y, 0.9, false); }
+      }
+      break;
+    case 'dip':
+      if (space) {
+        const sp = SP[s.fish];
+        s.fishW = Math.round((sp.w[0] + rng() * (sp.w[1] - sp.w[0])) * 10) / 10;
+        s.golden = rng() < tune.golden_chance;
+        s.hookPerfect = s.dipLen - s.timer <= s.dipLen * tune.perfect_share;
+        s.line = 'fight'; s.tension = 0.3; s.stamina = s.hookPerfect ? tune.perfect_stamina : 1; s.surge = 0; s.spool = tune.spool; sfx.hook();
+        if (s.hookPerfect) { sparkle(bx(s.d), WATER_Y, 16, [255, 226, 160]); sfx.perfect(); }
+        say((s.hookPerfect ? 'PERFECT STRIKE! ' : '') + (s.golden ? 'Something golden on the line!' : sp.rare ? 'Something heavy!' : 'Hooked!'));
+        break;
+      }
+      s.timer -= dt;
+      if (s.timer <= 0) { s.line = 'waiting'; s.fish = null; say('Too slow. It took the bait.' + breakStreak()); sfx.lost(); }
+      break;
+    case 'fight': updateFight(dt, spaceHeld); break;
+    case 'leap': updateLeap(dt); break;
+    case 'landed':
+      s.timer -= dt;
+      if (s.timer <= 0 || (space && s.timer < 2.2)) {
+        s.line = 'idle'; s.landed = null;
+        if (SPECIES.every(sp => s.journal[sp.id])) { s.goalReached = true; endGame(); return; }
+      }
+      break;
+  }
+
+  // end of evening
+  if (s.hour >= 23 && (s.line === 'idle' || s.line === 'waiting')) {
+    if (s.day >= tune.days) { endGame(); return; }
+    s.day++; s.hour = 15; s.phase = s.prevPhase = 'afternoon'; s.line = 'idle'; s.fish = null; s.rings = [];
+    banner('Level ' + s.day, s.day === tune.days ? 'Final level. The fish are at their toughest.' : 'Bites slow down, strike windows shrink, and fish pull harder.');
+  }
+}
+
+function updateFight(dt, reeling) {
+  const s = state, sp = SP[s.fish];
+  const strength = tune[sp.str] * (0.35 + 0.65 * s.stamina) * levelDifficulty();
+  if (s.surge > 0) s.surge -= dt;
+  else if (rng() < tune.surge_rate * dt) { s.surge = 0.35 + rng() * 0.5; addRing(bx(s.d), WATER_Y, 0.8, false); }
+  const pull = strength * (s.surge > 0 ? 2.2 : 1);
+  if (reeling) {
+    s.tension += tune.tension_rise * (0.4 + pull) * dt;
+    const inn = tune.reel_speed * dt * (s.surge > 0 ? 0.25 : 1); s.d -= inn; s.spool = Math.min(tune.spool, s.spool + inn);
+    s.clickT -= dt; if (s.clickT <= 0) { sfx.click(); s.clickT = 0.07; }
+  } else {
+    s.tension -= tune.tension_fall * dt;
+    const out = tune.line_out_speed * pull * dt; s.d = Math.min(1, s.d + out); s.spool -= out;
+  }
+  if (s.surge > 0) s.tension += 0.35 * pull * dt;
+  s.tension = Math.max(0, s.tension);
+  if (s.tension > 0.3) s.stamina = Math.max(0, s.stamina - tune.fatigue_rate * dt * (0.5 + s.tension) / (0.6 + tune[sp.str]));
+  if (s.tension >= 1) { sfx.snap(); gotAway('SNAP!'); return; }
+  if (s.spool <= 0) { sfx.lost(); gotAway('It ran out of line.'); return; }
+  if (s.d <= 0.02) {
+    const w = s.fishW, golden = s.golden, trophy = isTrophy(sp, w);
+    const first = !s.journal[sp.id], prev = playerStats.records[sp.id] || 0, record = prev > 0 && w > prev;
+    const mult = streakMult(s.streak), pts = Math.round(w * mult * (golden ? tune.golden_points : 1) * 10) / 10;
+    s.journal[sp.id] = Math.max(s.journal[sp.id] || 0, w);
+    s.catches.push({ id: sp.id, w, pts, golden, trophy, day: s.day, at: fmtHour(s.hour) });
+    s.score = Math.round((s.score + pts) * 10) / 10;
+    playerStats.highScore = Math.max(playerStats.highScore, s.score);
+    playerStats.records[sp.id] = Math.max(prev, w);
+    if (golden) { playerStats.golden[sp.id] = (playerStats.golden[sp.id] || 0) + 1; s.runGolden++; }
+    if (record) s.runRecords++;
+    if (trophy) s.runTrophies++;
+    s.streak++; s.maxStreak = Math.max(s.maxStreak, s.streak);
+    playerStats.fishCount++;
+    playerStats.bestStreak = Math.max(playerStats.bestStreak, s.streak);
+    savePlayerStats();
+    s.landed = { id: sp.id, w, first, prev, record, trophy, golden, pts, mult, perfect: s.hookPerfect };
+    s.line = 'leap'; s.leap = { id: sp.id, p: 0, peaked: false, golden }; s.fish = null; s.golden = false; s.d = 0;
+    const lp = leapPos(0); splash(lp.x, WATER_Y, 26); addRing(lp.x, WATER_Y + 2, 1.4, false);
+    sfx.land(); if (sp.rare || golden || record) sfx.rare();
+  }
+}
+
+// ---- the catch: the fish leaps out of the water and onto the pier ----
+function leapPos(p) {
+  const sx = bx(0.03), sy = WATER_Y + 14, ex = 150, ey = WATER_Y - 62;
+  return { x: sx + (ex - sx) * p, y: sy + (ey - sy) * p - Math.sin(Math.PI * Math.min(1, Math.max(0, p))) * 150 };
+}
+function updateLeap(dt) {
+  const s = state, L = s.leap, sp = SP[L.id], special = sp.rare || L.golden, glowCol = L.golden ? [255, 214, 100] : hex(sp.col2);
+  const nearTop = Math.max(0, 1 - Math.abs(L.p - 0.5) / 0.22); // slow motion eases in and out around the top
+  L.p += dt / tune.leap_time * (1 - (1 - tune.leap_slowmo) * nearTop);
+  const pos = leapPos(L.p);
+  if (L.p < 0.6 && fxr() < 30 * dt * tune.particles) spawn(pos.x + (fxr() - 0.5) * 20, pos.y + 6, (fxr() - 0.5) * 40, 20 + fxr() * 40, 0.8, [215, 235, 255], 1 + fxr() * 1.4);
+  if (special && fxr() < 45 * dt * tune.particles) spawn(pos.x + (fxr() - 0.5) * 30, pos.y + (fxr() - 0.5) * 16, (fxr() - 0.5) * 30, (fxr() - 0.5) * 30, 0.6 + fxr() * 0.6, glowCol, 1.2 + fxr() * 1.6, 0, true);
+  if (!L.peaked && L.p >= 0.5) {
+    L.peaked = true;
+    sparkle(pos.x, pos.y, special ? 34 : 10, special ? glowCol : [255, 250, 225]);
+    s.flash = special ? 1 : 0.35; s.flashX = pos.x; s.flashY = pos.y; s.flashCol = special ? glowCol : [255, 245, 220];
+  }
+  if (L.p >= 1) { s.leap = null; s.line = 'landed'; s.timer = 3; splash(pos.x, pos.y, 8); }
+}
+
+// ---- particles: visuals only, driven by fxr ----
+function spawn(x, y, vx, vy, life, col, r, grav = 520, glow = false) {
+  if (state.parts.length < 500) state.parts.push({ x, y, vx, vy, t: 0, life, col, r, grav, glow });
+}
+function splash(x, y, n) {
+  for (let i = 0; i < Math.round(n * tune.particles); i++) spawn(x + (fxr() - 0.5) * 18, y, (fxr() - 0.5) * 170, -110 - fxr() * 230, 0.6 + fxr() * 0.6, [225, 240, 255], 1.2 + fxr() * 1.8);
+}
+function sparkle(x, y, n, col) {
+  for (let i = 0; i < Math.round(n * tune.particles); i++) {
+    const a = fxr() * Math.PI * 2, v = 60 + fxr() * 180;
+    spawn(x, y, Math.cos(a) * v, Math.sin(a) * v, 0.7 + fxr() * 0.6, col, 1.5 + fxr() * 1.5, 90, true);
+  }
+}
+function updateParts(dt) {
+  for (const p of state.parts) {
+    p.t += dt; p.vy += p.grav * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    if (!p.glow && p.vy > 0 && p.y > WATER_Y + 3) p.t = p.life; // a drop falls back into the lake
+  }
+  state.parts = state.parts.filter(p => p.t < p.life);
+}
+
+function endGame(early = false) {
+  state.ended = true; state.endedEarly = early; scene = 'results';
+  playerStats.highScore = Math.max(playerStats.highScore, state.score);
+  savePlayerStats();
+}
+
+// ---- surface tells & ripples ----
+function addRing(x, y, life, fin) { state.rings.push({ x, y, t: 0, life, fin }); }
+function updateRings(dt) {
+  const s = state;
+  const rate = s.phase === 'golden' ? 0.35 : s.phase === 'dusk' ? 1.1 : 0;
+  if (rate && fxr() < rate * dt) {
+    const d = 0.38 + fxr() * 0.6;
+    addRing(bx(d), WATER_Y + 4 + fxr() * 14, 1.6 + fxr(), s.phase === 'dusk' && fxr() < 0.45);
+  }
+  for (const r of s.rings) r.t += dt;
+  s.rings = s.rings.filter(r => r.t < r.life);
+}
+function bx(d) { return X0 + d * (X1 - X0); }
+
+// ---- drawing helpers ----
+function hex(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function mix(a, b, t) { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`; }
+function mixArr(a, b, t) { const A = hex(a), B = hex(b); return A.map((v, i) => Math.round(v + (B[i] - v) * t)); }
+function rgb(a, al = 1) { return `rgba(${a[0]},${a[1]},${a[2]},${al})`; }
+function skyKeys() {
+  const ds = tune.dusk_start, de = ds + tune.dusk_length;
+  return [
+    [14, '#3f86d1', '#bde0f6', '#2f6f9e'],
+    [ds - 1.2, '#4d79bd', '#f4d08e', '#3c6c8c'],
+    [ds, '#55448e', '#f28c55', '#5a4a72'],
+    [de, '#231d52', '#8a3f7c', '#2a2350'],
+    [de + 1, '#0c1233', '#1e2552', '#0b1230'],
+    [24, '#050819', '#0f1533', '#060b22'],
+  ];
+}
+function skyAt(h) {
+  const k = skyKeys();
+  for (let i = 0; i < k.length - 1; i++) if (h <= k[i + 1][0]) {
+    const t = Math.max(0, Math.min(1, (h - k[i][0]) / (k[i + 1][0] - k[i][0])));
+    return { top: mixArr(k[i][1], k[i + 1][1], t), bot: mixArr(k[i][2], k[i + 1][2], t), water: mixArr(k[i][3], k[i + 1][3], t) };
+  }
+  const L = k[k.length - 1]; return { top: hex(L[1]), bot: hex(L[2]), water: hex(L[3]) };
+}
+function darkness(h) { const ds = tune.dusk_start, de = ds + tune.dusk_length; return Math.max(0, Math.min(1, (h - ds) / (de + 1 - ds))); }
+
+// fixed scenery from a scenery-only seed
+const sceneryR = mulberry32(42);
+const STARS = Array.from({ length: 90 }, () => ({ x: sceneryR() * W, y: sceneryR() * 230, r: 0.5 + sceneryR() * 1.3, p: sceneryR() * 6 }));
+const FLIES = Array.from({ length: 22 }, () => ({ x: 20 + sceneryR() * 600, y: 190 + sceneryR() * 100, p: sceneryR() * 6, s: 0.5 + sceneryR() }));
+const CLOUDS = Array.from({ length: 14 }, () => {
+  const w = 70 + sceneryR() * 130, h = w * 0.22, n = 4 + Math.floor(sceneryR() * 3);
+  return { x: sceneryR() * (W + 2 * w), y: 45 + sceneryR() * 140, w, h, s: 0.5 + sceneryR(),
+    puffs: Array.from({ length: n }, (_, i) => ({ dx: (i / (n - 1) - 0.5) * w * 0.75, dy: -sceneryR() * h * 0.6, r: h * (0.55 + sceneryR() * 0.5) })) };
+});
+// cloud colours through the evening: [hour, lit top, underside, opacity]
+function cloudKeys() {
+  const ds = tune.dusk_start, de = ds + tune.dusk_length;
+  return [
+    [14, '#ffffff', '#c9d6e6', 0.85],
+    [ds - 1.2, '#fff1d8', '#e8b07a', 0.85],
+    [ds, '#ffd0a8', '#ff7a4a', 0.9],
+    [ds + tune.dusk_length * 0.5, '#8a5aa8', '#ff6a9a', 0.85],
+    [de, '#4a3470', '#9a4a8a', 0.75],
+    [de + 1, '#1c2250', '#262c5a', 0.6],
+    [24, '#10163a', '#161c44', 0.5],
+  ];
+}
+function cloudAt(h) {
+  const k = cloudKeys();
+  for (let i = 0; i < k.length - 1; i++) if (h <= k[i + 1][0]) {
+    const t = Math.max(0, Math.min(1, (h - k[i][0]) / (k[i + 1][0] - k[i][0])));
+    return { top: mixArr(k[i][1], k[i + 1][1], t), under: mixArr(k[i][2], k[i + 1][2], t), a: k[i][3] + (k[i + 1][3] - k[i][3]) * t };
+  }
+  const L = k[k.length - 1]; return { top: hex(L[1]), under: hex(L[2]), a: L[3] };
+}
+function drawClouds(h, t) {
+  const col = cloudAt(h), n = Math.min(CLOUDS.length, Math.round(tune.clouds));
+  c.globalAlpha = col.a;
+  for (let i = 0; i < n; i++) {
+    const cl = CLOUDS[i], span = W + 2 * cl.w;
+    const x = ((cl.x + t * tune.cloud_speed * cl.s) % span + span) % span - cl.w, y = cl.y;
+    const g = c.createLinearGradient(0, y - cl.h * 1.3, 0, y + cl.h * 0.5);
+    g.addColorStop(0, rgb(col.top)); g.addColorStop(1, rgb(col.under));
+    c.fillStyle = g; c.beginPath();
+    c.ellipse(x, y, cl.w * 0.5, cl.h * 0.45, 0, 0, Math.PI * 2);
+    for (const pf of cl.puffs) { c.moveTo(x + pf.dx + pf.r, y + pf.dy); c.arc(x + pf.dx, y + pf.dy, pf.r, 0, Math.PI * 2); }
+    c.fill();
+  }
+  c.globalAlpha = 1;
+}
+// the sky above the waterline, copied each frame and mirrored into the lake
+const reflCanvas = document.createElement('canvas'); reflCanvas.width = W; reflCanvas.height = WATER_Y;
+const reflCtx = reflCanvas.getContext('2d');
+function drawReflection(t) {
+  if (tune.reflection <= 0) return;
+  reflCtx.clearRect(0, 0, W, WATER_Y); reflCtx.drawImage(cv, 0, 0, W, WATER_Y, 0, 0, W, WATER_Y);
+  const RH = H - WATER_Y, STRIP = 2;
+  for (let y = 0; y < RH; y += STRIP) {
+    const k = y / RH, off = Math.sin(y * 0.18 + t * 2.2) * tune.reflection_wobble * (0.3 + k);
+    c.globalAlpha = tune.reflection * (1 - k * 0.85);
+    c.drawImage(reflCanvas, 0, WATER_Y - y - STRIP, W, STRIP, off - 10, WATER_Y + y, W + 20, STRIP);
+  }
+  c.globalAlpha = 1;
+}
+const HILLS = [[0, 250], [90, 228], [180, 240], [300, 210], [420, 232], [520, 222], [640, 238], [760, 205], [880, 228], [960, 218]];
+
+function drawWorld() {
+  const s = state, h = s.hour, sky = skyAt(h), dk = darkness(h), ph = s.phase;
+  // sky
+  let g = c.createLinearGradient(0, 0, 0, WATER_Y);
+  g.addColorStop(0, rgb(sky.top)); g.addColorStop(1, rgb(sky.bot));
+  c.fillStyle = g; c.fillRect(0, 0, W, WATER_Y);
+  // stars
+  if (dk > 0.3) for (const st of STARS) { c.fillStyle = `rgba(255,255,240,${(dk - 0.3) * (0.6 + 0.4 * Math.sin(s.t * 2 + st.p))})`; c.fillRect(st.x, st.y, st.r, st.r); }
+  // sun / moon
+  const ds = tune.dusk_start, set = ds + tune.dusk_length * 0.45;
+  const sunT = (h - 14) / (set - 14);
+  if (sunT < 1.05) {
+    const sx = 330 + sunT * 360, sy = 70 + Math.pow(Math.max(0, sunT), 1.6) * (WATER_Y - 60);
+    const sc = mix('#fff6d0', '#ff6a3a', Math.min(1, Math.max(0, (sunT - 0.5) * 2)));
+    const glow = c.createRadialGradient(sx, sy, 4, sx, sy, 120);
+    glow.addColorStop(0, sc.replace('rgb', 'rgba').replace(')', ',0.55)')); glow.addColorStop(1, 'rgba(255,180,120,0)');
+    c.fillStyle = glow; c.fillRect(0, 0, W, WATER_Y);
+    c.fillStyle = sc; c.beginPath(); c.arc(sx, sy, 22, 0, Math.PI * 2); c.fill();
+  }
+  if (dk > 0.4) {
+    const mx = 700 - (h - ds) * 40, my = 175 - (h - ds) * 18;
+    c.fillStyle = `rgba(240,236,210,${Math.min(1, (dk - 0.4) * 2)})`; c.beginPath(); c.arc(mx, my, 16, 0, Math.PI * 2); c.fill();
+    c.fillStyle = rgb(sky.top, Math.min(1, (dk - 0.4) * 2)); c.beginPath(); c.arc(mx + 7, my - 4, 14, 0, Math.PI * 2); c.fill();
+  }
+  drawClouds(h, s.t);
+  // far hills and treeline
+  c.fillStyle = rgb(mixArr('#3b5d6e', '#0a0d22', dk), 1);
+  c.beginPath(); c.moveTo(0, WATER_Y); HILLS.forEach(([x, y]) => c.lineTo(x, y)); c.lineTo(W, WATER_Y); c.fill();
+  c.fillStyle = rgb(mixArr('#26443f', '#05071a', dk), 1);
+  c.beginPath(); c.moveTo(0, WATER_Y);
+  for (let x = 0; x <= W; x += 12) { const tip = WATER_Y - 18 - (Math.sin(x * 0.07) * 6 + Math.sin(x * 0.023) * 8 + 8); c.lineTo(x, WATER_Y - 12); c.lineTo(x + 6, tip); }
+  c.lineTo(W, WATER_Y); c.fill();
+  // water
+  g = c.createLinearGradient(0, WATER_Y, 0, H);
+  g.addColorStop(0, rgb(mixArr(rgb2hex(sky.bot), rgb2hex(sky.water), 0.55)));
+  g.addColorStop(1, rgb(sky.water.map(v => v * 0.45)));
+  c.fillStyle = g; c.fillRect(0, WATER_Y, W, H - WATER_Y);
+  drawReflection(s.t);
+  // depth bands: shallows lighter, drop-off darker
+  { const dg = c.createLinearGradient(bx(0.6), 0, bx(0.72), 0); dg.addColorStop(0, 'rgba(0,0,20,0)'); dg.addColorStop(1, 'rgba(0,0,20,0.2)'); c.fillStyle = dg; c.fillRect(bx(0.6), WATER_Y, W - bx(0.6), H - WATER_Y); }
+  { const sg = c.createLinearGradient(bx(0.25), 0, bx(0.38), 0); sg.addColorStop(0, 'rgba(120,160,90,0.08)'); sg.addColorStop(1, 'rgba(120,160,90,0)'); c.fillStyle = sg; c.fillRect(0, WATER_Y, bx(0.38), H - WATER_Y); }
+  // sun streak
+  if (sunT < 1) {
+    const sx = 330 + sunT * 360;
+    for (let i = 0; i < 14; i++) { const y = WATER_Y + 6 + i * 11, w = 50 - i * 2.5 + Math.sin(s.t * 2 + i) * 8; c.fillStyle = `rgba(255,${200 - sunT * 80},${140 - sunT * 60},${0.35 - i * 0.02})`; c.fillRect(sx - w / 2, y, w, 2); }
+  }
+  // shimmer lines
+  c.strokeStyle = `rgba(255,255,255,${0.10 - dk * 0.05})`; c.lineWidth = 1;
+  for (let i = 0; i < 18; i++) { const y = WATER_Y + 10 + (i * 37) % (H - WATER_Y - 20), x = (i * 211 + s.t * 12) % (W + 80) - 40; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 30, y); c.stroke(); }
+  // lily pads in shallows
+  for (let i = 0; i < 6; i++) { const x = 170 + i * 33 + (i % 2) * 9, y = WATER_Y + 6 + (i % 3) * 5; c.fillStyle = rgb(mixArr('#4f8a3c', '#14261c', dk)); c.beginPath(); c.ellipse(x, y, 11, 3.5, 0, 0.3, Math.PI * 2); c.lineTo(x, y); c.fill(); }
+  // drop-off marker: a dark weedline post
+  c.strokeStyle = rgb(mixArr('#4a3a2a', '#0d0a12', dk)); c.lineWidth = 3; c.beginPath(); c.moveTo(bx(0.66), WATER_Y - 22); c.lineTo(bx(0.66), WATER_Y + 4); c.stroke();
+  c.fillStyle = rgb(mixArr('#c94a3a', '#3a1418', dk)); c.fillRect(bx(0.66) - 4, WATER_Y - 26, 8, 6);
+  // rings and fins
+  for (const r of s.rings) {
+    const k = r.t / r.life, rr = 4 + k * 26;
+    c.strokeStyle = `rgba(255,${r.fin ? 190 : 255},${r.fin ? 230 : 255},${(1 - k) * 0.6})`; c.lineWidth = 1.4;
+    c.beginPath(); c.ellipse(r.x, r.y, rr, rr * 0.28, 0, 0, Math.PI * 2); c.stroke();
+    if (r.fin && k < 0.45) { const up = Math.sin(k / 0.45 * Math.PI) * 12; c.save(); c.beginPath(); c.rect(r.x - 30, r.y - 30, 60, 30); c.clip(); c.fillStyle = `rgba(255,140,210,${0.85})`; c.beginPath(); c.moveTo(r.x - 8, r.y); c.quadraticCurveTo(r.x - 4, r.y - up * 1.6, r.x + 8, r.y - up); c.lineTo(r.x + 6, r.y); c.fill(); c.restore(); }
+  }
+  // fireflies
+  const fa = ph === 'dusk' ? 1 : ph === 'night' ? 0.6 : ph === 'golden' ? 0.25 : 0;
+  if (fa) for (const f of FLIES) { const a = fa * (0.5 + 0.5 * Math.sin(s.t * 3 * f.s + f.p)); const x = f.x + Math.sin(s.t * 0.6 + f.p) * 14, y = f.y + Math.cos(s.t * 0.8 + f.p) * 8; const gg = c.createRadialGradient(x, y, 0, x, y, 7); gg.addColorStop(0, `rgba(255,240,140,${a})`); gg.addColorStop(1, 'rgba(255,240,140,0)'); c.fillStyle = gg; c.fillRect(x - 7, y - 7, 14, 14); }
+}
+function rgb2hex(a) { return '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join(''); }
+
+function drawPierAndAngler() {
+  const s = state, dk = darkness(s.hour);
+  const wood = rgb(mixArr('#6a4a30', '#140e12', dk)), woodD = rgb(mixArr('#4a321f', '#0b080c', dk));
+  const lit = Math.min(1, Math.max(0, (s.hour - tune.dusk_start + 0.5) * 1.5));
+  // the lantern's light on the water
+  if (lit > 0 && tune.reflection > 0) for (let i = 0; i < 12; i++) {
+    const y = WATER_Y + 4 + i * 9, w = 8 + i * 1.6 + Math.sin(s.t * 3 + i) * 4;
+    c.fillStyle = `rgba(255,200,110,${0.55 * lit * tune.reflection * 2 * (1 - i / 12)})`;
+    c.fillRect(30 - w / 2 + Math.sin(s.t * 2 + i * 1.3) * 2, y, w, 2);
+  }
+  // posts
+  c.fillStyle = woodD; for (const x of [18, 70, 122, 160]) c.fillRect(x, WATER_Y - 14, 9, 90);
+  // deck
+  c.fillStyle = wood; c.fillRect(0, WATER_Y - 22, 172, 12);
+  c.fillStyle = woodD; for (let x = 0; x < 172; x += 17) c.fillRect(x, WATER_Y - 22, 1.5, 12);
+  // lantern lights up at dusk
+  c.fillStyle = woodD; c.fillRect(28, WATER_Y - 70, 4, 48);
+  c.fillStyle = rgb(mixArr('#3a3a3a', '#0a0a0e', dk)); c.fillRect(22, WATER_Y - 84, 16, 16);
+  if (lit > 0) { const gg = c.createRadialGradient(30, WATER_Y - 76, 2, 30, WATER_Y - 76, 90); gg.addColorStop(0, `rgba(255,200,110,${0.55 * lit})`); gg.addColorStop(1, 'rgba(255,200,110,0)'); c.fillStyle = gg; c.fillRect(-60, WATER_Y - 170, 180, 200); c.fillStyle = `rgba(255,220,140,${lit})`; c.fillRect(25, WATER_Y - 81, 10, 10); }
+  // angler (seated on a crate, facing right)
+  const body = rgb(mixArr('#2f4a5e', '#0c0f1c', dk)), coat = rgb(mixArr('#a2552e', '#24121a', dk)), skin = rgb(mixArr('#e2b48c', '#3a2a2c', dk));
+  c.fillStyle = woodD; c.fillRect(96, WATER_Y - 40, 26, 18);
+  c.fillStyle = body; c.beginPath(); c.moveTo(118, WATER_Y - 40); c.lineTo(140, WATER_Y - 38); c.lineTo(142, WATER_Y - 22); c.lineTo(136, WATER_Y - 22); c.lineTo(134, WATER_Y - 32); c.lineTo(116, WATER_Y - 32); c.fill(); // legs
+  c.fillStyle = coat; c.beginPath(); c.moveTo(102, WATER_Y - 40); c.quadraticCurveTo(100, WATER_Y - 78, 116, WATER_Y - 80); c.quadraticCurveTo(128, WATER_Y - 76, 126, WATER_Y - 40); c.fill(); // torso
+  c.fillStyle = skin; c.beginPath(); c.arc(116, WATER_Y - 90, 9, 0, Math.PI * 2); c.fill();
+  c.fillStyle = rgb(mixArr('#d9b44a', '#2a2014', dk)); c.beginPath(); c.ellipse(116, WATER_Y - 96, 15, 4, 0, 0, Math.PI * 2); c.fill(); c.fillRect(109, WATER_Y - 106, 14, 10); // hat
+  // rod
+  const tip = rodTip();
+  c.strokeStyle = rgb(mixArr('#2b2016', '#06050a', dk)); c.lineWidth = 3; c.beginPath(); c.moveTo(124, WATER_Y - 58);
+  c.quadraticCurveTo(160, WATER_Y - 110 + s.tension * 20, tip.x, tip.y); c.stroke();
+  c.fillStyle = coat; c.beginPath(); c.ellipse(126, WATER_Y - 58, 7, 5, -0.5, 0, Math.PI * 2); c.fill(); // hands
+}
+function rodTip() { const s = state; const bend = s.line === 'fight' ? s.tension * 34 + (s.surge > 0 ? 6 : 0) : s.line === 'charging' ? -s.charge * 10 : 0; return { x: 210 - bend * 0.3, y: WATER_Y - 150 + bend }; }
+
+function bobberPos() {
+  const s = state, tip = rodTip();
+  if (s.line === 'flying') { const t = s.flyT, x = tip.x + (bx(s.dTarget) - tip.x) * t, y = tip.y + (WATER_Y - tip.y) * t - Math.sin(t * Math.PI) * 90; return { x, y, under: 0 }; }
+  if (s.line === 'waiting' || s.line === 'nibble' || s.line === 'dip' || s.line === 'fight') {
+    let y = WATER_Y - 2 + Math.sin(s.t * 2.2) * 1.5, under = 0;
+    if (s.twitch > 0) y += Math.sin(s.twitch * 40) * 4;
+    if (s.line === 'dip') { under = 1; y = WATER_Y + 10; }
+    if (s.line === 'fight') { under = 1; y = WATER_Y + 8 + Math.sin(s.t * 18) * (s.surge > 0 ? 5 : 2); }
+    return { x: bx(s.d), y, under };
+  }
+  return null;
+}
+function drawLeap() {
+  const s = state, L = s.leap, sp = SP[L.id], p = leapPos(L.p), prev = leapPos(L.p - 0.02), tip = rodTip();
+  c.strokeStyle = 'rgba(235,235,235,0.8)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(tip.x, tip.y); c.lineTo(p.x, p.y); c.stroke();
+  const ang = Math.atan2(p.y - prev.y, p.x - prev.x) - Math.PI + Math.sin(s.t * 28) * 0.18; // head leads, tail flaps
+  c.save(); c.beginPath(); c.rect(0, 0, W, WATER_Y + 2); c.clip();
+  c.translate(p.x, p.y); c.rotate(ang);
+  const dk = darkness(s.hour);
+  if (L.golden) drawGoldenFish(sp.id, 0, 0, sp.id === 'pike' ? 0.62 : 0.75, -1);
+  else drawFish(sp.id, 0, 0, sp.id === 'pike' ? 0.62 : 0.75, -1, { glow: sp.rare, rim: dk > 0.3 ? `rgba(200,220,255,${dk * 0.9})` : null, rimBlur: 16 });
+  c.restore();
+}
+function drawParts() {
+  for (const p of state.parts) {
+    const a = 1 - p.t / p.life;
+    if (p.glow) {
+      c.globalCompositeOperation = 'lighter';
+      c.fillStyle = rgb(p.col, a * 0.25); c.beginPath(); c.arc(p.x, p.y, p.r * 3, 0, Math.PI * 2); c.fill();
+      c.fillStyle = rgb(p.col, a); c.beginPath(); c.arc(p.x, p.y, p.r, 0, Math.PI * 2); c.fill();
+      c.globalCompositeOperation = 'source-over';
+    } else { c.fillStyle = rgb(p.col, a * 0.85); c.beginPath(); c.arc(p.x, p.y, p.r, 0, Math.PI * 2); c.fill(); }
+  }
+}
+function drawFlash() {
+  const s = state; if (s.flash <= 0) return;
+  c.save(); c.globalCompositeOperation = 'lighter';
+  const g = c.createRadialGradient(s.flashX, s.flashY, 0, s.flashX, s.flashY, 420);
+  g.addColorStop(0, rgb(s.flashCol, 0.5 * s.flash)); g.addColorStop(1, rgb(s.flashCol, 0));
+  c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore();
+}
+function drawLineAndBobber() {
+  const s = state, p = bobberPos(), tip = rodTip(), dk = darkness(s.hour);
+  if (s.line === 'leap' && s.leap) { drawLeap(); return; }
+  if (!p) { c.strokeStyle = `rgba(230,230,230,${0.6 - dk * 0.3})`; c.lineWidth = 1; c.beginPath(); c.moveTo(tip.x, tip.y); c.lineTo(tip.x + 2, tip.y + 30); c.stroke(); return; }
+  c.strokeStyle = s.line === 'fight' ? `rgba(255,${255 - s.tension * 200},${255 - s.tension * 200},0.85)` : `rgba(235,235,235,${0.7 - dk * 0.3})`;
+  c.lineWidth = s.line === 'fight' ? 1.4 : 1;
+  c.beginPath(); c.moveTo(tip.x, tip.y);
+  const sag = s.line === 'fight' ? (1 - s.tension) * 50 : 40;
+  c.quadraticCurveTo((tip.x + p.x) / 2, Math.max(tip.y, p.y) + sag - 40, p.x, p.y); c.stroke();
+  if (p.under) { c.fillStyle = 'rgba(255,255,255,0.5)'; c.beginPath(); c.ellipse(p.x, WATER_Y, 8, 2, 0, 0, Math.PI * 2); c.fill(); }
+  // bobber: red top, white bottom, glowing tip at dusk and night
+  c.save(); c.translate(p.x, p.y);
+  if (p.under) { c.beginPath(); c.rect(-20, WATER_Y - p.y, 40, 40); c.clip(); c.globalAlpha = 0.55; }
+  c.fillStyle = '#f2efe6'; c.beginPath(); c.arc(0, 2, 5, 0, Math.PI); c.fill();
+  c.fillStyle = '#d8322a'; c.beginPath(); c.arc(0, 2, 5, Math.PI, 0); c.fill();
+  c.strokeStyle = '#222'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, -3); c.lineTo(0, -9); c.stroke();
+  if (dk > 0.2) { c.fillStyle = `rgba(160,255,190,${dk})`; c.beginPath(); c.arc(0, -10, 2.4, 0, Math.PI * 2); c.fill(); }
+  c.restore();
+  // fish under the bobber while it bites or fights
+  if (s.fish && (s.line === 'nibble' || s.line === 'dip' || s.line === 'fight')) {
+    const sp = SP[s.fish], sc = sp.id === 'pike' ? 0.75 : 0.6;
+    const wob = s.line === 'fight' ? Math.sin(s.t * (s.surge > 0 ? 20 : 8)) * 6 : 0;
+    const fx = p.x + (s.line === 'fight' ? 30 : 12), fy = WATER_Y + 46 + wob;
+    // dark shadow by day; at night the shape turns moonlit so it still reads on dark water
+    const sil = sp.rare ? `rgba(${40 + dk * 160},${20 + dk * 120},${70 + dk * 185},${0.55 - dk * 0.1})` : `rgba(${10 + dk * 140},${20 + dk * 155},${30 + dk * 200},${0.45 - dk * 0.1})`;
+    const goldTease = s.line === 'fight' && s.golden;
+    if (goldTease) drawFish(sp.id, fx, fy, sc, -1, { silhouette: 'rgba(255,205,90,0.6)', rim: 'rgba(255,210,100,0.9)', rimBlur: 18 });
+    else drawFish(sp.id, fx, fy, sc, -1, { silhouette: sil, glow: sp.rare && s.line === 'fight', rim: dk > 0.3 ? `rgba(170,200,255,${dk * 0.8})` : null, rimBlur: 14 });
+  }
+}
+
+// ---- the five fish, each drawn as its own shape (head toward +x before flip) ----
+function drawFish(id, x, y, scale, facing, o = {}) {
+  const sp = SP[id], sil = o.silhouette;
+  c.save(); c.translate(x, y); c.scale(scale * facing, scale);
+  const fill = (col) => { c.fillStyle = sil || col; c.fill(); };
+  if (o.rim) { c.shadowColor = o.rim; c.shadowBlur = o.rimBlur || 12; }
+  if (o.glow) { c.shadowColor = sp.col2; c.shadowBlur = 18; }
+  if (id === 'reedfin') {
+    c.beginPath(); c.moveTo(-34, 0); c.lineTo(-60, -22); c.quadraticCurveTo(-52, 0, -60, 22); c.closePath(); fill('#6a8442');
+    c.beginPath(); c.moveTo(-30, -18); c.quadraticCurveTo(-8, -46, 24, -22); c.lineTo(10, -20); c.closePath(); fill('#5d7638');
+    c.beginPath(); c.moveTo(-20, 18); c.quadraticCurveTo(-4, 38, 14, 22); c.closePath(); fill('#5d7638');
+    c.beginPath(); c.ellipse(0, 0, 40, 28, 0, 0, Math.PI * 2); fill(sp.col);
+    if (!sil) {
+      c.fillStyle = sp.col2; c.beginPath(); c.ellipse(6, 13, 28, 11, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = 'rgba(40,60,30,0.35)'; for (let i = -2; i <= 2; i++) { c.beginPath(); c.ellipse(i * 12, -2, 4, 20, 0, 0, Math.PI * 2); c.fill(); }
+      c.fillStyle = '#1b2a3a'; c.beginPath(); c.ellipse(22, -3, 5, 7, 0, 0, Math.PI * 2); c.fill();
+      eye(30, -8, 4);
+    }
+  } else if (id === 'perch') {
+    c.beginPath(); c.moveTo(-44, 0); c.lineTo(-70, -20); c.lineTo(-58, 0); c.lineTo(-70, 20); c.closePath(); fill('#9a8a2c');
+    c.beginPath(); c.moveTo(-6, -13); for (let i = 0; i < 6; i++) { c.lineTo(-2 + i * 5, -34 + (i % 2) * 2 + i * 1.6); c.lineTo(1 + i * 5, -16); } c.lineTo(28, -12); c.closePath(); fill('#8f3b2a');
+    c.beginPath(); c.moveTo(-34, -11); c.quadraticCurveTo(-22, -28, -10, -13); c.closePath(); fill('#9a8a2c');
+    c.beginPath(); c.moveTo(-14, 12); c.lineTo(-4, 28); c.lineTo(4, 14); c.closePath(); fill('#d06a2a');
+    c.beginPath(); c.ellipse(0, 0, 50, 16, 0, 0, Math.PI * 2); fill(sp.col);
+    if (!sil) {
+      c.save(); c.beginPath(); c.ellipse(0, 0, 50, 16, 0, 0, Math.PI * 2); c.clip();
+      c.fillStyle = 'rgba(40,50,15,0.6)'; for (let i = -3; i <= 3; i++) { c.beginPath(); c.moveTo(i * 12 - 3, -16); c.lineTo(i * 12 + 4, -16); c.lineTo(i * 12 + 1, 8); c.lineTo(i * 12 - 4, 8); c.fill(); }
+      c.fillStyle = '#f4ecc0'; c.fillRect(-50, 7, 100, 10); c.restore();
+      eye(38, -4, 3.5);
+    }
+  } else if (id === 'mudcat') {
+    c.beginPath(); c.ellipse(-54, 0, 14, 12, 0, 0, Math.PI * 2); fill('#5a4a3a');
+    c.beginPath(); c.moveTo(6, -17); c.lineTo(14, -32); c.lineTo(22, -17); c.closePath(); fill('#5a4a3a');
+    c.beginPath(); c.moveTo(-26, -10); c.quadraticCurveTo(-32, -20, -38, -8); c.closePath(); fill('#5a4a3a');
+    c.beginPath(); c.moveTo(46, 2); c.quadraticCurveTo(46, -18, 22, -18); c.lineTo(-42, -8); c.quadraticCurveTo(-54, 0, -42, 8); c.lineTo(22, 17); c.quadraticCurveTo(46, 18, 46, 2); fill(sp.col);
+    c.strokeStyle = sil || '#3a2f25'; c.lineWidth = 2; c.lineCap = 'round';
+    for (const [dx, dy, ex, ey] of [[44, 0, 70, 14], [44, 4, 64, 26], [40, 8, 50, 30], [44, -2, 72, -4]]) { c.beginPath(); c.moveTo(dx, dy); c.quadraticCurveTo((dx + ex) / 2 + 4, dy + 2, ex, ey); c.stroke(); }
+    if (!sil) { c.fillStyle = '#b8a890'; c.beginPath(); c.ellipse(4, 11, 30, 5, 0, 0, Math.PI * 2); c.fill(); eye(30, -8, 2.5); }
+  } else if (id === 'duskfin') {
+    c.beginPath(); c.moveTo(-36, 0); c.quadraticCurveTo(-60, -34, -78, -30); c.quadraticCurveTo(-60, 0, -78, 30); c.quadraticCurveTo(-60, 34, -36, 0); fill('#4b3590');
+    c.beginPath(); c.moveTo(-30, -8); c.quadraticCurveTo(-24, -64, 18, -50); c.quadraticCurveTo(28, -30, 22, -9); c.closePath(); fill('#7a5ccc');
+    c.beginPath(); c.moveTo(8, 8); c.quadraticCurveTo(-8, 40, -44, 50); c.quadraticCurveTo(-14, 32, -6, 9); c.closePath(); fill('#7a5ccc');
+    c.beginPath(); c.ellipse(0, 0, 42, 12, 0, 0, Math.PI * 2); fill(sp.col);
+    if (!sil) {
+      c.strokeStyle = sp.col2; c.lineWidth = 2; c.shadowColor = sp.col2; c.shadowBlur = 10;
+      c.beginPath(); c.moveTo(-30, -8); c.quadraticCurveTo(-24, -64, 18, -50); c.stroke();
+      c.beginPath(); c.moveTo(-6, 9); c.quadraticCurveTo(-14, 32, -44, 50); c.stroke(); c.shadowBlur = 0;
+      c.fillStyle = 'rgba(255,170,220,0.35)'; c.beginPath(); c.ellipse(4, 4, 32, 5, 0, 0, Math.PI * 2); c.fill();
+      eye(32, -3, 3);
+    }
+  } else if (id === 'pike') {
+    c.beginPath(); c.moveTo(-62, 0); c.lineTo(-90, -18); c.lineTo(-78, 0); c.lineTo(-90, 18); c.closePath(); fill('#3a2d34');
+    c.beginPath(); c.moveTo(-30, -10); c.quadraticCurveTo(-44, -28, -56, -7); c.closePath(); fill('#3a2d34');
+    c.beginPath(); c.moveTo(-30, 10); c.quadraticCurveTo(-44, 26, -56, 7); c.closePath(); fill('#3a2d34');
+    c.beginPath(); c.moveTo(84, -1); c.lineTo(56, -6); c.quadraticCurveTo(30, -14, -40, -10); c.quadraticCurveTo(-62, -7, -66, 0); c.quadraticCurveTo(-62, 7, -40, 10); c.quadraticCurveTo(30, 14, 56, 6); c.lineTo(84, 2); c.closePath(); fill(sp.col);
+    if (!sil) {
+      c.fillStyle = sp.col2; c.shadowColor = sp.col2; c.shadowBlur = 8;
+      for (let i = 0; i < 9; i++) { c.beginPath(); c.arc(40 - i * 10, -4 + (i % 2) * 6, 2.2, 0, Math.PI * 2); c.fill(); }
+      c.shadowBlur = 0; c.fillStyle = '#5a3a2a'; c.beginPath(); c.ellipse(10, 7, 46, 3, 0, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#120c10'; c.lineWidth = 1; c.beginPath(); c.moveTo(84, 0); c.lineTo(58, 1); c.stroke();
+      eye(52, -4, 2.8);
+    }
+  }
+  c.restore();
+}
+const fishBuf = document.createElement('canvas'); fishBuf.width = 400; fishBuf.height = 260;
+const fishCtx = fishBuf.getContext('2d');
+function drawGoldenFish(id, x, y, scale, facing, o = {}) {
+  const main = c; c = fishCtx;
+  fishCtx.setTransform(1, 0, 0, 1, 0, 0); fishCtx.clearRect(0, 0, 400, 260);
+  drawFish(id, 200, 130, scale, facing, { ...o, glow: false, rim: null });
+  fishCtx.globalCompositeOperation = 'source-atop';
+  const g = fishCtx.createLinearGradient(0, 60, 0, 200); g.addColorStop(0, 'rgba(255,232,140,0.5)'); g.addColorStop(1, 'rgba(235,160,50,0.45)');
+  fishCtx.fillStyle = g; fishCtx.fillRect(0, 0, 400, 260);
+  const sx = ((state.t * 220) % 600) - 100; // a shine sweeps across
+  const sh = fishCtx.createLinearGradient(sx - 30, 0, sx + 30, 0); sh.addColorStop(0, 'rgba(255,255,255,0)'); sh.addColorStop(0.5, 'rgba(255,255,240,0.55)'); sh.addColorStop(1, 'rgba(255,255,255,0)');
+  fishCtx.fillStyle = sh; fishCtx.fillRect(0, 0, 400, 260);
+  fishCtx.globalCompositeOperation = 'source-over';
+  c = main;
+  c.save(); c.shadowColor = 'rgba(255,205,90,0.9)'; c.shadowBlur = 18; c.drawImage(fishBuf, x - 200, y - 130); c.restore();
+}
+function eye(x, y, r) { c.fillStyle = '#f4f0e0'; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.arc(x + r * 0.2, y, r * 0.55, 0, Math.PI * 2); c.fill(); }
+
+// ---- HUD ----
+function panel(x, y, w, h, a = 0.45) {
+  roundRect(x, y, w, h, 8); c.fillStyle = `rgba(8,10,28,${a})`; c.fill();
+  roundRect(x + 0.5, y + 0.5, w - 1, h - 1, 7.5); c.lineWidth = 1; c.strokeStyle = 'rgba(230,220,194,0.15)'; c.stroke();
+}
+function roundRect(x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function text(t, x, y, size = 16, col = '#f3eee0', align = 'left', weight = 600) { c.font = `${weight} ${size}px ${FONT}`; c.fillStyle = col; c.textAlign = align; c.textBaseline = 'middle'; c.fillText(t, x, y); }
+
+function drawClock(x, y, s) {
+  // a dial: the dusk arc is marked so you can see it coming
+  const r = 24, a = h => Math.PI * (0.75 + 1.5 * (h - 15) / 8);
+  c.lineWidth = 6; c.strokeStyle = 'rgba(255,255,255,0.15)'; c.beginPath(); c.arc(x, y, r, a(15), a(23)); c.stroke();
+  c.strokeStyle = '#f1b25a'; c.beginPath(); c.arc(x, y, r, a(tune.dusk_start - 1), a(tune.dusk_start)); c.stroke();
+  c.strokeStyle = '#d46ad0'; c.beginPath(); c.arc(x, y, r, a(tune.dusk_start), a(tune.dusk_start + tune.dusk_length)); c.stroke();
+  c.strokeStyle = '#3b4a9a'; c.beginPath(); c.arc(x, y, r, a(tune.dusk_start + tune.dusk_length), a(23)); c.stroke();
+  const ha = a(Math.min(23, s.hour)); c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(ha) * (r + 4), y + Math.sin(ha) * (r + 4)); c.stroke();
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 3, 0, Math.PI * 2); c.fill();
+}
+function drawHUD() {
+  const s = state;
+  panel(12, 12, 214, 70);
+  drawClock(48, 49, s);
+  text('LEVEL ' + s.day + ' / ' + tune.days, 84, 30, 14, '#cfd6f0', 'left', 700);
+  text(fmtHour(s.hour), 84, 52, 22, '#fff', 'left', 700);
+  const PH = { afternoon: ['Afternoon', '#bfe0f6'], golden: ['Golden hour', '#f4c06a'], dusk: ['DUSK', '#ff8fd0'], night: ['Night', '#9aa8ff'] }[s.phase];
+  text(PH[0], 150, 52, 14, PH[1], 'left', 700);
+  if (s.ff) text('>> fast', 150, 30, 12, '#f4c06a', 'left', 700);
+  // journal
+  const jx = W - 12 - 5 * 74;
+  panel(jx - 6, 12, 5 * 74 + 6, 76);
+  SPECIES.forEach((sp, i) => {
+    const x = jx + i * 74, got = s.journal[sp.id];
+    c.fillStyle = got ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.25)'; roundRect(x, 18, 68, 46, 6); c.fill();
+    if (sp.rare) { c.strokeStyle = got ? sp.col2 : 'rgba(255,143,208,0.5)'; c.lineWidth = 1.5; roundRect(x, 18, 68, 46, 6); c.stroke(); }
+    drawFish(sp.id, x + 36, 41, sp.id === 'pike' ? 0.3 : 0.36, 1, got ? {} : { silhouette: 'rgba(200,210,240,0.22)' });
+    text(got ? sp.name : (sp.rare ? sp.when : '???'), x + 34, 74, 10, got ? '#fff' : (sp.rare ? '#ff9fd6' : '#8a92b0'), 'center', 600);
+    if (playerStats.golden[sp.id]) text('★', x + 61, 26, 11, '#ffd76a', 'center', 800);
+  });
+  text('Score ' + s.score.toFixed(1) + ' pts', W - 16, 100, 13, '#cfd6f0', 'right', 600);
+  text('Best ' + playerStats.highScore.toFixed(1) + ' pts', W - 16, 116, 11, '#e6bf72', 'right', 700);
+  text(playerStats.fishCount + ' fish total', W - 16, 131, 11, '#b7c3d9', 'right', 600);
+  text('Catch streak ×' + s.streak + '  ·  next fish ×' + streakMult(s.streak).toFixed(1) + ' pts', W - 16, 146, 11, s.streak >= 3 ? '#ffe2a0' : '#b7c3d9', 'right', 700);
+
+  // power meter
+  if (s.line === 'charging') {
+    const x = 300, y = 470, w = 360;
+    panel(x - 10, y - 26, w + 20, 52, 0.55);
+    ['shallows', 'open', 'dropoff'].forEach((z, i) => { c.fillStyle = ['#6aa860', '#3d7fb8', '#3a3a8a'][i]; c.fillRect(x + w * [0, 0.28, 0.65][i], y, w * [0.28, 0.37, 0.35][i], 12); });
+    c.fillStyle = '#fff'; c.fillRect(x + s.charge * w - 2, y - 6, 4, 24);
+    const d = 0.08 + s.charge * 0.9; text(ZONE_NAME[zoneOf(d)], x + w / 2, y - 12, 13, '#fff', 'center', 700);
+    // landing marker on the water
+    c.strokeStyle = 'rgba(255,255,255,0.7)'; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(bx(d), WATER_Y - 30); c.lineTo(bx(d), WATER_Y); c.stroke(); c.setLineDash([]);
+  }
+  // tension meter
+  if (s.line === 'fight') {
+    const x = 300, y = 470, w = 360;
+    panel(x - 10, y - 30, w + 20, 76, 0.6);
+    const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, '#3fb07a'); g.addColorStop(0.65, '#f1c04a'); g.addColorStop(1, '#e0403a');
+    c.fillStyle = 'rgba(255,255,255,0.12)'; c.fillRect(x, y, w, 14);
+    c.fillStyle = g; c.fillRect(x, y, w * Math.min(1, s.tension), 14);
+    c.strokeStyle = '#fff'; c.lineWidth = 1; c.strokeRect(x, y, w, 14);
+    text('TENSION', x, y - 14, 12, '#fff', 'left', 700);
+    text(Math.round(s.d * 100) + 'm out', x + w, y - 14, 12, '#cfd6f0', 'right', 600);
+    text('spool', x - 4, y + 37, 10, '#cfd6f0', 'left', 600); c.fillStyle = 'rgba(255,255,255,0.12)'; c.fillRect(x + 36, y + 34, w - 36, 5); c.fillStyle = s.spool < 0.3 * tune.spool ? '#ff6a5a' : '#e8d9a8'; c.fillRect(x + 36, y + 34, (w - 36) * Math.max(0, s.spool / tune.spool), 5);
+    text('fish', x - 4, y + 25, 10, '#cfd6f0', 'left', 600); c.fillStyle = 'rgba(255,255,255,0.12)'; c.fillRect(x + 36, y + 22, w - 36, 5); c.fillStyle = '#9ad0ff'; c.fillRect(x + 36, y + 22, (w - 36) * s.stamina, 5);
+    if (s.surge > 0) text('IT\'S RUNNING!', x + w / 2, y - 14, 13, '#ff8a6a', 'center', 800);
+  }
+  // prompt
+  const P = {
+    idle: touchLayout.matches ? 'Hold CAST, then release at the power you want' : 'Hold SPACE to cast, release at the power you want',
+    charging: touchLayout.matches ? 'Release CAST to cast' : 'Release SPACE to cast',
+    waiting: touchLayout.matches ? 'Watch the bobber. Tap STRIKE when it DIPS' : 'Watch the bobber. Strike with SPACE when it DIPS  ·  hold F to pass time',
+    nibble: touchLayout.matches ? 'Nibbling... wait for the dip' : 'Nibbling... wait for the dip',
+    dip: touchLayout.matches ? 'TAP STRIKE!' : 'NOW! SPACE',
+    fight: touchLayout.matches ? 'Hold REEL, let go when the tension runs red' : 'Hold SPACE to reel, let go when the tension runs red',
+    landed: '',
+  }[s.line] || '';
+  if (P && s.line !== 'charging' && s.line !== 'fight') { panel(W / 2 - 300, H - 44, 600, 30, 0.45); text(P, W / 2, H - 29, 14, s.line === 'dip' ? '#ffd86a' : '#e9ecf8', 'center', s.line === 'dip' ? 800 : 600); }
+  else if (s.line === 'fight') text(P, W / 2, H - 12, 12, '#e9ecf8', 'center', 600);
+  // message
+  if (s.msgT > 0) { const a = Math.min(1, s.msgT * 2); text(s.msg, W / 2, 140, 20, `rgba(255,250,235,${a})`, 'center', 700); }
+  // phase banner
+  if (s.bannerT > 0) {
+    const a = Math.min(1, s.bannerT, (3.2 - s.bannerT) * 3);
+    c.globalAlpha = a; panel(W / 2 - 250, 170, 500, 70, 0.55);
+    text(s.banner, W / 2, 193, 26, s.banner === 'Dusk' ? '#ff9fd6' : '#fff', 'center', 800);
+    text(s.bannerSub, W / 2, 222, 14, '#dfe4f6', 'center', 500); c.globalAlpha = 1;
+  }
+  // catch card
+  if (s.line === 'landed' && s.landed) {
+    const L = s.landed, sp = SP[L.id], k = Math.min(1, (3 - s.timer) / 0.35), ease = 1 - Math.pow(1 - k, 3);
+    const shiny = sp.rare || L.golden || L.trophy || L.record, rayCol = L.golden || L.trophy || L.record ? [255, 214, 100] : hex(sp.col2);
+    const CY = 140, CH = 255;
+    c.save(); c.globalAlpha = ease; c.translate(0, (1 - ease) * 40);
+    panel(W / 2 - 210, CY, 420, CH, 0.84);
+    if (shiny) {
+      c.save(); roundRect(W / 2 - 210, CY, 420, CH, 8); c.clip(); c.globalCompositeOperation = 'lighter';
+      c.translate(W / 2, CY + 92); c.rotate(s.t * 0.4); c.fillStyle = rgb(rayCol, 0.16 * ease);
+      for (let i = 0; i < 12; i++) { c.rotate(Math.PI / 6); c.beginPath(); c.moveTo(0, 0); c.lineTo(280, -22); c.lineTo(280, 22); c.closePath(); c.fill(); }
+      c.restore();
+      c.strokeStyle = rgb(rayCol); c.lineWidth = 2; roundRect(W / 2 - 210, CY, 420, CH, 8); c.stroke();
+    }
+    const tags = [L.first ? 'NEW SPECIES' : L.record ? 'NEW RECORD' : '', L.trophy ? 'TROPHY' : '', L.golden ? 'GOLDEN' : ''].filter(Boolean);
+    text(tags.length ? tags.join('  ·  ') : 'Caught', W / 2, CY + 22, 13, L.golden || L.trophy || L.record ? '#ffd76a' : sp.rare ? '#ff9fd6' : '#9ad0ff', 'center', 800);
+    const cardScale = { duskfin: 1.1, pike: 1.3 }[sp.id] || 1.5; // the Duskfin's tall fins need room under the tags
+    if (L.golden) drawGoldenFish(sp.id, W / 2, CY + 95, cardScale, 1);
+    else drawFish(sp.id, W / 2, CY + 95, cardScale, 1);
+    text(fishLabel(sp.id, L.golden), W / 2, CY + 160, 22, L.golden ? '#ffe08a' : '#fff', 'center', 800);
+    const recNote = L.record ? '   (record was ' + L.prev.toFixed(1) + ')' : L.first ? '' : '   ·   record ' + playerStats.records[sp.id].toFixed(1);
+    text(L.w.toFixed(1) + ' lb' + recNote, W / 2, CY + 184, 15, '#dfe4f6', 'center', 600);
+    const bonus = [L.mult > 1 ? '×' + L.mult.toFixed(1) + ' streak' : '', L.golden ? '×' + tune.golden_points + ' golden' : ''].filter(Boolean).join('  ');
+    text('+' + L.pts.toFixed(1) + ' pts' + (bonus ? '   ' + bonus : ''), W / 2, CY + 210, 15, bonus ? '#ffe2a0' : '#e8edf8', 'center', 800);
+    const streakLabel = s.streak >= 5 ? 'HOT STREAK ×' + s.streak : s.streak >= 3 ? 'ON A ROLL ×' + s.streak : 'CATCH STREAK ×' + s.streak;
+    text(streakLabel + (L.perfect ? '   ·   PERFECT STRIKE' : ''), W / 2, CY + 234, 12, s.streak >= 3 || L.perfect ? '#ffe2a0' : '#c4cde0', 'center', 700);
+    c.restore();
+  }
+  text(touchLayout.matches ? 'Pause to restart or end the game' : 'P pause / restart / end · M ' + (muted ? 'unmute' : 'mute'), 14, H - 14, 11, 'rgba(220,225,245,0.6)', 'left', 500);
+}
+
+// ---- screens ----
+function drawTitle() {
+  state.hour = 19.8; state.phase = 'dusk'; drawWorld(); drawPierAndAngler();
+  c.fillStyle = 'rgba(5,6,20,0.45)'; c.fillRect(0, 0, W, H);
+  text('LAST LIGHT', W / 2, 120, 58, '#ffe2c4', 'center', 800);
+  text('The rare fish only bite at dusk.', W / 2, 168, 18, '#ffb0dc', 'center', 600);
+  panel(W / 2 - 260, 210, 520, 200, 0.6);
+  const L = touchLayout.matches ? [
+    ['Goal', 'Log all five fish in your journal across ' + tune.days + ' levels.'],
+    ['Action', 'Tap to start or strike · hold & release to cast'],
+    ['Fight', 'Hold to reel · release to ease tension'],
+    ['Wait', 'Tap Fast-forward while the line is idle'],
+    ['Pause', 'Resume, restart or end the game'],
+  ] : [
+    ['Goal', 'Log all five fish in your journal across ' + tune.days + ' levels.'],
+    ['SPACE', 'hold & release to cast · tap on the dip to strike'],
+    ['SPACE', 'hold to reel · let go when tension runs high'],
+    ['F', 'hold to fast-forward time while waiting'],
+    ['P / M', 'pause (resume, restart, end) · mute'],
+  ];
+  L.forEach(([k, v], i) => { text(k, W / 2 - 236, 242 + i * 34, 15, '#f4c06a', 'left', 800); text(v, W / 2 - 150, 242 + i * 34, 15, '#eef', 'left', 500); });
+  text(touchLayout.matches ? 'Tap How to play for a walkthrough' : 'Press H for how to play', W / 2, 488, 14, '#e6bf72', 'center', 700);
+  if (Math.floor(state.t * 2) % 2 === 0) text(compactControls.matches ? 'Tap START on the left' : touchLayout.matches ? 'Tap the action button to start' : 'Press ENTER to start', W / 2, 450, 20, '#fff', 'center', 700);
+}
+// ---- how to play: five slides, shown before the first game and from the title (H) ----
+const HOWTO_SLIDES = 5;
+const howto = { i: 0, then: 'play' };
+function openHowto(then) { howto.i = 0; howto.then = then; scene = 'howto'; }
+function closeHowto() {
+  try { if (browserStorage) browserStorage.setItem(HOWTO_SEEN_KEY, '1'); } catch {}
+  if (howto.then === 'play') startGame(); else scene = 'title';
+}
+function drawHowtoBobber(x, y) {
+  c.fillStyle = '#f2efe6'; c.beginPath(); c.arc(x, y + 2, 7, 0, Math.PI); c.fill();
+  c.fillStyle = '#d8322a'; c.beginPath(); c.arc(x, y + 2, 7, Math.PI, 0); c.fill();
+  c.strokeStyle = '#222'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, y - 5); c.lineTo(x, y - 13); c.stroke();
+}
+function drawHowto() {
+  const t = state.t, i = howto.i, touch = touchLayout.matches;
+  const ds = tune.dusk_start, de = ds + tune.dusk_length;
+  state.hour = [16.5, 17.2, 18, 18.8, ds + tune.dusk_length * 0.4][i]; state.phase = phaseOf(state.hour);
+  drawWorld(); drawPierAndAngler();
+  c.fillStyle = 'rgba(5,6,20,0.6)'; c.fillRect(0, 0, W, H);
+  panel(W / 2 - 340, 52, 680, 420, 0.8);
+  text('HOW TO PLAY  ·  ' + (i + 1) + ' / ' + HOWTO_SLIDES, W / 2, 80, 12, '#e6bf72', 'center', 800);
+  const SL = [
+    ['Fill your journal', ['Five evenings on the old pier. Log all five species', 'in your journal before the last evening ends.', 'Two of them are rare, and they only bite at dusk.']],
+    ['Cast', [touch ? 'Hold CAST and the power meter swings back and forth.' : 'Hold SPACE and the power meter swings back and forth.', 'Release to cast. The further out, the deeper the water:', 'shallows, then open water, then the drop-off.']],
+    ['Strike on the dip', ['Small twitches are nibbles. Strike now and you spook the fish.', 'When the bobber DIPS under the water, strike right away', touch ? 'by tapping STRIKE. You only get a moment.' : 'with SPACE. You only get a moment.']],
+    ['Fight the fish', [touch ? 'Hold REEL to pull it in. Tension rises while you reel.' : 'Hold SPACE to reel in. Tension rises while you reel.', 'Let go before it runs red, or the line snaps.', 'Don\'t let it run out of line either. Fish tire as you fight.']],
+    ['Dusk is everything', ['The Duskfin and Ember Pike bite only from ' + fmtHour(ds) + ' to ' + fmtHour(de) + ',', 'in open water or at the drop-off. Watch the pink arc on the clock,', touch ? 'and hold Fast-forward to skip ahead while you wait.' : 'and hold F to skip ahead while you wait.']],
+  ][i];
+  text(SL[0], W / 2, 118, 30, '#fff', 'center', 800);
+  const cy = 235;
+  if (i === 0) {
+    SPECIES.forEach((sp, k) => {
+      const x = W / 2 + (k - 2) * 122;
+      drawFish(sp.id, x, cy - 8 + Math.sin(t * 2 + k) * 4, sp.id === 'pike' ? 0.42 : 0.5, 1, { glow: sp.rare });
+      text(sp.name, x, cy + 42, 13, sp.rare ? '#ff9fd6' : '#e9ecf8', 'center', 700);
+      text(sp.rare ? 'rare · dusk' : sp.when.toLowerCase(), x, cy + 60, 11, sp.rare ? '#ffb0dc' : '#a9b4ca', 'center', 600);
+    });
+  } else if (i === 1) {
+    const x = W / 2 - 220, w = 440, y = cy + 6, m = (Math.sin(t * 1.8) + 1) / 2;
+    ['#6aa860', '#3d7fb8', '#3a3a8a'].forEach((col, k) => { c.fillStyle = col; c.fillRect(x + w * [0, 0.28, 0.65][k], y, w * [0.28, 0.37, 0.35][k], 16); });
+    c.fillStyle = '#fff'; c.fillRect(x + m * w - 2, y - 8, 4, 32);
+    ['Shallows', 'Open water', 'Drop-off'].forEach((n, k) => text(n, x + w * [0.14, 0.465, 0.825][k], y + 38, 13, '#dfe4f6', 'center', 600));
+    text(ZONE_NAME[zoneOf(0.08 + m * 0.9)], x + w / 2, y - 26, 16, '#fff', 'center', 800);
+  } else if (i === 2) {
+    const k = t % 3.4, wy = cy + 10;
+    c.fillStyle = 'rgba(40,80,130,0.55)'; c.fillRect(W / 2 - 220, wy, 440, 60);
+    c.strokeStyle = 'rgba(255,255,255,0.5)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(W / 2 - 220, wy); c.lineTo(W / 2 + 220, wy); c.stroke();
+    const nib = (k > 0.7 && k < 0.9) || (k > 1.4 && k < 1.6), dip = k > 2.1;
+    let by = wy - 2 + Math.sin(t * 2.2) * 1.5; if (nib) by += Math.sin(t * 40) * 4; if (dip) by = wy + 12;
+    c.save(); if (dip) { c.beginPath(); c.rect(W / 2 - 30, 0, 60, wy); c.clip(); } drawHowtoBobber(W / 2, by); c.restore();
+    if (dip) { c.fillStyle = 'rgba(255,255,255,0.5)'; c.beginPath(); c.ellipse(W / 2, wy, 12, 3, 0, 0, Math.PI * 2); c.fill(); }
+    text(dip ? 'DIP! Strike now' : nib ? 'Nibble: wait...' : 'Waiting...', W / 2, cy - 44, 20, dip ? '#ffd86a' : nib ? '#9ad0ff' : '#c4cde0', 'center', 800);
+  } else if (i === 3) {
+    const x = W / 2 - 220, w = 300, y = cy - 4, ten = 0.5 + 0.47 * Math.sin(t * 1.3);
+    const g = c.createLinearGradient(x, 0, x + w, 0); g.addColorStop(0, '#3fb07a'); g.addColorStop(0.65, '#f1c04a'); g.addColorStop(1, '#e0403a');
+    c.fillStyle = 'rgba(255,255,255,0.12)'; c.fillRect(x, y, w, 16); c.fillStyle = g; c.fillRect(x, y, w * ten, 16);
+    c.strokeStyle = '#fff'; c.lineWidth = 1; c.strokeRect(x, y, w, 16);
+    text('TENSION', x, y - 16, 12, '#fff', 'left', 700);
+    text(ten > 0.82 ? 'Let go!' : 'Reel', x + w, y + 40, 18, ten > 0.82 ? '#ff7a6a' : '#9ad0ff', 'right', 800);
+    drawFish('perch', W / 2 + 170, y + 8 + Math.sin(t * 9) * 5, 0.6, 1);
+  } else {
+    const h = 15 + ((t * 1.6) % 8);
+    c.save(); c.translate(W / 2 - 140, cy); c.scale(2, 2); drawClock(0, 0, { hour: h }); c.restore();
+    text(fmtHour(h), W / 2 - 140, cy + 78, 15, phaseOf(h) === 'dusk' ? '#ff9fd6' : '#dfe4f6', 'center', 700);
+    drawFish('duskfin', W / 2 + 110, cy - 22, 0.48, 1, { glow: true });
+    drawFish('pike', W / 2 + 120, cy + 38, 0.4, 1, { glow: true });
+  }
+  SL[1].forEach((line, k) => text(line, W / 2, 350 + k * 24, 16, '#e9ecf8', 'center', 500));
+  for (let k = 0; k < HOWTO_SLIDES; k++) { c.fillStyle = k === i ? '#ffe2a0' : 'rgba(255,255,255,0.25)'; c.beginPath(); c.arc(W / 2 + (k - 2) * 18, 446, k === i ? 5 : 4, 0, Math.PI * 2); c.fill(); }
+  const last = i === HOWTO_SLIDES - 1;
+  text(touch ? (last ? 'Tap Start to fish  ·  Skip to close' : 'Tap Next  ·  Skip to close')
+    : (i > 0 ? '← Back    ' : '') + (last ? 'SPACE  Start fishing' : 'SPACE / →  Next') + '    ESC  Skip', W / 2, 500, 15, '#fff', 'center', 700);
+}
+// ---- pause menu: resume, restart from level 1, or end the season now ----
+const PAUSE_ITEMS = [['Resume', 'Back to the water', 'P'], ['Restart', 'Start again from Level 1', 'R'], ['End game', 'Stop here and see your results', 'Q']];
+let pauseSel = 0;
+const pauseBox = i => ({ x: W / 2 - 170, y: 196 + i * 66, w: 340, h: 54 });
+function pauseAction(i) {
+  if (i === 0) scene = 'play';
+  else if (i === 1) startGame();
+  else endGame(true);
+}
+function canvasPoint(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
+function pauseHit(e) {
+  const p = canvasPoint(e);
+  return PAUSE_ITEMS.findIndex((_, i) => { const b = pauseBox(i); return p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h; });
+}
+cv.addEventListener('pointermove', e => { if (scene !== 'pause') return; const i = pauseHit(e); cv.style.cursor = i >= 0 ? 'pointer' : ''; if (i >= 0) pauseSel = i; });
+cv.addEventListener('pointerdown', e => { if (scene !== 'pause') return; const i = pauseHit(e); if (i >= 0) { e.preventDefault(); audioInit(); pauseAction(i); cv.style.cursor = ''; } });
+function drawPause() {
+  drawPlay(); c.fillStyle = 'rgba(5,6,20,0.66)'; c.fillRect(0, 0, W, H);
+  text('Paused', W / 2, 140, 40, '#fff', 'center', 800);
+  text('Level ' + state.day + ' / ' + tune.days + '  ·  ' + fmtHour(state.hour) + '  ·  ' + state.score.toFixed(1) + ' lb', W / 2, 172, 14, '#c4cde0', 'center', 600);
+  PAUSE_ITEMS.forEach(([label, sub, key], i) => {
+    const b = pauseBox(i), on = i === pauseSel;
+    roundRect(b.x, b.y, b.w, b.h, 9); c.fillStyle = on ? 'rgba(112,88,43,0.92)' : 'rgba(17,27,46,0.9)'; c.fill();
+    roundRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1, 8.5); c.lineWidth = on ? 2 : 1; c.strokeStyle = on ? '#ffe2a0' : 'rgba(173,190,218,0.4)'; c.stroke();
+    text(label, b.x + 22, b.y + 20, 18, i === 2 ? '#ffb4a8' : '#fff', 'left', 800);
+    text(sub, b.x + 22, b.y + 39, 12, '#c4cde0', 'left', 500);
+    if (!touchLayout.matches) text(key, b.x + b.w - 22, b.y + b.h / 2, 14, on ? '#ffe2a0' : '#8a92b0', 'right', 800);
+  });
+  text(touchLayout.matches ? 'Tap an option' : '↑ ↓ choose  ·  ENTER select  ·  P resume  ·  R restart  ·  Q end game', W / 2, 410, 13, '#dfe4f6', 'center', 600);
+}
+function drawResults() {
+  const s = state; s.hour = Math.min(s.hour, 23); drawWorld(); drawPierAndAngler();
+  c.fillStyle = 'rgba(5,6,20,0.56)'; c.fillRect(0, 0, W, H);
+  const got = SPECIES.filter(sp => s.journal[sp.id]).length;
+  text(s.goalReached ? 'Journal complete!' : s.endedEarly ? 'You ended the season early' : 'The season is over', W / 2, 76, 40, s.goalReached ? '#ffe2a0' : '#fff', 'center', 800);
+  panel(W / 2 - 270, 99, 540, 38, 0.7);
+  text(got + ' of 5 species  ·  ' + s.catches.length + ' fish  ·  ' + s.score.toFixed(1) + ' pts' + (s.goalReached ? '  ·  finished on level ' + s.day : ''), W / 2, 118, 17, '#e8edf8', 'center', 600);
+  text(playerName + '  ·  Best ' + playerStats.highScore.toFixed(1) + ' pts  ·  ' + playerStats.fishCount + ' fish  ·  best streak ×' + playerStats.bestStreak, W / 2, 151, 13, '#c4cde0', 'center', 600);
+  SPECIES.forEach((sp, i) => {
+    const y = 166 + i * 47, g = s.journal[sp.id], rec = playerStats.records[sp.id], gold = playerStats.golden[sp.id];
+    panel(W / 2 - 280, y, 560, 42, 0.66);
+    drawFish(sp.id, W / 2 - 222, y + 21, sp.id === 'pike' ? 0.36 : 0.42, 1, g ? {} : { silhouette: 'rgba(200,210,240,0.2)' });
+    text(sp.name + (gold ? '  ★' : ''), W / 2 - 150, y + 21, 17, g ? '#fff' : '#b2bdd2', 'left', 700);
+    text(g ? g.toFixed(1) + ' lb tonight' + (rec ? '  ·  record ' + rec.toFixed(1) : '') : rec ? 'not tonight  ·  record ' + rec.toFixed(1) : sp.when, W / 2 + 266, y + 21, 13, g ? '#e5ebf7' : (sp.rare ? '#ff9fd6' : '#a9b4ca'), 'right', 600);
+  });
+  const goals = resultGoals();
+  panel(W / 2 - 280, 406, 560, 62, 0.72);
+  text('NEXT TIME', W / 2, 419, 11, '#e6bf72', 'center', 800);
+  text(goals.slice(0, 2).join('   ·   '), W / 2, 438, 14, '#f3eee0', 'center', 600);
+  if (goals.length > 2) text(goals.slice(2, 4).join('   ·   '), W / 2, 457, 14, '#f3eee0', 'center', 600);
+  text(compactControls.matches ? 'Tap AGAIN on the left' : touchLayout.matches ? 'Tap Fish again below' : 'Press ENTER to fish again', W / 2, 494, 18, '#fff', 'center', 700);
+}
+// one-more-run prompts: what is still within reach
+function resultGoals() {
+  const s = state, goals = [];
+  const missing = SPECIES.filter(sp => !s.journal[sp.id]).map(sp => sp.name);
+  if (missing.length) goals.push(missing.length <= 2 ? 'Catch the ' + missing.join(' and ') : missing.length + ' species left to log');
+  if (s.score > s.bestAtStart && s.score > 0) goals.push('New best score!');
+  else if (s.bestAtStart > 0) goals.push((s.bestAtStart - s.score).toFixed(1) + ' pts short of your best');
+  if (s.maxStreak > s.streakAtStart && s.maxStreak > 1) goals.push('Streak record ×' + s.maxStreak + '!');
+  else goals.push('Beat your streak of ×' + playerStats.bestStreak);
+  if (s.runRecords) goals.push(s.runRecords + ' new species record' + (s.runRecords > 1 ? 's' : ''));
+  goals.push('Golden fish ' + Object.keys(playerStats.golden).length + ' / 5');
+  return goals.slice(0, 4);
+}
+function drawFigures() {
+  c.fillStyle = '#10142c'; c.fillRect(0, 0, W, H);
+  text('Figures', W / 2, 40, 24, '#fff', 'center', 800);
+  SPECIES.forEach((sp, i) => {
+    const x = 110 + (i % 3) * 370 * 0.95, y = i < 3 ? 170 : 370, xx = i < 3 ? x : 290 + (i - 3) * 380;
+    drawFish(sp.id, xx, y, 1.5, 1);
+    text(sp.name + (sp.rare ? ' (rare)' : ''), xx, y + 85, 16, '#fff', 'center', 700);
+    text(sp.when, xx, y + 106, 13, '#aab', 'center', 500);
+  });
+}
+function drawPlay() { drawWorld(); drawPierAndAngler(); drawLineAndBobber(); drawParts(); drawFlash(); drawHUD(); }
+function draw() {
+  if (scene === 'title') drawTitle();
+  else if (scene === 'play') drawPlay();
+  else if (scene === 'pause') drawPause();
+  else if (scene === 'howto') drawHowto();
+  else if (scene === 'results') drawResults();
+  else if (scene === 'figures') drawFigures();
+  updateTouchControls();
+}
+
+// ---- loop ----
+if (scene === 'play') startGame();
+const MANUAL = params.get('manual') === '1';
+const now = () => (typeof window.GAME_CLOCK === 'function' ? window.GAME_CLOCK() : performance.now());
+let last = now(), acc = 0;
+function frame() {
+  const t = now(), elapsed = Math.min(0.25, (t - last) / 1000); last = t;
+  if (landscapeRequired.matches) {
+    acc = 0; keyboardHeld.clear(); touchPointers.clear(); touchHeld.clear(); held.clear(); pressed.clear(); taps.clear();
+  } else {
+    if (usernameDialogPending) showUsernameDialog();
+    acc += elapsed;
+    while (acc >= STEP) { update(STEP); acc -= STEP; }
+  }
+  draw();
+  if (!MANUAL) requestAnimationFrame(frame);
+}
+window.game = {
+  get scene() { return scene; }, set scene(v) { scene = v; if (v === 'play' && !state.day) startGame(); },
+  get state() { return state; },
+  press(k) { pressed.add(k); held.add(k); taps.add(k); }, hold(k, down = true) { if (down) held.add(k); else held.delete(k); },
+  release(k) { held.delete(k); },
+  step(n = 1) { for (let i = 0; i < n; i++) update(STEP); draw(); },
+};
+showUsernameDialog();
+draw();
+if (!MANUAL) requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
