@@ -222,7 +222,7 @@
         <p class="blurb" id="hblurb"></p>
         <div class="cta"><a class="playbtn" id="hplay" href="#games"><span class="tri"></span><span id="hplaylabel">Play now</span></a><span class="prog" id="hprog"></span></div>
       </div>
-      <a class="screen" id="hscreen" href="#games" aria-label="Play"><img id="himg" src="img/rangoli-drop.jpg" alt="" width="640" height="360"><span class="big"><span></span></span></a>
+      <a class="screen" id="hscreen" href="#games" aria-label="Play"><img id="himg" src="img/gully-rumble.jpg" alt="" width="640" height="360"><span class="big"><span></span></span></a>
     </div>
     <div class="picker" id="picker"></div>
   </div>
@@ -243,15 +243,25 @@
     <div class="sec-head">
       <h2 class="display">All <em>games</em></h2>
       <div class="filters" id="filters">
-        <button class="on" data-f="all">All</button><button data-f="racing">Racing</button><button data-f="puzzle">Puzzle</button><button data-f="chill">Chill</button>
+        <button class="on" data-f="all">All</button><button data-f="fighting">Fighting</button><button data-f="racing">Racing</button><button data-f="puzzle">Puzzle</button><button data-f="chill">Chill</button>
       </div>
     </div>
 
     <!-- To add a game: put its folder next to index.html, copy a tile below (data-* feed the showcase), and add its picture to SHELL in sw.js -->
     <div class="grid" id="grid">
+      <a class="tile" href="gully-rumble/" style="--acc:#ff6a3d" data-id="gully" data-cat="fighting" data-badge="New"
+         data-title="Gully|Rumble" data-chips="Street fighter|10 cartoon fighters|10 Indian cities|Touch &amp; keys">
+        <div class="shot"><span class="badge b-new">New</span><img src="img/gully-rumble.jpg" alt="A caped cartoon cricketer fights a chai seller in front of India Gate" width="640" height="360"><span class="go"></span></div>
+        <div class="body">
+          <h3>Gully Rumble</h3>
+          <div class="gen"><span>Fighting</span><span>10 fighters</span><span>Touch &amp; keys</span></div>
+          <p>Pick a cartoon brawler and a city, from Mumbai to Lucknow. Throw tiffin towers, rocket gloves and flaming cricket balls. Best of three rounds.</p>
+          <div class="progress" data-progress="gully"></div>
+        </div>
+      </a>
       <a class="tile" href="rangoli-drop/" style="--acc:#ff3d9a" data-id="rangoli" data-cat="puzzle" data-badge="New"
          data-title="Rangoli|Drop" data-chips="Block puzzle|Endless|3 min a round|Touch &amp; keys">
-        <div class="shot"><span class="badge b-new">New</span><img src="img/rangoli-drop.jpg" alt="Coloured blocks stacking beside a glowing rangoli mandala" width="640" height="360"><span class="go"></span></div>
+        <div class="shot"><span class="badge b-new">New</span><img src="img/rangoli-drop.jpg" alt="Coloured blocks stacking beside a glowing rangoli mandala" width="640" height="360" loading="lazy"><span class="go"></span></div>
         <div class="body">
           <h3>Rangoli Drop</h3>
           <div class="gen"><span>Puzzle</span><span>Endless</span><span>Touch &amp; keys</span></div>
@@ -320,6 +330,8 @@
     if (n) { const s = JSON.parse(get('last-light-player-' + encodeURIComponent(n.toLocaleLowerCase())) || '{}'), bits = [];
       if (s.fishCount) bits.push(s.fishCount + ' fish caught'); if (s.highScore) bits.push('best ' + Number(s.highScore).toFixed(1) + ' lb');
       progress.lastlight = 'Welcome back, ' + n + (bits.length ? ' · ' + bits.join(' · ') : ''); } } catch {}
+  try { const g = JSON.parse(get('gullyrumble.stats') || 'null');
+    if (g && (g.wins || g.losses)) progress.gully = `${g.wins} wins · ${g.losses} losses` + (g.best > 1 ? ` · best streak ${g.best}` : ''); } catch {}
   try { const b = Number(get('rangolidrop.best')); if (b > 0) progress.rangoli = 'Your best: ' + b.toLocaleString(); } catch {}
 
   const crow = $('#crow');

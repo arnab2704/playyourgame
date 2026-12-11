@@ -1,0 +1,1454 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Do ten fighters, each with its own special and city flavour, make picking who and where worth it, and does the fight feel punchy enough for a two-minute break? -->
+<!-- Date: 2026-12-11 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#120c18">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Gully Rumble</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0c0810; overflow: hidden; }
+  body { font-variant-numeric: tabular-nums; touch-action: none; -webkit-user-select: none; user-select: none;
+         -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  canvas { display: block; margin: 0 auto; touch-action: none; }
+  #rotate { display: none; position: fixed; inset: 0; background: #120c18; color: #fff; z-index: 5;
+            font: 900 22px "Arial Black", system-ui, sans-serif; text-align: center; align-items: center; justify-content: center; flex-direction: column; }
+  #rotate svg { width: 120px; height: 120px; margin-bottom: 18px; }
+  @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="rotate">
+  <svg viewBox="0 0 120 120" aria-hidden="true">
+    <rect x="38" y="14" width="44" height="78" rx="8" fill="none" stroke="#ff9f1c" stroke-width="5"/>
+    <path d="M22 98 q38 24 76 0" fill="none" stroke="#ff3d5a" stroke-width="5" stroke-linecap="round"/>
+    <path d="M92 90 l7 9 l-11 3" fill="none" stroke="#ff3d5a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  Turn your phone sideways to fight
+</div>
+<script src="config.js"></script>
+<script>
+'use strict';
+// Gully Rumble: a one-on-one street fight across ten Indian cities.
+
+// ---- Built to be checked ----------------------------------------------------------------
+const params = new URLSearchParams(location.search);
+const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value });
+const STEP = 1 / 60;
+const W = 1280, H = 720;
+const PIXEL = false;
+const FONT = '"Arial Black", "Segoe UI Black", "Helvetica Neue", system-ui, sans-serif';
+const BODY = 'system-ui, "Segoe UI", Roboto, sans-serif';
+const TITLE = 'Gully Rumble';
+const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 };
+const CHEAP = params.get('render') === 'cheap';
+let seed;
+function rng() { // mulberry32; every gameplay random call reads this, never Math.random
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+let fxSeed = 77; // looks only (sparks, crowd), never the fight
+function fxr() {
+  fxSeed = (fxSeed + 0x6D2B79F5) | 0;
+  let t = Math.imul(fxSeed ^ (fxSeed >>> 15), fxSeed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const events = [];
+
+// ---- Screen ---------------------------------------------------------------------------
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+let RATIO = 1;
+function fit() {
+  const k = Math.min(innerWidth / W, innerHeight / H);
+  RATIO = k * Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(W * RATIO); canvas.height = Math.round(H * RATIO);
+  canvas.style.width = Math.round(W * k) + 'px'; canvas.style.height = Math.round(H * k) + 'px';
+  canvas.style.marginTop = Math.max(0, Math.floor((innerHeight - H * k) / 2)) + 'px';
+  stageCache.full = null;
+}
+addEventListener('resize', fit);
+function text(s, x, y, size, c, align = 'center', font = FONT, stroke = 0) {
+  ctx.font = `${size}px ${font}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  if (stroke) { ctx.lineJoin = 'round'; ctx.lineWidth = stroke; ctx.strokeStyle = '#140a14'; ctx.strokeText(s, x, y); }
+  ctx.fillStyle = c; ctx.fillText(s, x, y);
+}
+function rrect(x, y, w, h, r, g = ctx) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+const SAFFRON = '#ff9f1c', HOT = '#ff3d5a', INK = '#140a14', CREAM = '#fff4e0';
+
+// ---- Input -------------------------------------------------------------------------------
+const down = new Set(), hit = new Set();
+const pressed = code => hit.has(code);
+const anyPressed = (...c) => c.some(pressed);
+const anyDown = (...c) => c.some(k => down.has(k));
+addEventListener('keydown', e => {
+  startAudio();
+  if (!e.repeat) { down.add(e.code); hit.add(e.code); }
+  if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+});
+addEventListener('keyup', e => down.delete(e.code));
+addEventListener('blur', () => down.clear());
+const KEY = {
+  left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'],
+  light: ['KeyQ', 'KeyJ'], heavy: ['KeyE', 'KeyK'], special: ['Space', 'KeyL'], block: ['KeyZ'], sweep: ['KeyX'],
+  ok: ['Enter', 'NumpadEnter', 'Space'], back: ['Escape', 'Backspace'],
+};
+const kDown = a => anyDown(...KEY[a]), kHit = a => anyPressed(...KEY[a]);
+
+// ---- Touch -------------------------------------------------------------------------------
+let touchMode = false;
+let zones = [];
+function zone(x, y, w, h, fn) { zones.push({ x, y, w, h, fn }); }
+const PADS = { // code: [x, y, r, label]
+  KeyA: [82, 610, 46, 'left'], KeyD: [238, 610, 46, 'right'], KeyW: [160, 532, 46, 'up'], KeyS: [160, 688, 40, 'down'],
+  KeyJ: [1000, 652, 48, 'LIGHT'], KeyK: [1108, 600, 52, 'HEAVY'], KeyL: [1210, 520, 52, 'SPECIAL'],
+};
+const ptrs = new Map();
+function toCanvas(e) { const b = canvas.getBoundingClientRect(); return { x: (e.clientX - b.left) * W / b.width, y: (e.clientY - b.top) * H / b.height }; }
+function padAt(p) {
+  let best = null, bd = Infinity;
+  for (const [code, [x, y, r]] of Object.entries(PADS)) { const d = Math.hypot(p.x - x, p.y - y); if (d < r * 1.3 && d < bd) { bd = d; best = code; } }
+  return best;
+}
+function goFullscreen() {
+  const el = document.documentElement;
+  if (document.fullscreenElement || !el.requestFullscreen) return;
+  el.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {});
+}
+canvas.addEventListener('pointerdown', e => {
+  e.preventDefault(); startAudio();
+  if (e.pointerType !== 'mouse') { touchMode = true; goFullscreen(); }
+  const p = toCanvas(e);
+  for (let i = zones.length - 1; i >= 0; i--) { const z = zones[i]; if (p.x >= z.x && p.x <= z.x + z.w && p.y >= z.y && p.y <= z.y + z.h) { z.fn(); return; } }
+  if (scene === 'play' && touchMode) {
+    const code = padAt(p);
+    if (code) { ptrs.set(e.pointerId, code); down.add(code); hit.add(code); try { canvas.setPointerCapture(e.pointerId); } catch (_) {} }
+  }
+});
+canvas.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return;
+  const old = ptrs.get(e.pointerId), code = padAt(toCanvas(e));
+  const dpad = c => c === 'KeyA' || c === 'KeyD' || c === 'KeyW' || c === 'KeyS';
+  if (code && code !== old && dpad(code) && dpad(old)) { down.delete(old); ptrs.set(e.pointerId, code); down.add(code); hit.add(code); }
+});
+function release(e) { const c = ptrs.get(e.pointerId); if (c) { ptrs.delete(e.pointerId); if (![...ptrs.values()].includes(c)) down.delete(c); } }
+canvas.addEventListener('pointerup', release);
+canvas.addEventListener('pointercancel', release);
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('visibilitychange', () => { if (document.hidden && scene === 'play') scene = 'pause'; });
+matchMedia('(orientation: portrait)').addEventListener('change', m => { if (m.matches && touchMode && scene === 'play') scene = 'pause'; });
+
+// ---- Audio -------------------------------------------------------------------------------
+let audio = null, muted = false, noiseBuf = null;
+function startAudio() {
+  if (!audio) {
+    const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)();
+    const out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume; out.connect(ac.destination);
+    const music = ac.createGain(); music.gain.value = tune.music_volume; music.connect(out);
+    audio = { ac, out, music };
+    noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    setInterval(musicTick, 40);
+  }
+  if (audio.ac.state === 'suspended') audio.ac.resume();
+}
+function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
+addEventListener('tune', () => { setMuted(muted); if (audio) audio.music.gain.value = tune.music_volume; });
+function tone(freq, dur, type = 'triangle', vol = 0.2, when = 0, dest = null, slide = 0) {
+  if (!audio || muted) return;
+  const t = Math.max(audio.ac.currentTime, when || 0), o = audio.ac.createOscillator(), g = audio.ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, freq * slide), t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+  o.connect(g).connect(dest || audio.out); o.start(t); o.stop(t + dur + 0.05);
+}
+function noise(dur, vol = 0.2, when = 0, freq = 1000, type = 'highpass', dest = null, q = 0.7) {
+  if (!audio || muted) return;
+  const t = Math.max(audio.ac.currentTime, when || 0), s = audio.ac.createBufferSource(), f = audio.ac.createBiquadFilter(), g = audio.ac.createGain();
+  s.buffer = noiseBuf; f.type = type; f.frequency.value = freq; f.Q.value = q;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+  s.connect(f).connect(g).connect(dest || audio.out); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05);
+}
+const sfx = {
+  whoosh() { noise(0.12, 0.08, 0, 1800, 'bandpass', null, 1.5); },
+  light() { tone(180, 0.08, 'sine', 0.3, 0, null, 0.5); noise(0.06, 0.22, 0, 1500); },
+  heavy() { tone(110, 0.18, 'sine', 0.45, 0, null, 0.4); noise(0.12, 0.3, 0, 700); tone(60, 0.2, 'square', 0.08); },
+  block() { tone(900, 0.07, 'square', 0.07, 0, null, 0.7); noise(0.05, 0.15, 0, 3000); },
+  special() { tone(320, 0.25, 'sawtooth', 0.08, 0, null, 2.2); noise(0.2, 0.12, 0, 1200, 'bandpass'); },
+  jump() { tone(260, 0.1, 'triangle', 0.06, 0, null, 1.6); },
+  land() { noise(0.06, 0.08, 0, 300, 'lowpass'); },
+  ko() { if (!audio) return; const t = audio.ac.currentTime; [55, 82.4, 110].forEach((f, i) => tone(f, 2.2, 'sine', 0.3 - i * 0.07, t)); tone(220, 1.5, 'triangle', 0.08, t); sfx.cheer(1); },
+  cheer(k = 0.6) { if (!audio) return; const t = audio.ac.currentTime; for (let i = 0; i < 3; i++) noise(1.1, 0.07 * k, t + i * 0.05, 900 + i * 500, 'bandpass', null, 0.8); },
+  select() { tone(660, 0.06, 'square', 0.05); },
+  confirm() { tone(523, 0.08, 'square', 0.06); tone(784, 0.12, 'square', 0.06, audio ? audio.ac.currentTime + 0.07 : 0); },
+  bell() { if (!audio) return; const t = audio.ac.currentTime; tone(880, 0.9, 'sine', 0.2, t); tone(2400, 0.4, 'sine', 0.06, t); },
+};
+// Fight loop: dhol on the bass and snap, a tumbi-like pluck riff, brass stabs on the bar.
+const MUS = { next: 0, step: 0 };
+const RIFF = [12, -1, 15, 12, 17, -1, 15, 12, 10, -1, 12, -1, 7, 10, 12, -1, 12, -1, 15, 17, 19, -1, 17, 15, 12, -1, 10, 12, 7, -1, -1, -1];
+function musicTick() {
+  if (!audio || muted || !(scene === 'play' || scene === 'title' || scene === 'select' || scene === 'city' || scene === 'vs')) { if (audio) MUS.next = 0; return; }
+  const ac = audio.ac, spb = 15 / tune.music_bpm, calm = scene !== 'play';
+  if (MUS.next < ac.currentTime) MUS.next = ac.currentTime + 0.05;
+  while (MUS.next < ac.currentTime + 0.15) { musicStep(MUS.step, MUS.next, calm); MUS.next += spb; MUS.step++; }
+}
+function musicStep(i, t, calm) {
+  const m = audio.music, s = i % 16, hz = n => 146.83 * Math.pow(2, n / 12);
+  if ([0, 6, 8, 11].includes(s)) tone(70, 0.22, 'sine', calm ? 0.16 : 0.32, t, m, 0.5);   // dhol bass "dha"
+  if (s === 4 || s === 12) noise(0.09, calm ? 0.07 : 0.16, t, 2200, 'highpass', m);      // the dhol's snap
+  if (s % 2 === 1 && !calm) noise(0.03, 0.04, t, 6000, 'highpass', m);
+  const n = RIFF[i % 32];
+  if (n >= 0 && (!calm || i % 2 === 0)) { tone(hz(n), 0.16, 'square', calm ? 0.025 : 0.04, t, m, 0.995); tone(hz(n) * 2, 0.08, 'triangle', 0.02, t, m); }
+  if (!calm && s === 0 && (i / 16) % 2 === 0) [0, 4, 7].forEach(k => tone(hz(k), 0.35, 'sawtooth', 0.025, t, m));
+}
+
+// ---- The cast ----------------------------------------------------------------------------
+// skin, top, sleeve (long|short|none), kurta length, legs (pants|shorts), leg colour, shoe colour,
+// head style, hair colour, prop, heavy style, special type, size h (height) and b (bulk)
+const FIGHTERS = [
+  { id: 'raju', name: 'Tiffin Tinku', short: 'Tinku', city: 0, role: 'Tiny dabbawala, giant tiffin tower', h: 0.86, b: 0.95, skin: '#c88a5a', top: '#f4f0e4', trim: '#ff9f1c', sleeve: 'long', kurta: 1, legs: 'pants', leg: '#e6e0d2', shoe: '#5a3a22',
+    head: 'gandhi', hair: '#1d1410', prop: 'none', tower: 1, heavy: 'kick', special: 'tiffin', sname: 'Dabba Tower Toss', sdesc: 'The whole tiffin tower flies at the rival', quote: 'Dabba kabhi late nahi hota!' },
+  { id: 'vikram', name: 'Captain Chakka', short: 'Chakka', city: 1, role: 'Gully-cricket superhero', h: 1.0, b: 0.95, skin: '#b07548', top: '#1f5fbf', trim: '#ffd23f', sleeve: 'short', kurta: 0, legs: 'pants', leg: '#f2f2ee', shoe: '#f2f2ee',
+    head: 'cricket', hair: '#1a1210', prop: 'bat', cape: '#e0303a', heavy: 'prop', special: 'ball', sname: 'Super Sixer', sdesc: 'A flaming cricket ball, fast and straight', quote: 'Out nahi hoon!' },
+  { id: 'ananya', name: 'Beep-Boop Bittu', short: 'Bittu', city: 2, role: 'Robot built from old computer parts', h: 0.95, b: 1.1, skin: '#a9b8c8', top: '#7d8fa6', trim: '#29e0ff', sleeve: 'long', kurta: 0, legs: 'pants', leg: '#56657a', shoe: '#323a48',
+    head: 'robot', hair: '#323a48', prop: 'gloves', glove: '#ffb000', heavy: 'kick', special: 'uppercut', sname: 'Rocket Glove', sdesc: 'The fist blasts upward like a rocket', quote: 'Beep boop! Bug fixed.' },
+  { id: 'chotu', name: 'Bumba Bhaanrwala', short: 'Bumba', city: 3, role: 'Chai-stall boy with a giant kettle', h: 0.86, b: 0.9, skin: '#9a6440', top: '#f6f2e8', trim: '#c1121f', sleeve: 'none', kurta: 0, legs: 'shorts', leg: '#3b6ea8', shoe: '#6b4a2a',
+    head: 'messy', hair: '#120c0a', prop: 'kettle', heavy: 'kick', special: 'chai', sname: 'Garam Cha-er Dheu', sdesc: 'A low wave of hot tea', quote: 'Garam cha! Garam cha!' },
+  { id: 'meera', name: 'Bijli Meenu', short: 'Meenu', city: 4, role: 'Staff-twirler with a lightning bun', h: 0.96, b: 0.9, skin: '#8f5a3a', top: '#d9338f', trim: '#ffd23f', sleeve: 'short', kurta: 0.8, legs: 'pants', leg: '#f2c14e', shoe: null,
+    head: 'bun', hair: '#120a08', bolt: 1, prop: 'staff', heavy: 'prop', special: 'vault', sname: 'Thunder Vault', sdesc: 'Poles over and strikes down with lightning (block standing)', quote: 'Vaa! Bijli time!' },
+  { id: 'salim', name: 'Chef Dum-Dum', short: 'Dum-Dum', city: 5, role: 'Round chef with a giant handi', h: 1.0, b: 1.5, skin: '#c08050', top: '#fafafa', trim: '#c8102e', sleeve: 'long', kurta: 0, legs: 'pants', leg: '#2e2e36', shoe: '#1a1a1a',
+    head: 'chef', hair: '#1a1210', stache: 3, prop: 'ladle', heavy: 'prop', special: 'pot', sname: 'Biryani Blast', sdesc: 'The handi lid pops: a scalding steam blast up close', quote: 'Kya bolte, miyan? Dum hai!' },
+  { id: 'hetal', name: 'Dandiya Dolly', short: 'Dolly', city: 6, role: 'Garba dancer with glowing sticks', h: 0.93, b: 0.88, skin: '#c99068', top: '#e63946', trim: '#ffd23f', sleeve: 'short', kurta: 0, legs: 'skirt', leg: '#2a9d8f', shoe: '#7a2e2e',
+    skirt: ['#2a9d8f', '#f4a261', '#e63946'], head: 'braid', hair: '#1a0e08', prop: 'dandiya', glow: 1, heavy: 'prop', special: 'flurry', sname: 'Raas Storm', sdesc: 'A whirl of glowing stick strikes', quote: 'Kem cho? Dhamaal!' },
+  { id: 'bajrang', name: 'Moochh Mahabali', short: 'Mahabali', city: 7, role: 'Giant wrestler, giant moustache', h: 1.15, b: 1.5, skin: '#9c5f38', top: '#e86a17', trim: '#ffd23f', sleeve: 'none', kurta: 0, legs: 'shorts', leg: '#f1e9d2', shoe: null,
+    head: 'pehlwan', hair: '#120a06', stache: 4, prop: 'gada', heavy: 'palm', special: 'grab', sname: 'Moochh Slam', sdesc: 'Lifts the rival and slams them (cannot be blocked)', quote: 'Moochh pe taav!' },
+  { id: 'rani', name: 'Kathputli Kamla', short: 'Kamla', city: 8, role: 'A string puppet come alive', h: 0.95, b: 0.88, skin: '#f0c08a', top: '#f4a300', trim: '#c1121f', sleeve: 'short', kurta: 0, legs: 'skirt', leg: '#c1121f', shoe: '#7a2e2e',
+    skirt: ['#c1121f', '#ffb703', '#fb8500'], head: 'odhni', veil: '#e76f51', hair: '#140a06', puppet: 1, prop: 'none', heavy: 'kick', special: 'spin', sname: 'Ghoomar Tornado', sdesc: 'A spinning twirl that travels and knocks down', quote: 'Padharo sa!' },
+  { id: 'mirza', name: 'Nawab Patangbaaz', short: 'Nawab', city: 9, role: 'Kite-flying nawab with a cheeky parrot', h: 1.02, b: 1.0, skin: '#c08a62', top: '#efe3c8', trim: '#b08d57', sleeve: 'long', kurta: 1.35, legs: 'pants', leg: '#fff8e8', shoe: '#7a2e2e',
+    head: 'nawab', hair: '#2a1a10', beard: 1, parrot: 1, prop: 'charkhi', heavy: 'kick', special: 'kite', sname: 'Parrot Patang', sdesc: 'A kite swoops in with the parrot riding it', quote: 'Pehle aap!' },
+];
+const stat = (F, k) => tune[F.id + '_' + k];
+
+// ---- Drawing a fighter -------------------------------------------------------------------
+const BONE = { shin: 50, thigh: 50, torso: 66, neck: 7, head: 17, ua: 36, fa: 34 };
+const HK = 1.55; // cartoon heads: this much bigger than the body would have them
+const POSE0 = { lean: 0.06, ua1: 1.05, fa1: -1.15, ua2: 1.35, fa2: -0.9, th1: 1.25, sh1: 1.75, th2: 1.95, sh2: 1.45, flare: 0 };
+const PK = Object.keys(POSE0);
+const P = o => Object.assign({}, POSE0, o);
+const CROUCH = { lean: 0.35, th1: 0.25, sh1: 1.95, th2: 0.95, sh2: 2.45 };
+const POSES = {
+  idle: P({}),
+  crouch: P({ ...CROUCH, ua1: 0.9, fa1: -1.0, ua2: 1.2, fa2: -0.8 }),
+  jump: P({ lean: 0.1, ua1: 0.4, fa1: -1.2, ua2: 1.0, fa2: -0.8, th1: 0.3, sh1: 1.9, th2: 1.1, sh2: 2.6 }),
+  block: P({ lean: -0.08, ua1: 0.7, fa1: -1.65, ua2: 0.95, fa2: -1.45 }),
+  blockLow: P({ ...CROUCH, lean: 0.2, ua1: 0.7, fa1: -1.65, ua2: 0.95, fa2: -1.45 }),
+  lightWind: P({ lean: 0.02, ua1: 1.25, fa1: -1.5 }),
+  light: P({ lean: 0.24, ua1: 0.02, fa1: 0.0, ua2: 1.5, fa2: -0.6 }),
+  kickWind: P({ lean: -0.1, th1: 0.85, sh1: 1.7, ua1: 1.5, fa1: -0.8 }),
+  kick: P({ lean: -0.32, th1: -0.22, sh1: -0.12, th2: 1.75, sh2: 1.6, ua1: 1.6, fa1: -0.6, ua2: 1.9, fa2: -0.4 }),
+  propWind: P({ lean: -0.12, ua1: -2.2, fa1: -2.5, ua2: 1.6, fa2: -0.6 }),
+  prop: P({ lean: 0.3, ua1: 0.45, fa1: 0.55, ua2: 1.5, fa2: -0.5, th1: 1.05, sh1: 1.6 }),
+  palmWind: P({ lean: -0.05, ua1: 2.2, fa1: 1.2, ua2: 1.6, fa2: -0.5 }),
+  palm: P({ lean: 0.32, ua1: 0.05, fa1: -0.25, ua2: 1.4, fa2: -0.4, th1: 1.0, sh1: 1.5 }),
+  lowWind: P({ ...CROUCH, ua1: 1.2, fa1: -1.2 }),
+  low: P({ ...CROUCH, lean: 0.5, ua1: 0.35, fa1: 0.3 }),
+  sweepWind: P({ ...CROUCH, lean: 0.5, th1: 0.7, sh1: 2.2 }),
+  sweep: P({ lean: 0.65, th1: 0.85, sh1: 0.35, th2: 1.0, sh2: 2.6, ua1: 1.9, fa1: 1.9, ua2: 2.2, fa2: 2.0 }),
+  air: P({ lean: -0.12, th1: 0.55, sh1: 0.45, th2: 1.2, sh2: 2.4, ua1: -0.6, fa1: -1.2, ua2: -0.2, fa2: -1.0 }),
+  hit: P({ lean: -0.42, ua1: 2.3, fa1: 2.6, ua2: 2.6, fa2: 3.0, th1: 1.4, sh1: 1.6, th2: 1.8, sh2: 1.7 }),
+  throwWind: P({ lean: -0.15, ua1: -2.5, fa1: -2.8, ua2: 0.9, fa2: -0.3 }),
+  throw: P({ lean: 0.28, ua1: 0.1, fa1: 0.15, ua2: 1.6, fa2: -0.4, th1: 1.0, sh1: 1.5 }),
+  upper: P({ lean: -0.15, ua1: -1.45, fa1: -1.55, ua2: 1.2, fa2: -0.6, th1: 1.35, sh1: 1.55, th2: 1.9, sh2: 1.9 }),
+  spin: P({ lean: 0, ua1: 0, fa1: -0.15, ua2: 3.14, fa2: 3.3, flare: 1 }),
+  grab: P({ lean: 0.3, ua1: 0.05, fa1: -0.2, ua2: 0.25, fa2: -0.1 }),
+  lift: P({ lean: -0.12, ua1: -1.4, fa1: -1.6, ua2: -1.3, fa2: -1.5 }),
+  pot: P({ lean: 0.3, ua1: 0.6, fa1: 0.15, ua2: 0.8, fa2: 0.25 }),
+  vault: P({ lean: 0.1, ua1: -1.8, fa1: -1.9, ua2: -1.6, fa2: -1.8, th1: 0.3, sh1: 1.9, th2: 1.1, sh2: 2.6 }),
+  vaultHit: P({ lean: 0.35, ua1: 0.8, fa1: 1.0, ua2: 1.0, fa2: 1.1, th1: 0.6, sh1: 1.6, th2: 1.3, sh2: 2.4 }),
+  win: P({ lean: -0.06, ua1: -1.45, fa1: -1.7, ua2: 1.65, fa2: -0.4 }),
+  limp: P({ lean: 0, ua1: 2.6, fa1: 2.9, ua2: 2.9, fa2: 3.2, th1: 1.62, sh1: 1.62, th2: 1.5, sh2: 1.55 }),
+};
+function walkPose(ph) {
+  const s = Math.sin(ph);
+  return P({ lean: 0.1, th1: 1.57 - 0.42 * s, sh1: 1.57 - 0.42 * s + 0.25 + 0.35 * Math.max(0, Math.sin(ph + 1.2)),
+    th2: 1.57 + 0.42 * s, sh2: 1.57 + 0.42 * s + 0.25 + 0.35 * Math.max(0, Math.sin(ph + 1.2 + Math.PI)),
+    ua1: 1.0 + 0.12 * s, fa1: -1.2, ua2: 1.35 - 0.12 * s, fa2: -0.9 });
+}
+function shade(hex, k) { // k < 0 darker, > 0 lighter
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  if (k < 0) { r *= 1 + k; g *= 1 + k; b *= 1 + k; } else { r += (255 - r) * k; g += (255 - g) * k; b += (255 - b) * k; }
+  return `rgb(${r | 0},${g | 0},${b | 0})`;
+}
+const OUT = '#1a0f16';
+function seg(a, b, w, col) {
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = OUT; ctx.lineWidth = w + 5; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+  ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+}
+function blob(x, y, rx, ry, col, rot = 0) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, 7); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.stroke(); }
+const add = (a, ang, len) => [a[0] + Math.cos(ang) * len, a[1] + Math.sin(ang) * len];
+
+// Draws fighter F with its feet at (x, y), facing 1 (right) or -1, in pose p.
+function drawFighter(F, x, y, facing, p, opt = {}) {
+  const s = F.h * (opt.scale || 1), b = F.b, B = BONE;
+  ctx.save(); ctx.translate(x, y);
+  if (opt.rot) ctx.rotate(opt.rot * facing);
+  ctx.scale(facing * s * (opt.squash || 1), s);
+  const legW = 13 * b, armW = 11 * b;
+  const leg = (th, sh) => { const k = add([0, 0], th, B.thigh), f = add(k, sh, B.shin); return { k, f }; };
+  const L1 = leg(p.th1, p.sh1), L2 = leg(p.th2, p.sh2);
+  const hy = -Math.max(L1.f[1], L2.f[1], 20) - 4;
+  const hip = [0, hy], dir = [Math.sin(p.lean), -Math.cos(p.lean)];
+  const sh = [hip[0] + dir[0] * (B.torso - 8), hip[1] + dir[1] * (B.torso - 8)];
+  const neck = [hip[0] + dir[0] * B.torso, hip[1] + dir[1] * B.torso];
+  const head = [neck[0] + dir[0] * (B.neck + B.head * HK - 4), neck[1] + dir[1] * (B.neck + B.head * HK - 4)];
+  const off = (pt, o) => [pt[0] + o[0], pt[1] + o[1]];
+  const k1 = off(hip, L1.k), f1 = off(hip, L1.f), k2 = off(hip, L2.k), f2 = off(hip, L2.f);
+  const e1 = add(sh, p.ua1, B.ua), h1 = add(e1, p.fa1, B.fa), e2 = add([sh[0] - 4, sh[1]], p.ua2, B.ua), h2 = add(e2, p.fa2, B.fa);
+  const skinD = shade(F.skin, -0.18), topD = shade(F.top, -0.22);
+  const upperCol = F.sleeve === 'none' ? F.skin : F.top, foreCol = F.sleeve === 'long' ? F.top : F.skin;
+  const thighCol = F.legs === 'skirt' ? F.skin : F.leg, shinCol = F.legs === 'pants' ? F.leg : F.skin;
+  const foot = (k, f, col) => { const a = Math.atan2(f[1] - k[1], f[0] - k[0]) - Math.PI / 2; blob(f[0] + Math.cos(a) * 7, f[1] + Math.sin(a) * 7, 11, 5.5, col || shade(F.skin, -0.1), a); };
+  // the wrestler's mace rests on his back
+  if (F.cape) { // the muffler-cape streams out behind
+    const tt = clock.now(), w0 = Math.sin(tt * 7) * 6;
+    ctx.beginPath(); ctx.moveTo(neck[0] - 6, neck[1] + 2); ctx.quadraticCurveTo(neck[0] - 50, neck[1] + 10 + w0, neck[0] - 78, neck[1] + 40 - w0);
+    ctx.lineTo(neck[0] - 62, neck[1] + 56 + w0); ctx.quadraticCurveTo(neck[0] - 36, neck[1] + 30, neck[0] - 4, neck[1] + 16); ctx.closePath();
+    ctx.fillStyle = F.cape; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.stroke();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(neck[0] - 66, neck[1] + 44 - w0 * 0.5); ctx.lineTo(neck[0] - 54, neck[1] + 54 + w0 * 0.5); ctx.stroke(); }
+  if (F.prop === 'gada') { ctx.save(); ctx.translate(sh[0] - 14, sh[1] + 6); ctx.rotate(-0.6 + p.lean);
+    ctx.fillStyle = '#6b4226'; ctx.strokeStyle = OUT; ctx.lineWidth = 2.5; ctx.fillRect(-3, -10, 6, 70); ctx.strokeRect(-3, -10, 6, 70);
+    blob(0, -26, 20, 22, '#c08a2b'); ctx.strokeStyle = '#7a5412'; ctx.lineWidth = 2; for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(-18, -26 + i * 8); ctx.lineTo(18, -26 + i * 8); ctx.stroke(); } ctx.restore(); }
+  if (F.head === 'braid') { const bt = [head[0] - 16, head[1] + 4]; seg(bt, [bt[0] - 6, bt[1] + 58], 7, F.hair); blob(bt[0] - 6, bt[1] + 62, 4, 6, '#ffd23f'); }
+  if (F.head === 'odhni') { ctx.beginPath(); ctx.moveTo(head[0] - 8, head[1] - 14); ctx.quadraticCurveTo(head[0] - 40, head[1] + 30, sh[0] - 30, hip[1] + 20);
+    ctx.lineTo(sh[0] - 10, hip[1] - 10); ctx.quadraticCurveTo(head[0] - 14, head[1] + 20, head[0] + 2, head[1] - 4); ctx.closePath();
+    ctx.fillStyle = F.veil; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.stroke(); }
+  // back arm and leg, a shade darker
+  seg(e2, h2, armW * 0.95, shade(foreCol, -0.2)); seg([sh[0] - 4, sh[1]], e2, armW, shade(upperCol, -0.2));
+  backHand(F, h2, p.fa2);
+  seg(k2, f2, legW * 0.9, shade(shinCol, -0.2)); seg(hip, k2, legW, shade(thighCol, -0.2)); if (F.shoe !== undefined) foot(k2, f2, F.shoe ? shade(F.shoe, -0.2) : skinD);
+  // front leg
+  seg(k1, f1, legW * 0.9, shinCol); seg(hip, k1, legW, thighCol); foot(k1, f1, F.shoe || shade(F.skin, -0.05));
+  // the skirt of a dancer flares when she spins
+  if (F.legs === 'skirt') {
+    const top = [hip[0] + dir[0] * 6, hip[1] + dir[1] * 6], len = -hy - 14, wtop = 16 * b, wbot = 34 + 22 * p.flare;
+    ctx.beginPath(); ctx.moveTo(top[0] - wtop, top[1]); ctx.lineTo(top[0] + wtop, top[1]);
+    ctx.quadraticCurveTo(top[0] + wbot, top[1] + len * 0.6, top[0] + wbot + 4, top[1] + len);
+    ctx.quadraticCurveTo(top[0], top[1] + len + 8, top[0] - wbot - 4, top[1] + len);
+    ctx.quadraticCurveTo(top[0] - wbot, top[1] + len * 0.6, top[0] - wtop, top[1]); ctx.closePath();
+    ctx.fillStyle = F.skirt[0]; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.stroke();
+    ctx.save(); ctx.clip();
+    for (let i = 0; i < 3; i++) { ctx.fillStyle = F.skirt[(i + 1) % 3]; ctx.fillRect(top[0] - 90, top[1] + len * (0.35 + i * 0.22), 180, len * 0.08); }
+    ctx.fillStyle = '#fff'; for (let i = -4; i <= 4; i++) { ctx.beginPath(); ctx.arc(top[0] + i * 9, top[1] + len * 0.25 + (i & 1) * 6, 1.8, 0, 7); ctx.fill(); }
+    ctx.restore();
+  }
+  // torso
+  const n = [Math.cos(p.lean), Math.sin(p.lean)], hw = 15 * b, sw = 19 * b;
+  ctx.beginPath(); ctx.moveTo(hip[0] - n[0] * hw, hip[1] - n[1] * hw);
+  ctx.quadraticCurveTo(sh[0] - n[0] * (sw + 2), sh[1] - n[1] * (sw + 2) + 10, sh[0] - n[0] * sw * 0.7, sh[1] - n[1] * sw * 0.7 - 6);
+  ctx.lineTo(sh[0] + n[0] * sw * 0.8, sh[1] + n[1] * sw * 0.8 - 6);
+  ctx.quadraticCurveTo(sh[0] + n[0] * (sw + 6 * b), sh[1] + n[1] * (sw + 6 * b) + 22, hip[0] + n[0] * hw, hip[1] + n[1] * hw);
+  ctx.closePath(); ctx.fillStyle = F.top; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.stroke();
+  ctx.save(); ctx.clip();
+  if (F.id === 'vikram') { ctx.fillStyle = F.trim; ctx.fillRect(hip[0] - 40, sh[1] + 4, 80, 5); text('7', hip[0] + 4, (hip[1] + sh[1]) / 2 + 4, 20, '#fff', 'center', FONT); }
+  if (F.id === 'salim') { ctx.fillStyle = '#e9e2d2'; ctx.fillRect(hip[0] + 2, sh[1] + 16, 30, 80); ctx.fillStyle = F.trim; ctx.fillRect(hip[0] - 40, sh[1] - 4, 80, 4); }
+  if (F.id === 'ananya') { ctx.fillStyle = F.trim; ctx.fillRect(hip[0] - 4, sh[1] + 30, 30, 4); }
+  if (F.id === 'bajrang' || F.id === 'mirza' || F.id === 'hetal' || F.id === 'rani') { ctx.fillStyle = F.trim; ctx.fillRect(hip[0] - 40, hip[1] - 8, 80, 6); }
+  if (F.id === 'chotu') { ctx.fillStyle = '#c1121f'; ctx.fillRect(sh[0] - 10, sh[1] - 12, 14, 34); ctx.fillStyle = '#fff'; ctx.fillRect(sh[0] - 10, sh[1] + 2, 14, 3); }
+  ctx.restore();
+  if (F.kurta) { // the kurta's hem over the thighs
+    const len = 26 * F.kurta;
+    ctx.beginPath(); ctx.moveTo(hip[0] - n[0] * hw - 2, hip[1] - 8); ctx.lineTo(hip[0] + n[0] * hw + 2, hip[1] - 8);
+    ctx.lineTo(hip[0] + n[0] * hw + 8, hip[1] + len); ctx.lineTo(hip[0] - n[0] * hw - 8, hip[1] + len); ctx.closePath();
+    ctx.fillStyle = F.top; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.stroke();
+    ctx.strokeStyle = F.trim; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(hip[0] - n[0] * hw - 6, hip[1] + len - 4); ctx.lineTo(hip[0] + n[0] * hw + 6, hip[1] + len - 4); ctx.stroke();
+  }
+  // head
+  seg(sh, neck, 10 * b, F.skin);
+  drawHead(F, head[0], head[1], p.lean * 0.5);
+  if (F.tower) { // a tiffin tower balanced on his cap
+    const tx = head[0] - 2, ty = head[1] - B.head * HK - 6, wob = Math.sin(clock.now() * 4) * 0.05;
+    ctx.save(); ctx.translate(tx, ty); ctx.rotate(wob); ctx.strokeStyle = OUT; ctx.lineWidth = 2;
+    for (let i = 0; i < 4; i++) { rrect(-15, -12 - i * 13, 30, 13, 4); ctx.fillStyle = i % 2 ? '#c9ced6' : '#eef2f6'; ctx.fill(); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(-10, -64); ctx.quadraticCurveTo(0, -78, 10, -64); ctx.lineWidth = 3; ctx.stroke(); ctx.restore(); }
+  if (F.parrot) { // the parrot on his shoulder
+    const px = sh[0] - 6, py = sh[1] - 16 + Math.sin(clock.now() * 5) * 1.5;
+    ctx.beginPath(); ctx.moveTo(px - 4, py + 6); ctx.lineTo(px - 20, py + 26); ctx.lineTo(px - 10, py + 8); ctx.fillStyle = '#1f8a3a'; ctx.fill();
+    blob(px, py, 10, 12, '#2fbf4a'); blob(px + 6, py - 12, 7, 7, '#2fbf4a');
+    ctx.beginPath(); ctx.moveTo(px + 11, py - 14); ctx.quadraticCurveTo(px + 18, py - 10, px + 12, py - 6); ctx.closePath(); ctx.fillStyle = '#e0303a'; ctx.fill();
+    ctx.fillStyle = OUT; ctx.beginPath(); ctx.arc(px + 8, py - 14, 1.6, 0, 7); ctx.fill(); }
+  // front arm and what it holds
+  seg([sh[0] + 2, sh[1]], e1, armW, upperCol); seg(e1, h1, armW * 0.95, foreCol);
+  if (F.id === 'rani' || F.id === 'hetal') { ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 3; const m = add(e1, p.fa1, B.fa * 0.75); ctx.beginPath(); ctx.arc(m[0], m[1], 6, 0, 7); ctx.stroke(); }
+  frontHand(F, h1, p.fa1, opt);
+  if (F.puppet) { // strings up to the puppeteer's wooden cross
+    const top = head[1] - 110, cx = head[0] + 4, sway = Math.sin(clock.now() * 2.5) * 4;
+    ctx.strokeStyle = 'rgba(255,248,230,0.8)'; ctx.lineWidth = 1.2; ctx.beginPath();
+    for (const pt of [h1, h2, head, k1]) { ctx.moveTo(pt[0], pt[1]); ctx.lineTo(cx + sway + (pt === h2 ? -30 : pt === h1 ? 30 : 0), top); }
+    ctx.stroke(); ctx.fillStyle = '#8a5a2b'; ctx.strokeStyle = OUT; ctx.lineWidth = 2;
+    ctx.fillRect(cx + sway - 36, top - 5, 72, 9); ctx.strokeRect(cx + sway - 36, top - 5, 72, 9); ctx.fillRect(cx + sway - 4, top - 22, 8, 40); ctx.strokeRect(cx + sway - 4, top - 22, 8, 40);
+    for (const pt of [e1, k1, k2]) { ctx.beginPath(); ctx.arc(pt[0], pt[1], 3, 0, 7); ctx.fillStyle = '#8a5a2b'; ctx.fill(); } }
+  ctx.restore();
+}
+function drawHead(F, x, y, tilt = 0) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(tilt); ctx.scale(HK, HK);
+  const r = BONE.head;
+  if (F.head === 'robot') { // a boxy monitor head with a screen face
+    ctx.lineWidth = 2; ctx.strokeStyle = OUT;
+    ctx.beginPath(); ctx.moveTo(-2, -r); ctx.lineTo(-4, -r - 12); ctx.stroke(); blob(-4, -r - 14, 3.5, 3.5, Math.sin(clock.now() * 6) > 0 ? '#ff3d5a' : '#ffd23f');
+    rrect(-r - 1, -r, r * 2 + 2, r * 2, 5); ctx.fillStyle = F.top; ctx.fill(); ctx.stroke();
+    rrect(-r * 0.55, -r * 0.7, r * 1.6, r * 1.25, 4); ctx.fillStyle = '#0d2233'; ctx.fill(); ctx.stroke();
+    const blink = Math.sin(clock.now() * 3) > 0.95 ? 0.3 : 1;
+    ctx.fillStyle = F.trim; ctx.fillRect(r * 0.05, -r * 0.35, 5, 7 * blink); ctx.fillRect(r * 0.55, -r * 0.35, 5, 7 * blink);
+    ctx.strokeStyle = F.trim; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(r * 0.42, r * 0.05, 5, 0.3, Math.PI - 0.3); ctx.stroke();
+    ctx.fillStyle = '#ffb000'; ctx.fillRect(-r + 2, -2, 4, 8);
+    ctx.restore(); return;
+  }
+  if (F.head === 'hood') blob(-3, 2, r + 6, r + 7, shade(F.top, -0.15));
+  blob(0, 0, r, r * 1.05, F.skin);
+  ctx.fillStyle = F.hair; ctx.strokeStyle = OUT; ctx.lineWidth = 2.5;
+  const hairCap = () => { ctx.beginPath(); ctx.arc(0, -2, r + 1, Math.PI * 0.95, Math.PI * 2.1); ctx.quadraticCurveTo(r * 0.3, -r * 0.4, -r * 0.6, -2); ctx.closePath(); ctx.fill(); ctx.stroke(); };
+  switch (F.head) {
+    case 'gandhi': hairCap(); ctx.beginPath(); ctx.moveTo(-r - 2, -r * 0.55); ctx.lineTo(r + 3, -r * 0.65); ctx.lineTo(r - 2, -r - 6); ctx.quadraticCurveTo(0, -r - 12, -r + 2, -r - 6); ctx.closePath();
+      ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.stroke(); break;
+    case 'cricket': hairCap(); ctx.beginPath(); ctx.arc(0, -4, r + 1, Math.PI, Math.PI * 2); ctx.closePath(); ctx.fillStyle = F.top; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(r - 4, -6); ctx.lineTo(r + 16, -3); ctx.lineTo(r + 14, 1); ctx.lineTo(r - 4, -1); ctx.closePath(); ctx.fill(); ctx.stroke(); break;
+    case 'hood': ctx.beginPath(); ctx.arc(-2, -2, r + 5, Math.PI * 0.75, Math.PI * 1.9); ctx.lineWidth = 7; ctx.strokeStyle = F.top; ctx.stroke(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; hairCap();
+      ctx.strokeStyle = '#222'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, -2, r + 2, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke(); blob(-r + 1, 2, 4, 7, F.trim); break;
+    case 'messy': for (let i = 0; i < 6; i++) { const a = Math.PI * (1.0 + i * 0.2); ctx.beginPath(); ctx.moveTo(Math.cos(a) * (r - 6), Math.sin(a) * (r - 6) - 2); ctx.lineTo(Math.cos(a + 0.1) * (r + 9), Math.sin(a + 0.1) * (r + 9) - 2); ctx.lineTo(Math.cos(a + 0.3) * (r - 2), Math.sin(a + 0.3) * (r - 2) - 2); ctx.fill(); } hairCap(); break;
+    case 'bun': hairCap(); blob(-r + 2, -r * 0.6, 8, 8, F.hair); ctx.fillStyle = '#fff'; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(-r - 4 + i * 2, -r * 0.6 - 10 + i * 5, 2.4, 0, 7); ctx.fill(); } break;
+    case 'chef': hairCap(); ctx.fillStyle = '#fff'; rrect(-r + 1, -r - 6, r * 2 - 2, 12, 3); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-r + 2, -r - 4); ctx.bezierCurveTo(-r - 12, -r - 30, -2, -r - 40, 2, -r - 26); ctx.bezierCurveTo(8, -r - 42, r + 14, -r - 30, r - 2, -r - 4); ctx.closePath(); ctx.fill(); ctx.stroke(); break;
+    case 'braid': hairCap(); blob(-r + 2, -4, 6, 10, F.hair); break;
+    case 'pehlwan': ctx.beginPath(); ctx.arc(0, -2, r + 0.5, Math.PI * 1.05, Math.PI * 1.95); ctx.lineWidth = 3; ctx.strokeStyle = F.hair; ctx.stroke(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT;
+      ctx.beginPath(); ctx.moveTo(-4, -r); ctx.quadraticCurveTo(-12, -r - 10, -16, -r - 4); ctx.lineWidth = 3; ctx.strokeStyle = F.hair; ctx.stroke(); break;
+    case 'odhni': ctx.beginPath(); ctx.arc(0, -1, r + 4, Math.PI * 0.85, Math.PI * 2.05); ctx.quadraticCurveTo(r * 0.4, -r * 0.2, -r * 0.4, 4); ctx.closePath(); ctx.fillStyle = F.veil; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffd23f'; for (let i = 0; i < 6; i++) { const a = Math.PI * (0.95 + i * 0.2); ctx.beginPath(); ctx.arc(Math.cos(a) * (r + 3), Math.sin(a) * (r + 3) - 1, 1.6, 0, 7); ctx.fill(); }
+      ctx.beginPath(); ctx.arc(r * 0.35, -r * 0.55, 2.2, 0, 7); ctx.fillStyle = HOT; ctx.fill(); break;
+    case 'nawab': hairCap(); ctx.beginPath(); ctx.moveTo(-r + 1, -r * 0.45); ctx.lineTo(r - 1, -r * 0.55); ctx.lineTo(r + 1, -r - 16); ctx.quadraticCurveTo(0, -r - 24, -r - 1, -r - 14); ctx.closePath();
+      ctx.fillStyle = '#7a1f3a'; ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffd23f'; for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.arc(i * 6, -r - 4, 1.8, 0, 7); ctx.fill(); }
+      ctx.beginPath(); ctx.moveTo(-r + 2, -r - 12); ctx.lineTo(-r - 6, -r - 26); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); break;
+    case 'topi': ctx.beginPath(); ctx.moveTo(-r + 1, -r * 0.45); ctx.lineTo(r - 1, -r * 0.55); ctx.lineTo(r - 3, -r - 5); ctx.quadraticCurveTo(0, -r - 9, -r + 3, -r - 4); ctx.closePath();
+      ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke(); ctx.fillStyle = '#b08d57'; for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.arc(i * 5, -r * 0.6 - 4, 1.5, 0, 7); ctx.fill(); } break;
+  }
+  if (F.bolt) { const tt = clock.now(); ctx.strokeStyle = '#ffe14a'; ctx.lineWidth = 1.6; ctx.beginPath(); const bx = -r - 6, by = -r * 0.6;
+    ctx.moveTo(bx - 4, by - 10); ctx.lineTo(bx + 2 + Math.sin(tt * 20) * 2, by - 4); ctx.lineTo(bx - 3, by); ctx.lineTo(bx + 3, by + 8); ctx.stroke(); }
+  // a big cartoon face, looking forward (+x)
+  ctx.lineWidth = 1.6; ctx.strokeStyle = OUT;
+  ctx.beginPath(); ctx.ellipse(r * 0.42, -2.5, 4.6, 5.8, 0, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(r * 0.52, -2, 2.6, 3.3, 0, 0, 7); ctx.fillStyle = OUT; ctx.fill();
+  ctx.beginPath(); ctx.arc(r * 0.58, -3.4, 0.9, 0, 7); ctx.fillStyle = '#fff'; ctx.fill();
+  ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(r * 0.12, -10); ctx.quadraticCurveTo(r * 0.45, -12.5, r * 0.78, -10); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,90,110,0.35)'; ctx.beginPath(); ctx.ellipse(r * 0.2, 5, 3.6, 2.2, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(r * 0.92, 0); ctx.quadraticCurveTo(r + 3, 3, r * 0.9, 4.5); ctx.lineWidth = 1.6; ctx.strokeStyle = OUT; ctx.stroke();
+  if (F.puppet) { ctx.fillStyle = '#e0303a'; ctx.beginPath(); ctx.arc(r * 0.15, 5, 2.6, 0, 7); ctx.fill(); }
+  if (F.stache) { // curly cartoon moustaches; the wrestler's twirls
+    const big = F.stache >= 4, tw = big ? clock.now() * 3 : 0;
+    ctx.fillStyle = OUT; ctx.beginPath(); ctx.moveTo(r * 0.25, 8); ctx.quadraticCurveTo(r * 0.7, 4, r + 2, 7); ctx.quadraticCurveTo(r * 0.7, 12, r * 0.25, 8); ctx.fill();
+    ctx.strokeStyle = OUT; ctx.lineWidth = big ? 3 : 2.2; ctx.lineCap = 'round';
+    for (const [sx, dirn] of [[r + 2, 1], [r * 0.25, -1]]) { ctx.beginPath(); const R0 = big ? 6 : 3.5;
+      for (let k = 0; k <= 14; k++) { const u = k / 14, a = tw * dirn + u * Math.PI * 1.7 * dirn, rr = R0 * (1 - u * 0.75); const px = sx + dirn * R0 * 0.6 + Math.cos(a) * rr, py = 7 - R0 * 0.4 + Math.sin(a) * rr; k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+      ctx.stroke(); } }
+  else { ctx.lineWidth = 1.8; ctx.strokeStyle = OUT; ctx.beginPath(); ctx.arc(r * 0.6, 7, 4, 0.25, Math.PI - 0.6); ctx.stroke(); }
+  if (F.beard) { ctx.beginPath(); ctx.moveTo(-r * 0.2, 4); ctx.quadraticCurveTo(r * 0.2, r + 16, r * 0.95, 6); ctx.quadraticCurveTo(r * 0.5, 14, -r * 0.2, 4); ctx.fillStyle = F.hair; ctx.fill(); ctx.stroke(); }
+  ctx.restore();
+}
+function backHand(F, h, a) {
+  if (F.prop === 'tiffin') { ctx.save(); ctx.translate(h[0], h[1]);
+    ctx.strokeStyle = OUT; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-8, 4); ctx.lineTo(-8, -4); ctx.lineTo(8, -4); ctx.lineTo(8, 4); ctx.stroke();
+    for (let i = 0; i < 3; i++) { rrect(-12, 4 + i * 11, 24, 11, 3); ctx.fillStyle = i % 2 ? '#c9ced6' : '#e6eaf0'; ctx.fill(); ctx.stroke(); } ctx.restore(); }
+  else if (F.prop === 'kettle') { ctx.save(); ctx.translate(h[0], h[1] + 4);
+    ctx.strokeStyle = OUT; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 6, 9, Math.PI, 0); ctx.stroke();
+    blob(0, 18, 13, 12, '#b8bec8'); ctx.beginPath(); ctx.moveTo(11, 16); ctx.lineTo(22, 8); ctx.lineWidth = 4; ctx.strokeStyle = '#8a929c'; ctx.stroke(); ctx.restore(); }
+  else if (F.prop === 'charkhi') { ctx.save(); ctx.translate(h[0], h[1]); ctx.fillStyle = '#c08a2b'; ctx.strokeStyle = OUT; ctx.lineWidth = 2;
+    rrect(-8, -12, 16, 24, 4); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e63946'; ctx.fillRect(-6, -6, 12, 12); ctx.restore(); }
+  else if (F.prop === 'dandiya') stick(h, a, '#e63946', F.glow);
+  else if (F.prop === 'gloves') blob(h[0], h[1], 10, 9, '#c1121f');
+  else if (F.prop === 'staff') {} // held by the front hand
+  else blob(h[0], h[1], 6.5, 6, shade(F.skin, -0.2));
+}
+function stick(h, a, col, glow) {
+  const e = add(h, a, 44), s0 = add(h, a, -8);
+  if (glow) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(255,220,90,0.35)'; ctx.lineWidth = 16; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(s0[0], s0[1]); ctx.lineTo(e[0], e[1]); ctx.stroke(); ctx.restore(); }
+  seg(s0, e, 5, col); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 3; for (let i = 1; i < 4; i++) { const m = add(h, a, i * 10); ctx.beginPath(); ctx.arc(m[0], m[1], 2.5, 0, 7); ctx.stroke(); }
+}
+function frontHand(F, h, a, opt) {
+  switch (F.prop) {
+    case 'bat': { const e = add(h, a, 18); seg(add(h, a, -6), e, 5, '#3a2a1a'); ctx.save(); ctx.translate(e[0], e[1]); ctx.rotate(a); rrect(0, -7, 70, 14, 4); ctx.fillStyle = '#e8c88c'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.stroke(); ctx.restore(); break; }
+    case 'staff': { const s0 = add(h, a, -90), e = add(h, a, 100); seg(s0, e, 6, '#8a5a2b'); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 6; const t1 = add(h, a, 92), t0 = add(h, a, -82);
+      ctx.beginPath(); ctx.moveTo(t1[0], t1[1]); ctx.lineTo(e[0], e[1]); ctx.moveTo(t0[0], t0[1]); ctx.lineTo(s0[0], s0[1]); ctx.stroke(); break; }
+    case 'ladle': { const e = add(h, a, 50); seg(add(h, a, -6), e, 5, '#9aa0a8'); ctx.save(); ctx.translate(e[0], e[1]); ctx.rotate(a); ctx.beginPath(); ctx.arc(10, 0, 12, -Math.PI / 2, Math.PI / 2); ctx.closePath(); ctx.fillStyle = '#c9ced6'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.stroke(); ctx.restore(); break; }
+    case 'dandiya': stick(h, a, '#2a9d8f', F.glow); break;
+    case 'gloves': if (opt.rocket) { const tail = add(h, a + Math.PI, 26), fl = 1 + Math.sin(clock.now() * 40) * 0.2;
+        ctx.save(); ctx.translate(tail[0], tail[1]); ctx.rotate(a + Math.PI); ctx.beginPath(); ctx.moveTo(-12, -8); ctx.quadraticCurveTo(30 * fl, 0, -12, 8); ctx.closePath(); ctx.fillStyle = '#ff9f1c'; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-10, -4); ctx.quadraticCurveTo(16 * fl, 0, -10, 4); ctx.closePath(); ctx.fillStyle = '#fff3a0'; ctx.fill(); ctx.restore(); }
+      blob(h[0], h[1], 12, 11, F.glove || '#e0303a'); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(h[0], h[1], 7, 0.5, 2); ctx.stroke(); break;
+    default: blob(h[0], h[1], 7, 6.5, F.skin);
+  }
+  if (opt.pot) { const c = add(h, a, 10); blob(c[0] + 10, c[1] + 6, 24, 18, '#b87333'); blob(c[0] + 10, c[1] - 10, 20, 5, '#d4924a'); }
+}
+// a small head-and-shoulders portrait, for the select grid and the HUD
+function portrait(F, x, y, sc, t = 0) {
+  const p = P({ ...POSES.idle, ua1: 1.1 + Math.sin(t * 2) * 0.03 });
+  drawFighter(F, x, y + 196 * F.h * sc, 1, p, { scale: sc });
+}
+
+// ---- The cities --------------------------------------------------------------------------
+const GROUND = 655;
+const CITIES = [
+  { id: 'mumbai', name: 'Mumbai', land: 'Gateway of India', sky: ['#2a1b4a', '#c8503d', '#ffb15a'], sun: [960, 380, 56, '#ffd99a'], far: '#5b2c48', near: '#3a1730', stone: '#a5684a', stone2: '#7a4632', floor: ['#5a4544', '#2c2224'], road: 1, water: '#7a4a6a', crowd: ['#2a1630', '#4a2238', '#6a2c3a'] },
+  { id: 'delhi', name: 'Delhi', land: 'India Gate', sky: ['#1d1638', '#5b3a78', '#e08a6a'], sun: [300, 400, 34, '#ffc9a0'], far: '#3d2a55', near: '#271a3a', stone: '#c4876a', stone2: '#8e5a48', floor: ['#4a4048', '#24202a'], road: 1, lawn: '#2f4a3a', crowd: ['#1e1630', '#33244a', '#4a2c52'] },
+  { id: 'bengaluru', name: 'Bengaluru', land: 'Vidhana Soudha', sky: ['#070b24', '#14205a', '#3a2a7a'], moon: [1080, 110, 26], far: '#1c2a5a', near: '#121a3a', stone: '#d8d2c4', stone2: '#9a9488', floor: ['#2a2c40', '#15161f'], road: 1, neon: 1, crowd: ['#0e1230', '#1a2050', '#2a2a6a'] },
+  { id: 'kolkata', name: 'Kolkata', land: 'Howrah Bridge', sky: ['#8aa0a8', '#c8c2b0', '#efd9b0'], sun: [880, 230, 40, '#fff2d0'], far: '#8a8f94', near: '#6a6f74', stone: '#5a6066', stone2: '#3c4248', floor: ['#6a6058', '#3a342e'], road: 1, water: '#7a8a8c', taxi: 1, crowd: ['#4a4a52', '#5a5048', '#6a5a4a'] },
+  { id: 'chennai', name: 'Chennai', land: 'Temple gopuram by the beach', sky: ['#2a8fd8', '#6cc0ee', '#cdeefa'], sun: [180, 110, 44, '#fffbe0'], far: '#7aa6b8', near: '#5a8698', stone: '#e8b86a', stone2: '#b0703a', floor: ['#ecd29a', '#c8a464'], sand: 1, water: '#1f8fb8', crowd: ['#2a3a5a', '#7a3a3a', '#3a6a5a'] },
+  { id: 'hyderabad', name: 'Hyderabad', land: 'Charminar', sky: ['#3a1f3a', '#b0603a', '#f2c46a'], sun: [640, 470, 70, '#ffe0a0'], far: '#6a3a3a', near: '#4a2630', stone: '#dcb48a', stone2: '#a87a5a', floor: ['#6a5040', '#33261e'], stoneFloor: 1, crowd: ['#3a1e2a', '#5a2a2a', '#4a3a2a'] },
+  { id: 'ahmedabad', name: 'Ahmedabad', land: 'Kite-festival rooftops', sky: ['#3a9ae0', '#7ac4f0', '#e0f4ff'], sun: [1120, 100, 40, '#fffbe0'], far: '#8ab0c8', near: '#6a90a8', stone: '#e07a4a', stone2: '#a8502e', floor: ['#c89a7a', '#8a6248'], roof: 1, kites: 1, crowd: ['#3a3a6a', '#8a3a4a', '#3a6a4a'] },
+  { id: 'pune', name: 'Pune', land: 'Shaniwar Wada', sky: ['#5a3a2a', '#d08a3a', '#ffd27a'], sun: [1040, 300, 48, '#fff0c0'], far: '#8a5a3a', near: '#5a3a2a', stone: '#9a6a48', stone2: '#6a4430', floor: ['#7a6048', '#3e3024'], stoneFloor: 1, crowd: ['#3a2418', '#5a3420', '#4a3a28'] },
+  { id: 'jaipur', name: 'Jaipur', land: 'Hawa Mahal', sky: ['#5a3a6a', '#e88aa0', '#ffd0b0'], sun: [1060, 330, 40, '#fff0e0'], far: '#b07080', near: '#8a5060', stone: '#e8856e', stone2: '#b85a4a', floor: ['#c8907a', '#8a5a4a'], stoneFloor: 1, crowd: ['#5a2a3a', '#7a3a4a', '#4a2a4a'] },
+  { id: 'lucknow', name: 'Lucknow', land: 'Rumi Darwaza', sky: ['#060818', '#121a3a', '#2a2a52'], moon: [1000, 120, 34], far: '#1a2040', near: '#10142a', stone: '#c8b08a', stone2: '#8a7458', floor: ['#3a3440', '#1a1820'], stoneFloor: 1, lanterns: 1, crowd: ['#141428', '#22223a', '#2a2040'] },
+];
+const stageCache = { full: null, fullId: -1, thumbs: {} };
+function buildStage(ci, w, h) {
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
+  const g = c.getContext('2d'); g.scale(w / W, h / H);
+  paintStage(g, CITIES[ci]);
+  return c;
+}
+function stageImage(ci) {
+  if (stageCache.fullId !== ci || !stageCache.full) { stageCache.full = buildStage(ci, W * Math.min(RATIO, 2), H * Math.min(RATIO, 2)); stageCache.fullId = ci; }
+  return stageCache.full;
+}
+function stageThumb(ci) { return stageCache.thumbs[ci] || (stageCache.thumbs[ci] = buildStage(ci, 360, 202)); }
+function paintStage(g, c) {
+  let sd = c.id.length * 97; const r2 = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  const sky = g.createLinearGradient(0, 0, 0, 520); sky.addColorStop(0, c.sky[0]); sky.addColorStop(0.6, c.sky[1]); sky.addColorStop(1, c.sky[2]);
+  g.fillStyle = sky; g.fillRect(0, 0, W, 540);
+  if (c.moon || c.neon) for (let i = 0; i < 120; i++) { g.fillStyle = `rgba(255,255,255,${0.2 + r2() * 0.6})`; g.fillRect(r2() * W, r2() * 360, 1.6, 1.6); }
+  if (c.sun) { const [x, y, r, col] = c.sun; const gl = g.createRadialGradient(x, y, r * 0.5, x, y, r * 3.2); gl.addColorStop(0, col + 'aa'); gl.addColorStop(1, col + '00'); g.fillStyle = gl; g.fillRect(x - r * 4, y - r * 4, r * 8, r * 8); g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  if (c.moon) { const [x, y, r] = c.moon; g.fillStyle = '#fff6d8'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = c.sky[0]; g.beginPath(); g.arc(x + r * 0.45, y - r * 0.2, r * 0.9, 0, 7); g.fill(); }
+  if (c.id === 'kolkata') { g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(0, 300, W, 200); }
+  // far skyline
+  const skyline = (base, col, hmin, hmax, wmin, wmax, win) => {
+    let x = -10; g.fillStyle = col;
+    while (x < W) { const bw = wmin + r2() * (wmax - wmin), bh = hmin + r2() * (hmax - hmin); g.fillStyle = col; g.fillRect(x, base - bh, bw, bh + 4);
+      if (r2() < 0.3) { g.fillRect(x + bw * 0.3, base - bh - 18, 4, 18); }
+      if (win) for (let wy = base - bh + 10; wy < base - 10; wy += 16) for (let wx = x + 6; wx < x + bw - 8; wx += 12) if (r2() < win) { g.fillStyle = c.neon ? ['#29e0ff', '#ff3d9a', '#ffd23f'][Math.floor(r2() * 3)] : 'rgba(255,214,130,0.75)'; g.fillRect(wx, wy, 5, 7); g.fillStyle = col; }
+      x += bw + 2 + r2() * 10; }
+  };
+  skyline(500, c.far, 60, c.neon ? 260 : 150, 40, 110, c.moon || c.neon ? 0.35 : 0.08);
+  if (c.water) { g.fillStyle = c.water; g.fillRect(0, 470, W, 60); g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 2; for (let i = 0; i < 40; i++) { const x = r2() * W, y = 480 + r2() * 44; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 14 + r2() * 20, y); g.stroke(); } }
+  LANDMARK[c.id](g, c, r2);
+  // street floor
+  const fl = g.createLinearGradient(0, 530, 0, H); fl.addColorStop(0, c.floor[0]); fl.addColorStop(1, c.floor[1]);
+  g.fillStyle = fl; g.fillRect(0, 530, W, H - 530);
+  g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(0, 530, W, 6);
+  if (c.road) { g.fillStyle = 'rgba(255,255,255,0.55)'; for (let i = 0; i < 9; i++) { const x = 60 + i * 150; g.beginPath(); g.moveTo(x, 690); g.lineTo(x + 80, 690); g.lineTo(x + 76, 700); g.lineTo(x - 4, 700); g.fill(); }
+    g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(0, 588, W, 3); }
+  if (c.sand) { g.fillStyle = 'rgba(160,110,50,0.25)'; for (let i = 0; i < 160; i++) g.fillRect(r2() * W, 540 + r2() * 180, 3, 2); g.fillStyle = c.water; g.fillRect(0, 528, W, 10); g.fillStyle = 'rgba(255,255,255,0.6)'; g.fillRect(0, 536, W, 3); }
+  if (c.stoneFloor) { g.strokeStyle = 'rgba(0,0,0,0.18)'; g.lineWidth = 2; for (let row = 0; row < 6; row++) { const y = 545 + row * 30; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); for (let x = (row % 2) * 40; x < W; x += 80) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 30); g.stroke(); } } }
+  if (c.roof) { g.fillStyle = 'rgba(255,255,255,0.15)'; g.fillRect(0, 530, W, 14); g.fillStyle = '#8a5a3e'; for (let x = 0; x < W; x += 60) g.fillRect(x, 520, 10, 22); g.fillRect(0, 516, W, 8); }
+}
+const LANDMARK = {
+  mumbai(g, c) { // Gateway of India: a great arch with four turrets, on the sea front
+    const x = 640, b = 470, s = c.stone, d = c.stone2;
+    g.fillStyle = s; g.fillRect(x - 190, b - 120, 380, 120); g.fillRect(x - 120, b - 210, 240, 210);
+    g.fillStyle = d; for (const tx of [x - 120, x - 60, x + 40, x + 100]) { g.fillRect(tx, b - 250, 20, 45); g.beginPath(); g.arc(tx + 10, b - 250, 12, Math.PI, 0); g.fill(); }
+    g.fillStyle = s; g.beginPath(); g.arc(x, b - 210, 46, Math.PI, 0); g.fill();
+    g.fillStyle = shade(c.sky[1], -0.4); g.beginPath(); g.moveTo(x - 40, b); g.lineTo(x - 40, b - 120); g.quadraticCurveTo(x, b - 190, x + 40, b - 120); g.lineTo(x + 40, b); g.fill();
+    for (const ax of [x - 150, x + 110]) { g.beginPath(); g.moveTo(ax, b); g.lineTo(ax, b - 70); g.quadraticCurveTo(ax + 20, b - 100, ax + 40, b - 70); g.lineTo(ax + 40, b); g.fill(); }
+    g.fillStyle = d; for (let i = 0; i < 12; i++) g.fillRect(x - 118 + i * 20, b - 205, 8, 10);
+  },
+  delhi(g, c) { // India Gate
+    const x = 640, b = 480, s = c.stone, d = c.stone2;
+    if (c.lawn) { g.fillStyle = c.lawn; g.fillRect(0, b - 6, W, 60); }
+    g.fillStyle = s; g.fillRect(x - 90, b - 250, 180, 250); g.fillRect(x - 100, b - 262, 200, 18); g.fillRect(x - 70, b - 300, 140, 40); g.fillRect(x - 50, b - 318, 100, 20);
+    g.beginPath(); g.ellipse(x, b - 322, 40, 10, 0, Math.PI, 0); g.fill();
+    g.fillStyle = shade(c.sky[1], -0.45); g.beginPath(); g.moveTo(x - 34, b); g.lineTo(x - 34, b - 130); g.quadraticCurveTo(x, b - 178, x + 34, b - 130); g.lineTo(x + 34, b); g.fill();
+    g.fillStyle = d; g.fillRect(x - 90, b - 196, 180, 8); g.fillRect(x - 90, b - 60, 180, 6);
+    g.fillStyle = '#ffd27a'; for (const lx of [200, 380, 900, 1080]) { g.fillRect(lx, b - 60, 4, 60); g.beginPath(); g.arc(lx + 2, b - 64, 6, 0, 7); g.fill(); }
+  },
+  bengaluru(g, c) { // Vidhana Soudha: a long colonnade under a central dome
+    const x = 640, b = 490, s = c.stone, d = c.stone2;
+    g.fillStyle = s; g.fillRect(x - 300, b - 110, 600, 110); g.fillRect(x - 120, b - 160, 240, 60);
+    g.fillStyle = d; for (let i = 0; i < 24; i++) g.fillRect(x - 290 + i * 25, b - 100, 8, 90);
+    g.fillStyle = s; g.fillRect(x - 70, b - 205, 140, 50); g.beginPath(); g.ellipse(x, b - 205, 70, 70, 0, Math.PI, 0); g.fill();
+    g.fillRect(x - 3, b - 300, 6, 30); for (const dx of [-250, 250]) { g.beginPath(); g.ellipse(x + dx, b - 110, 30, 30, 0, Math.PI, 0); g.fill(); }
+    g.fillStyle = 'rgba(255,214,130,0.6)'; for (let i = 0; i < 24; i++) g.fillRect(x - 286 + i * 25, b - 30, 14, 3);
+    g.fillStyle = '#ffd23f'; g.fillRect(x - 300, b - 112, 600, 3);
+  },
+  kolkata(g, c) { // Howrah Bridge: two lattice towers and the cantilever span
+    const b = 470, s = c.stone, L = 300, R = 980, top = 220;
+    g.strokeStyle = s; g.lineWidth = 7;
+    for (const tx of [L, R]) { g.strokeRect(tx - 24, top, 48, b - top); g.beginPath(); for (let y = top; y < b; y += 30) { g.moveTo(tx - 24, y); g.lineTo(tx + 24, y + 30); g.moveTo(tx + 24, y); g.lineTo(tx - 24, y + 30); } g.stroke(); }
+    g.lineWidth = 6; g.beginPath(); g.moveTo(0, 330); g.lineTo(L, top); g.quadraticCurveTo(640, 340, R, top); g.lineTo(W, 330); g.stroke();
+    g.beginPath(); g.moveTo(0, 410); g.lineTo(W, 410); g.stroke();
+    g.lineWidth = 3; g.beginPath(); for (let x = 0; x <= W; x += 40) { const u = x < L ? (330 + (top - 330) * x / L) : x > R ? (top + (330 - top) * (x - R) / (W - R)) : (top + (340 - top) * 2 * (1 - Math.abs((x - 640) / (R - L) * 2)) * 0.5); g.moveTo(x, 410); g.lineTo(x + 20, u); g.lineTo(x + 40, 410); } g.stroke();
+    if (c.taxi) for (const tx of [120, 520, 820, 1150]) { g.fillStyle = '#f4c20d'; rrect(tx, 392, 40, 16, 5, g); g.fill(); g.fillStyle = '#222'; g.beginPath(); g.arc(tx + 9, 408, 4, 0, 7); g.arc(tx + 31, 408, 4, 0, 7); g.fill(); }
+  },
+  chennai(g, c) { // a temple gopuram, tier on tier, by the beach
+    const x = 880, b = 520, cols = ['#e8b86a', '#d9733f', '#4a9a8a', '#e8b86a', '#c8102e', '#e8b86a', '#4a9a8a'];
+    for (let i = 0; i < 7; i++) { const w0 = 240 - i * 24, h0 = 38; g.fillStyle = cols[i]; g.fillRect(x - w0 / 2, b - 40 - (i + 1) * h0, w0, h0 + 2);
+      g.fillStyle = 'rgba(0,0,0,0.22)'; for (let k = 0; k < w0 / 18; k++) g.fillRect(x - w0 / 2 + 6 + k * 18, b - 40 - (i + 1) * h0 + 8, 8, 22); }
+    g.fillStyle = '#e8b86a'; g.fillRect(x - 130, b - 40, 260, 40);
+    g.beginPath(); g.ellipse(x, b - 40 - 7 * 38, 52, 26, 0, Math.PI, 0); g.fill();
+    g.fillStyle = '#ffd23f'; for (let k = -2; k <= 2; k++) { g.fillRect(x + k * 18 - 2, b - 40 - 7 * 38 - 40, 4, 16); g.beginPath(); g.arc(x + k * 18, b - 40 - 7 * 38 - 42, 4, 0, 7); g.fill(); }
+    g.fillStyle = '#2a6a3a'; for (const px of [120, 300, 1180]) { g.fillRect(px, 380, 8, 150); for (let k = 0; k < 6; k++) { g.beginPath(); g.ellipse(px + 4, 380, 50, 10, -0.6 + k * 0.45, 0, 7); g.fill(); } }
+  },
+  hyderabad(g, c) { // Charminar: an arched square with four minarets
+    const x = 640, b = 480, s = c.stone, d = c.stone2;
+    g.fillStyle = s; g.fillRect(x - 110, b - 150, 220, 150);
+    g.fillStyle = shade(c.sky[1], -0.45); g.beginPath(); g.moveTo(x - 52, b); g.lineTo(x - 52, b - 80); g.quadraticCurveTo(x, b - 140, x + 52, b - 80); g.lineTo(x + 52, b); g.fill();
+    g.fillStyle = d; g.fillRect(x - 110, b - 156, 220, 8); for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(x - 96 + i * 24, b - 164, 8, Math.PI, 0); g.fill(); }
+    for (const mx of [x - 118, x + 104]) { g.fillStyle = s; g.fillRect(mx, b - 300, 14, 300); g.fillStyle = d; for (const ry of [b - 150, b - 210, b - 265]) g.fillRect(mx - 6, ry, 26, 7);
+      g.fillStyle = s; g.beginPath(); g.ellipse(mx + 7, b - 300, 12, 16, 0, Math.PI, 0); g.fill(); g.fillRect(mx + 5, b - 330, 4, 16); }
+  },
+  ahmedabad(g, c, r2) { // old-city houses with carved wooden balconies, under a sky of kites
+    const b = 520, cols = ['#e07a4a', '#4a9ac8', '#f2c14e', '#c8507a', '#5aa86a'];
+    let x = -20; while (x < W) { const w0 = 110 + r2() * 60, h0 = 150 + r2() * 110, col = cols[Math.floor(r2() * cols.length)];
+      g.fillStyle = col; g.fillRect(x, b - h0, w0, h0); g.fillStyle = shade(col, -0.3); g.fillRect(x, b - h0, w0, 10);
+      g.fillStyle = '#6a3e22'; g.fillRect(x + 12, b - h0 * 0.62, w0 - 24, 10); for (let k = x + 14; k < x + w0 - 14; k += 12) g.fillRect(k, b - h0 * 0.62 + 10, 4, 22);
+      g.fillStyle = 'rgba(30,20,40,0.55)'; g.fillRect(x + 20, b - h0 + 30, 22, 30); g.fillRect(x + w0 - 44, b - h0 + 30, 22, 30); x += w0; }
+  },
+  pune(g, c) { // Shaniwar Wada: fort walls, round bastions and the great gate
+    const b = 500, s = c.stone, d = c.stone2;
+    g.fillStyle = s; g.fillRect(60, b - 120, W - 120, 120);
+    for (let x = 60; x < W - 60; x += 24) g.fillRect(x, b - 136, 14, 18);
+    for (const bx of [120, 380, 900, 1160]) { g.fillStyle = d; g.fillRect(bx - 50, b - 160, 100, 160); g.beginPath(); g.ellipse(bx, b - 160, 50, 14, 0, 0, 7); g.fill(); g.fillStyle = s; for (let k = -2; k <= 2; k++) g.fillRect(bx + k * 20 - 6, b - 180, 12, 18); }
+    g.fillStyle = d; g.fillRect(560, b - 210, 160, 210); g.fillStyle = s; for (let k = 0; k < 6; k++) g.fillRect(565 + k * 27, b - 228, 14, 20);
+    g.fillStyle = '#5a3020'; g.beginPath(); g.moveTo(590, b); g.lineTo(590, b - 120); g.quadraticCurveTo(640, b - 175, 690, b - 120); g.lineTo(690, b); g.fill();
+    g.fillStyle = '#c8a050'; for (let y = b - 100; y < b; y += 22) for (let x = 600; x < 685; x += 20) { g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); }
+    g.fillStyle = '#ff9f1c'; g.fillRect(640, b - 290, 3, 80); g.beginPath(); g.moveTo(643, b - 290); g.lineTo(690, b - 278); g.lineTo(643, b - 264); g.fill();
+  },
+  jaipur(g, c) { // Hawa Mahal: a pink honeycomb of little windows
+    const x = 640, b = 500, s = c.stone, d = c.stone2, tiers = [[440, 70], [380, 60], [300, 55], [220, 50], [140, 50]];
+    let y = b;
+    tiers.forEach(([w0, h0], i) => { g.fillStyle = s; g.fillRect(x - w0 / 2, y - h0, w0, h0);
+      const n = Math.floor(w0 / 30); for (let k = 0; k < n; k++) { const wx = x - w0 / 2 + 6 + k * 30;
+        g.fillStyle = '#fff2e8'; g.beginPath(); g.arc(wx + 11, y - h0 + 10, 11, Math.PI, 0); g.fill();
+        g.fillStyle = d; g.fillRect(wx + 2, y - h0 + 12, 18, h0 - 18); g.fillStyle = '#fff2e8'; g.fillRect(wx, y - h0 + 12, 22, 3); }
+      y -= h0; });
+    g.fillStyle = s; for (let k = -1; k <= 1; k++) { g.beginPath(); g.arc(x + k * 40, y, 16, Math.PI, 0); g.fill(); }
+  },
+  lucknow(g, c) { // Rumi Darwaza: a towering gate crowned by a pavilion
+    const x = 640, b = 500, s = c.stone, d = c.stone2;
+    g.fillStyle = s; g.fillRect(x - 170, b - 240, 340, 240);
+    g.fillStyle = shade(c.sky[1], -0.4); g.beginPath(); g.moveTo(x - 80, b); g.lineTo(x - 80, b - 140); g.quadraticCurveTo(x, b - 250, x + 80, b - 140); g.lineTo(x + 80, b); g.fill();
+    g.strokeStyle = d; g.lineWidth = 8; g.beginPath(); g.moveTo(x - 100, b); g.lineTo(x - 100, b - 140); g.quadraticCurveTo(x, b - 280, x + 100, b - 140); g.lineTo(x + 100, b); g.stroke();
+    g.fillStyle = s; g.fillRect(x - 40, b - 300, 80, 60); g.beginPath(); g.ellipse(x, b - 300, 44, 30, 0, Math.PI, 0); g.fill(); g.fillRect(x - 2, b - 350, 4, 24);
+    for (const tx of [x - 170, x + 156]) { g.fillRect(tx, b - 290, 14, 290); g.beginPath(); g.ellipse(tx + 7, b - 290, 12, 14, 0, Math.PI, 0); g.fill(); }
+    g.fillStyle = d; for (let i = 0; i < 14; i++) g.fillRect(x - 160 + i * 23, b - 236, 10, 12);
+  },
+};
+// The crowd: a row of onlookers between the landmark and the fight, cheering on big hits.
+function makeCrowd(ci) {
+  let sd = 31 + ci * 7; const r2 = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  const c = CITIES[ci], out = [];
+  for (let x = 18; x < W; x += 30 + r2() * 18) out.push({ x, h: 56 + r2() * 26, w: 15 + r2() * 6, col: c.crowd[Math.floor(r2() * c.crowd.length)], ph: r2() * 6, flag: r2() < 0.12, hat: r2() < 0.25 });
+  return out;
+}
+function drawCrowd(list, t, excite) {
+  for (const p of list) {
+    const jump = Math.max(0, Math.sin(t * 9 + p.ph)) * 8 * excite, y = 548 - jump, sway = Math.sin(t * 1.5 + p.ph) * 2;
+    ctx.fillStyle = p.col;
+    ctx.beginPath(); ctx.moveTo(p.x - p.w, y); ctx.quadraticCurveTo(p.x - p.w, y - p.h * 0.62, p.x + sway, y - p.h * 0.66); ctx.quadraticCurveTo(p.x + p.w, y - p.h * 0.62, p.x + p.w, y); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(p.x + sway, y - p.h * 0.8, 9, 10, 0, 0, 7); ctx.fill();
+    if (p.hat) { ctx.fillRect(p.x + sway - 10, y - p.h * 0.88, 20, 4); }
+    if (excite > 0.35) { ctx.strokeStyle = p.col; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(p.x - p.w * 0.6, y - p.h * 0.55); ctx.lineTo(p.x - p.w - 4, y - p.h * 1.0 - 6 * Math.sin(t * 12 + p.ph)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(p.x + p.w * 0.6, y - p.h * 0.55); ctx.lineTo(p.x + p.w + 4, y - p.h * 1.0 - 6 * Math.cos(t * 12 + p.ph)); ctx.stroke(); }
+    if (p.flag) { ctx.strokeStyle = '#ddd'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p.x + 10, y - p.h * 0.6); ctx.lineTo(p.x + 14, y - p.h * 1.35); ctx.stroke();
+      const fy = y - p.h * 1.35, wave = Math.sin(t * 6 + p.ph) * 3;
+      ctx.fillStyle = '#ff9933'; ctx.fillRect(p.x + 14, fy, 26, 6 + wave * 0.2); ctx.fillStyle = '#ffffff'; ctx.fillRect(p.x + 14, fy + 6, 26, 6); ctx.fillStyle = '#138808'; ctx.fillRect(p.x + 14, fy + 12, 26, 6); }
+  }
+}
+function drawStageLive(ci, t) {
+  const c = CITIES[ci];
+  if (c.kites) { for (let i = 0; i < 9; i++) { const kx = (i * 151 + t * (12 + i * 2)) % (W + 80) - 40, ky = 70 + (i * 53) % 220 + Math.sin(t * 1.3 + i) * 14;
+    drawKite(kx, ky, 14 + (i % 3) * 4, ['#e63946', '#ffd23f', '#2a9d8f', '#8b5cff', '#ff9f1c'][i % 5], Math.sin(t + i) * 0.2, true); } }
+  if (c.lanterns) { for (let i = 0; i < 8; i++) { const lx = 80 + i * 160, ly = 300 + Math.sin(i * 2) * 30 + Math.sin(t * 2 + i) * 3;
+    ctx.fillStyle = 'rgba(255,190,90,0.25)'; ctx.beginPath(); ctx.arc(lx, ly, 22, 0, 7); ctx.fill(); ctx.fillStyle = '#ffb347'; rrect(lx - 7, ly - 10, 14, 20, 5); ctx.fill(); } }
+  if (c.water) { ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 2; for (let i = 0; i < 12; i++) { const x = (i * 113 + t * 20) % W, y = c.sand ? 531 : 486 + (i * 7) % 36; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 24, y); ctx.stroke(); } }
+  if (!c.moon) for (let i = 0; i < 4; i++) { const bx = (i * 330 + t * 40) % (W + 100) - 50, by = 120 + i * 30 + Math.sin(t * 2 + i) * 6, f = Math.sin(t * 10 + i) * 5;
+    ctx.strokeStyle = 'rgba(30,20,30,0.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx - 8, by - f); ctx.quadraticCurveTo(bx - 3, by - 3, bx, by); ctx.quadraticCurveTo(bx + 3, by - 3, bx + 8, by - f); ctx.stroke(); }
+}
+function drawKite(x, y, s, col, rot = 0, tail = true) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(s * 0.8, 0); ctx.lineTo(0, s * 1.1); ctx.lineTo(-s * 0.8, 0); ctx.closePath();
+  ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(0, s * 1.1); ctx.moveTo(-s * 0.8, 0); ctx.quadraticCurveTo(0, -s * 0.5, s * 0.8, 0); ctx.stroke();
+  if (tail) { ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, s * 1.1); ctx.quadraticCurveTo(-6, s * 1.6, 2, s * 2.1); ctx.stroke(); }
+  ctx.restore();
+}
+
+// ---- Fighters in the fight ---------------------------------------------------------------
+function makeMoves(F) {
+  const reach = stat(F, 'reach'), h = F.h;
+  const heavyBox = F.heavy === 'prop' ? { x: 10, w: 95 + reach, y: 70 * h, h: 110 } : F.heavy === 'palm' ? { x: 10, w: 100, y: 105 * h, h: 60 } : { x: 15, w: 95, y: 88 * h, h: 60 };
+  const heavyPose = F.heavy === 'prop' ? ['propWind', 'prop'] : F.heavy === 'palm' ? ['palmWind', 'palm'] : ['kickWind', 'kick'];
+  return {
+    light: { kind: 'light', startup: () => tune.light_startup, active: 0.07, recovery: () => tune.light_recovery, dmg: () => tune.light_damage, stun: () => tune.light_hitstun, kb: 1, level: 'mid',
+      box: { x: 10, w: 72 + (F.prop === 'gloves' ? 8 : 0) + (F.prop === 'dandiya' || F.prop === 'ladle' ? reach * 0.5 : 0), y: 122 * h, h: 40 }, poses: ['lightWind', 'light'] },
+    heavy: { kind: 'heavy', startup: () => tune.heavy_startup, active: 0.09, recovery: () => tune.heavy_recovery, dmg: () => tune.heavy_damage, stun: () => tune.heavy_hitstun, kb: 1.8, level: 'mid', heavy: true, box: heavyBox, poses: heavyPose },
+    low: { kind: 'low', startup: () => 0.08, active: 0.07, recovery: () => 0.18, dmg: () => tune.low_damage, stun: () => tune.light_hitstun, kb: 0.8, level: 'low', crouch: true, box: { x: 10, w: 86, y: 10, h: 42 }, poses: ['lowWind', 'low'] },
+    sweep: { kind: 'sweep', startup: () => 0.17, active: 0.09, recovery: () => 0.4, dmg: () => tune.sweep_damage, stun: () => tune.heavy_hitstun, kb: 1, level: 'low', crouch: true, knockdown: true, heavy: true, box: { x: 0, w: 125, y: 0, h: 32 }, poses: ['sweepWind', 'sweep'] },
+    air: { kind: 'air', startup: () => 0.08, active: 0.45, recovery: () => 0, dmg: () => tune.air_damage, stun: () => tune.heavy_hitstun * 0.9, kb: 1.2, level: 'overhead', air: true, box: { x: 0, w: 88, y: -24, h: 76 }, poses: ['jump', 'air'] },
+    special: specialMove(F),
+  };
+}
+function specialMove(F) {
+  const sd = () => tune.special_damage;
+  switch (F.special) {
+    case 'tiffin': case 'ball': case 'chai': case 'kite':
+      return { kind: 'special', type: 'throw', proj: F.special, startup: () => F.special === 'ball' ? 0.14 : 0.2, active: 0.05, recovery: () => 0.32, poses: ['throwWind', 'throw'] };
+    case 'uppercut': return { kind: 'special', type: 'uppercut', startup: () => 0.05, active: 0.28, recovery: () => 0.38, dmg: () => sd() + 1, stun: () => 0.5, kb: 1, level: 'mid', knockdown: true, launch: true, box: { x: 0, w: 70, y: 110, h: 140 }, poses: ['lightWind', 'upper'] };
+    case 'vault': return { kind: 'special', type: 'vault', startup: () => 0.12, active: 0.6, recovery: () => 0.25, dmg: () => sd() + 1, stun: () => 0.45, kb: 1.4, level: 'overhead', box: { x: -10, w: 120, y: -40, h: 120 }, poses: ['vault', 'vaultHit'] };
+    case 'pot': return { kind: 'special', type: 'pot', startup: () => 0.26, active: 0.14, recovery: () => 0.42, dmg: () => sd() + 2, stun: () => 0.5, kb: 2.4, level: 'mid', knockdown: true, chip: true, box: { x: -10, w: 160, y: 0, h: 170 }, poses: ['pot', 'pot'] };
+    case 'flurry': return { kind: 'special', type: 'flurry', startup: () => 0.1, active: 0.5, recovery: () => 0.3, dmg: () => sd() / 4, stun: () => 0.28, kb: 0.4, level: 'mid', multi: 0.09, chip: true, box: { x: 10, w: 95, y: 70, h: 90 }, poses: ['lightWind', 'light'] };
+    case 'grab': return { kind: 'special', type: 'grab', startup: () => 0.1, active: 0.08, recovery: () => 0.5, dmg: () => sd() + 5, poses: ['grab', 'grab'] };
+    case 'spin': return { kind: 'special', type: 'spin', startup: () => 0.08, active: 0.68, recovery: () => 0.3, dmg: () => sd() / 3.2, stun: () => 0.3, kb: 0.6, level: 'mid', multi: 0.17, chip: true, box: { x: -40, w: 120, y: 20, h: 150 }, poses: ['spin', 'spin'] };
+  }
+}
+function newFighter(fi, side) {
+  const F = FIGHTERS[fi];
+  return { F, fi, side, x: side ? 820 : 460, y: 0, vx: 0, vy: 0, facing: side ? -1 : 1, hp: tune.max_health, state: 'idle', st: 0, move: null,
+    stun: 0, inv: 0, cool: 0, combo: 0, showCombo: 0, comboT: 0, buf: null, hist: [], lastDir: '', pose: P({}), walkPh: 0, moves: makeMoves(F),
+    ai: side ? { planT: 0, plan: null, blockT: 0, blockLow: false, seen: null, decided: false, snaps: [], nextAtk: 0 } : null, grabbedBy: null, flash: 0, airUsed: false };
+}
+const GROUNDED_OK = ['idle', 'walk', 'crouch', 'block'];
+function actionable(f) { return GROUNDED_OK.includes(f.state); }
+function hurtbox(f) {
+  const hw = 24 * f.F.b + 8, crouch = f.state === 'crouch' || (f.state === 'block' && f.blockLow) || (f.move && f.move.m.crouch);
+  const hh = (f.state === 'down' ? 40 : crouch ? 132 : f.y > 0 ? 168 : 196) * f.F.h;
+  return { x0: f.x - hw, x1: f.x + hw, y0: f.y, y1: f.y + hh };
+}
+function hitboxOf(f, box) {
+  const a = f.x + f.facing * box.x, b = f.x + f.facing * (box.x + box.w);
+  return { x0: Math.min(a, b), x1: Math.max(a, b), y0: f.y + box.y, y1: f.y + box.y + box.h };
+}
+const overlap = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+
+// One fighter's input for this step: from the keys (player) or the rival's plan.
+function playerInput() {
+  return { left: kDown('left'), right: kDown('right'), up: kDown('up'), down: kDown('down'), upP: kHit('up'),
+    light: kHit('light'), heavy: kHit('heavy'), special: kHit('special'), block: kDown('block'), sweep: kHit('sweep') };
+}
+
+function startMove(f, name) {
+  const m = f.moves[name];
+  f.move = { m, name, t: 0, hit: false, blocked: false, spawned: false, nextHit: 0, hits: 0, grab: null };
+  f.state = 'attack'; f.st = 0;
+  if (!m.air) f.vx = 0;
+  if (m.kind === 'special') { sfx.special(); f.cool = tune.special_cooldown; } else sfx.whoosh();
+  if (m.type === 'uppercut') { f.inv = 0.14; }
+}
+function tryAction(f, inp, M) {
+  const opp = f === M.p ? M.c : M.p;
+  const fwd = inp[f.facing > 0 ? 'right' : 'left'];
+  // remember direction changes for the down-then-forward motion
+  const d = inp.down && fwd ? 'df' : inp.down ? 'd' : fwd ? 'f' : '';
+  if (d !== f.lastDir) { if (d) f.hist.push({ d, t: M.time }); f.lastDir = d; if (f.hist.length > 6) f.hist.shift(); }
+  const motion = () => { const h = f.hist.filter(e => M.time - e.t <= tune.motion_window); const i = h.findIndex(e => e.d === 'd'); return i >= 0 && h.slice(i + 1).some(e => e.d === 'f' || e.d === 'df'); };
+  let btn = inp.special ? 'special' : inp.sweep ? 'sweep' : inp.heavy ? 'heavy' : inp.light ? 'light' : null;
+  if (btn === 'light' && motion()) btn = 'special';
+  if (btn) f.buf = { btn, t: M.time };
+  // cancel a light that connected into a heavy or special
+  if (f.state === 'attack' && f.move.hit && (f.move.name === 'light' || f.move.name === 'low') && btn && btn !== 'light') {
+    if (btn === 'special' && f.cool <= 0 && canSpecial(f, M)) { startMove(f, 'special'); f.buf = null; return; }
+    if (btn === 'heavy') { startMove(f, f.move.name === 'low' ? 'sweep' : 'heavy'); f.buf = null; return; }
+    if (btn === 'sweep') { startMove(f, 'sweep'); f.buf = null; return; }
+  }
+  if (f.state === 'jump' && !f.airUsed && btn && btn !== 'special') { f.airUsed = true; f.move = { m: f.moves.air, name: 'air', t: 0, hit: false }; f.state = 'airattack'; f.buf = null; sfx.whoosh(); return; }
+  if (!actionable(f)) return;
+  const b = f.buf && M.time - f.buf.t <= tune.input_buffer ? f.buf.btn : null;
+  if (b) {
+    f.buf = null;
+    if (b === 'special' && f.cool <= 0 && canSpecial(f, M)) { startMove(f, 'special'); return; }
+    if (b === 'sweep') { startMove(f, 'sweep'); return; }
+    if (b === 'heavy') { startMove(f, inp.down ? 'sweep' : 'heavy'); return; }
+    if (b === 'light') { startMove(f, inp.down ? 'low' : 'light'); return; }
+  }
+  if (inp.upP || (inp.up && f.state !== 'block')) {
+    f.state = 'jump'; f.vy = tune.jump_velocity; f.airUsed = false;
+    const dir = inp.right ? 1 : inp.left ? -1 : 0; f.vx = dir * tune.walk_speed * stat(f.F, 'speed') * tune.jump_drift; sfx.jump(); return;
+  }
+  const back = inp[f.facing > 0 ? 'left' : 'right'];
+  const oppThreat = opp.state === 'attack' || opp.state === 'airattack' || M.projs.some(p => p.owner !== f);
+  if ((back && oppThreat) || inp.block) { f.state = 'block'; f.blockLow = inp.down; f.vx = 0; return; }
+  if (inp.down) { f.state = 'crouch'; f.vx = 0; return; }
+  const dir = inp.right ? 1 : inp.left ? -1 : 0;
+  if (dir) { f.state = 'walk'; f.vx = dir * tune.walk_speed * stat(f.F, 'speed') * (dir === f.facing ? 1 : tune.back_speed); }
+  else { f.state = 'idle'; f.vx = 0; }
+}
+function canSpecial(f, M) { return f.moves.special.type !== 'throw' || !M.projs.some(p => p.owner === f); }
+
+function updateFighter(f, inp, M, dt) {
+  const opp = f === M.p ? M.c : M.p;
+  f.st += dt; f.inv = Math.max(0, f.inv - dt); f.cool = Math.max(0, f.cool - dt); f.flash = Math.max(0, f.flash - dt);
+  // holding back while threatened keeps the guard up
+  if (f.state === 'block') { const back = inp[f.facing > 0 ? 'left' : 'right'] || inp.block; if (!back) f.state = 'idle'; else f.blockLow = inp.down; }
+  if (['hitstun', 'blockstun'].includes(f.state)) { f.stun -= dt; f.vx *= Math.max(0, 1 - 9 * dt); if (f.stun <= 0) { f.state = 'idle'; f.combo = 0; } }
+  if (f.state === 'down') { if (f.st >= tune.knockdown_time) { if (f.hp <= 0) { f.state = 'ko'; } else { f.state = 'getup'; f.st = 0; f.inv = 0.35; } } }
+  if (f.state === 'getup' && f.st >= 0.3) { f.state = 'idle'; f.combo = 0; }
+  if (M.phase === 'fight') tryAction(f, inp, M);
+  else if (actionable(f)) { f.state = 'idle'; f.vx = 0; }
+  // the move in progress
+  if ((f.state === 'attack' || f.state === 'airattack') && f.move) runMove(f, opp, M, dt);
+  // face the rival when free to turn
+  if ((actionable(f) || f.state === 'getup') && f.y === 0) { const want = opp.x >= f.x ? 1 : -1; if (want !== f.facing) f.facing = want; }
+  // physics
+  if (f.state === 'grabbed') return;
+  if (f.y > 0 || f.vy > 0) {
+    f.vy -= tune.gravity * dt; f.y += f.vy * dt;
+    if (f.y <= 0) { f.y = 0; f.vy = 0; land(f, M); }
+  }
+  f.x += f.vx * dt;
+  f.x = Math.max(70, Math.min(W - 70, f.x));
+  if (f.state === 'walk') f.walkPh += dt * 9 * Math.sign(f.vx) * f.facing;
+}
+function land(f, M) {
+  sfx.land();
+  if (f.state === 'fall') { f.state = 'down'; f.st = 0; f.vx = 0; M.shake = Math.max(M.shake, 0.15); dust(M, f.x, 10); return; }
+  if (f.state === 'jump' || f.state === 'airattack') { f.state = 'idle'; f.move = null; f.vx = 0; dust(M, f.x, 5); return; }
+  if (f.state === 'attack' && f.move && (f.move.m.type === 'uppercut' || f.move.m.type === 'vault')) { f.move.t = Math.max(f.move.t, f.move.m.startup() + f.move.m.active); f.vx = 0; dust(M, f.x, 6); }
+}
+function runMove(f, opp, M, dt) {
+  const mv = f.move, m = mv.m, su = m.startup(), end = su + m.active, rec = m.recovery() + (mv.blocked && m.heavy ? tune.heavy_block_punish : 0);
+  mv.t += dt;
+  const activeNow = mv.t >= su && mv.t < end;
+  // special movement
+  if (m.type === 'uppercut' && mv.t >= su && !mv.launched) { mv.launched = true; f.vy = 900; f.vx = f.facing * 80; }
+  if (m.type === 'vault' && mv.t >= su && !mv.launched) { mv.launched = true; f.vy = 820; f.vx = f.facing * 400; }
+  if (m.type === 'flurry' && activeNow) f.vx = f.facing * 150;
+  if (m.type === 'spin' && activeNow) f.vx = f.facing * 230;
+  if ((m.type === 'flurry' || m.type === 'spin') && mv.t >= end) f.vx = 0;
+  if (m.type === 'throw' && mv.t >= su && !mv.spawned) { mv.spawned = true; spawnProj(f, m.proj, M); }
+  if (m.type === 'grab') {
+    if (mv.grab) { // lift, then slam
+      mv.grab.t += dt; const g = mv.grab.t;
+      opp.x = f.x + f.facing * (g < 0.35 ? 40 : 40 + (g - 0.35) * 200); opp.y = g < 0.35 ? 30 + g * 260 : Math.max(0, 120 - (g - 0.35) * 600);
+      if (g >= 0.55 && !mv.grab.done) { mv.grab.done = true; opp.state = 'fall'; opp.y = 0; opp.vy = 0; land(opp, M);
+        dealDamage(f, opp, m.dmg(), M, true); M.shake = 0.35; spark(M, opp.x, GROUND - 20, 'big'); sfx.heavy(); }
+      if (g >= 0.8) { f.state = 'idle'; f.move = null; }
+      return;
+    }
+    if (activeNow && !mv.hit) {
+      const dx = Math.abs(opp.x - f.x);
+      if (dx < 100 && opp.y === 0 && !['down', 'fall', 'ko', 'getup'].includes(opp.state) && opp.inv <= 0) {
+        mv.hit = true; mv.grab = { t: 0, done: false }; opp.state = 'grabbed'; opp.move = null; opp.vx = 0; sfx.heavy(); return;
+      }
+    }
+  }
+  if (activeNow && m.box && opp.state !== 'grabbed') {
+    const can = m.multi ? mv.t >= mv.nextHit : !mv.hit;
+    if (can && overlap(hitboxOf(f, m.box), hurtbox(opp))) {
+      if (m.multi) mv.nextHit = mv.t + m.multi;
+      const last = m.type === 'spin' && mv.t + m.multi >= end;
+      strike(f, opp, m, M, { knockdown: m.knockdown || last, heavy: m.heavy || m.kind === 'special' });
+    }
+  }
+  if (m.air) { if (mv.t >= end) { f.state = 'jump'; f.move = null; } return; }
+  if ((m.type === 'uppercut' || m.type === 'vault') && f.y > 0) return; // still in the air
+  if (mv.t >= end + rec) { f.move = null; f.state = 'idle'; }
+}
+function strike(att, def, m, M, o) {
+  if (def.inv > 0 || ['down', 'fall', 'ko', 'getup', 'grabbed'].includes(def.state)) return;
+  const dir = att.x <= def.x ? 1 : -1, mv = att.move;
+  mv.hit = true;
+  const blocking = (def.state === 'block' || def.state === 'blockstun') && def.y === 0 && (def.facing === -dir);
+  const okLevel = m.level === 'low' ? def.blockLow : m.level === 'overhead' ? !def.blockLow : true;
+  if (blocking && okLevel) {
+    mv.blocked = true; mv.hit = !m.multi ? true : mv.hit;
+    def.state = 'blockstun'; def.stun = tune.blockstun * (o.heavy ? 1.4 : 1); def.vx = dir * tune.knockback * 0.7;
+    if (m.chip) dealDamage(att, def, m.dmg() * tune.chip_damage, M, false);
+    spark(M, (att.x + def.x) / 2 + dir * 10, GROUND - (def.blockLow ? 60 : 140) * def.F.h, 'block'); sfx.block(); M.freeze = tune.hitstop * 0.6;
+    return;
+  }
+  def.combo++; att.showCombo = def.combo; att.comboT = 1.2;
+  if (def.combo > M.bestCombo && att === M.p) M.bestCombo = def.combo;
+  const scale = Math.max(0.5, 1 - tune.combo_scaling * (def.combo - 1));
+  dealDamage(att, def, m.dmg() * scale, M, true);
+  def.move = null; def.flash = 0.12;
+  if (o.knockdown || def.y > 0 || def.hp <= 0 || m.launch) {
+    def.state = 'fall'; def.st = 0; def.vy = m.launch ? 760 : 380; def.y = Math.max(def.y, 1); def.vx = dir * tune.knockback * (m.launch ? 0.8 : 1.4);
+  } else { def.state = 'hitstun'; def.stun = m.stun(); def.vx = dir * tune.knockback * (m.kb || 1); }
+  const y = GROUND - (m.box ? (def.y + m.box.y + m.box.h / 2) : 120);
+  const words = m.kind === 'special' || !m.box ? ['SHAKKA!', 'KABOOM!', 'DHADAAM!'] : o.heavy ? ['DHADAAM!', 'BHADAK!', 'DHAPP!'] : ['DHISH!', 'THAK!', 'PATAK!'];
+  M.texts.push({ s: words[Math.floor(fxr() * 3)], x: def.x - dir * 20 + (fxr() - 0.5) * 40, y: Math.min(GROUND - 60, y) - 50, t: 0, life: 0.6, size: o.heavy ? 40 : 30, col: o.heavy ? '#ffe14a' : CREAM });
+  if (m.type === 'vault') M.sparks.push({ x: def.x, y: 0, t: 0, kind: 'bolt', rot: 0, n: 0 });
+  spark(M, def.x - dir * 18, Math.min(GROUND - 20, y), o.heavy ? 'big' : 'hit');
+  o.heavy ? sfx.heavy() : sfx.light();
+  M.freeze = tune.hitstop * (o.heavy ? 1.5 : 1); M.shake = Math.max(M.shake, o.heavy ? 0.22 : 0.08);
+  M.excite = Math.min(1, M.excite + (o.heavy ? 0.45 : 0.15));
+  if (o.heavy) sfx.cheer(0.4);
+  events.push({ type: 'hit', by: att.side, dmg: m.kind, combo: def.combo });
+}
+function dealDamage(att, def, amount, M, real) {
+  def.hp = Math.max(0, def.hp - amount * stat(att.F, 'power'));
+  if (def.hp <= 0 && M.phase === 'fight') koBy(att, def, M);
+}
+
+// ---- Projectiles -------------------------------------------------------------------------
+function spawnProj(f, type, M) {
+  const sp = tune.projectile_speed, h = f.F.h;
+  const base = { owner: f, type, x: f.x + f.facing * 50, y: 150 * h, vx: f.facing * sp, vy: 0, t: 0, life: 3, r: 16, dmg: tune.special_damage };
+  if (type === 'ball') Object.assign(base, { vx: f.facing * sp * 1.45, y: 120 * h, r: 9, dmg: tune.special_damage - 2 });
+  if (type === 'chai') Object.assign(base, { vx: f.facing * sp * 0.7, vy: 520, y: 120 * h, r: 14, level: 'low' });
+  if (type === 'kite') Object.assign(base, { vx: f.facing * sp * 0.55, y: 165 * h, r: 18, life: 4 });
+  M.projs.push(base);
+}
+function updateProjs(M, dt) {
+  for (const p of M.projs) {
+    p.t += dt; p.x += p.vx * dt;
+    if (p.type === 'chai') { p.vy -= tune.gravity * 0.6 * dt; p.y += p.vy * dt; if (p.y <= 12) { p.y = 12; p.vy = 0; p.vx *= 0.6; if (p.t > 0.3) p.splash = (p.splash || 0) + dt; } }
+    if (p.type === 'kite') { p.y = 165 * p.owner.F.h - 75 * Math.min(1, p.t / 1.2) + Math.sin(p.t * 6) * 12; }
+    const def = p.owner === M.p ? M.c : M.p;
+    const hb = hurtbox(def), box = { x0: p.x - p.r, x1: p.x + p.r, y0: p.y - p.r, y1: p.y + p.r };
+    if (!p.dead && overlap(box, hb) && !['down', 'ko', 'getup', 'grabbed'].includes(def.state) && def.inv <= 0) {
+      p.dead = true;
+      const m = { dmg: () => p.dmg, stun: () => 0.4, kb: 1.2, level: p.level || 'mid', chip: true, box: null };
+      const fake = p.owner.move; p.owner.move = { m, hit: false, blocked: false };
+      strike(p.owner, def, m, M, { heavy: true });
+      p.owner.move = fake && fake.m === undefined ? null : fake;
+    }
+    for (const q of M.projs) if (q !== p && q.owner !== p.owner && !q.dead && !p.dead && Math.abs(q.x - p.x) < p.r + q.r && Math.abs(q.y - p.y) < p.r + q.r) { p.dead = q.dead = true; spark(M, p.x, GROUND - p.y, 'big'); sfx.block(); }
+    if (p.t > p.life || p.x < -40 || p.x > W + 40 || (p.splash || 0) > 0.25) p.dead = true;
+  }
+  M.projs = M.projs.filter(p => !p.dead);
+}
+function drawProj(p, t) {
+  const x = p.x, y = GROUND - p.y;
+  if (p.type === 'tiffin') { ctx.save(); ctx.translate(x, y); ctx.rotate(p.t * 14 * Math.sign(p.vx)); ctx.strokeStyle = OUT; ctx.lineWidth = 2;
+    for (let i = 0; i < 4; i++) { rrect(-14, -26 + i * 13, 28, 13, 4); ctx.fillStyle = i % 2 ? '#c9ced6' : '#eef2f6'; ctx.fill(); ctx.stroke(); } ctx.restore(); }
+  else if (p.type === 'ball') { const d = Math.sign(p.vx); for (let i = 0; i < 6; i++) { ctx.fillStyle = i % 2 ? 'rgba(255,159,28,0.7)' : 'rgba(255,61,90,0.6)'; ctx.beginPath(); ctx.arc(x - d * (8 + i * 9), y + Math.sin(t * 30 + i) * 3, 10 - i * 1.3, 0, 7); ctx.fill(); } ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - Math.sign(p.vx) * 60, y); ctx.lineTo(x, y); ctx.stroke();
+    blob(x, y, 9, 9, '#c1121f'); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 6, -1, 1); ctx.stroke(); }
+  else if (p.type === 'chai') { ctx.fillStyle = '#b5703a'; ctx.strokeStyle = OUT; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(x, y, p.splash ? 26 : 14, p.splash ? 7 : 11, 0, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.6)'; for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(x + k * 8, y - 14); ctx.quadraticCurveTo(x + k * 8 + 6, y - 24, x + k * 8, y - 34 - Math.sin(t * 10 + k) * 3); ctx.stroke(); } }
+  else if (p.type === 'kite') { ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.owner.x, GROUND - 140); ctx.quadraticCurveTo((p.owner.x + x) / 2, y + 40, x, y); ctx.stroke();
+    drawKite(x, y, 22, '#e63946', Math.sin(p.t * 6) * 0.3 + (p.vx > 0 ? 0.5 : -0.5));
+    blob(x, y - 26, 8, 10, '#2fbf4a'); blob(x + Math.sign(p.vx) * 5, y - 36, 6, 6, '#2fbf4a'); ctx.fillStyle = '#e0303a'; ctx.beginPath(); ctx.arc(x + Math.sign(p.vx) * 11, y - 36, 2.5, 0, 7); ctx.fill(); }
+}
+
+// ---- The rival ---------------------------------------------------------------------------
+const DIFF = ['easy', 'normal', 'hard'];
+function aiInput(me, opp, M, dt) {
+  const ai = me.ai, lvl = DIFF[M.diff], react = tune['cpu_react_' + lvl], blockP = tune['cpu_block_' + lvl], aggro = tune['cpu_aggro_' + lvl];
+  // what it has seen: the rival's state from a moment ago
+  ai.snaps.push({ t: M.time, atk: opp.state === 'attack' || opp.state === 'airattack', level: opp.move && opp.move.m ? opp.move.m.level : null, air: opp.y > 0, state: opp.state,
+    proj: M.projs.some(p => p.owner === opp && Math.abs(p.x - me.x) < 320 && Math.sign(me.x - p.x) === Math.sign(p.vx)) });
+  while (ai.snaps.length > 2 && ai.snaps[1].t <= M.time - react) ai.snaps.shift();
+  const seen = ai.snaps[0].t <= M.time - react ? ai.snaps[0] : null;
+  const inp = { left: false, right: false, up: false, down: false, upP: false, light: false, heavy: false, special: false };
+  const toward = opp.x > me.x ? 'right' : 'left', away = toward === 'right' ? 'left' : 'right';
+  const dist = Math.abs(opp.x - me.x);
+  if (M.phase !== 'fight') return inp;
+  // guard what it saw coming
+  if (ai.blockT > 0) { ai.blockT -= dt; inp[away] = true; inp.down = ai.blockLow; return inp; }
+  if (seen && (seen.atk || seen.proj) && dist < (seen.proj ? 340 : 230) && actionable(me)) {
+    if (!ai.decided) { ai.decided = true; if (rng() < blockP) { ai.blockT = 0.32 + rng() * 0.15; ai.blockLow = seen.level === 'low' || (seen.proj && false); if (seen.level === 'overhead') ai.blockLow = false; inp[away] = true; inp.down = ai.blockLow; return inp; }
+      else if (seen.proj && rng() < blockP * 0.6) { inp.upP = true; inp.up = true; inp[toward] = true; return inp; } }
+  } else ai.decided = false;
+  // keep a combo going after a hit
+  if (me.move && me.move.hit && (me.move.name === 'light' || me.move.name === 'low') && rng() < aggro * 0.5) { if (rng() < 0.5) inp.heavy = true; else inp.special = true; return inp; }
+  ai.planT -= dt;
+  if (ai.planT <= 0 || !ai.plan) {
+    ai.planT = 0.12 + rng() * 0.22;
+    const sp = me.moves.special, range = me.moves.heavy.box.x + me.moves.heavy.box.w + 10;
+    const r = rng();
+    if (seen && seen.air && dist < 240 && r < aggro) ai.plan = sp.type === 'uppercut' && me.cool <= 0 ? 'special' : 'heavy';
+    else if (sp.type === 'throw' && dist > 330 && me.cool <= 0 && r < aggro * 0.45) ai.plan = 'special';
+    else if (dist > range + 15) ai.plan = r < 0.08 ? 'jumpin' : r < 0.85 ? 'walk' : 'wait';
+    else if (r < aggro) {
+      const k = rng();
+      ai.plan = sp.type === 'grab' && dist < 95 && me.cool <= 0 && k < 0.35 ? 'special' : k < 0.36 ? 'light' : k < 0.58 ? 'heavy' : k < 0.72 ? 'low' : k < 0.82 ? 'sweep' : me.cool <= 0 && k < 0.92 ? 'special' : 'back';
+    } else ai.plan = rng() < 0.5 ? 'back' : 'wait';
+    ai.fresh = true;
+  }
+  const fresh = ai.fresh; ai.fresh = false;
+  switch (ai.plan) {
+    case 'walk': inp[toward] = true; break;
+    case 'back': inp[away] = true; break;
+    case 'jumpin': if (fresh) { inp.upP = true; inp.up = true; inp[toward] = true; } if (me.state === 'jump' && dist < 150) inp.heavy = true; break;
+    case 'light': if (fresh) inp.light = true; break;
+    case 'heavy': if (fresh) inp.heavy = true; break;
+    case 'low': if (fresh) { inp.down = true; inp.light = true; } else inp.down = me.state === 'attack'; break;
+    case 'sweep': if (fresh) { inp.down = true; inp.heavy = true; } break;
+    case 'special': if (fresh) inp.special = true; break;
+  }
+  return inp;
+}
+
+// ---- The match ---------------------------------------------------------------------------
+let scene, state;
+let stats = { wins: 0, losses: 0, streak: 0, best: 0 };
+try { Object.assign(stats, JSON.parse(localStorage.getItem('gullyrumble.stats') || '{}')); } catch (_) {}
+function saveStats() { try { localStorage.setItem('gullyrumble.stats', JSON.stringify(stats)); } catch (_) {} }
+const menu = { diff: 1, pick: 0, city: 0, rival: 1, titleCity: 0, titleT: 0, hintShown: false };
+function reset() {
+  seed = Number(params.get('seed')) || CONFIG.seed;
+  state = newMatch(menu.pick, menu.rival, menu.city);
+}
+function newMatch(pi, ci, city) {
+  const M = { p: newFighter(pi, 0), c: newFighter(ci, 1), city, diff: menu.diff, round: 1, wins: [0, 0], phase: 'intro', pt: 0, timer: tune.round_time,
+    time: 0, t: 0, projs: [], sparks: [], texts: [], shake: 0, freeze: 0, excite: 0, slow: 0, bestCombo: 0, crowd: makeCrowd(city), winner: -1, roundWinner: -1, score: 0, gained: '' };
+  return M;
+}
+function resetRound(M) {
+  const keep = [M.p.fi, M.c.fi];
+  M.p = newFighter(keep[0], 0); M.c = newFighter(keep[1], 1);
+  M.phase = 'intro'; M.pt = 0; M.timer = tune.round_time; M.projs = []; M.texts = []; M.roundWinner = -1; M.slow = 0;
+}
+function koBy(att, def, M) {
+  M.phase = 'ko'; M.pt = 0; M.slow = 1.1; M.roundWinner = att.side;
+  def.state = 'fall'; def.st = 0; def.vy = Math.max(def.vy, 520); def.y = Math.max(def.y, 1); def.vx = (def.x > att.x ? 1 : -1) * 260;
+  M.texts.push({ s: 'DHISHOOM!', x: W / 2, y: 300, t: 0, life: 2.2, size: 92, col: SAFFRON });
+  M.excite = 1; sfx.ko(); M.shake = 0.5;
+  events.push({ type: 'ko', winner: att.side });
+}
+function spark(M, x, y, kind) { M.sparks.push({ x, y, t: 0, kind, rot: fxr() * 3, n: kind === 'big' ? 12 : 8 }); }
+function dust(M, x, n) { for (let i = 0; i < n; i++) M.sparks.push({ x: x + (fxr() - 0.5) * 50, y: GROUND - 4, t: 0, kind: 'dust', vx: (fxr() - 0.5) * 120, vy: -40 - fxr() * 50 }); }
+function updateMatch(M, dt) {
+  M.t += dt;
+  for (const s of M.sparks) { s.t += dt; if (s.kind === 'dust') { s.x += s.vx * dt; s.y += s.vy * dt; } }
+  M.sparks = M.sparks.filter(s => s.t < (s.kind === 'dust' ? 0.5 : 0.28));
+  for (const x of M.texts) x.t += dt;
+  M.texts = M.texts.filter(x => x.t < x.life);
+  M.shake = Math.max(0, M.shake - dt); M.excite = Math.max(0, M.excite - dt * 0.4);
+  for (const f of [M.p, M.c]) { f.comboT = Math.max(0, f.comboT - dt); }
+  if (M.freeze > 0) { M.freeze -= dt; return; }
+  if (M.slow > 0) { M.slow -= dt; dt *= tune.hitstop > 0 ? 0.35 : 1; }
+  M.time += dt; M.pt += dt;
+  if (M.phase === 'intro') {
+    if (M.pt < dt * 1.5) { M.texts.push({ s: `ROUND ${M.round}`, x: W / 2, y: 280, t: 0, life: 1.0, size: 70, col: CREAM }); sfx.bell(); }
+    if (M.pt >= 1.0 && !M.ladoShown) { M.ladoShown = true; M.texts.push({ s: 'LADO!', x: W / 2, y: 280, t: 0, life: 0.8, size: 110, col: HOT }); sfx.cheer(0.7); }
+    if (M.pt >= 1.6) { M.phase = 'fight'; M.pt = 0; M.ladoShown = false; }
+  } else if (M.phase === 'fight') {
+    M.timer -= dt;
+    if (M.timer <= 0) { M.timer = 0; const w = M.p.hp === M.c.hp ? -1 : M.p.hp > M.c.hp ? 0 : 1; M.phase = 'ko'; M.pt = 0; M.roundWinner = w;
+      M.texts.push({ s: 'TIME!', x: W / 2, y: 300, t: 0, life: 2, size: 92, col: CREAM }); sfx.bell(); }
+  } else if (M.phase === 'ko') {
+    if (M.pt >= 2.4) {
+      if (M.roundWinner >= 0) M.wins[M.roundWinner]++;
+      const w = M.roundWinner >= 0 ? [M.p, M.c][M.roundWinner] : null;
+      if (w && w.hp > 0) { w.state = 'win'; }
+      M.phase = 'roundEnd'; M.pt = 0;
+      const tw = M.roundWinner === 0 ? 'YOU WIN THE ROUND' : M.roundWinner === 1 ? `${M.c.F.short.toUpperCase()} WINS THE ROUND` : 'DRAW';
+      M.texts.push({ s: tw, x: W / 2, y: 300, t: 0, life: 1.5, size: 48, col: CREAM });
+    }
+  } else if (M.phase === 'roundEnd') {
+    if (M.pt >= 1.6) {
+      const need = tune.rounds_to_win;
+      if (M.wins[0] >= need || M.wins[1] >= need || M.round >= 5) { endMatch(M); return; }
+      M.round++; resetRound(M);
+    }
+  }
+  const pin = M.phase === 'fight' ? playerInput() : { left: false, right: false, up: false, down: false, light: false, heavy: false, special: false };
+  const cin = aiInput(M.c, M.p, M, dt);
+  updateFighter(M.p, pin, M, dt);
+  updateFighter(M.c, cin, M, dt);
+  // keep the two apart on the ground
+  const a = M.p, b = M.c, minD = 30 * (a.F.b + b.F.b) + 6;
+  if (a.state !== 'grabbed' && b.state !== 'grabbed' && Math.abs(a.y - b.y) < 120) {
+    const dx = b.x - a.x; if (Math.abs(dx) < minD) { const push = (minD - Math.abs(dx)) / 2 * (dx >= 0 ? 1 : -1); a.x -= push; b.x += push; a.x = Math.max(70, Math.min(W - 70, a.x)); b.x = Math.max(70, Math.min(W - 70, b.x)); }
+  }
+  updateProjs(M, dt);
+  // poses ease toward their targets
+  for (const f of [a, b]) { const tp = targetPose(f, M); const k = Math.min(1, dt * (f.state === 'attack' ? 30 : 18)); for (const key of PK) f.pose[key] += (tp[key] - f.pose[key]) * k; }
+  if (!menu.hintShown && M.time > 0) M.hint = true;
+}
+function targetPose(f, M) {
+  switch (f.state) {
+    case 'walk': return walkPose(f.walkPh);
+    case 'crouch': return POSES.crouch;
+    case 'jump': return POSES.jump;
+    case 'block': case 'blockstun': return f.blockLow ? POSES.blockLow : POSES.block;
+    case 'hitstun': case 'fall': case 'grabbed': return POSES.hit;
+    case 'down': case 'ko': return POSES.limp;
+    case 'getup': return POSES.crouch;
+    case 'win': return POSES.win;
+    case 'attack': case 'airattack': {
+      const mv = f.move; if (!mv) return POSES.idle;
+      const m = mv.m, su = m.startup();
+      if (m.type === 'grab' && mv.grab) return POSES.lift;
+      if (m.type === 'spin') return P({ ...POSES.spin, flare: 1 });
+      if (m.type === 'flurry') { const k = Math.floor(mv.t / 0.06) % 2; return k ? POSES.light : P({ ...POSES.light, ua1: 1.4, fa1: -1.2, ua2: 0.05, fa2: 0 }); }
+      if (m.type === 'vault') return f.vy < 0 || mv.t > su + m.active ? POSES.vaultHit : POSES.vault;
+      return POSES[mv.t < su ? m.poses[0] : m.poses[1]];
+    }
+  }
+  return P({ ...POSES.idle, ua1: POSES.idle.ua1 + Math.sin(M.t * 3 + f.side) * 0.05, fa1: POSES.idle.fa1 + Math.sin(M.t * 3 + f.side) * 0.04 });
+}
+function endMatch(M) {
+  M.winner = M.wins[0] > M.wins[1] ? 0 : M.wins[1] > M.wins[0] ? 1 : -1;
+  if (M.winner === 0) { stats.wins++; stats.streak++; stats.best = Math.max(stats.best, stats.streak); } else { stats.losses++; stats.streak = 0; }
+  saveStats();
+  M.gained = M.winner === 0 ? `Win streak ${stats.streak}` : 'Rematch?';
+  M.score = stats.wins;
+  scene = 'results'; M.pt = 0;
+  events.push({ type: 'match', winner: M.winner });
+}
+
+// ---- Drawing the fight -------------------------------------------------------------------
+function drawFightScene(M, live = true) {
+  const t = clock.now();
+  ctx.save();
+  if (M.shake > 0) ctx.translate((fxr() - 0.5) * 16 * M.shake, (fxr() - 0.5) * 12 * M.shake);
+  ctx.drawImage(stageImage(M.city), -8, -8, W + 16, H + 16);
+  drawStageLive(M.city, t);
+  drawCrowd(M.crowd, t, M.excite);
+  // shadows, then the fighters (the attacker on top)
+  const order = [M.p, M.c].sort((a, b) => (a.state === 'attack') - (b.state === 'attack'));
+  for (const f of order) { const sc = Math.max(0.4, 1 - f.y / 400); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(f.x, GROUND + 4, 46 * f.F.b * sc, 10 * sc, 0, 0, 7); ctx.fill(); }
+  for (const f of order) drawFighterInFight(f, M);
+  for (const p of M.projs) drawProj(p, t);
+  drawSparks(M);
+  ctx.restore();
+  drawHUD(M);
+  for (const x of M.texts) {
+    const u = x.t / x.life, pop = Math.min(1, x.t * 8), sc = 0.6 + 0.4 * pop + (u > 0.8 ? (u - 0.8) * 1.5 : 0);
+    ctx.save(); ctx.globalAlpha = u > 0.8 ? Math.max(0, 1 - (u - 0.8) * 5) : 1; ctx.translate(x.x, x.y); ctx.scale(sc, sc); ctx.rotate(-0.05);
+    text(x.s, 0, 0, x.size, x.col, 'center', FONT, 12); ctx.restore();
+  }
+}
+function drawFighterInFight(f, M) {
+  const y = GROUND - f.y;
+  const lying = f.state === 'down' || f.state === 'ko';
+  let rot = 0;
+  if (lying) rot = -1.45; else if (f.state === 'fall') rot = -Math.min(1.45, 0.3 + f.st * 2.5); else if (f.state === 'grabbed') rot = -1.2;
+  const spinning = f.move && f.move.m.type === 'spin' && f.state === 'attack';
+  const squash = spinning ? Math.cos(f.move.t * 26) : 1;
+  if (f.flash > 0) { ctx.save(); ctx.globalAlpha = 0.6; }
+  drawFighter(f.F, f.x, y, f.facing, f.pose, { rot, squash: Math.abs(squash) < 0.15 ? 0.15 * Math.sign(squash || 1) : squash, pot: f.move && f.move.m.type === 'pot' && f.state === 'attack',
+    rocket: f.move && f.move.m.type === 'uppercut' && f.state === 'attack' && f.move.t >= f.move.m.startup() && f.y > 0 });
+  if (f.flash > 0) ctx.restore();
+  if (f.move && f.move.m.type === 'pot' && f.state === 'attack' && f.move.t >= f.move.m.startup()) {
+    const u = (f.move.t - f.move.m.startup()) / 0.4; ctx.save(); ctx.globalAlpha = Math.max(0, 1 - u);
+    for (let i = 0; i < 8; i++) { const a = -Math.PI / 2 + (i - 3.5) * 0.25; ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(f.x + f.facing * (60 + Math.cos(a) * 90 * u), y - 90 + Math.sin(a) * 90 * u, 18 + u * 20, 0, 7); ctx.fill(); }
+    ctx.restore();
+  }
+  if (f.state === 'getup' || (f.inv > 0 && f.state === 'idle')) { /* brief invulnerability shows as a blink */ }
+}
+function drawSparks(M) {
+  for (const s of M.sparks) {
+    if (s.kind === 'bolt') { ctx.save(); ctx.globalAlpha = 1 - s.t / 0.28; ctx.strokeStyle = '#fff6a0'; ctx.lineWidth = 7; ctx.shadowColor = '#ffe14a'; ctx.shadowBlur = 20;
+      ctx.beginPath(); let bx = s.x; ctx.moveTo(bx, 0); for (let yy = 60; yy < GROUND - 60; yy += 60) { bx += (yy / 60 % 2 ? 28 : -28); ctx.lineTo(bx, yy); } ctx.lineTo(s.x, GROUND - 90); ctx.stroke(); ctx.restore(); continue; }
+    if (s.kind === 'dust') { ctx.fillStyle = `rgba(220,200,170,${0.5 * (1 - s.t / 0.5)})`; ctx.beginPath(); ctx.arc(s.x, s.y, 6 + s.t * 20, 0, 7); ctx.fill(); continue; }
+    const u = s.t / 0.28, R = (s.kind === 'big' ? 70 : s.kind === 'block' ? 40 : 46) * (0.4 + u);
+    const col = s.kind === 'block' ? '#9ad8ff' : s.kind === 'big' ? '#ffd23f' : '#fff4c0';
+    ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.rot); ctx.globalAlpha = 1 - u;
+    ctx.fillStyle = col; ctx.beginPath();
+    for (let i = 0; i < s.n * 2; i++) { const a = i / (s.n * 2) * Math.PI * 2, r = i % 2 ? R * 0.35 : R; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+    ctx.closePath(); ctx.fill();
+    if (s.kind !== 'block') { ctx.fillStyle = s.kind === 'big' ? HOT : SAFFRON; ctx.beginPath(); for (let i = 0; i < s.n * 2; i++) { const a = i / (s.n * 2) * Math.PI * 2 + 0.2, r = i % 2 ? R * 0.18 : R * 0.5; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+  }
+}
+function drawHUD(M) {
+  const bar = (f, x, flip) => {
+    const w = 470, y = 36, frac = f.hp / tune.max_health;
+    ctx.save(); ctx.translate(x, y);
+    rrect(-4, -4, w + 8, 34, 8); ctx.fillStyle = 'rgba(20,10,20,0.8)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#5a1020'; ctx.fillRect(0, 0, w, 26);
+    const fw = w * frac, gx = flip ? w - fw : 0;
+    const g = ctx.createLinearGradient(0, 0, 0, 26); g.addColorStop(0, frac > 0.3 ? '#ffd23f' : '#ff6b3d'); g.addColorStop(1, frac > 0.3 ? '#ff9f1c' : '#c1121f');
+    ctx.fillStyle = g; ctx.fillRect(gx, 0, fw, 26);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(gx, 2, fw, 5);
+    ctx.restore();
+    // portrait and name
+    const px = flip ? x + w + 44 : x - 44;
+    ctx.save(); ctx.beginPath(); ctx.arc(px, 50, 34, 0, 7); ctx.fillStyle = '#2a1a2a'; ctx.fill(); ctx.strokeStyle = SAFFRON; ctx.lineWidth = 3; ctx.stroke(); ctx.clip();
+    ctx.translate(px, 50); ctx.scale(flip ? -1 : 1, 1); drawHead(f.F, 0, 10, 0); ctx.restore();
+    text(f.F.short.toUpperCase(), flip ? x + w : x, 84, 22, CREAM, flip ? 'right' : 'left', FONT, 5);
+    for (let i = 0; i < tune.rounds_to_win; i++) { const cx = flip ? x + w - 150 - i * 30 : x + 150 + i * 30; star(cx, 84, 10, i < M.wins[f.side] ? SAFFRON : 'rgba(255,255,255,0.25)'); }
+  };
+  bar(M.p, 90, false); bar(M.c, W - 90 - 470, true);
+  ctx.save(); rrect(W / 2 - 46, 18, 92, 70, 14); ctx.fillStyle = 'rgba(20,10,20,0.85)'; ctx.fill(); ctx.strokeStyle = SAFFRON; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+  text(String(Math.ceil(M.timer)), W / 2, 56, 44, M.timer <= 10 ? HOT : CREAM, 'center', FONT);
+  for (const f of [M.p, M.c]) if (f.comboT > 0 && f.showCombo >= 2) { const x = f.side ? W - 160 : 160; text(`${f.showCombo} HITS`, x, 160, 40, SAFFRON, 'center', FONT, 8); text('COMBO', x, 196, 20, CREAM, 'center', FONT, 5); }
+  text(CITIES[M.city].name.toUpperCase() + '  ·  ' + CITIES[M.city].land, W / 2, 106, 15, 'rgba(255,244,224,0.85)', 'center', BODY, 4);
+  if (M.hint && M.round === 1 && M.time < 9 && !touchMode) text('A/D move · W jump · S crouch · Q light · E heavy · Space special · Z block · X sweep · P pause', W / 2, 700, 17, CREAM, 'center', BODY, 5);
+}
+function star(x, y, r, col) {
+  ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 2; ctx.stroke();
+}
+
+// ---- Buttons and pads --------------------------------------------------------------------
+function button(label, x, y, w, h, fn, primary = false, size = 22) {
+  rrect(x, y, w, h, 14); ctx.fillStyle = primary ? SAFFRON : 'rgba(20,10,20,0.75)'; ctx.fill();
+  ctx.strokeStyle = primary ? '#ffe0a0' : 'rgba(255,159,28,0.7)'; ctx.lineWidth = 2.5; ctx.stroke();
+  text(label, x + w / 2, y + h / 2 + 1, size, primary ? INK : CREAM, 'center', FONT);
+  zone(x, y, w, h, fn);
+}
+function drawPads() {
+  for (const [code, [x, y, r, label]] of Object.entries(PADS)) {
+    const on = down.has(code);
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = on ? 'rgba(255,159,28,0.5)' : 'rgba(20,10,20,0.45)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,244,224,0.6)'; ctx.lineWidth = 2.5; ctx.stroke();
+    if (['left', 'right', 'up', 'down'].includes(label)) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate({ right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 }[label]);
+      ctx.fillStyle = CREAM; ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-10, -15); ctx.lineTo(-10, 15); ctx.closePath(); ctx.fill(); ctx.restore();
+    } else text(label, x, y + 1, label === 'SPECIAL' ? 15 : 17, label === 'SPECIAL' ? SAFFRON : CREAM, 'center', FONT);
+  }
+  ctx.beginPath(); ctx.arc(W / 2, 140, 24, 0, 7); ctx.fillStyle = 'rgba(20,10,20,0.6)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,244,224,0.6)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = CREAM; ctx.fillRect(W / 2 - 8, 130, 5, 20); ctx.fillRect(W / 2 + 3, 130, 5, 20);
+  zone(W / 2 - 28, 112, 56, 56, () => { scene = 'pause'; });
+}
+
+// ---- Menus -------------------------------------------------------------------------------
+function backdrop(ci, dim = 0.45) {
+  ctx.drawImage(stageImage(ci), 0, 0, W, H);
+  ctx.fillStyle = `rgba(12,6,16,${dim})`; ctx.fillRect(0, 0, W, H);
+}
+function statBar(label, v, x, y) {
+  text(label, x, y, 15, 'rgba(255,244,224,0.8)', 'left', BODY);
+  ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(x + 76, y - 6, 160, 12);
+  ctx.fillStyle = SAFFRON; ctx.fillRect(x + 76, y - 6, 160 * Math.max(0.05, Math.min(1, v)), 12);
+}
+function grid5(i) { return { x: 560 + (i % 5) * 140, y: 150 + Math.floor(i / 5) * 210 }; }
+const scenes = {
+  figures: {
+    update(dt) { state.t += dt; },
+    draw() {
+      backdrop(0, 0.55);
+      text('THE FIGHTERS', W / 2, 44, 32, SAFFRON, 'center', FONT, 6);
+      FIGHTERS.forEach((F, i) => {
+        const x = 128 + (i % 5) * 256, y = i < 5 ? 330 : 650;
+        drawFighter(F, x, y, 1, P({ ...POSES.idle }));
+        text(F.name, x, y + 26, 18, CREAM, 'center', FONT, 4);
+      });
+    },
+  },
+  title: {
+    update(dt) {
+      menu.titleT += dt; if (menu.titleT > 6) { menu.titleT = 0; menu.titleCity = (menu.titleCity + 1) % CITIES.length; }
+      if (kHit('left')) { menu.diff = Math.max(0, menu.diff - 1); sfx.select(); }
+      if (kHit('right')) { menu.diff = Math.min(2, menu.diff + 1); sfx.select(); }
+      if (kHit('ok') || kHit('light')) { scene = 'select'; sfx.confirm(); }
+    },
+    draw() {
+      const t = clock.now(), ci = menu.titleCity;
+      backdrop(ci, 0.25); drawStageLive(ci, t);
+      const a = FIGHTERS[ci], b = FIGHTERS[(ci + 3) % 10];
+      drawFighter(a, 300, GROUND, 1, P({ ...POSES.idle, ua1: 1.05 + Math.sin(t * 3) * 0.05 }));
+      drawFighter(b, 980, GROUND, -1, P({ ...POSES.idle, ua1: 1.05 + Math.sin(t * 3 + 1) * 0.05 }));
+      ctx.fillStyle = 'rgba(12,6,16,0.55)'; ctx.fillRect(0, 0, W, 330);
+      ctx.save(); ctx.translate(W / 2, 120); ctx.rotate(-0.04);
+      text('GULLY', -10, -10, 110, CREAM, 'center', FONT, 14); text('RUMBLE', 30, 86, 110, SAFFRON, 'center', FONT, 14); ctx.restore();
+      text('Street fights across India  ·  10 fighters  ·  10 cities', W / 2, 262, 20, CREAM, 'center', BODY, 5);
+      ['EASY', 'NORMAL', 'HARD'].forEach((d, i) => button(d, W / 2 - 230 + i * 160, 300, 140, 46, () => { menu.diff = i; sfx.select(); }, menu.diff === i, 18));
+      button(touchMode ? 'TAP TO PLAY' : 'PLAY  (ENTER)', W / 2 - 150, 368, 300, 62, () => { scene = 'select'; sfx.confirm(); }, true, 26);
+      text(touchMode ? '' : 'Left/Right: rival difficulty', W / 2, 452, 16, 'rgba(255,244,224,0.8)', 'center', BODY, 4);
+      if (stats.wins || stats.losses) text(`Wins ${stats.wins}  ·  Best streak ${stats.best}`, W / 2, 480, 17, SAFFRON, 'center', BODY, 4);
+      text(CITIES[ci].name.toUpperCase(), W / 2, 700, 15, 'rgba(255,244,224,0.7)', 'center', BODY, 4);
+    },
+  },
+  select: {
+    update(dt) {
+      const i = menu.pick;
+      if (kHit('left')) { menu.pick = (i + 9) % 10; sfx.select(); }
+      if (kHit('right')) { menu.pick = (i + 1) % 10; sfx.select(); }
+      if (kHit('up') || kHit('down')) { menu.pick = (i + 5) % 10; sfx.select(); }
+      if (kHit('ok') || kHit('light')) { menu.city = FIGHTERS[menu.pick].city; scene = 'city'; sfx.confirm(); }
+      if (kHit('back')) scene = 'title';
+    },
+    draw() {
+      const t = clock.now(), F = FIGHTERS[menu.pick];
+      backdrop(F.city, 0.6);
+      text('CHOOSE YOUR FIGHTER', 560 + 340, 70, 34, SAFFRON, 'center', FONT, 7);
+      // the chosen one, big
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 520, H); ctx.clip();
+      drawFighter(F, 250, 500, 1, P({ ...POSES.idle, ua1: 1.05 + Math.sin(t * 3) * 0.05, fa1: -1.15 + Math.sin(t * 3) * 0.04 }), { scale: 1.45 });
+      ctx.restore();
+      rrect(40, 520, 460, 178, 16); ctx.fillStyle = 'rgba(12,6,16,0.8)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,159,28,0.6)'; ctx.lineWidth = 2; ctx.stroke();
+      text(F.name.toUpperCase(), 64, 550, 28, CREAM, 'left', FONT);
+      text('\u201c' + F.quote + '\u201d', 270, 128, 22, '#fff', 'center', BODY, 5);
+      text(`${F.role}  ·  ${CITIES[F.city].name}`, 64, 580, 16, SAFFRON, 'left', BODY);
+      statBar('Power', (stat(F, 'power') - 0.6) / 0.8, 64, 610); statBar('Speed', (stat(F, 'speed') - 0.6) / 0.8, 64, 632); statBar('Reach', stat(F, 'reach') / 60, 64, 654);
+      text(`Special: ${F.sname}`, 320, 610, 15, CREAM, 'left', BODY);
+      wrapText(F.sdesc, 320, 634, 170, 15);
+      FIGHTERS.forEach((G, i) => {
+        const { x, y } = grid5(i), on = i === menu.pick;
+        rrect(x, y, 124, 190, 14); ctx.fillStyle = on ? 'rgba(255,159,28,0.35)' : 'rgba(12,6,16,0.7)'; ctx.fill();
+        ctx.strokeStyle = on ? SAFFRON : 'rgba(255,255,255,0.2)'; ctx.lineWidth = on ? 4 : 2; ctx.stroke();
+        ctx.save(); rrect(x, y, 124, 150, 14); ctx.clip(); portrait(G, x + 62, y + 40, 0.9, on ? t : 0); ctx.restore();
+        text(G.short.toUpperCase(), x + 62, y + 160, 17, on ? SAFFRON : CREAM, 'center', FONT);
+        text(CITIES[G.city].name, x + 62, y + 179, 14, 'rgba(255,244,224,0.7)', 'center', BODY);
+        zone(x, y, 124, 190, () => { if (menu.pick === i) { menu.city = FIGHTERS[i].city; scene = 'city'; sfx.confirm(); } else { menu.pick = i; sfx.select(); } });
+      });
+      button('PICK', 560 + 700 - 170, 600, 160, 54, () => { menu.city = F.city; scene = 'city'; sfx.confirm(); }, true);
+      button('BACK', 560, 600, 130, 54, () => { scene = 'title'; });
+      if (!touchMode) text('Arrows choose  ·  Enter picks  ·  Esc back', 560 + 350, 627, 15, 'rgba(255,244,224,0.75)', 'center', BODY);
+    },
+  },
+  city: {
+    update() {
+      const i = menu.city;
+      if (kHit('left')) { menu.city = (i + 9) % 10; sfx.select(); }
+      if (kHit('right')) { menu.city = (i + 1) % 10; sfx.select(); }
+      if (kHit('up') || kHit('down')) { menu.city = (i + 5) % 10; sfx.select(); }
+      if (kHit('ok') || kHit('light')) goVs();
+      if (kHit('back')) scene = 'select';
+    },
+    draw() {
+      const t = clock.now(), c = CITIES[menu.city];
+      backdrop(menu.city, 0.15); drawStageLive(menu.city, t);
+      ctx.fillStyle = 'rgba(12,6,16,0.6)'; ctx.fillRect(0, 0, W, 110); ctx.fillRect(0, 420, W, 300);
+      text('CHOOSE YOUR GULLY', W / 2, 46, 36, SAFFRON, 'center', FONT, 7);
+      text(`${c.name}  ·  ${c.land}`, W / 2, 88, 20, CREAM, 'center', BODY, 4);
+      CITIES.forEach((C, i) => {
+        const x = 40 + (i % 5) * 216, y = 436 + Math.floor(i / 5) * 132, on = i === menu.city;
+        ctx.save(); rrect(x, y, 196, 110, 12); ctx.clip(); ctx.drawImage(stageThumb(i), x, y, 196, 110); ctx.restore();
+        rrect(x, y, 196, 110, 12); ctx.strokeStyle = on ? SAFFRON : 'rgba(255,255,255,0.3)'; ctx.lineWidth = on ? 5 : 2; ctx.stroke();
+        ctx.fillStyle = 'rgba(12,6,16,0.7)'; ctx.fillRect(x + 2, y + 80, 192, 28);
+        text(C.name.toUpperCase(), x + 98, y + 95, 16, on ? SAFFRON : CREAM, 'center', FONT);
+        zone(x, y, 196, 110, () => { if (menu.city === i) goVs(); else { menu.city = i; sfx.select(); } });
+      });
+      button('FIGHT!', 1130, 470, 130, 64, goVs, true, 24);
+      button('BACK', 1130, 560, 130, 54, () => { scene = 'select'; });
+      if (!touchMode) text('Enter: fight', 1195, 640, 14, 'rgba(255,244,224,0.75)', 'center', BODY);
+    },
+  },
+  vs: {
+    update(dt) { state.vsT = (state.vsT || 0) + dt; if (state.vsT > 2.2 || (state.vsT > 0.4 && (kHit('ok') || kHit('light')))) { scene = 'play'; } },
+    draw() {
+      const M = state, t = clock.now(), u = Math.min(1, (M.vsT || 0) * 3);
+      backdrop(M.city, 0.35);
+      ctx.fillStyle = 'rgba(255,159,28,0.85)'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(560 * u, 0); ctx.lineTo(480 * u, H); ctx.lineTo(0, H); ctx.fill();
+      ctx.fillStyle = 'rgba(255,61,90,0.85)'; ctx.beginPath(); ctx.moveTo(W, 0); ctx.lineTo(W - 480 * u, 0); ctx.lineTo(W - 560 * u, H); ctx.lineTo(W, H); ctx.fill();
+      drawFighter(M.p.F, 260, 600, 1, POSES.idle, { scale: 1.5 }); drawFighter(M.c.F, W - 260, 600, -1, POSES.idle, { scale: 1.5 });
+      text(M.p.F.name.toUpperCase(), 260, 640, 34, CREAM, 'center', FONT, 8); text(M.c.F.name.toUpperCase(), W - 260, 640, 34, CREAM, 'center', FONT, 8);
+      text('\u201c' + M.p.F.quote + '\u201d', 260, 684, 20, '#fff', 'center', BODY, 5); text('\u201c' + M.c.F.quote + '\u201d', W - 260, 684, 20, '#fff', 'center', BODY, 5);
+      ctx.save(); ctx.translate(W / 2, 330); ctx.scale(1 + 0.1 * Math.sin(t * 8), 1 + 0.1 * Math.sin(t * 8)); text('VS', 0, 0, 130, CREAM, 'center', FONT, 16); ctx.restore();
+      text(CITIES[M.city].name.toUpperCase(), W / 2, 470, 30, CREAM, 'center', FONT, 7);
+      text(`Rival: ${['Easy', 'Normal', 'Hard'][M.diff]}`, W / 2, 510, 18, CREAM, 'center', BODY, 4);
+      zone(0, 0, W, H, () => { if ((M.vsT || 0) > 0.4) scene = 'play'; });
+    },
+  },
+  play: {
+    update(dt) {
+      if (anyPressed('KeyP', 'Escape')) { scene = 'pause'; return; }
+      updateMatch(state, dt);
+    },
+    draw() { drawFightScene(state); if (touchMode) drawPads(); else drawMuteIcon(); },
+  },
+  pause: {
+    update() {
+      if (anyPressed('KeyP', 'Escape', 'Enter')) scene = 'play';
+      else if (pressed('KeyR')) { rematch(); }
+      else if (pressed('KeyT')) scene = 'title';
+    },
+    draw() {
+      drawFightScene(state, false);
+      ctx.fillStyle = 'rgba(12,6,16,0.7)'; ctx.fillRect(0, 0, W, H);
+      text('PAUSED', W / 2, 150, 54, SAFFRON, 'center', FONT, 8);
+      const F = state.p.F;
+      rrect(W / 2 - 330, 196, 660, 260, 16); ctx.fillStyle = 'rgba(20,10,20,0.9)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,159,28,0.6)'; ctx.lineWidth = 2; ctx.stroke();
+      text(`${F.short.toUpperCase()}'S MOVES`, W / 2, 224, 20, CREAM, 'center', FONT);
+      const rows = [['Light', 'Q  (tap: LIGHT)'], ['Heavy', 'E  (HEAVY)'], ['Low poke / sweep', 'hold S + Q,  or X to sweep'], ['Jump attack', 'in the air: Q or E'],
+        ['Block', 'hold Z, or hold away  (with S: block low)'], [`Special: ${F.sname}`, 'Space,  or S then forward + Q']];
+      rows.forEach(([a, b], i) => { text(a, W / 2 - 300, 262 + i * 30, 17, SAFFRON, 'left', BODY); text(b, W / 2 + 300, 262 + i * 30, 17, CREAM, 'right', BODY); });
+      text(F.sdesc, W / 2, 438, 15, 'rgba(255,244,224,0.75)', 'center', BODY);
+      button('RESUME (P)', W / 2 - 330, 490, 210, 58, () => { scene = 'play'; }, true, 20);
+      button('RESTART (R)', W / 2 - 105, 490, 210, 58, rematch, false, 20);
+      button('QUIT (T)', W / 2 + 120, 490, 210, 58, () => { scene = 'title'; }, false, 20);
+      drawMuteIcon();
+    },
+  },
+  results: {
+    update(dt) {
+      const M = state; M.pt += dt; M.t += dt;
+      for (const f of [M.p, M.c]) { const tp = targetPose(f, M); for (const key of PK) f.pose[key] += (tp[key] - f.pose[key]) * Math.min(1, dt * 10); }
+      if (M.pt < 0.8) return;
+      if (anyPressed('Enter', 'NumpadEnter')) rematch();
+      else if (pressed('KeyF')) { scene = 'select'; }
+      else if (kHit('back')) scene = 'title';
+    },
+    draw() {
+      const M = state, won = M.winner === 0, wf = won ? M.p : M.c, t = clock.now();
+      backdrop(M.city, 0.5); drawCrowd(M.crowd, t, won ? 1 : 0.3);
+      drawFighter(wf.F, W / 2, 690, won ? 1 : -1, POSES.win, { scale: 1.1 });
+      text(won ? 'YOU WIN!' : `${M.c.F.short.toUpperCase()} WINS`, W / 2, 110, 80, won ? SAFFRON : CREAM, 'center', FONT, 12);
+      text('\u201c' + wf.F.quote + '\u201d', W / 2, 250, 26, '#fff', 'center', BODY, 6);
+      text(`${M.wins[0]} - ${M.wins[1]}  ·  best combo ${M.bestCombo}  ·  ${M.gained}`, W / 2, 178, 20, CREAM, 'center', BODY, 5);
+      text(`Record: ${stats.wins} wins, ${stats.losses} losses  ·  best streak ${stats.best}`, W / 2, 208, 16, 'rgba(255,244,224,0.8)', 'center', BODY, 4);
+      if (M.pt >= 0.8) {
+        button(touchMode ? 'REMATCH' : 'REMATCH (ENTER)', 70, 560, 290, 60, rematch, true, 20);
+        button(touchMode ? 'NEW PICK' : 'NEW PICK (F)', 70, 632, 290, 54, () => { scene = 'select'; }, false, 18);
+        button(touchMode ? 'MENU' : 'MENU (ESC)', W - 360, 632, 290, 54, () => { scene = 'title'; }, false, 18);
+      }
+    },
+  },
+};
+function wrapText(s, x, y, w, size) {
+  ctx.font = `${size}px ${BODY}`; const words = s.split(' '); let line = '', yy = y;
+  for (const wd of words) { const tst = line ? line + ' ' + wd : wd; if (ctx.measureText(tst).width > w && line) { text(line, x, yy, size, 'rgba(255,244,224,0.8)', 'left', BODY); line = wd; yy += size + 4; } else line = tst; }
+  if (line) text(line, x, yy, size, 'rgba(255,244,224,0.8)', 'left', BODY);
+}
+function drawMuteIcon() {
+  const mx = 1240, py = 140;
+  ctx.beginPath(); ctx.arc(mx, py, 20, 0, 7); ctx.fillStyle = 'rgba(20,10,20,0.55)'; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(mx - 10, py - 5); ctx.lineTo(mx - 4, py - 5); ctx.lineTo(mx + 3, py - 11); ctx.lineTo(mx + 3, py + 11); ctx.lineTo(mx - 4, py + 5); ctx.lineTo(mx - 10, py + 5); ctx.closePath(); ctx.fillStyle = CREAM; ctx.fill();
+  ctx.strokeStyle = CREAM; ctx.lineWidth = 2.5; ctx.beginPath();
+  if (muted) { ctx.moveTo(mx + 7, py - 6); ctx.lineTo(mx + 14, py + 6); ctx.moveTo(mx + 14, py - 6); ctx.lineTo(mx + 7, py + 6); } else ctx.arc(mx + 4, py, 8, -0.8, 0.8);
+  ctx.stroke(); zone(mx - 24, py - 24, 48, 48, () => setMuted(!muted));
+}
+function goVs() {
+  sfx.confirm();
+  seed = (Number(params.get('seed')) || CONFIG.seed) + Math.floor(performance.now()) % 997;
+  let r = Math.floor(rng() * 9); if (r >= menu.pick) r++;
+  menu.rival = r;
+  state = newMatch(menu.pick, r, menu.city); state.vsT = 0;
+  scene = 'vs'; menu.hintShown = false;
+}
+function rematch() { const M = state; state = newMatch(M.p.fi, M.c.fi, M.city); state.vsT = 0; scene = 'vs'; }
+
+// ---- Loop --------------------------------------------------------------------------------
+function step() {
+  if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
+  scenes[scene].update(STEP); hit.clear();
+}
+let last, acc = 0, ALPHA = 1;
+function tick() {
+  const now = clock.now();
+  acc += Math.min(now - last, 0.25); last = now;
+  while (acc >= STEP) { step(); acc -= STEP; }
+  ALPHA = acc / STEP;
+  drawFrame();
+}
+function drawFrame() { zones = []; ctx.setTransform(RATIO, 0, 0, RATIO, 0, 0); scenes[scene].draw(); }
+function frame() { tick(); requestAnimationFrame(frame); }
+function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
+
+window.game = {
+  get scene() { return scene; },
+  get state() { return state; },
+  press(code) { hit.add(code); },
+  hold(code, on) { on ? down.add(code) : down.delete(code); },
+  get events() { return events; },
+  step(n = 1, draw = true, alpha = 1) {
+    for (let i = 0; i < n; i++) step();
+    if (draw) { ALPHA = alpha; drawFrame(); }
+  },
+};
+
+fit();
+reset();
+scene = params.get('scene') || 'title';
+if (scene === 'play') { state.phase = 'fight'; }
+last = clock.now();
+if (params.get('manual') === '1') drawFrame();
+else { requestAnimationFrame(frame); setInterval(timer, 50); }
+</script>
+</body>
+</html>
