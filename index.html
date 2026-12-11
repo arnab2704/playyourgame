@@ -3,142 +3,399 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Play Your Game · free little games for little breaks</title>
-<meta name="description" content="Free little browser games for a quick break. No sign-up, no download. Play on your phone, tablet or laptop.">
-<meta name="theme-color" content="#1d1530">
+<title>Play Your Game · a tiny arcade for little breaks</title>
+<meta name="description" content="Beautiful, bite-sized browser games. No sign-up, no download. Play instantly on your phone, tablet or laptop.">
+<meta name="theme-color" content="#0d0a17">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Play Your Game">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Play Your Game">
-<meta property="og:description" content="Free little games for little breaks. Play on any phone, tablet or laptop.">
+<meta property="og:title" content="Play Your Game · a tiny arcade">
+<meta property="og:description" content="Beautiful, bite-sized games for little breaks. Play on any phone, tablet or laptop.">
 <meta property="og:image" content="https://playyourgame.vercel.app/img/tuktuk-dash.jpg">
 <style>
   :root {
-    --bg1: #1d1530; --bg2: #3a2350; --card: #2a2040; --card2: #33284d; --line: rgba(255,255,255,0.10);
-    --text: #f6efe6; --soft: #cbbfd8; --accent: #ffd34a; --accent2: #ff8a3d; --ink: #2a1a0a;
+    --bg: #0d0a17; --bg2: #141024; --ink: #f7f1e8; --soft: #b9aecb; --mute: #8a7fa0;
+    --line: rgba(255,255,255,0.09); --glass: rgba(22,16,38,0.55);
+    --gold: #ffcf6e; --gold2: #ff9d5c; --rose: #ff7a8a;
+    --serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --ease: cubic-bezier(.2,.7,.2,1);
   }
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0; min-height: 100vh; color: var(--text);
-    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: radial-gradient(1200px 600px at 80% -10%, rgba(255,138,61,0.28), transparent 60%),
-                linear-gradient(180deg, var(--bg2), var(--bg1) 520px) fixed, var(--bg1);
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; }
+  ::selection { background: var(--gold); color: #1a1208; }
+
+  /* film grain over everything, very faint */
+  .grain { position: fixed; inset: -50%; z-index: 50; pointer-events: none; opacity: .06; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+  .wrap { width: min(1180px, 100% - 40px); margin-inline: auto; }
+
+  /* ---------- nav ---------- */
+  .nav { position: fixed; z-index: 40; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+    width: min(1180px, 100% - 28px); display: flex; align-items: center; gap: 18px; padding: 10px 12px 10px 16px;
+    border-radius: 999px; background: rgba(18,13,32,0.28); border: 1px solid transparent;
+    transition: background .4s var(--ease), border-color .4s var(--ease), box-shadow .4s var(--ease); }
+  .nav.solid { background: var(--glass); border-color: var(--line); box-shadow: 0 10px 40px rgba(0,0,0,.35);
+    -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .2px; }
+  .brand img { width: 30px; height: 30px; border-radius: 9px; box-shadow: 0 4px 14px rgba(255,157,92,.35); }
+  .brand em { font: italic 600 19px/1 var(--serif); color: var(--gold); margin-left: -4px; }
+  .nav .links { display: flex; gap: 4px; margin-left: auto; }
+  .nav .links a { padding: 8px 14px; border-radius: 999px; color: var(--soft); font-size: 14px; font-weight: 600; transition: color .2s, background .2s; }
+  .nav .links a:hover { color: var(--ink); background: rgba(255,255,255,.06); }
+  #install { display: none; border: 0; cursor: pointer; border-radius: 999px; padding: 9px 16px; font: 700 14px/1 var(--sans);
+    color: #1a1208; background: linear-gradient(135deg, var(--gold), var(--gold2)); }
+  @media (max-width: 640px) { .nav .links { display: none; } #install { margin-left: auto; } }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; min-height: 100vh; min-height: 100svh; display: grid; align-items: center; overflow: hidden; isolation: isolate; }
+  #sky { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+  .hero .wrap { padding: 120px 0 110px; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 10px; border-radius: 999px;
+    background: rgba(255,255,255,.06); border: 1px solid var(--line); color: var(--soft); font-size: 13px; font-weight: 600; letter-spacing: .4px;
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .eyebrow i { width: 8px; height: 8px; border-radius: 50%; background: #7dffb0; box-shadow: 0 0 0 0 rgba(125,255,176,.6); animation: ping 2.4s infinite; }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(125,255,176,.55); } 70%, 100% { box-shadow: 0 0 0 10px rgba(125,255,176,0); } }
+  h1 { margin: 22px 0 18px; font: 400 clamp(44px, 8.4vw, 112px)/.95 var(--serif); letter-spacing: -1.5px; max-width: 11ch; text-wrap: balance;
+    text-shadow: 0 2px 30px rgba(13,10,23,.35); }
+  h1 em { font-style: italic; background: linear-gradient(100deg, var(--gold) 10%, var(--gold2) 55%, var(--rose) 95%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
+  .lede { max-width: 540px; margin: 0; color: #e4daf0; font-size: clamp(16px, 1.9vw, 19px); text-shadow: 0 1px 16px rgba(13,10,23,.6); }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 24px; border-radius: 999px; font-weight: 700; font-size: 16px;
+    transition: transform .25s var(--ease), box-shadow .25s var(--ease), background .25s; }
+  .btn.primary { color: #1a1208; background: linear-gradient(135deg, var(--gold), var(--gold2)); box-shadow: 0 10px 30px rgba(255,157,92,.35); }
+  .btn.primary:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(255,157,92,.45); }
+  .btn.ghost { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .btn.ghost:hover { background: rgba(255,255,255,.12); transform: translateY(-2px); }
+  .btn .arr { transition: transform .25s var(--ease); }
+  .btn:hover .arr { transform: translateX(4px); }
+  .facts { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 46px; color: var(--soft); font-size: 13px; letter-spacing: .3px; }
+  .facts b { display: block; font: 400 30px/1.1 var(--serif); color: var(--ink); letter-spacing: 0; }
+  @media (max-width: 430px) { .facts { gap: 18px; margin-top: 34px; } .facts b { font-size: 24px; } }
+  .cue { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); width: 26px; height: 42px; border-radius: 14px;
+    border: 1.5px solid rgba(255,255,255,.35); }
+  .cue::after { content: ""; position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--gold); animation: cue 1.8s infinite var(--ease); }
+  @keyframes cue { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(14px); } }
+  @media (max-height: 520px) and (orientation: landscape) {
+    .hero .wrap { padding: 84px 0 40px; } h1 { font-size: 46px; margin: 12px 0 10px; max-width: 16ch; } .lede { font-size: 15px; }
+    .ctas { margin-top: 18px; } .facts, .cue { display: none; }
   }
-  a { color: inherit; }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
 
-  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0 8px; }
-  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 900; font-size: 20px; letter-spacing: 0.2px; }
-  .brand img { width: 36px; height: 36px; border-radius: 10px; }
-  #install { display: none; border: 0; border-radius: 999px; padding: 9px 16px; font: 800 14px/1 inherit; font-family: inherit;
-    background: var(--accent); color: var(--ink); cursor: pointer; }
+  /* ---------- marquee ---------- */
+  .marquee { border-block: 1px solid var(--line); background: var(--bg2); overflow: hidden; }
+  .marquee .track { display: flex; width: max-content; animation: slide 38s linear infinite; }
+  .marquee span { padding: 16px 28px; white-space: nowrap; color: var(--soft); font: italic 400 18px/1 var(--serif); }
+  .marquee span::after { content: "✦"; margin-left: 56px; color: var(--gold); font-style: normal; font-size: 12px; vertical-align: 3px; }
+  @keyframes slide { to { transform: translateX(-50%); } }
 
-  .hero { padding: 36px 0 28px; }
-  .hero h1 { margin: 0 0 10px; font-size: clamp(32px, 6vw, 56px); line-height: 1.05; letter-spacing: -0.5px; font-weight: 900; }
-  .hero h1 span { color: var(--accent); }
-  .hero p { margin: 0; max-width: 560px; color: var(--soft); font-size: clamp(16px, 2.2vw, 19px); }
+  /* ---------- sections ---------- */
+  section.block { padding: clamp(72px, 10vw, 130px) 0; }
+  .kicker { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: 2.4px; text-transform: uppercase; }
+  h2 { margin: 12px 0 0; font: 400 clamp(34px, 5vw, 60px)/1.02 var(--serif); letter-spacing: -.8px; }
+  h2 em { font-style: italic; color: var(--gold); }
+  .head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 40px; }
+  .head p { margin: 0; max-width: 380px; color: var(--soft); }
 
-  @media (max-height: 500px) and (orientation: landscape) {
-    header { padding: 10px 0 0; }
-    .hero { padding: 10px 0 14px; }
-    .hero h1 { font-size: 28px; margin-bottom: 4px; }
-    .hero p { font-size: 14px; }
+  /* game cards */
+  .card { --acc: var(--gold); position: relative; display: block; border-radius: 26px; overflow: hidden; background: #171229;
+    border: 1px solid var(--line); transform-style: preserve-3d; transition: transform .5s var(--ease), border-color .4s, box-shadow .5s var(--ease); }
+  .card:hover { border-color: color-mix(in srgb, var(--acc) 45%, transparent); box-shadow: 0 30px 80px -20px color-mix(in srgb, var(--acc) 35%, transparent); }
+  .card::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s;
+    background: radial-gradient(500px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.10), transparent 45%); }
+  .card:hover::after { opacity: 1; }
+  .media { position: relative; overflow: hidden; }
+  .media img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.02); transition: transform 1.6s var(--ease), filter .6s; filter: saturate(1.05); }
+  .card:hover .media img { transform: scale(1.09); filter: saturate(1.2); }
+  .media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(13,10,23,.85)); }
+  .tag { position: absolute; z-index: 2; top: 16px; left: 16px; display: inline-flex; gap: 6px; align-items: center; padding: 6px 12px; border-radius: 999px;
+    font-size: 12px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; color: #1a1208; background: var(--acc); }
+  .info { padding: 26px 28px 28px; }
+  .genre { color: var(--acc); font-size: 12px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+  .card h3 { margin: 6px 0 10px; font: 400 clamp(30px, 3.4vw, 42px)/1 var(--serif); letter-spacing: -.5px; }
+  .card p { margin: 0; color: var(--soft); }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 18px 0 0; padding: 0; list-style: none; color: var(--mute); font-size: 13px; }
+  .meta li::before { content: "—"; margin-right: 8px; color: var(--acc); }
+  .progress { display: none; margin-top: 16px; padding: 10px 14px; border-radius: 12px; font-size: 14px; font-weight: 600;
+    background: color-mix(in srgb, var(--acc) 12%, transparent); color: color-mix(in srgb, var(--acc) 70%, white); border: 1px solid color-mix(in srgb, var(--acc) 25%, transparent); }
+  .progress.on { display: block; }
+  .play { display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; padding: 13px 22px; border-radius: 999px; font-weight: 800;
+    color: #1a1208; background: var(--acc); transition: gap .3s var(--ease), box-shadow .3s; }
+  .card:hover .play { gap: 16px; box-shadow: 0 10px 30px -6px color-mix(in srgb, var(--acc) 70%, transparent); }
+
+  .featured { display: grid; grid-template-columns: 1.35fr 1fr; min-height: 440px; margin-bottom: 22px; }
+  .featured .media { min-height: 300px; }
+  .featured .media::after { background: linear-gradient(90deg, transparent 55%, #171229 99%); }
+  .featured .info { display: flex; flex-direction: column; justify-content: center; padding: 40px 44px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .grid .media { aspect-ratio: 16 / 9; }
+  .soon { display: grid; place-items: center; text-align: center; min-height: 100%; padding: 40px 28px; border-radius: 26px;
+    border: 1px dashed rgba(255,255,255,.16); background: radial-gradient(400px circle at 50% 0%, rgba(255,207,110,.08), transparent 70%); color: var(--soft); }
+  .soon .orb { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%; background: conic-gradient(from 0deg, var(--gold), var(--rose), #8f7bff, var(--gold));
+    filter: blur(.5px); animation: spin 8s linear infinite; mask: radial-gradient(circle, transparent 54%, #000 56%); -webkit-mask: radial-gradient(circle, transparent 54%, #000 56%); }
+  @keyframes spin { to { transform: rotate(1turn); } }
+  .soon b { display: block; font: 400 28px/1.1 var(--serif); color: var(--ink); margin-bottom: 6px; }
+  @media (max-width: 860px) {
+    .featured { grid-template-columns: 1fr; min-height: 0; }
+    .featured .media { aspect-ratio: 16 / 9; min-height: 0; }
+    .featured .media::after { background: linear-gradient(180deg, transparent 50%, #171229); }
+    .featured .info { padding: 26px 28px 28px; }
+    .grid { grid-template-columns: 1fr; }
   }
-  .turn { display: none; margin: 0 0 18px; padding: 12px 14px; border-radius: 12px; background: rgba(255,211,74,0.12);
-    border: 1px solid rgba(255,211,74,0.35); color: #ffe7a3; font-size: 14px; }
-  @media (orientation: portrait) and (pointer: coarse) { .turn { display: block; } }
+  @media (min-width: 600px) and (max-width: 860px) and (orientation: landscape) { .grid { grid-template-columns: 1fr 1fr; } }
 
-  h2 { margin: 8px 0 14px; font-size: 14px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--soft); font-weight: 800; }
-  .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+  /* how it works */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .step { padding: 30px 28px; border-radius: 22px; background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015)); border: 1px solid var(--line); }
+  .step .n { font: italic 400 54px/1 var(--serif); background: linear-gradient(135deg, var(--gold), var(--rose)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .step h4 { margin: 14px 0 6px; font-size: 18px; }
+  .step p { margin: 0; color: var(--soft); font-size: 15px; }
+  @media (max-width: 760px) { .steps { grid-template-columns: 1fr; } }
 
-  .game { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 18px;
-    overflow: hidden; text-decoration: none; transition: transform .15s ease, background .15s ease, border-color .15s ease; }
-  .game:hover, .game:focus-visible { transform: translateY(-3px); background: var(--card2); border-color: rgba(255,211,74,0.45); outline: none; }
-  .game:active { transform: translateY(0) scale(0.99); }
-  .shot { position: relative; aspect-ratio: 16 / 9; background: #120d1f; }
-  .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .badge { position: absolute; top: 10px; left: 10px; padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 900;
-    letter-spacing: .6px; background: var(--accent); color: var(--ink); }
-  .body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-  .body h3 { margin: 0; font-size: 22px; font-weight: 900; }
-  .body p { margin: 0; color: var(--soft); font-size: 15px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
-  .chips span { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,0.07); color: #e6dcef; }
-  .play { margin-top: auto; padding-top: 8px; }
-  .play span { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; font-weight: 900;
-    background: linear-gradient(180deg, var(--accent), #ffb52e); color: var(--ink); }
+  /* footer */
+  footer { position: relative; overflow: hidden; padding: 80px 0 calc(36px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line);
+    background: radial-gradient(800px 300px at 50% 120%, rgba(255,157,92,.18), transparent 70%); }
+  .bigmark { font: italic 400 clamp(56px, 13vw, 190px)/.9 var(--serif); letter-spacing: -2px; text-align: center; color: transparent;
+    -webkit-text-stroke: 1px rgba(255,207,110,.35); user-select: none; }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 36px; color: var(--mute); font-size: 13px; }
 
-  .soon { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 200px; padding: 24px;
-    border: 2px dashed var(--line); border-radius: 18px; color: var(--soft); }
-  .soon b { display: block; color: var(--text); font-size: 18px; margin-bottom: 4px; }
+  /* reveal on scroll */
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 1s var(--ease), transform 1s var(--ease); }
+  .reveal.in { opacity: 1; transform: none; }
+  .d1 { transition-delay: .08s; } .d2 { transition-delay: .16s; } .d3 { transition-delay: .24s; }
 
-  .how { margin: 44px 0 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
-  .how div { padding: 16px; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1px solid var(--line); }
-  .how b { display: block; margin-bottom: 4px; }
-  .how p { margin: 0; color: var(--soft); font-size: 14px; }
-  footer { padding: 40px 0 28px; color: #9d90ae; font-size: 13px; text-align: center; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <a class="brand" href="./"><img src="img/icon-192.png" alt="" width="36" height="36">Play Your Game</a>
-    <button id="install" type="button">Install app</button>
-  </header>
+<div class="grain" aria-hidden="true"></div>
 
-  <section class="hero">
-    <h1>Little games for <span>little breaks.</span></h1>
-    <p>Free to play, no sign-up, no download. Pick a game and play right here on your phone, tablet or laptop.</p>
+<nav class="nav" id="nav">
+  <a class="brand" href="./"><img src="img/icon-192.png" alt="" width="30" height="30">Play Your <em>Game</em></a>
+  <div class="links"><a href="#games">Games</a><a href="#how">How it works</a></div>
+  <button id="install" type="button">Install app</button>
+</nav>
+
+<header class="hero">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <span class="eyebrow reveal"><i></i>A tiny arcade · free to play</span>
+    <h1 class="reveal d1">Little games for <em>golden</em> breaks.</h1>
+    <p class="lede reveal d2">Beautiful, bite-sized games that start in a tap on your phone, tablet or laptop. No sign-up, no downloads, no ads. Just play.</p>
+    <div class="ctas reveal d3">
+      <a class="btn primary" href="tuktuk-dash/">Play Tuktuk Dash <span class="arr">→</span></a>
+      <a class="btn ghost" href="#games">Browse games</a>
+    </div>
+    <div class="facts reveal d3">
+      <div><b>2</b>games so far</div>
+      <div><b>0</b>sign-ups</div>
+      <div><b>3 min</b>a round</div>
+    </div>
+  </div>
+  <span class="cue" aria-hidden="true"></span>
+</header>
+
+<div class="marquee" aria-hidden="true"><div class="track">
+  <span>No sign-up</span><span>Plays offline</span><span>Phone · Tablet · Laptop</span><span>Saves your progress</span><span>Tiny games, big smiles</span><span>One more round?</span>
+  <span>No sign-up</span><span>Plays offline</span><span>Phone · Tablet · Laptop</span><span>Saves your progress</span><span>Tiny games, big smiles</span><span>One more round?</span>
+</div></div>
+
+<main>
+  <section class="block" id="games">
+    <div class="wrap">
+      <div class="head reveal">
+        <div><div class="kicker">The collection</div><h2>Pick a game, <em>lose an hour.</em></h2></div>
+        <p>Each game is made to feel good in two minutes and still be fun on the fiftieth try.</p>
+      </div>
+
+      <!-- To add a game: put its folder next to index.html, add a card (copy one below), and add its picture to SHELL in sw.js -->
+      <a class="card featured tilt reveal" href="tuktuk-dash/" style="--acc:#ffb547" data-game="tuktuk">
+        <div class="media"><span class="tag">✦ New</span><img src="img/tuktuk-dash.jpg" alt="A yellow tuktuk racing through busy city traffic" width="640" height="360"></div>
+        <div class="info">
+          <div class="genre">Arcade racing</div>
+          <h3>Tuktuk Dash</h3>
+          <p>Weave a three-wheeler through Indian streets, from city flyovers and bazaar bends to village lanes and Himalayan hairpins. Lean too hard and you tip. Honk to clear the road. The cows will not move.</p>
+          <ul class="meta"><li>8-level career</li><li>2 min a race</li><li>Touch &amp; keyboard</li></ul>
+          <div class="progress" data-progress="tuktuk"></div>
+          <span class="play"><span data-label>Play now</span> <span>→</span></span>
+        </div>
+      </a>
+
+      <div class="grid">
+        <a class="card tilt reveal d1" href="last-light/" style="--acc:#ff8f8f" data-game="lastlight">
+          <div class="media"><img src="img/last-light.jpg" alt="An angler fishing off a pier at dusk" width="640" height="360" loading="lazy"></div>
+          <div class="info">
+            <div class="genre">Cozy fishing</div>
+            <h3>Last Light</h3>
+            <p>Fish off an old pier as the sun goes down. The rarest fish only bite in the short golden hour, so read the sky, time your cast and fill your journal.</p>
+            <ul class="meta"><li>5 evenings</li><li>Relaxing</li><li>Touch &amp; keyboard</li></ul>
+            <div class="progress" data-progress="lastlight"></div>
+            <span class="play"><span data-label>Play now</span> <span>→</span></span>
+          </div>
+        </a>
+        <div class="soon reveal d2"><div><div class="orb"></div><b>Next game brewing</b>New little games land here as they're made. Install the app so you don't miss them.</div></div>
+      </div>
+    </div>
   </section>
 
-  <p class="turn">Tip: these games play sideways. Turn your phone to landscape once the game opens.</p>
-
-  <h2>Games</h2>
-  <main class="grid">
-    <!-- To add a game: put its folder next to index.html, add a card here, and list the folder in sw.js -->
-    <a class="game" href="tuktuk-dash/">
-      <div class="shot"><img src="img/tuktuk-dash.jpg" alt="A yellow tuktuk racing through busy city traffic" width="640" height="360" loading="lazy"><span class="badge">NEW</span></div>
-      <div class="body">
-        <h3>Tuktuk Dash</h3>
-        <p>Race a tuktuk through Indian streets: city, town, village and the Himalayas. Lean too hard and you tip over! Honk to clear traffic, but the cows won't move.</p>
-        <div class="chips"><span>Racing</span><span>8-level career</span><span>~2 min a race</span><span>Touch · Keyboard</span></div>
-        <div class="play"><span>Play ▶</span></div>
+  <section class="block" id="how" style="padding-top:0">
+    <div class="wrap">
+      <div class="head reveal"><div><div class="kicker">How it works</div><h2>From tap to play <em>in seconds.</em></h2></div></div>
+      <div class="steps">
+        <div class="step reveal"><div class="n">01</div><h4>Pick a game</h4><p>Tap any card. It opens instantly in your browser: nothing to download, no account to make.</p></div>
+        <div class="step reveal d1"><div class="n">02</div><h4>Turn sideways &amp; play</h4><p>On a phone or tablet, rotate to landscape and use the on-screen buttons. On a laptop, the keyboard works.</p></div>
+        <div class="step reveal d2"><div class="n">03</div><h4>Keep it close</h4><p>Install it to your home screen. Your progress stays on your device, and the games work offline after one visit.</p></div>
       </div>
-    </a>
-
-    <a class="game" href="last-light/">
-      <div class="shot"><img src="img/last-light.jpg" alt="An angler fishing off a pier at dusk" width="640" height="360" loading="lazy"></div>
-      <div class="body">
-        <h3>Last Light</h3>
-        <p>Fish off an old pier as the sun goes down. The rare fish only bite at dusk, so watch the clock, cast at the right moment and fill your journal.</p>
-        <div class="chips"><span>Fishing</span><span>Relaxing</span><span>5 evenings</span><span>Touch · Keyboard</span></div>
-        <div class="play"><span>Play ▶</span></div>
-      </div>
-    </a>
-
-    <div class="soon"><div><b>More games coming soon</b>New little games land here as they're made.</div></div>
-  </main>
-
-  <section class="how">
-    <div><b>📱 Phone or tablet</b><p>Tap a game, turn your device sideways and play with the on-screen buttons.</p></div>
-    <div><b>💻 Laptop</b><p>Click a game and use the keyboard. Each game shows its keys on its start screen.</p></div>
-    <div><b>⬇️ Keep it handy</b><p>Install it to your home screen and the games work even without internet once you've opened them.</p></div>
+    </div>
   </section>
+</main>
 
-  <footer>Play Your Game · made for fun · your progress is saved on your own device</footer>
-</div>
+<footer>
+  <div class="wrap">
+    <div class="bigmark" aria-hidden="true">Play Your Game</div>
+    <div class="foot"><span>© Play Your Game · a tiny arcade</span><span>Free to play · progress saved on your device</span></div>
+  </div>
+</footer>
+
 <script>
-  // offline play and "install app"
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- nav turns to glass once you scroll ----------
+  const nav = document.getElementById('nav');
+  const onScroll = () => nav.classList.toggle('solid', scrollY > 30);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // ---------- reveal on scroll ----------
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // ---------- cards tilt and catch the light (mouse only) ----------
+  if (matchMedia('(pointer: fine)').matches && !reduce) document.querySelectorAll('.tilt').forEach(card => {
+    card.addEventListener('pointermove', e => {
+      const b = card.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
+      card.style.setProperty('--mx', x * 100 + '%'); card.style.setProperty('--my', y * 100 + '%');
+      card.style.transform = `perspective(1200px) rotateX(${(0.5 - y) * 4}deg) rotateY(${(x - 0.5) * 5}deg) translateY(-4px)`;
+    });
+    card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+  });
+
+  // ---------- welcome back: read each game's own saved progress ----------
+  const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  const show = (id, text) => { if (!text) return; const el = document.querySelector(`[data-progress="${id}"]`); el.textContent = text; el.classList.add('on');
+    const lab = el.closest('.card').querySelector('[data-label]'); if (lab) lab.textContent = 'Continue'; };
+  try { const c = JSON.parse(get('tuktukdash.career') || 'null');
+    if (c && c.unlocked) { const stars = (c.beaten || []).filter(Boolean).length;
+      show('tuktuk', stars >= 8 ? 'Career complete · all 8 ★ · go for a faster time' : `Level ${c.unlocked} of 8 unlocked` + (stars ? ` · ${stars} ★` : '')); } } catch {}
+  try { const n = get('last-light-active-player');
+    if (n) { const s = JSON.parse(get('last-light-player-' + encodeURIComponent(n.toLocaleLowerCase())) || '{}'), bits = [];
+      if (s.fishCount) bits.push(s.fishCount + ' fish caught'); if (s.highScore) bits.push('best ' + Number(s.highScore).toFixed(1) + ' lb');
+      show('lastlight', 'Welcome back, ' + n + (bits.length ? ' · ' + bits.join(' · ') : '')); } } catch {}
+
+  // ---------- install app + offline ----------
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   let deferred = null; const btn = document.getElementById('install');
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; btn.style.display = 'inline-block'; });
   btn.addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; btn.style.display = 'none'; });
   addEventListener('appinstalled', () => { btn.style.display = 'none'; });
+
+  // ---------- the hero scene: an endless dusk ----------
+  const cv = document.getElementById('sky'), g = cv.getContext('2d');
+  let W = 0, H = 0, running = true, px = 0, py = 0, tx = 0, ty = 0;
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const stars = Array.from({ length: 140 }, () => ({ x: rnd(), y: rnd() * 0.5, r: rnd() * 1.1 + 0.25, p: rnd() * 6.28, s: 0.6 + rnd() * 1.6 }));
+  const flies = Array.from({ length: 34 }, () => ({ x: rnd(), y: 0.66 + rnd() * 0.3, p: rnd() * 6.28, s: 0.4 + rnd() * 0.8, r: 1 + rnd() * 1.6 }));
+  // three dusk moods the sky drifts between
+  const MOODS = [
+    { top: [20, 14, 42], mid: [92, 46, 102], low: [255, 142, 92], sun: [255, 214, 140], hill: [54, 32, 76] },
+    { top: [14, 18, 46], mid: [112, 52, 110], low: [255, 112, 104], sun: [255, 196, 150], hill: [48, 30, 74] },
+    { top: [26, 14, 38], mid: [128, 62, 92], low: [255, 176, 98], sun: [255, 228, 160], hill: [60, 34, 70] },
+  ];
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+  function size() { const d = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); }
+  // ridge heights: a few sines, different per layer
+  const ridge = (x, k) => { const peak = Math.pow(1 - Math.abs(Math.sin(x * 0.0016 * (1 + k * 0.12) + k * 1.7)), 1.7); // sharp summits, soft valleys
+    return peak * 1.25 + Math.sin(x * 0.0061 + k) * 0.18 + Math.sin(x * 0.019 + k * 3.1) * 0.05 - 0.55; };
+  function frame(ms) {
+    const t = ms / 1000;
+    px += (tx - px) * 0.04; py += (ty - py) * 0.04;
+    const cyc = (t / 18) % MOODS.length, i = Math.floor(cyc), f = cyc - i, ease = f * f * (3 - 2 * f);
+    const A = MOODS[i], B = MOODS[(i + 1) % MOODS.length], M = {}; for (const k in A) M[k] = mix(A[k], B[k], ease);
+    const hz = H * 0.64;
+    // sky
+    let gr = g.createLinearGradient(0, 0, 0, hz); gr.addColorStop(0, rgb(M.top)); gr.addColorStop(0.55, rgb(M.mid)); gr.addColorStop(1, rgb(M.low));
+    g.fillStyle = gr; g.fillRect(0, 0, W, hz + 1);
+    // stars
+    for (const s of stars) { const a = (0.35 + 0.65 * Math.abs(Math.sin(t * s.s + s.p))) * (1 - s.y / 0.5) * 0.85; g.fillStyle = `rgba(255,246,230,${a})`;
+      g.beginPath(); g.arc(s.x * W + px * 6, s.y * H + py * 4, s.r, 0, 6.28); g.fill(); }
+    // sun and its glow
+    const tall = H > W * 1.15; // upright phone: tuck the sun into the top-right corner, clear of the text
+    const sx = W * (tall ? 0.8 : 0.7) + px * 18, sy = (tall ? H * 0.14 : hz - H * 0.2) + Math.sin(t * 0.25) * 3 + py * 6, sr = tall ? 24 : Math.max(34, Math.min(W, H) * 0.06);
+    gr = g.createRadialGradient(sx, sy, 0, sx, sy, sr * 7); gr.addColorStop(0, rgb(M.sun, 0.55)); gr.addColorStop(0.25, rgb(M.low, 0.25)); gr.addColorStop(1, rgb(M.low, 0));
+    g.fillStyle = gr; g.fillRect(0, 0, W, hz);
+    g.fillStyle = rgb(M.sun, 0.96); g.beginPath(); g.arc(sx, sy, sr, 0, 6.28); g.fill();
+    // mountains: three layers, nearer ones darker, moving a little with the pointer
+    const layers = [[0.19, 0.55, 0.6, 3], [0.13, 0.75, 1.0, 5], [0.075, 0.95, 1.6, 8]];
+    let front = null;
+    layers.forEach(([hgt, shade, depth, k], li) => {
+      const off = px * 26 * depth + t * 6 * depth, base = hz - H * 0.015 * li;
+      g.fillStyle = rgb(mix(M.mid, M.hill.map(v => v * (1.25 - shade * 0.7)), 0.45 + shade * 0.5));
+      g.beginPath(); g.moveTo(0, hz + 2);
+      const ys = [];
+      for (let x = 0; x <= W + 8; x += 8) { const y = base - H * hgt * (0.55 + 0.45 * ridge(x + off, k)); ys.push(y); g.lineTo(x, y); }
+      g.lineTo(W, hz + 2); g.closePath(); g.fill();
+      if (li === 2) front = { ys, off };
+    });
+    // a little tuktuk silhouette with headlights, driving along the front ridge
+    { const span = W + 240, x = ((t * 46) % span) - 120, idx = Math.max(0, Math.min(front.ys.length - 2, Math.floor(x / 8)));
+      const y0 = front.ys[idx], y1 = front.ys[idx + 1] ?? y0, y = y0 + (y1 - y0) * ((x / 8) - idx), ang = Math.atan2(y1 - y0, 8) * 0.6;
+      g.save(); g.translate(x, y - 1); g.rotate(ang);
+      const beam = g.createLinearGradient(10, -6, 90, -6); beam.addColorStop(0, 'rgba(255,236,180,0.55)'); beam.addColorStop(1, 'rgba(255,236,180,0)');
+      g.fillStyle = beam; g.beginPath(); g.moveTo(12, -7); g.lineTo(95, -18); g.lineTo(95, 6); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(18,10,28,0.95)';
+      g.beginPath(); g.moveTo(-14, -3); g.lineTo(-14, -17); g.quadraticCurveTo(-12, -22, -4, -22); g.lineTo(6, -22); g.quadraticCurveTo(12, -21, 13, -12); g.lineTo(14, -3); g.closePath(); g.fill();
+      for (const wx of [-9, 9]) { g.beginPath(); g.arc(wx, -2.5, 3.2, 0, 6.28); g.fill(); }
+      g.fillStyle = 'rgba(255,224,150,1)'; g.beginPath(); g.arc(13, -9, 1.6, 0, 6.28); g.fill();
+      g.fillStyle = 'rgba(255,80,60,.9)'; g.fillRect(-15, -10, 1.6, 2.4);
+      g.restore(); }
+    // lake with the sun's reflection
+    gr = g.createLinearGradient(0, hz, 0, H); gr.addColorStop(0, rgb(mix(M.low, M.mid, 0.55), 1)); gr.addColorStop(0.35, rgb(mix(M.mid, M.top, 0.6))); gr.addColorStop(1, '#0d0a17');
+    g.fillStyle = gr; g.fillRect(0, hz, W, H - hz);
+    for (let k = 0; k < 22; k++) { const yy = hz + 6 + k * k * 0.9 + k * 4; if (yy > H) break; const ww = (sr * 2.4 - k * 3.5) * (0.75 + 0.25 * Math.sin(t * 1.6 + k * 1.3));
+      if (ww <= 2) continue; g.fillStyle = rgb(M.sun, 0.42 * (1 - k / 22)); g.fillRect(sx - ww / 2 + Math.sin(t + k) * 4, yy, ww, 2); }
+    // fireflies
+    for (const fl of flies) { const x = ((fl.x * W + Math.sin(t * fl.s + fl.p) * 30 + t * 6 * fl.s) % (W + 40)) - 20 + px * 30, y = fl.y * H + Math.cos(t * fl.s * 1.3 + fl.p) * 14 + py * 10;
+      const a = 0.25 + 0.75 * Math.max(0, Math.sin(t * 1.7 * fl.s + fl.p));
+      const fg = g.createRadialGradient(x, y, 0, x, y, fl.r * 7); fg.addColorStop(0, `rgba(255,230,150,${0.9 * a})`); fg.addColorStop(1, 'rgba(255,230,150,0)');
+      g.fillStyle = fg; g.beginPath(); g.arc(x, y, fl.r * 7, 0, 6.28); g.fill(); }
+    // soft fade into the page
+    gr = g.createLinearGradient(0, H * 0.78, 0, H); gr.addColorStop(0, 'rgba(13,10,23,0)'); gr.addColorStop(1, 'rgba(13,10,23,1)');
+    g.fillStyle = gr; g.fillRect(0, H * 0.78, W, H * 0.22 + 1);
+    // left-side shade so the headline always reads
+    gr = g.createLinearGradient(0, 0, W * 0.75, 0); gr.addColorStop(0, 'rgba(13,10,23,0.55)'); gr.addColorStop(1, 'rgba(13,10,23,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, W * 0.75, H);
+  }
+  function loop(ms) { if (!running) return; frame(ms); requestAnimationFrame(loop); }
+  size(); addEventListener('resize', () => { size(); if (reduce) frame(9000); });
+  addEventListener('pointermove', e => { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; }, { passive: true });
+  if (reduce) frame(9000);
+  else {
+    new IntersectionObserver(([e]) => { const was = running; running = e.isIntersecting && !document.hidden; if (running && !was) requestAnimationFrame(loop); }).observe(cv);
+    document.addEventListener('visibilitychange', () => { const was = running; running = !document.hidden; if (running && !was) requestAnimationFrame(loop); });
+    requestAnimationFrame(loop);
+  }
+})();
 </script>
 </body>
 </html>
