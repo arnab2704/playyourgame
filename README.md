@@ -6,6 +6,7 @@ Free little browser games for a quick break: https://playyourgame.vercel.app
 |---|---|---|
 | Tuktuk Dash | `tuktuk-dash/` | Tuktuk racing through Indian streets, 8-level career |
 | Last Light | `last-light/` | Dusk fishing off an old pier |
+| Rangoli Drop | `rangoli-drop/` | Festival-night block puzzle; cleared rows grow a rangoli mandala |
 
 Plain static files, no build step. Vercel serves the repo as it is.
 

@@ -197,7 +197,7 @@
       <a class="btn ghost" href="#games">Browse games</a>
     </div>
     <div class="facts reveal d3">
-      <div><b>2</b>games so far</div>
+      <div><b>3</b>games so far</div>
       <div><b>0</b>sign-ups</div>
       <div><b>3 min</b>a round</div>
     </div>
@@ -220,7 +220,7 @@
 
       <!-- To add a game: put its folder next to index.html, add a card (copy one below), and add its picture to SHELL in sw.js -->
       <a class="card featured tilt reveal" href="tuktuk-dash/" style="--acc:#ffb547" data-game="tuktuk">
-        <div class="media"><span class="tag">✦ New</span><img src="img/tuktuk-dash.jpg" alt="A yellow tuktuk racing through busy city traffic" width="640" height="360"></div>
+        <div class="media"><img src="img/tuktuk-dash.jpg" alt="A yellow tuktuk racing through busy city traffic" width="640" height="360"></div>
         <div class="info">
           <div class="genre">Arcade racing</div>
           <h3>Tuktuk Dash</h3>
@@ -243,7 +243,18 @@
             <span class="play"><span data-label>Play now</span> <span>→</span></span>
           </div>
         </a>
-        <div class="soon reveal d2"><div><div class="orb"></div><b>Next game brewing</b>New little games land here as they're made. Install the app so you don't miss them.</div></div>
+        <a class="card tilt reveal d2" href="rangoli-drop/" style="--acc:#f285c4" data-game="rangoli">
+          <div class="media"><span class="tag">✦ New</span><img src="img/rangoli-drop.jpg" alt="Coloured blocks stacking under a marigold garland beside a glowing rangoli mandala" width="640" height="360" loading="lazy"></div>
+          <div class="info">
+            <div class="genre">Block puzzle</div>
+            <h3>Rangoli Drop</h3>
+            <p>Drop powder-coloured blocks on a festival night. Every row you clear blooms into a rangoli mandala, and a row all in one colour pays triple. Ten rows and the sky lights up.</p>
+            <ul class="meta"><li>Endless</li><li>3 min a round</li><li>Touch &amp; keyboard</li></ul>
+            <div class="progress" data-progress="rangoli"></div>
+            <span class="play"><span data-label>Play now</span> <span>→</span></span>
+          </div>
+        </a>
+        <div class="soon reveal d3"><div><div class="orb"></div><b>Next game brewing</b>New little games land here as they're made. Install the app so you don't miss them.</div></div>
       </div>
     </div>
   </section>
@@ -301,6 +312,8 @@
     if (n) { const s = JSON.parse(get('last-light-player-' + encodeURIComponent(n.toLocaleLowerCase())) || '{}'), bits = [];
       if (s.fishCount) bits.push(s.fishCount + ' fish caught'); if (s.highScore) bits.push('best ' + Number(s.highScore).toFixed(1) + ' lb');
       show('lastlight', 'Welcome back, ' + n + (bits.length ? ' · ' + bits.join(' · ') : '')); } } catch {}
+
+  try { const b = Number(get('rangolidrop.best')); if (b > 0) show('rangoli', 'Your best: ' + b.toLocaleString()); } catch {}
 
   // ---------- install app + offline ----------
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
