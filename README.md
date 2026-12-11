@@ -6,6 +6,7 @@ Free little browser games for a quick break: https://playyourgame.vercel.app
 |---|---|---|
 | Tuktuk Dash | `tuktuk-dash/` | Tuktuk racing through Indian streets, 8-level career |
 | Last Light | `last-light/` | Dusk fishing off an old pier |
+| Aakhri Over | `aakhri-over/` | Daily super-over cricket chase in a 3D-style stadium; share your scorecard on WhatsApp |
 | Gully Rumble | `gully-rumble/` | Cartoon street fighter: 10 original fighters, 10 Indian cities |
 | Rangoli Drop | `rangoli-drop/` | Festival-night block puzzle; cleared rows grow a rangoli mandala |
 
