@@ -169,7 +169,7 @@ const RID = Object.fromEntries(REGIONS.map(r => [r.id, r]));
 const P = (x, y, w, h) => c.fillRect(x, y, w, h);
 function rr(x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 function wheel(x, y, r) { c.fillStyle = '#151515'; c.beginPath(); c.ellipse(x, y, r * 0.55, r, 0, 0, Math.PI * 2); c.fill(); }
-function txt(t, x, y, size, col, align = 'center', weight = 700) { c.font = `${weight} ${size}px ${FONT}`; c.fillStyle = col; c.textAlign = align; c.textBaseline = 'middle'; c.fillText(t, x, y); }
+function txt(t, x, y, size, col, align = 'center', weight = 700) { if (size < 4.5) return; c.font = `${weight} ${Math.round(size)}px ${FONT}`; c.fillStyle = col; c.textAlign = align; c.textBaseline = 'middle'; c.fillText(t, x, y); }
 
 function drawTuktuk(x, yb, w, s) {
   const u = w / 100, body = s.color || '#f4c20d', top = s.top || '#1d6b3a';
@@ -227,14 +227,15 @@ const SPR = {
   start: { w: 5200, ar: 0.42, draw: (x, y, w) => { const u = w / 100; c.fillStyle = '#c8322a'; P(x - 50 * u, y - 42 * u, 3 * u, 42 * u); P(x + 47 * u, y - 42 * u, 3 * u, 42 * u); c.fillStyle = '#f6f1e0'; P(x - 50 * u, y - 42 * u, 100 * u, 10 * u); txt('START · FINISH', x, y - 37 * u, 6 * u, '#c8322a', 'center', 800); } },
 };
 function drawCar(x, y, w, col, roof) { const u = w / 100; c.fillStyle = col; rr(x - 48 * u, y - 50 * u, 96 * u, 42 * u, 8 * u); c.fill(); c.fillStyle = roof || col; rr(x - 36 * u, y - 70 * u, 72 * u, 24 * u, 8 * u); c.fill(); c.fillStyle = '#20262c'; rr(x - 32 * u, y - 66 * u, 64 * u, 18 * u, 5 * u); c.fill(); c.fillStyle = '#e02020'; P(x - 46 * u, y - 40 * u, 12 * u, 7 * u); P(x + 34 * u, y - 40 * u, 12 * u, 7 * u); c.fillStyle = '#f6f1e0'; P(x - 10 * u, y - 30 * u, 20 * u, 6 * u); c.fillStyle = '#222'; P(x - 48 * u, y - 16 * u, 96 * u, 6 * u); wheel(x - 36 * u, y - 7 * u, 7 * u); wheel(x + 36 * u, y - 7 * u, 7 * u); }
-function drawTower(x, y, w, col, floors) { const u = w / 100, h = w * (floors === 8 ? 2.6 : 1.8); c.fillStyle = col; P(x - 50 * u, y - h, 100 * u, h); c.fillStyle = 'rgba(30,40,60,0.55)'; const fh = h / (floors * 2 + 1); for (let f = 0; f < floors * 2; f++) for (let i = 0; i < 5; i++) P(x - 42 * u + i * 18 * u, y - h + fh * (f + 0.6), 10 * u, fh * 0.55); c.fillStyle = 'rgba(0,0,0,0.12)'; P(x + 30 * u, y - h, 20 * u, h); }
+function drawTower(x, y, w, col, floors) { const u = w / 100, h = w * (floors === 8 ? 2.6 : 1.8); c.fillStyle = col; P(x - 50 * u, y - h, 100 * u, h); c.fillStyle = 'rgba(30,40,60,0.55)'; const fh = h / (floors * 2 + 1); if (fh > 2.5) { for (let f = 0; f < floors * 2; f++) P(x - 42 * u, y - h + fh * (f + 0.6), 82 * u, fh * 0.55); c.fillStyle = col; for (let i = 0; i < 4; i++) P(x - 32 * u + i * 18 * u, y - h, 8 * u, h); } /* window rows, then the pillars between them */ c.fillStyle = 'rgba(0,0,0,0.12)'; P(x + 30 * u, y - h, 20 * u, h); }
 const SHOP_SIGNS = [['FRESH SWEETS', '#c8322a', '#ffe14d'], ['MOBILE REPAIR', '#1a3d8a', '#fff'], ['CHAI CORNER', '#1e8a5a', '#fff'], ['TAILOR', '#6a2a8a', '#ffe14d'], ['MEDICAL', '#0c8a8a', '#fff'], ['HARDWARE', '#d6782a', '#222'], ['GENERAL STORE', '#2b6cc4', '#fff'], ['XEROX · STD', '#c8322a', '#fff']];
 function drawShop(x, y, w, s, floors) {
   const u = w / 100, h = w * (floors === 2 ? 1.0 : 0.75), sg = SHOP_SIGNS[s.k % SHOP_SIGNS.length];
   c.fillStyle = s.color || '#e9a96a'; P(x - 50 * u, y - h, 100 * u, h);
+  if (w < 36) { c.fillStyle = sg[1]; P(x - 46 * u, y - 52 * u, 92 * u, 14 * u); c.fillStyle = '#3a3a3a'; P(x - 40 * u, y - 36 * u, 80 * u, 36 * u); return; }
   if (floors === 2) { c.fillStyle = 'rgba(40,40,60,0.5)'; for (let i = 0; i < 3; i++) P(x - 40 * u + i * 30 * u, y - h + 10 * u, 18 * u, 22 * u); c.fillStyle = '#5a5a5a'; P(x - 50 * u, y - h + 36 * u, 100 * u, 4 * u); }
   c.fillStyle = sg[1]; P(x - 46 * u, y - 52 * u, 92 * u, 14 * u); txt(sg[0], x, y - 45 * u, 8 * u, sg[2]);
-  c.fillStyle = '#3a3a3a'; P(x - 40 * u, y - 36 * u, 80 * u, 36 * u); c.fillStyle = '#8a8a8a'; for (let i = 0; i < 6; i++) P(x - 40 * u, y - 34 * u + i * 6 * u, 80 * u, 1.5 * u);
+  c.fillStyle = '#3a3a3a'; P(x - 40 * u, y - 36 * u, 80 * u, 36 * u); if (w > 90) { c.fillStyle = '#8a8a8a'; for (let i = 0; i < 6; i++) P(x - 40 * u, y - 34 * u + i * 6 * u, 80 * u, 1.5 * u); }
   c.fillStyle = s.awning || '#2b8a5a'; c.beginPath(); c.moveTo(x - 50 * u, y - 38 * u); c.lineTo(x + 50 * u, y - 38 * u); c.lineTo(x + 46 * u, y - 30 * u); c.lineTo(x - 46 * u, y - 30 * u); c.fill();
 }
 
@@ -591,11 +592,9 @@ function renderSegment(seg, fog) {
 }
 function renderSprite(type, scale, x, y, clipY, inst) {
   const sp = SPR[type], w = sp.w * scale * W / 2, h = w * sp.ar;
-  if (w < 1.5 || y - h > clipY) return;
-  c.save();
-  if (clipY < y) { c.beginPath(); c.rect(0, 0, W, clipY); c.clip(); }
-  sp.draw(x, y, w, inst || {});
-  c.restore();
+  if (w < 3 || y - h > clipY || x + w < -W * 0.1 || x - w > W * 1.1) return;
+  if (clipY < y) { c.save(); c.beginPath(); c.rect(0, 0, W, clipY); c.clip(); sp.draw(x, y, w, inst || {}); c.restore(); }
+  else sp.draw(x, y, w, inst || {});
 }
 function render() {
   const s = state, r = region, camD = PLAYER_Z * camDist(), camH = CAM_H * camHeight();
