@@ -14,14 +14,15 @@ window.CONFIG = {
 
   // the delivery
   runup_time: { value: 1.25, min: 0.5, max: 3, step: 0.05 },  // s, bowler's run-up before release
-  delivery_time: { value: 1.0, min: 0.6, max: 1.6, step: 0.05 }, // x, scales every ball's flight time
-  first_ball_slow: { value: 1.25, min: 1, max: 2, step: 0.05 },  // x, the teaching first ball is this much slower
+  delivery_time: { value: 1.12, min: 0.6, max: 1.6, step: 0.05 }, // x, scales every ball's flight time
+  first_ball_slow: { value: 1.2, min: 1, max: 2, step: 0.05 },  // x, the teaching first ball is this much slower
   between_balls: { value: 1.7, min: 0.6, max: 4, step: 0.1 }, // s, result shown before the next run-up
 
   // timing windows: seconds away from the perfect moment
-  win_perfect: { value: 0.05, min: 0.01, max: 0.15, step: 0.005 },
-  win_good: { value: 0.11, min: 0.03, max: 0.25, step: 0.005 },
-  win_edge: { value: 0.17, min: 0.05, max: 0.35, step: 0.005 },
+  win_perfect: { value: 0.06, min: 0.01, max: 0.15, step: 0.005 },
+  win_good: { value: 0.13, min: 0.03, max: 0.25, step: 0.005 },
+  win_edge: { value: 0.2, min: 0.05, max: 0.35, step: 0.005 },
+  like_bonus: { value: 1.3, min: 1, max: 2, step: 0.05 },      // x, timing windows grow when the shot suits the ball
   input_grace: { value: 0.1, min: 0, max: 0.25, step: 0.01 },   // s, a swipe has this long to show it goes up
   angle_spread: { value: 72, min: 20, max: 110, step: 1 },      // degrees, how far early/late timing sends the ball
 
