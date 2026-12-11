@@ -18,10 +18,13 @@ Plain static files, no build step. Vercel serves the repo as it is.
 2. Copy `prototypes/<name>/dist/` here as `<name>/`.
 3. Add a 640×360 picture as `img/<name>.jpg` and a card in `index.html`.
 4. Add the picture to `SHELL` in `sw.js` and bump `CACHE` (e.g. `pyg-v2`) so phones pick up the change.
+5. Add `<script src="/nav.js" defer></script>` before `</body>` in the game's `index.html`, and add the game to `GAMES` in `nav.js`.
+   That is the in-game "Games" button (back to the hub or on to another game). It hides while `window.game.scene` is `play`, `race` or `vs`.
 
 ## Updating a game
 
-Re-run step 1, replace the game's folder, bump `CACHE` in `sw.js`.
+Re-run step 1, replace the game's folder, re-add the `nav.js` script tag (step 5), bump `CACHE` in `sw.js`.
+Aakhri Over is built from `d:/codebase/aakhri-over-3d` (`npx next build`, copy `out/` here as `aakhri-over/`); its layout already loads `nav.js`.
 
 ## Try it locally
 
