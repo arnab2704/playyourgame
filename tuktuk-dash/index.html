@@ -147,19 +147,19 @@ function musicSet(on, restart = false) {
 const REGIONS = [
   { id: 'city', name: 'Big City', sub: '3 lanes · flyovers · buses & taxis', roadWidth: 2200, lanes: 3,
     sky: ['#97aec4', '#efd2a4'], fog: '#dcc8a6', grass: ['#8d867b', '#847d72'], road: ['#5c5c61', '#56565b'], rumble: ['#d8d2c4', '#a8473a'], lane: '#efefef', fogDensity: 5,
-    traffic: [['bus', 10], ['taxi', 16], ['car', 18], ['scooter', 16], ['truck', 6], ['auto', 8]], peds: [['ped', 22]], cows: 3,
+    traffic: [['bus', 10], ['taxi', 16], ['car', 18], ['scooter', 14], ['bike', 14], ['cycle', 6], ['truck', 6], ['auto', 10], ['rickshaw', 4]], peds: [['ped', 30]], cows: 3,
     scenery: ['tower', 'tower', 'billboard', 'lamp', 'tower2', 'tree'], sceneryGap: 3 },
   { id: 'town', name: 'Small Town', sub: '2 lanes · bazaar bends · cows', roadWidth: 1800, lanes: 2,
     sky: ['#64aee6', '#d4ecf8'], fog: '#e7dcc4', grass: ['#a39584', '#9b8d7c'], road: ['#6c6763', '#66615d'], rumble: ['#f2f2f2', '#c0392b'], lane: '#f0f0f0', fogDensity: 5,
-    traffic: [['scooter', 18], ['rickshaw', 10], ['auto', 10], ['car', 6], ['truck', 3]], peds: [['ped', 22]], cows: 12,
+    traffic: [['scooter', 14], ['bike', 10], ['cycle', 12], ['rickshaw', 12], ['auto', 10], ['car', 6], ['truck', 3]], peds: [['ped', 30]], cows: 12,
     scenery: ['shop', 'shop', 'pole', 'shop2', 'tree', 'shop', 'shop2'], sceneryGap: 2, scenerySkip: 0.06, sceneryFrom: 3 },
   { id: 'village', name: 'Village', sub: '1 narrow lane · dips · bullock carts', roadWidth: 1400, lanes: 1,
     sky: ['#79c3f1', '#e8f5fb'], fog: '#e3efd2', grass: ['#7fae3e', '#76a438'], road: ['#7b6d5f', '#756758'], rumble: ['#a1805a', '#8f6f4a'], lane: null, fogDensity: 4,
-    traffic: [['cart', 9], ['tractor', 6], ['scooter', 5]], peds: [['goat', 14], ['ped', 6]], cows: 10,
+    traffic: [['cart', 9], ['tractor', 6], ['scooter', 4], ['bike', 5], ['cycle', 9], ['rickshaw', 3]], peds: [['goat', 14], ['ped', 12]], cows: 10,
     scenery: ['hut', 'tree', 'haystack', 'mustard', 'tree', 'hut2', 'mustard'], sceneryGap: 2 },
   { id: 'hills', name: 'Himalayas', sub: 'hairpins · steep climbs · trucks', roadWidth: 1500, lanes: 2,
     sky: ['#3d8fe0', '#d3e9fb'], fog: '#dfeaf2', grass: ['#9aa49a', '#909a90'], road: ['#4f5257', '#4a4d52'], rumble: ['#f2cf00', '#222222'], lane: '#ffffff', fogDensity: 4,
-    traffic: [['truck', 10], ['jeep', 7], ['bus', 3]], peds: [['goat', 12]], cows: 2,
+    traffic: [['truck', 10], ['jeep', 7], ['bus', 3], ['bike', 6]], peds: [['goat', 12], ['ped', 5]], cows: 2,
     scenery: ['pine', 'pine', 'rock', 'milestone', 'pine', 'guard'], sceneryGap: 2 },
 ];
 const RID = Object.fromEntries(REGIONS.map(r => [r.id, r]));
@@ -200,6 +200,8 @@ const SPR = {
   jeep: { w: 800, ar: 0.8, draw: (x, y, w) => { const u = w / 100; c.fillStyle = '#3d5a2e'; rr(x - 48 * u, y - 72 * u, 96 * u, 62 * u, 4 * u); c.fill(); c.fillStyle = '#c9c0a2'; rr(x - 44 * u, y - 80 * u, 88 * u, 16 * u, 4 * u); c.fill(); c.fillStyle = '#20262c'; P(x - 36 * u, y - 62 * u, 72 * u, 20 * u); c.fillStyle = '#111'; c.beginPath(); c.arc(x, y - 30 * u, 12 * u, 0, 7); c.fill(); c.fillStyle = '#e02020'; P(x - 46 * u, y - 36 * u, 7 * u, 10 * u); P(x + 39 * u, y - 36 * u, 7 * u, 10 * u); wheel(x - 40 * u, y - 8 * u, 9 * u); wheel(x + 40 * u, y - 8 * u, 9 * u); } },
   truck: { w: 1050, ar: 1.15, draw: (x, y, w) => { const u = w / 100; c.fillStyle = '#e8862a'; P(x - 50 * u, y - 112 * u, 100 * u, 92 * u); c.fillStyle = '#1e8a5a'; P(x - 50 * u, y - 112 * u, 100 * u, 14 * u); c.fillStyle = '#d6309a'; P(x - 50 * u, y - 98 * u, 100 * u, 6 * u); c.fillStyle = '#ffe14d'; for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(x - 36 * u + i * 18 * u, y - 82 * u, 5 * u, 0, 7); c.fill(); } txt('HORN OK', x, y - 62 * u, 13 * u, '#7a1010'); txt('PLEASE', x, y - 46 * u, 11 * u, '#1a3d8a'); c.fillStyle = '#333'; P(x - 50 * u, y - 22 * u, 100 * u, 8 * u); c.fillStyle = '#e02020'; P(x - 48 * u, y - 30 * u, 8 * u, 8 * u); P(x + 40 * u, y - 30 * u, 8 * u, 8 * u); wheel(x - 38 * u, y - 7 * u, 9 * u); wheel(x + 38 * u, y - 7 * u, 9 * u); } },
   scooter: { w: 300, ar: 2.0, draw: (x, y, w, s) => { const u = w / 100; wheel(x, y - 14 * u, 14 * u); c.fillStyle = s.color || '#2b6cc4'; rr(x - 30 * u, y - 70 * u, 60 * u, 50 * u, 10 * u); c.fill(); c.fillStyle = '#e02020'; P(x - 12 * u, y - 46 * u, 24 * u, 8 * u); c.fillStyle = s.shirt || '#f2f2f2'; rr(x - 32 * u, y - 150 * u, 64 * u, 82 * u, 16 * u); c.fill(); c.fillStyle = s.helmet || '#333'; c.beginPath(); c.arc(x, y - 166 * u, 22 * u, 0, 7); c.fill(); } },
+  cycle: { w: 240, ar: 2.3, draw: (x, y, w, s) => drawCycle(x, y, w, s) },
+  bike: { w: 340, ar: 2.0, draw: (x, y, w, s) => drawBike(x, y, w, s) },
   rickshaw: { w: 600, ar: 1.15, draw: (x, y, w) => { const u = w / 100; wheel(x - 40 * u, y - 18 * u, 18 * u); wheel(x + 40 * u, y - 18 * u, 18 * u); c.fillStyle = '#3a5ec4'; P(x - 40 * u, y - 60 * u, 80 * u, 30 * u); c.fillStyle = '#c8322a'; c.beginPath(); c.moveTo(x - 46 * u, y - 110 * u); c.quadraticCurveTo(x, y - 126 * u, x + 46 * u, y - 110 * u); c.lineTo(x + 40 * u, y - 60 * u); c.lineTo(x - 40 * u, y - 60 * u); c.closePath(); c.fill(); c.fillStyle = '#f2e7c8'; P(x - 30 * u, y - 100 * u, 60 * u, 6 * u); } },
   cart: { w: 700, ar: 1.0, draw: (x, y, w) => { const u = w / 100; c.fillStyle = '#d9c27a'; c.beginPath(); c.ellipse(x, y - 70 * u, 46 * u, 30 * u, 0, Math.PI, 0); c.fill(); P(x - 46 * u, y - 70 * u, 92 * u, 20 * u); c.fillStyle = '#6b4a2a'; P(x - 48 * u, y - 52 * u, 96 * u, 8 * u); c.strokeStyle = '#5a3a1f'; c.lineWidth = 4 * u; for (const sx of [-42, 42]) { c.beginPath(); c.arc(x + sx * u, y - 26 * u, 24 * u, 0, 7); c.stroke(); c.beginPath(); c.moveTo(x + sx * u, y - 50 * u); c.lineTo(x + sx * u, y - 2 * u); c.stroke(); } c.fillStyle = '#efe9dc'; c.beginPath(); c.arc(x - 30 * u, y - 108 * u, 9 * u, 0, 7); c.fill(); c.beginPath(); c.arc(x + 30 * u, y - 108 * u, 9 * u, 0, 7); c.fill(); } },
   tractor: { w: 700, ar: 1.0, draw: (x, y, w) => { const u = w / 100; c.fillStyle = '#c8322a'; P(x - 22 * u, y - 90 * u, 44 * u, 50 * u); c.fillStyle = '#20262c'; P(x - 16 * u, y - 84 * u, 32 * u, 18 * u); c.fillStyle = '#333'; P(x - 6 * u, y - 112 * u, 6 * u, 22 * u); wheel(x - 36 * u, y - 30 * u, 30 * u); wheel(x + 36 * u, y - 30 * u, 30 * u); c.fillStyle = '#c8a03a'; c.beginPath(); c.arc(x - 36 * u, y - 30 * u, 8 * u, 0, 7); c.arc(x + 36 * u, y - 30 * u, 8 * u, 0, 7); c.fill(); } },
@@ -226,6 +228,44 @@ const SPR = {
   guard: { w: 200, ar: 0.9, draw: (x, y, w) => { const u = w / 100; c.fillStyle = '#f2cf00'; P(x - 40 * u, y - 90 * u, 80 * u, 90 * u); c.fillStyle = '#222'; P(x - 40 * u, y - 60 * u, 80 * u, 20 * u); P(x - 40 * u, y - 20 * u, 80 * u, 20 * u); } },
   start: { w: 5200, ar: 0.42, draw: (x, y, w) => { const u = w / 100; c.fillStyle = '#c8322a'; P(x - 50 * u, y - 42 * u, 3 * u, 42 * u); P(x + 47 * u, y - 42 * u, 3 * u, 42 * u); c.fillStyle = '#f6f1e0'; P(x - 50 * u, y - 42 * u, 100 * u, 10 * u); txt('START · FINISH', x, y - 37 * u, 6 * u, '#c8322a', 'center', 800); } },
 };
+// a bicycle from behind: thin wheel, the rider pedalling, sometimes a milk can or a school bag
+function drawCycle(x, y, w, s) {
+  const u = w / 100, ph = (s.z || 0) / 90 + (s.k || 0), up = Math.sin(ph) * 14 * u, lean = Math.sin(ph) * 0.05;
+  c.save(); c.translate(x, y); c.rotate(lean);
+  c.fillStyle = 'rgba(0,0,0,0.22)'; c.beginPath(); c.ellipse(0, -2 * u, 26 * u, 5 * u, 0, 0, 7); c.fill();
+  c.fillStyle = '#151515'; c.beginPath(); c.ellipse(0, -30 * u, 7 * u, 30 * u, 0, 0, 7); c.fill();          // the back wheel, edge on
+  c.fillStyle = '#9aa0a8'; P(-3 * u, -58 * u, 6 * u, 30 * u);                                                     // mudguard
+  c.fillStyle = '#e02020'; P(-6 * u, -64 * u, 12 * u, 6 * u);                                                     // reflector
+  if (s.load === 'can') { c.fillStyle = '#c9ccd2'; rr(-38 * u, -100 * u, 22 * u, 36 * u, 6 * u); c.fill(); rr(16 * u, -100 * u, 22 * u, 36 * u, 6 * u); c.fill(); }
+  c.fillStyle = s.leg || '#3b3b5a'; P(-20 * u, -96 * u - up, 14 * u, 50 * u + up); P(6 * u, -96 * u + up, 14 * u, 50 * u - up); // legs on the pedals
+  c.fillStyle = '#222'; P(-24 * u, -48 * u - up, 18 * u, 8 * u); P(6 * u, -48 * u + up, 18 * u, 8 * u);
+  c.fillStyle = s.shirt || '#f2f2f2'; rr(-28 * u, -170 * u, 56 * u, 80 * u, 14 * u); c.fill();                // back
+  if (s.load === 'bag') { c.fillStyle = s.color || '#2b6cc4'; rr(-22 * u, -164 * u, 44 * u, 48 * u, 8 * u); c.fill(); }
+  c.fillStyle = '#8a5a3a'; P(-40 * u, -158 * u, 12 * u, 40 * u); P(28 * u, -158 * u, 12 * u, 40 * u);          // arms to the bars
+  c.fillStyle = '#8a5a3a'; c.beginPath(); c.arc(0, -188 * u, 20 * u, 0, 7); c.fill();
+  c.fillStyle = s.cap ? s.cap : '#1a1a1a'; c.beginPath(); c.arc(0, -194 * u, 20 * u, Math.PI, 0); c.fill();
+  c.restore();
+}
+// a motorcycle from behind: fat tyre, tail light, number plate, helmet, maybe a pillion rider
+function drawBike(x, y, w, s) {
+  const u = w / 100;
+  c.save(); c.translate(x, y); c.rotate(s.lean || 0);
+  c.fillStyle = 'rgba(0,0,0,0.25)'; c.beginPath(); c.ellipse(0, -2 * u, 34 * u, 6 * u, 0, 0, 7); c.fill();
+  c.fillStyle = '#151515'; c.beginPath(); c.ellipse(0, -22 * u, 13 * u, 22 * u, 0, 0, 7); c.fill();
+  c.fillStyle = '#9aa0a8'; P(18 * u, -40 * u, 16 * u, 7 * u);                                                       // silencer
+  c.fillStyle = s.color || '#c8322a'; rr(-26 * u, -70 * u, 52 * u, 30 * u, 8 * u); c.fill();                     // body
+  c.fillStyle = '#e02020'; P(-12 * u, -66 * u, 24 * u, 8 * u); c.fillStyle = '#ffb000'; P(-28 * u, -64 * u, 8 * u, 6 * u); P(20 * u, -64 * u, 8 * u, 6 * u);
+  c.fillStyle = '#fff6c8'; P(-14 * u, -54 * u, 28 * u, 11 * u); txt(s.plate || 'MH 04', 0, -48.5 * u, 6 * u, '#222');
+  const rider = (dy, shirt, helmet, wide) => {
+    c.fillStyle = '#2a2a3a'; P(-30 * u * wide, -90 * u + dy, 18 * u, 26 * u); P(12 * u * wide, -90 * u + dy, 18 * u, 26 * u); // knees out
+    c.fillStyle = shirt; rr(-30 * u * wide, -166 * u + dy, 60 * u * wide, 82 * u, 16 * u); c.fill();
+    if (helmet) { c.fillStyle = helmet; c.beginPath(); c.arc(0, -184 * u + dy, 24 * u, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,0.35)'; c.beginPath(); c.arc(-8 * u, -192 * u + dy, 7 * u, 0, 7); c.fill(); }
+    else { c.fillStyle = '#8a5a3a'; c.beginPath(); c.arc(0, -184 * u + dy, 21 * u, 0, 7); c.fill(); c.fillStyle = '#1a1a1a'; c.beginPath(); c.arc(0, -190 * u + dy, 21 * u, Math.PI, 0); c.fill(); }
+  };
+  rider(-14 * u, s.shirt || '#2b6cc4', s.helmet || '#222', 1);
+  if (s.pillion) { rider(10 * u, s.pillion, null, 1.05); if (s.dupatta) { c.fillStyle = s.dupatta; P(-32 * u, -150 * u, 64 * u, 14 * u); P(26 * u, -150 * u, 10 * u, 50 * u); } }
+  c.restore();
+}
 function drawCar(x, y, w, col, roof) { const u = w / 100; c.fillStyle = col; rr(x - 48 * u, y - 50 * u, 96 * u, 42 * u, 8 * u); c.fill(); c.fillStyle = roof || col; rr(x - 36 * u, y - 70 * u, 72 * u, 24 * u, 8 * u); c.fill(); c.fillStyle = '#20262c'; rr(x - 32 * u, y - 66 * u, 64 * u, 18 * u, 5 * u); c.fill(); c.fillStyle = '#e02020'; P(x - 46 * u, y - 40 * u, 12 * u, 7 * u); P(x + 34 * u, y - 40 * u, 12 * u, 7 * u); c.fillStyle = '#f6f1e0'; P(x - 10 * u, y - 30 * u, 20 * u, 6 * u); c.fillStyle = '#222'; P(x - 48 * u, y - 16 * u, 96 * u, 6 * u); wheel(x - 36 * u, y - 7 * u, 7 * u); wheel(x + 36 * u, y - 7 * u, 7 * u); }
 function drawTower(x, y, w, col, floors) { const u = w / 100, h = w * (floors === 8 ? 2.6 : 1.8); c.fillStyle = col; P(x - 50 * u, y - h, 100 * u, h); c.fillStyle = 'rgba(30,40,60,0.55)'; const fh = h / (floors * 2 + 1); if (fh > 2.5) { for (let f = 0; f < floors * 2; f++) P(x - 42 * u, y - h + fh * (f + 0.6), 82 * u, fh * 0.55); c.fillStyle = col; for (let i = 0; i < 4; i++) P(x - 32 * u + i * 18 * u, y - h, 8 * u, h); } /* window rows, then the pillars between them */ c.fillStyle = 'rgba(0,0,0,0.12)'; P(x + 30 * u, y - h, 20 * u, h); }
 const SHOP_SIGNS = [['FRESH SWEETS', '#c8322a', '#ffe14d'], ['MOBILE REPAIR', '#1a3d8a', '#fff'], ['CHAI CORNER', '#1e8a5a', '#fff'], ['TAILOR', '#6a2a8a', '#ffe14d'], ['MEDICAL', '#0c8a8a', '#fff'], ['HARDWARE', '#d6782a', '#222'], ['GENERAL STORE', '#2b6cc4', '#fff'], ['XEROX · STD', '#c8322a', '#fff']];
@@ -297,9 +337,10 @@ const career = { unlocked: 1, beaten: [] };
 try { const sv = JSON.parse(localStorage.getItem('tuktukdash.career') || 'null'); if (sv && sv.unlocked) { career.unlocked = clamp(sv.unlocked, 1, CAREER.length); career.beaten = sv.beaten || []; } } catch (e) { /* no storage: progress lasts this visit */ }
 const saveCareer = () => { try { localStorage.setItem('tuktukdash.career', JSON.stringify(career)); } catch (e) { /* ignore */ } };
 menuLvl = career.unlocked - 1;
-function levelTune(i) {
-  const t = i / (CAREER.length - 1), b = CAREER[i][1] ? (i - 4) / 3 : 0;
-  return { rival: lerp(tune.career_rival_start, tune.career_rival_end, t), traffic: lerp(tune.career_traffic_start, tune.career_traffic_end, b) };
+function levelTune(i) { // traffic grows every level: light on 1-4, busy and getting busier on 5-8
+  const t = i / (CAREER.length - 1), busyLvl = !!CAREER[i][1];
+  const traffic = busyLvl ? lerp(tune.career_traffic_start, tune.career_traffic_end, (i - 4) / 3) : lerp(tune.light_traffic_start, tune.light_traffic_end, i / 3);
+  return { rival: lerp(tune.career_rival_start, tune.career_rival_end, t), traffic };
 }
 function startLevel(i) { newRace(CAREER[i][0], !!CAREER[i][1], i); }
 function restartRace() { newRace(region.id, busy, careerLvl); }
@@ -312,18 +353,21 @@ const RIVALS = [{ name: 'Raju', color: '#2b6cc4', top: '#f2f2f2', plate: 'RJ 07'
 function addCar(car) { car.seg = findSegment(car.z); car.seg.cars.push(car); state.cars.push(car); }
 function newRace(rid, isBusy, lvl = null) {
   region = RID[rid]; busy = isBusy; careerLvl = lvl ?? null; buildTrack(region);
-  const lt = careerLvl === null ? { rival: 1, traffic: 1 } : levelTune(careerLvl);
+  const lt = careerLvl === null ? { rival: 1, traffic: isBusy ? 1 : tune.free_light_traffic } : levelTune(careerLvl);
   state = { t: 0, position: 0, playerX: 0, speed: 0, tilt: 0, tiltDir: 0, tipped: 0, lap: 1, lapStart: 0, lapTimes: [], raceTime: 0, countdown: 3.5, hornCd: 0, honks: 0, tips: 0, bumps: 0, slip: 0, shake: 0, cars: [], rivals: [], finished: false, finishOrder: [], msg: '', msgT: 0, skyOff: 0, hillOff: 0, treeOff: 0, steer: 0, lastZ: 0 };
   // rivals start ahead on the grid; player starts last
   RIVALS.forEach((rv, i) => {
     const r = { rival: true, type: 'tuktuk', name: rv.name, color: rv.color, top: rv.top, plate: rv.plate, z: (6 + i * 5) * SEG + PLAYER_Z, offset: [-0.45, 0.45, 0][i] * (region.lanes === 1 ? 0.5 : 1), targetOffset: 0, speed: 0, skill: tune.rival_skill * lt.rival * [0.97, 1.0, 1.03][i] * (isBusy ? (region.id === 'hills' ? tune.hills_busy_rival_pace : tune.busy_rival_pace) : 1), lap: 1, done: false, time: 0, w: SPR.tuktuk.w };
     r.targetOffset = r.offset; addCar(r); state.rivals.push(r);
   });
-  if (busy) {
+  { // every street has traffic now; how much depends on the level (lt.traffic)
     const m = tune.traffic_mult * lt.traffic, minZ = 40 * SEG;
     for (const [type, n] of region.traffic) for (let i = 0; i < Math.round(n * m); i++) {
-      const lane = laneOffset(Math.floor(rng() * region.lanes));
-      const car = { type, z: minZ + rng() * (trackLength - minZ - 20 * SEG), offset: lane, targetOffset: lane, speed: tune.max_speed * (type === 'bus' || type === 'truck' ? 0.22 + rng() * 0.15 : type === 'cart' || type === 'tractor' || type === 'rickshaw' ? 0.1 + rng() * 0.08 : 0.25 + rng() * 0.25), w: SPR[type].w, color: pick(['#e6e6e6', '#c8322a', '#2b6cc4', '#3a3a3a', '#d8b48a', '#1e8a5a']), shirt: pick(['#f2f2f2', '#d8452f', '#2b6cc4', '#f2c20d']), helmet: pick(['#333', '#c8322a', '#2b6cc4']), route: pick(['45 STATION', '12 MARKET', '7 COLLEGE', '221 FORT']) };
+      // pedal traffic (cycles, cycle-rickshaws) keeps to the left kerb, so the faster lanes stay open for passing
+      const kerb = type === 'cycle' || type === 'rickshaw', lane = kerb ? (region.lanes === 1 ? -0.55 : type === 'cycle' ? -0.8 : -0.72) + (rng() - 0.5) * 0.08 : laneOffset(Math.floor(rng() * region.lanes));
+      const car = { type, z: minZ + rng() * (trackLength - minZ - 20 * SEG), offset: lane, targetOffset: lane, speed: tune.max_speed * (type === 'bus' || type === 'truck' ? 0.22 + rng() * 0.15 : type === 'cart' || type === 'tractor' || type === 'rickshaw' ? 0.1 + rng() * 0.08 : type === 'cycle' ? 0.08 + rng() * 0.06 : type === 'bike' ? 0.4 + rng() * 0.2 : 0.25 + rng() * 0.25), w: SPR[type].w, k: rng() * 6,
+        weave: type === 'bike' ? rng() * tune.bike_weave : null, pillion: type === 'bike' && rng() < 0.4 ? pick(['#e86aa0', '#f2c20d', '#1e8a5a', '#f2f2f2']) : null, dupatta: rng() < 0.5 ? pick(['#e86aa0', '#f2c20d', '#9a2a8a']) : null,
+        load: type === 'cycle' ? pick(['can', 'bag', null, null]) : null, cap: rng() < 0.3 ? pick(['#f2f2f2', '#c8322a']) : null, leg: pick(['#3b3b5a', '#f2f2f2', '#6a4a2a']), plate: pick(['MH 04', 'DL 8C', 'KA 01', 'UP 32', 'WB 06', 'TN 09']), color: pick(['#e6e6e6', '#c8322a', '#2b6cc4', '#3a3a3a', '#d8b48a', '#1e8a5a']), shirt: pick(['#f2f2f2', '#d8452f', '#2b6cc4', '#f2c20d']), helmet: pick(['#333', '#c8322a', '#2b6cc4']), route: pick(['45 STATION', '12 MARKET', '7 COLLEGE', '221 FORT']) };
       addCar(car);
     }
     for (const [type, n] of region.peds) for (let i = 0; i < Math.round(n * m); i++) {
@@ -492,7 +536,12 @@ function updateCars(dt) {
     if (car.obstacle) {
       if (car.crossing && car.targetOffset !== null) { const d = car.targetOffset - car.offset; car.offset += Math.sign(d) * Math.min(Math.abs(d), car.walk * dt); if (Math.abs(d) < 0.01) { car.targetOffset = null; car.crossing = false; } }
     } else {
-      if (car.targetOffset !== undefined && car.targetOffset !== null) car.offset += clamp(car.targetOffset - car.offset, -dt * 0.9, dt * 0.9);
+      if (car.weave !== null && car.weave !== undefined) { // motorcycles weave between and along the lanes
+        car.weave -= dt;
+        if (car.weave <= 0) { car.weave = tune.bike_weave * (0.5 + rng()); const edge = region.lanes === 1 ? 0.7 : 0.85; car.targetOffset = clamp(laneOffset(Math.floor(rng() * region.lanes)) + (rng() - 0.5) * 0.5, -edge, edge); }
+        car.lean = clamp((car.targetOffset - car.offset) * 0.6, -0.18, 0.18);
+      }
+      if (car.targetOffset !== undefined && car.targetOffset !== null) car.offset += clamp(car.targetOffset - car.offset, -dt * (car.type === 'bike' ? 0.6 : 0.9), dt * (car.type === 'bike' ? 0.6 : 0.9));
       // traffic slows behind slower traffic instead of passing through it
       if (!car.rival) { const ahead = carAhead(car, 6); car.curSpeed = ahead ? Math.min(car.speed, ahead.speed || 0) : car.speed; car.z = increase(car.z, dt * (car.curSpeed ?? car.speed), trackLength); }
     }
@@ -662,7 +711,7 @@ function drawHUD() {
   txt('Lap ' + Math.min(s.lap, tune.laps) + '/' + tune.laps + '  ' + fmtT(s.raceTime), 26, 72, 13, '#eee', 'left', 600);
   panel(W - 182, 12, 170, 74);
   txt(Math.round(s.speed / max * tune.top_kmh), W - 100, 44, 34, '#fff', 'right', 800); txt('km/h', W - 94, 50, 13, '#ddd', 'left', 600);
-  txt((careerLvl !== null ? 'Level ' + (careerLvl + 1) + ' · ' : '') + region.name + ' · ' + (busy ? 'Busy' : 'Empty'), W - 30, 74, 11, '#bbb', 'right', 600);
+  txt((careerLvl !== null ? 'Level ' + (careerLvl + 1) + ' · ' : '') + region.name + ' · ' + (busy ? 'Busy' : 'Light traffic'), W - 30, 74, 11, '#bbb', 'right', 600);
   // tilt meter
   const tx = W / 2 - 110, ty = H - 34;
   panel(tx - 10, ty - 20, 240, 44, 0.45);
@@ -713,7 +762,7 @@ function drawMenu() {
       zone(x - 6, y - 6, 207, 130, () => { if (locked) return; if (sel) startLevel(i); else { menuLvl = i; menuRow = 1; sfx.click(); } });
       regionThumb(r, x, y, 195, 72, 26);
       txt('Level ' + (i + 1), x + 10, y + 92, 17, sel ? '#ffd34a' : '#2a1a0a', 'left', 900);
-      txt(r.name + ' · ' + (b ? 'Busy' : 'Empty'), x + 10, y + 111, 12, sel ? '#f2e2c2' : '#4a2a0a', 'left', 700);
+      txt(r.name + ' · ' + (b ? 'Busy' : 'Light'), x + 10, y + 111, 12, sel ? '#f2e2c2' : '#4a2a0a', 'left', 700);
       if (career.beaten[i]) txt('★', x + 182, y + 96, 22, '#ffd34a', 'right', 900);
       if (locked) { c.fillStyle = 'rgba(42,26,10,0.6)'; rr(x - 6, y - 6, 207, 130, 12); c.fill(); txt('LOCKED', x + 97, y + 52, 16, '#f2e2c2', 'center', 900); txt('win level ' + i + ' first', x + 97, y + 72, 11, '#f2e2c2', 'center', 600); }
     });
@@ -728,7 +777,7 @@ function drawMenu() {
       txt(r.sub, x + 97, y + 163, 11, sel ? '#f2e2c2' : '#4a2a0a', 'center', 600);
       if (sel && menuRow === 1) txt('◀  ▶', x + 97, y + 180, 12, '#ffd34a', 'center', 800);
     });
-    ['Empty street', 'Busy street'].forEach((l, i) => {
+    ['Light traffic', 'Busy street'].forEach((l, i) => {
       const x = W / 2 - 170 + i * 180, sel = menuBusy === i;
       zone(x, 368, 160, 50, () => { menuBusy = i; menuRow = 2; sfx.click(); });
       c.fillStyle = sel ? '#2a1a0a' : 'rgba(42,26,10,0.2)'; rr(x, 374, 160, 38, 10); c.fill();
@@ -753,7 +802,7 @@ function drawResults() {
   const win = s.place === 1;
   const done = win && careerLvl === CAREER.length - 1;
   txt(done ? 'CAREER COMPLETE!' : win ? 'WINNER!' : ord(s.place) + ' place', W / 2, 90, 54, win ? '#ffd34a' : '#fff', 'center', 900);
-  txt((careerLvl !== null ? 'Level ' + (careerLvl + 1) + ' of ' + CAREER.length + ' · ' : '') + region.name + ' · ' + (busy ? 'Busy street' : 'Empty street'), W / 2, 130, 16, '#ddd', 'center', 600);
+  txt((careerLvl !== null ? 'Level ' + (careerLvl + 1) + ' of ' + CAREER.length + ' · ' : '') + region.name + ' · ' + (busy ? 'Busy street' : 'Light traffic'), W / 2, 130, 16, '#ddd', 'center', 600);
   panel(W / 2 - 220, 160, 440, 250, 0.55);
   const order = [...s.finishOrder]; for (const r of [...s.rivals].sort((a, b) => progressOf(b) - progressOf(a))) if (!order.includes(r.name)) order.push(r.name);
   order.forEach((n, i) => txt(ord(i + 1) + '   ' + n, W / 2 - 190, 190 + i * 30, 18, n === 'You' ? '#ffd34a' : '#eee', 'left', 700));
@@ -762,7 +811,7 @@ function drawResults() {
   txt('Honks ' + s.honks, W / 2 + 190, 250, 16, '#eee', 'right', 600);
   txt('Tip-overs ' + s.tips, W / 2 + 190, 280, 16, '#eee', 'right', 600);
   txt('Bumps ' + s.bumps, W / 2 + 190, 310, 16, '#eee', 'right', 600);
-  if (s.unlockedNew) { const [nr, nb] = CAREER[s.nextLvl]; txt('Level ' + (s.nextLvl + 1) + ' unlocked: ' + RID[nr].name + ' · ' + (nb ? 'Busy' : 'Empty'), W / 2, 432, 18, '#ffd34a', 'center', 800); }
+  if (s.unlockedNew) { const [nr, nb] = CAREER[s.nextLvl]; txt('Level ' + (s.nextLvl + 1) + ' unlocked: ' + RID[nr].name + ' · ' + (nb ? 'Busy' : 'Light'), W / 2, 432, 18, '#ffd34a', 'center', 800); }
   else if (careerLvl !== null && !win) txt('Finish 1st to unlock the next level', W / 2, 432, 16, '#ddd', 'center', 600);
   const opts = (s.nextLvl != null ? [['Next level  ▶', () => startLevel(s.nextLvl)]] : []).concat([['Race again', restartRace], ['Menu', toMenu]]);
   const bw = 180, gap = 16, x0 = W / 2 - (opts.length * bw + (opts.length - 1) * gap) / 2;
@@ -785,7 +834,7 @@ function drawPause() {
 }
 function drawFigures() {
   c.fillStyle = '#2a2f3a'; c.fillRect(0, 0, W, H); txt('Figures', W / 2, 26, 20, '#fff', 'center', 800);
-  const list = ['tuktuk', 'auto', 'bus', 'taxi', 'car', 'jeep', 'truck', 'scooter', 'rickshaw', 'cart', 'tractor', 'cow', 'goat', 'ped', 'tower', 'billboard', 'shop', 'hut', 'pine', 'milestone'];
+  const list = ['tuktuk', 'auto', 'bus', 'taxi', 'car', 'jeep', 'truck', 'scooter', 'bike', 'cycle', 'rickshaw', 'cart', 'tractor', 'cow', 'goat', 'ped', 'tower', 'billboard', 'shop', 'hut', 'pine', 'milestone'];
   list.forEach((k, i) => { const x = 70 + (i % 10) * 92, y = 230 + Math.floor(i / 10) * 260, sp = SPR[k]; const w = Math.min(80, 150 / sp.ar); sp.draw(x, y, w, { k: i, color: k === 'tuktuk' ? '#f4c20d' : undefined }); txt(k, x, y + 18, 12, '#ddd'); });
 }
 function draw() {
@@ -853,14 +902,14 @@ function drawTouchPads() {
 buildBackgrounds();
 const qR = params.get('region'), qS = params.get('street');
 if (params.get('scene') === 'figures') scene = 'figures';
-else if (qR && RID[qR]) { menuMode = 1; menuR = REGIONS.indexOf(RID[qR]); menuBusy = qS === 'empty' ? 0 : 1; if (params.get('scene') === 'race') newRace(qR, menuBusy === 1); }
+else if (qR && RID[qR]) { menuMode = 1; menuR = REGIONS.indexOf(RID[qR]); menuBusy = qS === 'empty' || qS === 'light' ? 0 : 1; if (params.get('scene') === 'race') newRace(qR, menuBusy === 1); }
 const MANUAL = params.get('manual') === '1';
 const now = () => (typeof window.GAME_CLOCK === 'function' ? window.GAME_CLOCK() : performance.now());
 let last = now(), acc = 0;
 function frame() { const t = now(); acc += Math.min(0.25, (t - last) / 1000); last = t; while (acc >= STEP) { update(STEP); acc -= STEP; } draw(); if (!MANUAL) requestAnimationFrame(frame); }
 window.game = {
   get scene() { return scene; }, get state() { return state; }, get region() { return region; },
-  start(rid, isBusy) { newRace(rid, isBusy); },
+  start(rid, isBusy) { newRace(rid, isBusy); }, level(i) { startLevel(i); }, // level: career level, 0-7
   press(k) { pressed.add(k); held.add(k); taps.add(k); }, hold(k, down = true) { down ? held.add(k) : held.delete(k); },
   step(n = 1) { for (let i = 0; i < n; i++) update(STEP); draw(); },
   sim(n = 1) { for (let i = 0; i < n; i++) update(STEP); }, // update without drawing (test runs)

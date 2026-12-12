@@ -33,6 +33,10 @@ window.CONFIG = {
   cam_height_step: { value: 0.3,  min: 0.05, max: 1,   step: 0.05 },  // camera height change per zoom step, share of Normal (keep near cam_dist_step or the tuktuk drops off-screen)
   career_rival_start:   { value: 0.92, min: 0.7, max: 1.1, step: 0.01 }, // level 1 rivals' pace, share of rival_skill
   career_rival_end:     { value: 0.97,  min: 0.7, max: 1.2, step: 0.01 }, // level 8 rivals' pace
-  career_traffic_start: { value: 0.75, min: 0,   max: 2,   step: 0.05 }, // first busy level's traffic, share of traffic_mult
-  career_traffic_end:   { value: 1.0,  min: 0,   max: 3,   step: 0.05 }, // last level's traffic
+  career_traffic_start: { value: 0.8,  min: 0,   max: 2,   step: 0.05 }, // first busy level's (5) traffic, share of traffic_mult
+  career_traffic_end:   { value: 1.3,  min: 0,   max: 3,   step: 0.05 }, // last level's (8) traffic
+  light_traffic_start:  { value: 0.25, min: 0,   max: 2,   step: 0.05 }, // level 1's light traffic, share of traffic_mult
+  light_traffic_end:    { value: 0.55, min: 0,   max: 2,   step: 0.05 }, // level 4's light traffic
+  free_light_traffic:   { value: 0.4,  min: 0,   max: 2,   step: 0.05 }, // free race on a light-traffic street
+  bike_weave:           { value: 3.5,  min: 0.5, max: 10,  step: 0.5 },  // s, how often a motorcycle changes line (average)
 };
