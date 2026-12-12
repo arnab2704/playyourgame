@@ -273,7 +273,7 @@
         <p class="blurb" id="hblurb"></p>
         <div class="cta"><a class="playbtn" id="hplay" href="#games"><span class="tri"></span><span id="hplaylabel">Play now</span></a><span class="prog" id="hprog"></span></div>
       </div>
-      <a class="screen" id="hscreen" href="#games" aria-label="Play"><img id="himg" src="img/aakhri-over.jpg" alt="" width="640" height="360"><span class="big"><span></span></span></a>
+      <a class="screen" id="hscreen" href="#games" aria-label="Play"><img id="himg" src="img/mohalla-match.jpg" alt="" width="640" height="360"><span class="big"><span></span></span></a>
     </div>
     <div class="picker" id="picker"></div>
   </div>
@@ -306,13 +306,13 @@
 
     <!-- To add a game: put its folder next to index.html, copy a tile below (data-* feed the showcase), and add its picture to SHELL in sw.js -->
     <div class="grid" id="grid">
-      <a class="tile" href="aakhri-over/" style="--acc:#7dff6a" data-id="aakhri" data-cat="sports" data-badge="New"
-         data-title="Aakhri|Over" data-chips="Daily cricket chase|Same over for everyone|2 min|Share on WhatsApp">
-        <div class="shot"><span class="badge b-new">New</span><img src="img/aakhri-over.jpg" alt="A batter waits at the crease as the bowler runs in under floodlights" width="640" height="360"><span class="go"></span></div>
+      <a class="tile" href="mohalla-match/" style="--acc:#7dff6a" data-id="aakhri" data-cat="sports" data-badge="New"
+         data-title="Mohalla|Match" data-chips="Gully cricket vs computer|4, 6 or 10 overs|Hindi commentary|Daily Aakhri Over">
+        <div class="shot"><span class="badge b-new">New</span><img src="img/mohalla-match.jpg" alt="A cartoon batter waits at the crease as a leg spinner runs in, with a Hindi commentary caption" width="640" height="360"><span class="go"></span></div>
         <div class="body">
-          <h3>Aakhri Over</h3>
-          <div class="gen"><span>Cricket</span><span>Daily</span><span>Touch &amp; keys</span></div>
-          <p>One over, six balls, one target. Everyone gets the same last over today: time your shots, loft it for six, then challenge your group on WhatsApp.</p>
+          <h3>Mohalla Match</h3>
+          <div class="gen"><span>Cricket</span><span>vs Computer</span><span>Touch &amp; keys</span></div>
+          <p>Gully cricket in 3D. Bat and bowl through a 4, 6 or 10-over match against a street side, with Hindi commentary. Plus the daily Aakhri Over chase to share on WhatsApp.</p>
           <div class="progress" data-progress="aakhri"></div>
         </div>
       </a>
@@ -399,7 +399,7 @@
       if (s.fishCount) bits.push(s.fishCount + ' fish caught'); if (s.highScore) bits.push('best ' + Number(s.highScore).toFixed(1) + ' lb');
       progress.lastlight = 'Welcome back, ' + n + (bits.length ? ' · ' + bits.join(' · ') : ''); } } catch {}
   try { const a = JSON.parse(get('aakhriover.stats') || 'null');
-    if (a && a.played) progress.aakhri = (a.streak > 1 ? `${a.streak}-day streak · ` : '') + `${a.won} of ${a.played} overs chased`; } catch {}
+    if (a && (a.played || a.matches)) progress.aakhri = [a.matches ? `${a.mwon || 0} of ${a.matches} matches won` : '', a.streak > 1 ? `${a.streak}-day streak` : '', a.played ? `${a.won} of ${a.played} overs chased` : ''].filter(Boolean).join(' · '); } catch {}
   try { const g = JSON.parse(get('gullyrumble.stats') || 'null');
     if (g && (g.wins || g.losses)) progress.gully = `${g.wins} wins · ${g.losses} losses` + (g.best > 1 ? ` · best streak ${g.best}` : ''); } catch {}
   try { const b = Number(get('rangolidrop.best')); if (b > 0) progress.rangoli = 'Your best: ' + b.toLocaleString(); } catch {}
