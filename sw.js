@@ -1,8 +1,8 @@
 // Offline support. Pages and scripts: network first (always fresh when online), saved copy when offline.
 // Images: saved copy first. A game is saved the first time it is opened; the hub is saved on install.
 // Adding a game: add its folder's files to SHELL below only if it should work offline before its first play.
-const CACHE = 'pyg-v13';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'img/icon-192.png', 'img/icon-512.png', 'img/tuktuk-dash.jpg', 'img/last-light.jpg', 'img/rangoli-drop.jpg', 'img/gully-rumble.jpg', 'img/mohalla-match.jpg'];
+const CACHE = 'pyg-v14';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'img/icon-192.png', 'img/icon-512.png', 'img/tuktuk-dash.jpg', 'img/last-light.jpg', 'img/rangoli-drop.jpg', 'img/gully-rumble.jpg', 'img/mohalla-match.jpg', 'img/striker-saga.jpg'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

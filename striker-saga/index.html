@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Does a once-a-day carrom trick shot, plus a quick game against the computer, give the "one more go" pull and a result people want to share? -->
+<!-- Date: 2026-12-12 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Striker Saga – Carrom Trick Shot Game, Play Free Online</title>
+<meta name="description" content="A daily carrom trick-shot board, the same for everyone. Clear it in fewer strikes than par, keep your streak and challenge your group. Play vs computer or 2 players on one phone.">
+<style>
+  html, body { margin: 0; height: 100%; background: #2a1410; overscroll-behavior: none; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas { height: 100vh; width: calc(100vh * 9 / 16); max-width: 100vw; max-height: calc(100vw * 16 / 9); display: block; touch-action: none; -webkit-user-select: none; user-select: none; }
+</style>
+</head>
+<body>
+<canvas id="c" width="540" height="960"></canvas>
+<script src="config.js"></script>
+<script>
+// PROTOTYPE - NOT FOR PRODUCTION
+// Question: Does a once-a-day carrom trick shot, plus a quick game against the computer, give the "one more go" pull and a result people want to share?
+// Date: 2026-12-12
+(() => {
+'use strict';
+const W = 540, H = 960, STEP = 1 / 60, SUB = 8;
+const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const cv = document.getElementById('c'), c = cv.getContext('2d');
+const params = new URLSearchParams(location.search);
+const tune = new Proxy({}, { get: (_, k) => (window.CONFIG[k] && typeof window.CONFIG[k] === 'object') ? window.CONFIG[k].value : window.CONFIG[k] });
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const hyp = Math.hypot;
+
+// ---------------- board geometry ----------------
+const FR = 22, L = 42, R = 498, T = 252, B = 708, CX = (L + R) / 2, CY = (T + B) / 2, SIZE = R - L;
+const PX_CM = SIZE / 74;
+const COIN_R = 3.18 / 2 * PX_CM, STRIKER_R = 4.13 / 2 * PX_CM;
+const pocketR = () => 4.45 / 2 * PX_CM * tune.pocket_size;
+const POCKETS = () => { const o = pocketR() * 0.95; return [[L + o, T + o], [R - o, T + o], [L + o, B - o], [R - o, B - o]]; };
+const BASE_OFF = 10.15 * PX_CM, BASE_HALF = 23.5 * PX_CM;
+const baseY = side => side === 0 ? B - BASE_OFF : T + BASE_OFF;
+const SLIDER_Y = 800;
+
+// ---------------- audio ----------------
+let ac = null, master = null, muted = false;
+function audioInit() { if (ac) return; try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.connect(ac.destination); } catch (e) { ac = null; } }
+const vol = () => (muted || verifying) ? 0 : tune.volume;
+function tone(f, d, type = 'sine', v = 0.1, f2 = null, delay = 0) {
+  if (!ac || !vol()) return; const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(v * vol(), t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(master); o.start(t); o.stop(t + d + 0.05);
+}
+function click(v, freq = 2600) {
+  if (!ac || !vol()) return; const n = Math.floor(ac.sampleRate * 0.04), b = ac.createBuffer(1, n, ac.sampleRate), x = b.getChannelData(0);
+  for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6); // audio texture only
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 3; g.gain.value = clamp(v, 0.02, 1) * vol() * 1.4;
+  s.connect(f); f.connect(g); g.connect(master); s.start();
+}
+let lastClick = 0;
+const sfx = {
+  hit: (spd, heavy) => { const now = performance.now(); if (now - lastClick < 18) return; lastClick = now; click(spd / 900, heavy ? 1800 : 2800); },
+  wall: (spd) => click(spd / 1400, 900),
+  flick: (p) => { click(0.3 + p * 0.5, 1400); },
+  pocket: () => { tone(160, 0.25, 'sine', 0.25, 70); click(0.4, 500); },
+  foul: () => { tone(300, 0.18, 'square', 0.06); tone(220, 0.3, 'square', 0.06, null, 0.18); },
+  praise: () => { [660, 880].forEach((f, i) => tone(f, 0.12, 'triangle', 0.08, null, i * 0.08)); },
+  queen: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.18, 'triangle', 0.08, null, i * 0.09)); },
+  win: () => { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.25, 'triangle', 0.09, null, i * 0.12)); },
+  lose: () => { [392, 330, 262].forEach((f, i) => tone(f, 0.3, 'triangle', 0.08, null, i * 0.16)); },
+  tap: () => click(0.25, 3200),
+};
+
+// ---------------- daily & storage ----------------
+const DAY_MS = 86400000;
+function todayNumber() { const d = new Date(), ep = new Date(tune.seed_epoch + 'T00:00:00'); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(ep.getFullYear(), ep.getMonth(), ep.getDate())) / DAY_MS) + 1; }
+const TODAY = params.has('today') ? Number(params.get('today')) : todayNumber();
+const KEY = 'strikerSaga.v1';
+function loadStore() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+function saveStore(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+let store = Object.assign({ streak: 0, best: 0, lastDay: 0, graceUsed: false, played: 0, cleared: 0, results: {} }, loadStore());
+function recordDaily(day, cleared, strikes, line) {
+  if (store.results[day]) return;
+  store.results[day] = { cleared, strikes, line }; store.played++;
+  if (cleared) {
+    store.cleared++;
+    if (store.lastDay === day - 1) { store.streak++; store.graceUsed = false; }
+    else if (store.lastDay === day - 2 && !store.graceUsed) { store.streak++; store.graceUsed = true; }
+    else store.streak = 1;
+    store.lastDay = day; store.best = Math.max(store.best, store.streak);
+  } else { store.streak = 0; }
+  saveStore(store);
+}
+
+// ---------------- bodies ----------------
+let bodies = [], striker = null;
+function makeCoin(kind, x, y) { return { kind, x, y, vx: 0, vy: 0, r: COIN_R, m: 1, alive: true, sink: 0 }; }
+function makeStriker(side) { return { kind: 's', x: CX, y: baseY(side), vx: 0, vy: 0, r: STRIKER_R, m: tune.striker_mass, alive: true, sink: 0 }; }
+function breakLayout() {
+  const out = [makeCoin('q', CX, CY)], d1 = COIN_R * 2 + 0.6, d2 = COIN_R * 4 + 1.2;
+  for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + Math.PI / 6; out.push(makeCoin(i % 2 ? 'b' : 'w', CX + Math.cos(a) * d1, CY + Math.sin(a) * d1)); }
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + Math.PI / 6, d = i % 2 ? d2 * 0.93 : d2; out.push(makeCoin(i % 2 ? 'w' : 'b', CX + Math.cos(a) * d, CY + Math.sin(a) * d)); }
+  return out;
+}
+const dailyCache = {};
+function dailyLayout(day) {
+  if (dailyCache[day]) return dailyCache[day].map(o => makeCoin(o.kind, o.x, o.y));
+  let lay = null;
+  for (let k = 0; k < 20; k++) { lay = rawLayout(day, k); if (solvable(lay)) break; }
+  dailyCache[day] = lay.map(o => ({ kind: o.kind, x: o.x, y: o.y }));
+  return dailyLayout(day);
+}
+// a perfect-aim run must clear the board within par, so every daily board is fair
+let verifying = false;
+function solvable(layout) {
+  const keep = [bodies, striker, G]; verifying = true;
+  bodies = layout.map(o => makeCoin(o.kind, o.x, o.y)); const par = bodies.length + 1;
+  G = { side: 0, hits: 0, particles: [], shotPocketed: [], shotFoul: false };
+  let strikes = 0, ok = false;
+  try {
+    while (strikes < par) {
+      striker = makeStriker(0); bodies = bodies.filter(b => b.kind !== 's'); bodies.push(striker);
+      const pl = planShot(0, ['w', 'b', 'q'], 0, () => 0.5);
+      placeStriker(pl.x); if (!strikerOk()) nudgeStriker();
+      G.shotFoul = false; striker.vx = Math.cos(pl.angle) * pl.power * tune.max_speed; striker.vy = Math.sin(pl.angle) * pl.power * tune.max_speed;
+      let n = 0; while (moving() && n++ < 5000) { for (let i = 0; i < SUB; i++) physicsStep(STEP / SUB); for (const b of bodies) if (b.alive && hyp(b.vx, b.vy) < 4) b.vx = b.vy = 0; }
+      strikes += G.shotFoul ? 2 : 1;
+      if (!bodies.some(b => b.kind !== 's' && b.alive)) { ok = strikes <= par; break; }
+    }
+  } finally { [bodies, striker, G] = keep; verifying = false; }
+  return ok;
+}
+function rawLayout(day, k) {
+  const r = mulberry32(day * 7919 + 17 + k * 104729), lo = tune.daily_min_coins, hi = Math.max(lo, tune.daily_max_coins);
+  const n = lo + Math.floor(r() * (hi - lo + 1)), out = [], P = POCKETS();
+  let queen = r() < 0.5, tries = 0;
+  while (out.length < n && tries++ < 4000) {
+    const x = L + 40 + r() * (SIZE - 80), y = T + 40 + r() * (SIZE - 80);
+    if (Math.abs(y - baseY(0)) < 34 || Math.abs(y - baseY(1)) < 20) continue;
+    if (P.some(p => hyp(p[0] - x, p[1] - y) < 50)) continue;
+    if (out.some(o => hyp(o.x - x, o.y - y) < COIN_R * 2 + 10)) continue;
+    const kind = queen ? 'q' : (r() < 0.5 ? 'w' : 'b'); queen = false;
+    out.push(makeCoin(kind, x, y));
+  }
+  return out;
+}
+
+// ---------------- game state ----------------
+let scene = 'menu', mode = null, G = null, aiLevel = 'easy', paused = false;
+const fxr = mulberry32(12345);
+function newGame(m, opts = {}) {
+  mode = m; paused = false;
+  G = { t: 0, side: 0, phase: 'place', aim: null, msg: '', msgT: 0, big: '', bigT: 0, particles: [], shotPocketed: [], shotFoul: false, hits: 0,
+    pocketed: { w: 0, b: 0 }, queenPending: null, queenCovered: null, winner: null, aiTimer: 0, aiPlan: null, firstShot: true,
+    day: opts.day || TODAY, strikes: 0, strikeLog: [], par: 0, limit: 0, official: false, friend: opts.friend || null, over: false };
+  if (m === 'daily' || m === 'practice') {
+    bodies = dailyLayout(G.day); G.par = bodies.length + 1; G.limit = G.par + tune.daily_extra_strikes;
+    G.official = m === 'daily' && G.day === TODAY && !store.results[G.day];
+    if (m === 'daily' && !G.official) mode = 'practice';
+  } else bodies = breakLayout();
+  striker = makeStriker(0); bodies.push(striker);
+  scene = 'play';
+  say(mode === 'daily' ? 'Slide the striker, then pull back and let go' : mode === 'practice' ? 'Practice: this one does not count' : 'You break first. Pull back and let go!', 3);
+}
+function say(m, t = 2) { G.msg = m; G.msgT = t; }
+function shout(m) { G.big = m; G.bigT = 1.1; }
+const colorOf = side => side === 0 ? 'w' : 'b';
+const isHumanTurn = () => mode !== 'cpu' || G.side === 0;
+function strikerOk() { return !bodies.some(b => b !== striker && b.alive && hyp(b.x - striker.x, b.y - striker.y) < b.r + striker.r + 0.5); }
+function placeStriker(x) { striker.x = clamp(x, CX - BASE_HALF, CX + BASE_HALF); striker.y = baseY(G.side); }
+
+// ---------------- physics ----------------
+function shoot(angle, power) {
+  if (G.phase !== 'place' || !strikerOk()) return false;
+  const v = clamp(power, 0.05, 1) * tune.max_speed;
+  striker.vx = Math.cos(angle) * v; striker.vy = Math.sin(angle) * v;
+  G.phase = 'moving'; G.shotPocketed = []; G.shotFoul = false; G.hits = 0; G.aim = null; G.firstShot = false;
+  if (mode === 'daily' || mode === 'practice') G.strikes++;
+  sfx.flick(power); return true;
+}
+function physicsStep(dt) {
+  const P = POCKETS(), pr = pocketR(), wb = tune.wall_bounce, cb = tune.coin_bounce;
+  for (const b of bodies) {
+    if (!b.alive) { if (b.sink > 0) b.sink = Math.max(0, b.sink - dt * 4); continue; }
+    const s = hyp(b.vx, b.vy); if (s === 0) continue;
+    const ns = Math.max(0, s - (tune.friction + tune.damping * s) * dt);
+    b.vx *= ns / s; b.vy *= ns / s; b.x += b.vx * dt; b.y += b.vy * dt;
+    // pockets first, so corners swallow rather than bounce
+    for (const p of P) if (hyp(b.x - p[0], b.y - p[1]) < pr) { pocketBody(b, p); break; }
+    if (!b.alive) continue;
+    if (b.x - b.r < L) { b.x = L + b.r; if (b.vx < 0) { sfx.wall(-b.vx); b.vx = -b.vx * wb; } }
+    if (b.x + b.r > R) { b.x = R - b.r; if (b.vx > 0) { sfx.wall(b.vx); b.vx = -b.vx * wb; } }
+    if (b.y - b.r < T) { b.y = T + b.r; if (b.vy < 0) { sfx.wall(-b.vy); b.vy = -b.vy * wb; } }
+    if (b.y + b.r > B) { b.y = B - b.r; if (b.vy > 0) { sfx.wall(b.vy); b.vy = -b.vy * wb; } }
+  }
+  for (let i = 0; i < bodies.length; i++) {
+    const a = bodies[i]; if (!a.alive) continue;
+    for (let j = i + 1; j < bodies.length; j++) {
+      const b = bodies[j]; if (!b.alive) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, d = hyp(dx, dy), min = a.r + b.r;
+      if (d >= min || d === 0) continue;
+      const nx = dx / d, ny = dy / d, ov = min - d, ia = 1 / a.m, ib = 1 / b.m;
+      a.x -= nx * ov * ia / (ia + ib); a.y -= ny * ov * ia / (ia + ib); b.x += nx * ov * ib / (ia + ib); b.y += ny * ov * ib / (ia + ib);
+      const rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+      if (rel < 0) { const j2 = -(1 + cb) * rel / (ia + ib); a.vx -= j2 * ia * nx; a.vy -= j2 * ia * ny; b.vx += j2 * ib * nx; b.vy += j2 * ib * ny; G.hits++; sfx.hit(-rel, a.kind === 's' || b.kind === 's'); }
+    }
+  }
+}
+function pocketBody(b, p) {
+  b.alive = false; b.sink = 1; b.px = p[0]; b.py = p[1]; b.vx = b.vy = 0;
+  if (verifying) { if (b.kind === 's') G.shotFoul = true; else G.shotPocketed.push(b.kind); return; }
+  sfx.pocket();
+  for (let k = 0; k < 14; k++) G.particles.push({ x: p[0], y: p[1], vx: (fxr() - 0.5) * 220, vy: (fxr() - 0.5) * 220, t: 0.6 + fxr() * 0.3, col: b.kind === 'q' ? '#ff5a5a' : '#ffd36a' });
+  if (b.kind === 's') G.shotFoul = true; else G.shotPocketed.push(b.kind);
+}
+const moving = () => bodies.some(b => b.alive && (b.vx || b.vy));
+
+// ---------------- turn rules ----------------
+function returnToCentre(kind) {
+  let x = CX, y = CY, k = 0;
+  while (bodies.some(o => o.alive && hyp(o.x - x, o.y - y) < o.r + COIN_R + 1) && k < 400) { const a = k * 0.7, d = 3 + k * 0.9; x = CX + Math.cos(a) * d; y = CY + Math.sin(a) * d; k++; }
+  const coin = bodies.find(o => !o.alive && o.kind === kind && o.kind !== 's');
+  if (coin) { coin.alive = true; coin.sink = 0; coin.x = x; coin.y = y; coin.vx = coin.vy = 0; }
+}
+const PRAISE = ['Shabaash!', 'Kya shot!', 'Ek number!', 'Zabardast!', 'Wah!'];
+function settle() {
+  const pk = G.shotPocketed, foul = G.shotFoul;
+  if (mode === 'daily' || mode === 'practice') return settleDaily(pk, foul);
+  const me = colorOf(G.side), them = colorOf(1 - G.side);
+  const own = pk.filter(k => k === me).length, opp = pk.filter(k => k === them).length, q = pk.includes('q');
+  G.pocketed[me] += own; G.pocketed[them] += opp;
+  let keep = false;
+  if (foul) {
+    say('Foul! Striker pocketed: one coin back to the centre', 2.4); sfx.foul();
+    for (let i = 0; i < own; i++) { G.pocketed[me]--; returnToCentre(me); }
+    if (G.pocketed[me] > 0) { G.pocketed[me]--; returnToCentre(me); }
+    if (q || G.queenPending === G.side) returnToCentre('q');
+    G.queenPending = null;
+  } else {
+    if (G.queenPending === G.side) {
+      if (own > 0) { G.queenCovered = G.side; say('Queen covered!', 2.2); shout('Queen covered!'); sfx.queen(); }
+      else { returnToCentre('q'); say('Queen not covered: back to the centre', 2.2); }
+      G.queenPending = null;
+    }
+    if (q) {
+      if (own > 0) { G.queenCovered = G.side; shout('Queen covered!'); sfx.queen(); }
+      else { G.queenPending = G.side; say('Queen! Pocket one of yours next to cover her', 2.6); }
+    }
+    keep = own > 0 || q;
+    // last-coin rule: you cannot finish while the queen is uncovered
+    if (G.pocketed[me] >= 9 && G.queenCovered === null) {
+      G.pocketed[me]--; returnToCentre(me); keep = false; say('Cover the queen before your last coin!', 2.6); sfx.foul();
+    }
+    if (keep && own > 0 && !q) { shout(PRAISE[Math.floor(fxr() * PRAISE.length)]); sfx.praise(); }
+  }
+  // win check
+  for (const s of [G.side, 1 - G.side]) if (G.pocketed[colorOf(s)] >= 9 && G.queenCovered !== null) return endMatch(s);
+  if (!keep) G.side = 1 - G.side;
+  striker = makeStriker(G.side); bodies = bodies.filter(b => b.kind !== 's'); bodies.push(striker);
+  if (!strikerOk()) nudgeStriker();
+  G.phase = 'place'; G.aiTimer = 0; G.aiPlan = null;
+  if (mode === 'pvp' && !keep) say((G.side === 0 ? 'Player 1' : 'Player 2') + "'s turn", 1.6);
+  else if (keep && !foul) say(G.side === 0 || mode === 'pvp' ? 'Shoot again!' : 'Computer shoots again', 1.4);
+}
+function nudgeStriker() { for (let k = 0; k <= 60; k++) for (const s of [1, -1]) { placeStriker(CX + s * k * 5); if (strikerOk()) return; } }
+function settleDaily(pk, foul) {
+  const n = pk.length;
+  if (foul) { G.strikes++; G.strikeLog.push('❌'); say('Foul! Striker pocketed: +1 strike', 2.2); sfx.foul(); }
+  else { G.strikeLog.push(n >= 2 ? '💥' : n === 1 ? '🎯' : '⚪'); if (n) { shout(n >= 2 ? 'Double! ' + PRAISE[Math.floor(fxr() * PRAISE.length)] : PRAISE[Math.floor(fxr() * PRAISE.length)]); sfx.praise(); } }
+  const left = bodies.filter(b => b.kind !== 's' && b.alive).length;
+  if (left === 0) return endDaily(true);
+  if (G.strikes >= G.limit) return endDaily(false);
+  striker = makeStriker(0); bodies = bodies.filter(b => b.kind !== 's'); bodies.push(striker);
+  if (!strikerOk()) nudgeStriker();
+  G.phase = 'place';
+}
+function shareLine() {
+  const ok = G.result === 'win';
+  const grid = G.strikeLog.join('');
+  const score = ok ? G.strikes + '/' + G.par : 'X/' + G.par;
+  return 'Striker Saga #' + G.day + ' · ' + score + (ok && G.strikes < G.par ? ' (under par!)' : '') + '\n' + grid + (store.streak > 1 && G.official ? '\nStreak ' + store.streak + ' 🔥' : '');
+}
+function shareUrl() { const base = location.href.split('?')[0]; return base + '?day=' + G.day + (G.result === 'win' ? '&s=' + G.strikes : ''); }
+function endDaily(win) {
+  G.result = win ? 'win' : 'lose'; G.phase = 'over'; G.over = true; G.bigT = 0;
+  if (G.official) recordDaily(G.day, win, G.strikes, shareLine());
+  win ? sfx.win() : sfx.lose(); scene = 'result';
+}
+function endMatch(side) { G.bigT = 0; G.winner = side; G.phase = 'over'; G.over = true; scene = 'result'; (mode === 'cpu' && side === 1) ? sfx.lose() : sfx.win(); }
+
+// ---------------- computer opponent ----------------
+// speed left after sliding a distance, with the same friction as physicsStep
+function speedAfter(v0, dist) { let v = v0, x = 0; const dt = 1 / 480; while (x < dist) { v -= (tune.friction + tune.damping * v) * dt; if (v <= 0) return 0; x += v * dt; } return v; }
+function neededV0(dist, vEnd) { let lo = 0, hi = 5000; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (speedAfter(m, dist) >= vEnd) hi = m; else lo = m; } return hi; }
+function segDist(px, py, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1; const t = clamp(((px - ax) * dx + (py - ay) * dy) / l2, 0, 1); return hyp(px - ax - t * dx, py - ay - t * dy); }
+function planShot(side, targets, errRad, rng) {
+  const P = POCKETS(), by = baseY(side), live = bodies.filter(b => b.alive && b.kind !== 's');
+  let best = null;
+  for (let i = 0; i <= 24; i++) {
+    const sx = CX - BASE_HALF + (2 * BASE_HALF) * i / 24;
+    if (live.some(o => hyp(o.x - sx, o.y - by) < o.r + STRIKER_R + 1)) continue;
+    for (const coin of live) {
+      if (!targets.includes(coin.kind)) continue;
+      for (const p of P) {
+        const cpx = p[0] - coin.x, cpy = p[1] - coin.y, cpd = hyp(cpx, cpy), ux = cpx / cpd, uy = cpy / cpd;
+        const gx = coin.x - ux * (COIN_R + STRIKER_R), gy = coin.y - uy * (COIN_R + STRIKER_R);
+        const sgx = gx - sx, sgy = gy - by, sgd = hyp(sgx, sgy); if (sgd < 5) continue;
+        const cos = (sgx * ux + sgy * uy) / sgd; if (cos < 0.3) continue;
+        let blocked = false;
+        for (const o of live) { if (o === coin) continue; if (segDist(o.x, o.y, sx, by, gx, gy) < o.r + STRIKER_R + 1) { blocked = true; break; } if (segDist(o.x, o.y, coin.x, coin.y, p[0], p[1]) < o.r + COIN_R + 1) { blocked = true; break; } }
+        if (blocked) continue;
+        const score = cos * 2 - (sgd + cpd) / 700;
+        if (!best || score > best.score) best = { score, sx, gx, gy, cos, sgd, cpd };
+      }
+    }
+  }
+  const ms = tune.striker_mass, e = tune.coin_bounce;
+  let x, angle, speed;
+  if (best) {
+    const vc = neededV0(best.cpd, 70);                                        // coin speed needed to reach the pocket
+    const vsC = vc / (best.cos * (1 + e) * ms / (ms + 1));                    // striker speed at contact
+    speed = neededV0(best.sgd, vsC) * 1.04;
+    x = best.sx; angle = Math.atan2(best.gy - by, best.gx - x);
+  } else {
+    // no clean pot: hit the nearest target coin firmly
+    const t = live.filter(b => targets.includes(b.kind)).sort((p, q) => hyp(p.x - CX, p.y - by) - hyp(q.x - CX, q.y - by))[0] || live[0];
+    x = clamp(t ? t.x : CX, CX - BASE_HALF, CX + BASE_HALF); angle = Math.atan2((t ? t.y : CY) - by, (t ? t.x : CX) - x); speed = tune.max_speed * 0.75;
+  }
+  angle += (rng() * 2 - 1) * errRad;
+  speed *= 1 + (rng() * 2 - 1) * errRad * 1.5;
+  return { x, angle, power: clamp(speed / tune.max_speed, 0.1, 1), clean: !!best };
+}
+const aiRng = mulberry32(777);
+function updateAI(dt) {
+  if (G.phase !== 'place' || isHumanTurn()) return;
+  G.aiTimer += dt;
+  if (!G.aiPlan) {
+    const targets = G.queenPending === 1 ? ['b'] : ['b', 'q'];
+    G.aiPlan = G.firstShot ? { x: CX, angle: Math.atan2(CY - baseY(1), 0), power: 1, clean: true } : planShot(1, targets, aiLevel === 'hard' ? tune.ai_error_hard : tune.ai_error_easy, aiRng);
+    G.aiStartX = striker.x;
+  }
+  const p = G.aiPlan, k = clamp(G.aiTimer / 0.6, 0, 1);
+  placeStriker(G.aiStartX + (p.x - G.aiStartX) * (k * k * (3 - 2 * k)));
+  if (G.aiTimer > 0.6) G.aim = { angle: p.angle, power: p.power };
+  if (G.aiTimer > 1.3) { if (!strikerOk()) nudgeStriker(); shoot(p.angle, p.power); }
+}
+
+// ---------------- input ----------------
+let ptr = null; // {mode: 'aim'|'slide'|'button', x0, y0, x, y}
+function toLogical(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
+cv.addEventListener('pointerdown', e => { audioInit(); const p = toLogical(e); cv.setPointerCapture(e.pointerId); onDown(p.x, p.y); });
+cv.addEventListener('pointermove', e => { const p = toLogical(e); onMove(p.x, p.y); });
+cv.addEventListener('pointerup', e => { const p = toLogical(e); onUp(p.x, p.y); });
+cv.addEventListener('pointercancel', () => { ptr = null; if (G) G.aim = null; });
+addEventListener('keydown', e => {
+  audioInit();
+  if (e.code === 'KeyM') muted = !muted;
+  if ((e.code === 'KeyP' || e.code === 'Escape') && (scene === 'play' || scene === 'pause')) scene = scene === 'play' ? 'pause' : 'play';
+  if (scene === 'play' && G.phase === 'place' && isHumanTurn()) {
+    if (e.code === 'ArrowLeft') placeStriker(striker.x - 6);
+    if (e.code === 'ArrowRight') placeStriker(striker.x + 6);
+  }
+  if (e.code === 'Enter' && scene === 'menu') newGame('daily', { day: TODAY });
+});
+let buttons = [];
+function btn(id, x, y, w, h, label, opts = {}) { buttons.push({ id, x, y, w, h }); drawButton(x, y, w, h, label, opts); }
+function hitButton(x, y) { for (let i = buttons.length - 1; i >= 0; i--) { const b = buttons[i]; if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return b.id; } return null; }
+function onDown(x, y) {
+  const id = hitButton(x, y); if (id) { ptr = { mode: 'button', id }; return; }
+  if (scene !== 'play' || !G || G.phase !== 'place' || !isHumanTurn()) return;
+  if (Math.abs(y - SLIDER_Y) < 40 || hyp(x - striker.x, y - striker.y) < 34) { ptr = { mode: 'slide' }; placeStriker(x); return; }
+  if (y > T - 60 && y < B + 60) ptr = { mode: 'aim', x0: x, y0: y, x, y };
+}
+function onMove(x, y) {
+  if (!ptr || !G) return;
+  if (ptr.mode === 'slide' && G.phase === 'place') placeStriker(x);
+  if (ptr.mode === 'aim' && G.phase === 'place') {
+    ptr.x = x; ptr.y = y; const dx = ptr.x0 - x, dy = ptr.y0 - y, d = hyp(dx, dy);
+    G.aim = d > 8 ? { angle: Math.atan2(dy, dx), power: clamp(d / tune.pull_max, 0, 1) } : null;
+  }
+}
+function onUp(x, y) {
+  if (!ptr) return;
+  if (ptr.mode === 'button') { const id = hitButton(x, y); if (id === ptr.id) { sfx.tap(); press(id); } }
+  else if (ptr.mode === 'aim' && G && G.aim && G.phase === 'place') { if (strikerOk()) shoot(G.aim.angle, G.aim.power); else { say("Move the striker: it's touching a coin", 1.6); G.aim = null; } }
+  ptr = null;
+}
+function press(id) {
+  if (id === 'daily') newGame('daily', { day: TODAY });
+  else if (id === 'cpu') newGame('cpu');
+  else if (id === 'pvp') newGame('pvp');
+  else if (id === 'level') aiLevel = aiLevel === 'easy' ? 'hard' : 'easy';
+  else if (id === 'menu') { scene = 'menu'; }
+  else if (id === 'pause') scene = 'pause';
+  else if (id === 'resume') scene = 'play';
+  else if (id === 'mute') muted = !muted;
+  else if (id === 'practice') newGame('practice', { day: G.day });
+  else if (id === 'again') newGame(mode, { day: G.day });
+  else if (id === 'share') doShare();
+  else if (id === 'wa') { const t = shareLine() + '\n' + shareUrl(); window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank'); }
+}
+function doShare() {
+  const text = shareLine() + '\n' + shareUrl();
+  if (navigator.share) navigator.share({ text }).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => { G.copied = 2; }).catch(() => { G.copied = -2; });
+}
+
+// ---------------- update ----------------
+function update(dt) {
+  if (scene !== 'play' || !G) { if (G && G.copied) G.copied = Math.sign(G.copied) * Math.max(0, Math.abs(G.copied) - dt); return; }
+  G.t += dt;
+  if (G.msgT > 0) G.msgT -= dt;
+  if (G.bigT > 0) G.bigT -= dt;
+  for (const p of G.particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92; p.t -= dt; }
+  G.particles = G.particles.filter(p => p.t > 0);
+  if (G.phase === 'moving') {
+    for (let i = 0; i < SUB; i++) physicsStep(dt / SUB);
+    for (const b of bodies) if (b.alive && hyp(b.vx, b.vy) < 4) b.vx = b.vy = 0;
+    if (!moving()) settle();
+  } else { for (const b of bodies) if (b.sink > 0) b.sink = Math.max(0, b.sink - dt * 4); updateAI(dt); }
+}
+
+// ---------------- drawing ----------------
+function rr(x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function txt(t, x, y, size, col, align = 'center', weight = 800, stroke = null) { c.font = `${weight} ${size}px ${FONT}`; c.textAlign = align; c.textBaseline = 'middle'; if (stroke) { c.lineWidth = size / 5; c.strokeStyle = stroke; c.lineJoin = 'round'; c.strokeText(t, x, y); } c.fillStyle = col; c.fillText(t, x, y); }
+function drawButton(x, y, w, h, label, o) {
+  c.fillStyle = 'rgba(0,0,0,0.35)'; rr(x + 2, y + 5, w, h, 16); c.fill();
+  c.fillStyle = o.bg || '#ffb52e'; rr(x, y, w, h, 16); c.fill(); c.lineWidth = 3; c.strokeStyle = '#3a1a08'; c.stroke();
+  c.fillStyle = 'rgba(255,255,255,0.25)'; rr(x + 6, y + 5, w - 12, h * 0.35, 10); c.fill();
+  txt(label, x + w / 2, y + h / 2 + (o.sub ? -8 : 1), o.size || 22, o.fg || '#3a1a08');
+  if (o.sub) txt(o.sub, x + w / 2, y + h / 2 + 14, 13, o.fg || '#3a1a08', 'center', 600);
+}
+function offscreen(w, h, fn) { const k = document.createElement('canvas'); k.width = w; k.height = h; fn(k.getContext('2d')); return k; }
+const RUG = offscreen(W, H, g => {
+  const bands = ['#b3261e', '#f2a23a', '#1f3a6b', '#f6e7c8', '#2e7d5b', '#f2a23a', '#7a1f3d'];
+  for (let y = 0, i = 0; y < H; y += 44, i++) { g.fillStyle = bands[i % bands.length]; g.fillRect(0, y, W, 44); g.fillStyle = 'rgba(255,255,255,0.18)'; for (let x = 0; x < W; x += 22) { g.beginPath(); g.moveTo(x, y + 14); g.lineTo(x + 11, y + 4); g.lineTo(x + 22, y + 14); g.lineTo(x + 11, y + 24); g.closePath(); g.fill(); } g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(0, y + 40, W, 4); }
+  const v = g.createRadialGradient(W / 2, H / 2, 200, W / 2, H / 2, 700); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.55)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+});
+const BOARD = offscreen(W, H, g => {
+  const r = mulberry32(3);
+  g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(L - FR + 8, T - FR + 12, SIZE + FR * 2, SIZE + FR * 2);
+  let gr = g.createLinearGradient(L - FR, 0, R + FR, 0); gr.addColorStop(0, '#4a1c10'); gr.addColorStop(0.5, '#6e2a16'); gr.addColorStop(1, '#3e160c');
+  g.fillStyle = gr; g.fillRect(L - FR, T - FR, SIZE + FR * 2, SIZE + FR * 2);
+  g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 1; for (let i = 0; i < 40; i++) { const y = T - FR + r() * (SIZE + FR * 2); g.beginPath(); g.moveTo(L - FR, y); g.bezierCurveTo(CX - 80, y + 6, CX + 80, y - 6, R + FR, y + 3); g.stroke(); }
+  g.fillStyle = 'rgba(255,220,180,0.18)'; g.fillRect(L - FR, T - FR, SIZE + FR * 2, 4);
+  gr = g.createLinearGradient(L, T, R, B); gr.addColorStop(0, '#f3cf8f'); gr.addColorStop(0.5, '#e8b874'); gr.addColorStop(1, '#ddaa62');
+  g.fillStyle = gr; g.fillRect(L, T, SIZE, SIZE);
+  g.strokeStyle = 'rgba(150,90,30,0.18)'; for (let i = 0; i < 70; i++) { const x = L + r() * SIZE; g.lineWidth = 0.6 + r() * 1.4; g.beginPath(); g.moveTo(x, T); g.bezierCurveTo(x + 10 - r() * 20, T + SIZE / 3, x + 10 - r() * 20, T + 2 * SIZE / 3, x + 6 - r() * 12, B); g.stroke(); }
+  g.strokeStyle = 'rgba(60,20,5,0.6)'; g.lineWidth = 3; g.strokeRect(L, T, SIZE, SIZE);
+  // baselines (all four sides, like a real board)
+  const bh = BASE_HALF, gap = COIN_R * 2.4;
+  function baseline(horizontal, pos, inward) {
+    for (const [off, col, lw] of [[-gap / 2, '#1a1a1a', 2.2], [gap / 2, '#1a1a1a', 2.2]]) { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); if (horizontal) { g.moveTo(CX - bh, pos + off); g.lineTo(CX + bh, pos + off); } else { g.moveTo(pos + off, CY - bh); g.lineTo(pos + off, CY + bh); } g.stroke(); }
+    for (const s of [-1, 1]) { const x = horizontal ? CX + s * bh : pos, y = horizontal ? pos : CY + s * bh; g.fillStyle = '#c0281e'; g.beginPath(); g.arc(x, y, gap / 2 + 1, 0, 7); g.fill(); g.strokeStyle = '#1a1a1a'; g.lineWidth = 2; g.stroke(); }
+  }
+  baseline(true, baseY(0)); baseline(true, baseY(1)); baseline(false, L + BASE_OFF); baseline(false, R - BASE_OFF);
+  // corner arrows
+  g.strokeStyle = '#1a1a1a'; g.lineWidth = 2;
+  for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+    const px = sx > 0 ? L : R, py = sy > 0 ? T : B, x1 = px + sx * 52, y1 = py + sy * 52, x2 = px + sx * 132, y2 = py + sy * 132;
+    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+    g.beginPath(); g.arc(x2 - sx * 6, y2 - sy * 6, 8, 0, 7); g.stroke();
+    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 + sx * 10, y1); g.moveTo(x1, y1); g.lineTo(x1, y1 + sy * 10); g.stroke();
+  }
+  // centre rosette
+  g.lineWidth = 2; g.strokeStyle = '#1a1a1a'; g.beginPath(); g.arc(CX, CY, 8.5 * PX_CM, 0, 7); g.stroke(); g.beginPath(); g.arc(CX, CY, 7.6 * PX_CM, 0, 7); g.stroke();
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.fillStyle = i % 2 ? '#c0281e' : '#1a1a1a'; g.beginPath(); g.ellipse(CX + Math.cos(a) * 30, CY + Math.sin(a) * 30, 15, 5, a, 0, 7); g.fill(); }
+  g.fillStyle = '#c0281e'; g.beginPath(); g.arc(CX, CY, COIN_R * 1.05, 0, 7); g.fill(); g.strokeStyle = '#1a1a1a'; g.stroke();
+  // lacquer gloss
+  const gl = g.createLinearGradient(L, T, L + SIZE * 0.6, T + SIZE * 0.6); gl.addColorStop(0, 'rgba(255,255,255,0.22)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gl; g.beginPath(); g.moveTo(L, T); g.lineTo(L + SIZE * 0.55, T); g.lineTo(L, T + SIZE * 0.55); g.closePath(); g.fill();
+});
+function drawPockets() {
+  const pr = pocketR();
+  for (const [x, y] of POCKETS()) {
+    c.fillStyle = '#b88a2e'; c.beginPath(); c.arc(x, y, pr + 3, 0, 7); c.fill();
+    const g = c.createRadialGradient(x - 2, y - 2, 1, x, y, pr); g.addColorStop(0, '#000'); g.addColorStop(1, '#2a2a2a'); c.fillStyle = g; c.beginPath(); c.arc(x, y, pr, 0, 7); c.fill();
+    c.strokeStyle = 'rgba(255,230,160,0.7)'; c.lineWidth = 1.2; c.beginPath(); c.arc(x, y, pr + 2, Math.PI * 1.1, Math.PI * 1.7); c.stroke();
+  }
+}
+function drawCoin(kind, x, y, r, alpha = 1, scale = 1) {
+  r *= scale; c.save(); c.globalAlpha = alpha;
+  c.fillStyle = 'rgba(0,0,0,0.3)'; c.beginPath(); c.ellipse(x + 2, y + 3, r, r * 0.92, 0, 0, 7); c.fill();
+  const cols = { w: ['#fffaf0', '#e6dcc4', '#9c8a66'], b: ['#5a4a42', '#221a16', '#000'], q: ['#ff6a5a', '#c0281e', '#5a0a06'], s: ['#fffdf5', '#f0e6cf', '#8a7650'] }[kind];
+  const g = c.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r); g.addColorStop(0, cols[0]); g.addColorStop(1, cols[1]);
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.lineWidth = 1.6; c.strokeStyle = cols[2]; c.stroke();
+  if (kind === 's') {
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; c.fillStyle = i % 2 ? '#e05a8a' : '#2b6cc4'; c.beginPath(); c.ellipse(x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r * 0.5, r * 0.32, r * 0.13, a, 0, 7); c.fill(); }
+    c.fillStyle = '#f2b52e'; c.beginPath(); c.arc(x, y, r * 0.22, 0, 7); c.fill();
+  } else {
+    c.strokeStyle = kind === 'w' ? 'rgba(120,100,60,0.55)' : 'rgba(255,255,255,0.22)'; c.lineWidth = 1;
+    c.beginPath(); c.arc(x, y, r * 0.68, 0, 7); c.stroke(); c.beginPath(); c.arc(x, y, r * 0.38, 0, 7); c.stroke();
+  }
+  c.fillStyle = 'rgba(255,255,255,0.45)'; c.beginPath(); c.ellipse(x - r * 0.35, y - r * 0.4, r * 0.32, r * 0.18, -0.6, 0, 7); c.fill();
+  c.restore();
+}
+function rayToFirst(sx, sy, ang) {
+  const dx = Math.cos(ang), dy = Math.sin(ang); let best = 900, hit = null;
+  for (const b of bodies) { if (b === striker || !b.alive) continue; const ox = b.x - sx, oy = b.y - sy, t = ox * dx + oy * dy; if (t <= 0) continue; const perp = hyp(ox - t * dx, oy - t * dy), rr2 = b.r + striker.r; if (perp > rr2) continue; const tt = t - Math.sqrt(rr2 * rr2 - perp * perp); if (tt < best) { best = tt; hit = b; } }
+  for (const [lim, axis, sgn] of [[L + striker.r, 'x', -1], [R - striker.r, 'x', 1], [T + striker.r, 'y', -1], [B - striker.r, 'y', 1]]) { const d = axis === 'x' ? dx : dy, p = axis === 'x' ? sx : sy; if (d * sgn > 0) { const t = (lim - p) / d; if (t > 0 && t < best) { best = t; hit = null; } } }
+  return { t: best, hit };
+}
+function drawAim() {
+  if (!G.aim || G.phase !== 'place') return;
+  const { angle, power } = G.aim, ok = strikerOk();
+  // power ring
+  c.lineWidth = 6; c.strokeStyle = 'rgba(0,0,0,0.25)'; c.beginPath(); c.arc(striker.x, striker.y, striker.r + 10, 0, 7); c.stroke();
+  c.strokeStyle = power > 0.85 ? '#ff4a3a' : power > 0.5 ? '#ffb52e' : '#5ad07a'; c.beginPath(); c.arc(striker.x, striker.y, striker.r + 10, -Math.PI / 2, -Math.PI / 2 + power * Math.PI * 2); c.stroke();
+  if (!tune.guide_length) return;
+  const { t, hit } = rayToFirst(striker.x, striker.y, angle), ex = striker.x + Math.cos(angle) * t, ey = striker.y + Math.sin(angle) * t;
+  c.setLineDash([6, 7]); c.lineWidth = 2.5; c.strokeStyle = ok ? 'rgba(255,255,255,0.9)' : 'rgba(255,80,60,0.9)';
+  c.beginPath(); c.moveTo(striker.x, striker.y); c.lineTo(ex, ey); c.stroke(); c.setLineDash([]);
+  c.strokeStyle = 'rgba(255,255,255,0.8)'; c.beginPath(); c.arc(ex, ey, striker.r, 0, 7); c.stroke();
+  if (hit) { const nx = hit.x - ex, ny = hit.y - ey, d = hyp(nx, ny) || 1; c.strokeStyle = 'rgba(255,230,120,0.9)'; c.lineWidth = 2; c.beginPath(); c.moveTo(hit.x, hit.y); c.lineTo(hit.x + nx / d * 46, hit.y + ny / d * 46); c.stroke(); }
+}
+function drawSlider() {
+  const x0 = CX - BASE_HALF - 30, x1 = CX + BASE_HALF + 30;
+  c.fillStyle = 'rgba(0,0,0,0.45)'; rr(x0 - 14, SLIDER_Y - 18, x1 - x0 + 28, 36, 18); c.fill();
+  c.fillStyle = '#e8b874'; rr(x0, SLIDER_Y - 5, x1 - x0, 10, 5); c.fill();
+  const k = (striker.x - (CX - BASE_HALF)) / (2 * BASE_HALF), kx = x0 + 30 + k * (x1 - x0 - 60);
+  drawCoin('s', kx, SLIDER_Y, 16);
+  txt('◀ slide ▶', CX, SLIDER_Y + 32, 12, 'rgba(255,255,255,0.75)', 'center', 700);
+}
+function trayCoins(x, y, kind, n, max, label, active, sub) {
+  c.fillStyle = active ? 'rgba(255,181,46,0.95)' : 'rgba(0,0,0,0.45)'; rr(x, y, 240, 58, 14); c.fill();
+  if (active) { c.lineWidth = 3; c.strokeStyle = '#3a1a08'; c.stroke(); }
+  drawCoin(kind, x + 26, y + 29, 14);
+  txt(label, x + 50, y + 19, 17, active ? '#3a1a08' : '#fff', 'left', 800);
+  txt(n + ' / ' + max + (sub || ''), x + 50, y + 40, 14, active ? '#3a1a08' : '#f2e2c2', 'left', 700);
+}
+function drawPlay() {
+  c.drawImage(RUG, 0, 0); c.drawImage(BOARD, 0, 0); drawPockets();
+  for (const b of bodies) if (!b.alive && b.sink > 0) drawCoin(b.kind, b.px, b.py, b.r, b.sink, b.sink);
+  for (const b of bodies) if (b.alive && b !== striker) drawCoin(b.kind, b.x, b.y, b.r);
+  if (striker.alive) { const bad = G.phase === 'place' && !strikerOk(); drawCoin('s', striker.x, striker.y, striker.r); if (bad) { c.strokeStyle = '#ff4a3a'; c.lineWidth = 3; c.beginPath(); c.arc(striker.x, striker.y, striker.r + 3, 0, 7); c.stroke(); } }
+  drawAim();
+  for (const p of G.particles) { c.fillStyle = p.col; c.globalAlpha = clamp(p.t * 2, 0, 1); c.beginPath(); c.arc(p.x, p.y, 2.5, 0, 7); c.fill(); c.globalAlpha = 1; }
+  // HUD
+  buttons = [];
+  if (mode === 'daily' || mode === 'practice') {
+    c.fillStyle = 'rgba(0,0,0,0.5)'; rr(16, 16, W - 32, 130, 18); c.fill();
+    txt((mode === 'practice' ? 'PRACTICE · ' : '') + 'BOARD #' + G.day, 36, 48, 22, '#ffd36a', 'left');
+    txt('Strikes ' + G.strikes + ' / ' + G.limit, 36, 82, 20, '#fff', 'left', 800);
+    txt('Par ' + G.par, 36, 112, 16, '#f2e2c2', 'left', 700);
+    const left = bodies.filter(b => b.kind !== 's' && b.alive).length;
+    txt(left + ' coin' + (left === 1 ? '' : 's') + ' left', W - 36, 82, 20, '#fff', 'right');
+    txt(G.strikeLog.join(' ') || ' ', W - 36, 112, 16, '#fff', 'right', 600);
+    if (G.friend) txt('Friend cleared it in ' + G.friend + ': beat that!', W / 2, 166, 15, '#ffd36a', 'center', 800, 'rgba(0,0,0,0.6)');
+  } else {
+    const p2 = mode === 'cpu' ? 'Computer' + (aiLevel === 'hard' ? ' (Hard)' : '') : 'Player 2';
+    trayCoins(16, 16, 'w', G.pocketed.w, 9, mode === 'cpu' ? 'You' : 'Player 1', G.side === 0 && G.phase !== 'over', '');
+    trayCoins(W - 256, 16, 'b', G.pocketed.b, 9, p2, G.side === 1 && G.phase !== 'over', '');
+    const qs = G.queenCovered !== null ? 'Queen covered by ' + (G.queenCovered === 0 ? (mode === 'cpu' ? 'you' : 'Player 1') : (mode === 'cpu' ? 'computer' : 'Player 2')) : G.queenPending !== null ? 'Queen pocketed: cover her next shot!' : 'Queen on the board';
+    drawCoin('q', 30, 100, 10); txt(qs, 48, 100, 14, '#fff', 'left', 700, 'rgba(0,0,0,0.6)');
+    if (G.side === 1 && mode === 'pvp' && G.phase === 'place') txt('Player 2 shoots from the top line', W / 2, 136, 15, '#ffd36a', 'center', 800, 'rgba(0,0,0,0.6)');
+    if (mode === 'cpu' && G.side === 1 && G.phase === 'place') txt('Computer is aiming…', W / 2, 136, 15, '#ffd36a', 'center', 800, 'rgba(0,0,0,0.6)');
+  }
+  btn('pause', W - 62, 160, 46, 46, 'II', { size: 18, bg: '#f6e7c8' });
+  if (G.phase === 'place' && isHumanTurn()) drawSlider();
+  const hint = G.phase === 'place' && isHumanTurn() ? (strikerOk() ? 'Pull back anywhere on the board, let go to flick' : "Slide the striker off the coin") : '';
+  if (G.msgT > 0) { c.globalAlpha = clamp(G.msgT * 2, 0, 1); c.fillStyle = 'rgba(0,0,0,0.6)'; c.font = `800 17px ${FONT}`; const mw = c.measureText(G.msg).width; rr(W / 2 - mw / 2 - 16, 868, mw + 32, 38, 19); c.fill(); txt(G.msg, W / 2, 887, 17, '#fff'); c.globalAlpha = 1; }
+  else if (hint) txt(hint, W / 2, 887, 15, 'rgba(255,255,255,0.85)', 'center', 700, 'rgba(0,0,0,0.5)');
+  if (G.bigT > 0) { const k = 1 - G.bigT / 1.1, s = 1 + Math.sin(Math.min(1, k * 4) * Math.PI) * 0.25; c.save(); c.translate(W / 2, CY - 40 - k * 30); c.scale(s, s); c.globalAlpha = clamp(G.bigT * 2, 0, 1); txt(G.big, 0, 0, 44, '#ffd36a', 'center', 900, '#3a1a08'); c.restore(); }
+  txt(muted ? 'M: sound off' : 'M: sound on', 16, H - 16, 11, 'rgba(255,255,255,0.5)', 'left', 600);
+}
+function countdown() { const now = new Date(), next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1); const s = Math.max(0, Math.floor((next - now) / 1000)); return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(v => String(v).padStart(2, '0')).join(':'); }
+function drawMenu() {
+  c.drawImage(RUG, 0, 0);
+  buttons = [];
+  const t = performance.now() / 1000;
+  c.save(); c.translate(W / 2, 250); c.rotate(-0.08); c.scale(0.5, 0.5); c.translate(-CX, -CY); c.drawImage(BOARD, 0, 0); c.restore();
+  const demo = [['q', 0, 0], ['w', 22, -8], ['b', -20, 10], ['w', -6, -24], ['b', 12, 22]];
+  for (const [k, dx, dy] of demo) drawCoin(k, W / 2 + dx, 250 + dy, 10);
+  drawCoin('s', W / 2 + Math.sin(t * 1.5) * 60, 340, 13);
+  txt('STRIKER', W / 2, 446, 64, '#ffd36a', 'center', 900, '#3a1a08');
+  txt('SAGA', W / 2, 506, 64, '#ffffff', 'center', 900, '#3a1a08');
+  const done = store.results[TODAY];
+  const dailyN = dailyLayout(TODAY).length;
+  btn('daily', 60, 560, W - 120, 92, done ? 'Today\'s board: ' + (done.cleared ? 'cleared in ' + done.strikes : 'missed') : 'DAILY TRICK SHOT', { size: done ? 21 : 26, sub: done ? 'Tap to practise it · new board tomorrow' : 'Board #' + TODAY + ' · ' + dailyN + ' coins · par ' + (dailyN + 1) });
+  btn('cpu', 60, 670, W - 190, 74, 'vs COMPUTER', { bg: '#f6e7c8', size: 22 });
+  btn('level', W - 122, 670, 62, 74, aiLevel === 'easy' ? 'Easy' : 'Hard', { bg: aiLevel === 'easy' ? '#7fd07a' : '#ff7a5a', size: 16 });
+  btn('pvp', 60, 760, W - 120, 74, '2 PLAYERS · ONE PHONE', { bg: '#f6e7c8', size: 20 });
+  c.fillStyle = 'rgba(0,0,0,0.5)'; rr(60, 852, W - 120, 70, 16); c.fill();
+  txt('Streak ' + store.streak + (store.streak ? ' 🔥' : '') + '   ·   Best ' + store.best + '   ·   Cleared ' + store.cleared + '/' + store.played, W / 2, 876, 15, '#fff', 'center', 700);
+  txt('Next board in ' + countdown(), W / 2, 902, 14, '#ffd36a', 'center', 700);
+}
+function drawPause() {
+  drawPlay(); c.fillStyle = 'rgba(0,0,0,0.6)'; c.fillRect(0, 0, W, H); buttons = [];
+  txt('Paused', W / 2, 330, 48, '#fff', 'center', 900);
+  btn('resume', 120, 390, W - 240, 70, 'RESUME', {});
+  btn('mute', 120, 480, W - 240, 60, muted ? 'Sound: off' : 'Sound: on', { bg: '#f6e7c8', size: 18 });
+  btn('menu', 120, 560, W - 240, 60, 'MENU', { bg: '#f6e7c8', size: 18 });
+}
+function drawResult() {
+  drawPlay(); c.fillStyle = 'rgba(10,5,2,0.72)'; c.fillRect(0, 0, W, H); buttons = [];
+  if (mode === 'daily' || mode === 'practice') {
+    const win = G.result === 'win';
+    txt(win ? 'BOARD CLEARED!' : 'OUT OF STRIKES', W / 2, 220, 40, win ? '#ffd36a' : '#fff', 'center', 900, '#3a1a08');
+    txt('Board #' + G.day + (mode === 'practice' ? ' · practice' : ''), W / 2, 266, 18, '#f2e2c2', 'center', 700);
+    c.fillStyle = 'rgba(255,255,255,0.08)'; rr(60, 296, W - 120, 210, 20); c.fill();
+    txt(win ? G.strikes + ' strikes' : 'X', W / 2, 346, 46, '#fff', 'center', 900);
+    txt('par ' + G.par + (win && G.strikes < G.par ? ' · UNDER PAR!' : win && G.strikes === G.par ? ' · on par' : ''), W / 2, 392, 18, '#ffd36a', 'center', 800);
+    txt(G.strikeLog.join(' '), W / 2, 436, 26, '#fff', 'center', 600);
+    if (G.official || store.results[G.day]) txt('Streak ' + store.streak + (store.streak ? ' 🔥' : '') + ' · best ' + store.best, W / 2, 480, 16, '#f2e2c2', 'center', 700);
+    btn('share', 60, 530, W - 120, 74, 'SHARE RESULT', { size: 24 });
+    btn('wa', 60, 616, (W - 132) / 2, 60, 'WhatsApp', { bg: '#58c46a', size: 18, fg: '#0b2a12' });
+    btn('practice', 72 + (W - 132) / 2, 616, (W - 132) / 2, 60, 'Practise it', { bg: '#f6e7c8', size: 18 });
+    btn('menu', 60, 690, W - 120, 56, 'MENU', { bg: '#f6e7c8', size: 18 });
+    if (G.copied) txt(G.copied > 0 ? 'Copied! Paste it in your group' : 'Could not copy', W / 2, 770, 15, '#ffd36a', 'center', 800);
+    txt('Next board in ' + countdown(), W / 2, 800, 15, '#f2e2c2', 'center', 700);
+  } else {
+    const youWin = G.winner === 0;
+    const title = mode === 'cpu' ? (youWin ? 'YOU WIN!' : 'COMPUTER WINS') : (youWin ? 'PLAYER 1 WINS!' : 'PLAYER 2 WINS!');
+    txt(title, W / 2, 260, 42, '#ffd36a', 'center', 900, '#3a1a08');
+    const loser = colorOf(1 - G.winner), pts = 9 - G.pocketed[loser] + (G.queenCovered === G.winner ? 3 : 0);
+    txt('Board points: ' + pts + (G.queenCovered === G.winner ? ' (queen +3)' : ''), W / 2, 312, 20, '#fff', 'center', 700);
+    btn('again', 80, 380, W - 160, 74, 'PLAY AGAIN', {});
+    btn('daily', 80, 470, W - 160, 64, 'Daily trick shot', { bg: '#f6e7c8', size: 18 });
+    btn('menu', 80, 550, W - 160, 60, 'MENU', { bg: '#f6e7c8', size: 18 });
+  }
+}
+function drawFigures() {
+  c.drawImage(RUG, 0, 0); c.fillStyle = 'rgba(0,0,0,0.6)'; c.fillRect(0, 0, W, H);
+  txt('Figures', W / 2, 60, 30, '#fff');
+  [['w', 'White coin'], ['b', 'Black coin'], ['q', 'Queen'], ['s', 'Striker']].forEach(([k, n], i) => { drawCoin(k, 110 + i * 110, 200, 34); txt(n, 110 + i * 110, 260, 15, '#fff'); });
+  c.save(); c.translate(W / 2, 600); c.scale(0.62, 0.62); c.translate(-CX, -CY); c.drawImage(BOARD, 0, 0); c.restore();
+}
+function draw() {
+  if (scene === 'menu') drawMenu();
+  else if (scene === 'play') drawPlay();
+  else if (scene === 'pause') drawPause();
+  else if (scene === 'result') drawResult();
+  else if (scene === 'figures') drawFigures();
+}
+
+// ---------------- boot ----------------
+if (params.get('scene') === 'figures') scene = 'figures';
+else if (params.has('day')) newGame('daily', { day: Number(params.get('day')), friend: params.get('s') });
+else if (params.get('scene') === 'cpu') newGame('cpu');
+const MANUAL = params.get('manual') === '1';
+const now = () => (typeof window.GAME_CLOCK === 'function' ? window.GAME_CLOCK() : performance.now());
+let last = now(), acc = 0;
+function frame() { const t = now(); acc += Math.min(0.25, (t - last) / 1000); last = t; while (acc >= STEP) { update(STEP); acc -= STEP; } draw(); if (!MANUAL) requestAnimationFrame(frame); }
+window.game = {
+  get scene() { return scene; }, get state() { return G; }, get bodies() { return bodies; }, get striker() { return striker; },
+  get store() { return store; }, set aiLevel(v) { aiLevel = v; },
+  start(m, opts) { newGame(m, opts || {}); },
+  place(x) { placeStriker(x); }, shoot(angle, power) { return shoot(angle, power); },
+  plan(side, targets, err) { return planShot(side, targets, err || 0, mulberry32(1)); },
+  tap(x, y) { onDown(x, y); onUp(x, y); },
+  drag(x0, y0, x1, y1) { onDown(x0, y0); onMove(x1, y1); onUp(x1, y1); },
+  sim(n = 1) { for (let i = 0; i < n; i++) update(STEP); },
+  step(n = 1) { for (let i = 0; i < n; i++) update(STEP); draw(); },
+  shareText() { return shareLine() + '\n' + shareUrl(); },
+};
+draw();
+if (!MANUAL) requestAnimationFrame(frame);
+})();
+</script>
+<script src="/nav.js" defer></script>
+</body>
+</html>

@@ -300,7 +300,7 @@
     <div class="sec-head">
       <h2 class="display">All <em>games</em> <span class="count" style="display:inline;font-family:var(--sans);text-transform:none;letter-spacing:0">· tap one to play</span></h2>
       <div class="filters" id="filters">
-        <button class="on" data-f="all">All</button><button data-f="sports">Cricket</button><button data-f="fighting">Fighting</button><button data-f="racing">Racing</button><button data-f="puzzle">Puzzle</button><button data-f="chill">Chill</button>
+        <button class="on" data-f="all">All</button><button data-f="sports">Cricket</button><button data-f="fighting">Fighting</button><button data-f="racing">Racing</button><button data-f="board">Board</button><button data-f="puzzle">Puzzle</button><button data-f="chill">Chill</button>
       </div>
     </div>
 
@@ -314,6 +314,16 @@
           <div class="gen"><span>Cricket</span><span>vs Computer</span><span>Touch &amp; keys</span></div>
           <p>Gully cricket in 3D. Bat and bowl through a 4, 6 or 10-over match against a street side, with Hindi commentary. Plus the daily Aakhri Over chase to share on WhatsApp.</p>
           <div class="progress" data-progress="aakhri"></div>
+        </div>
+      </a>
+      <a class="tile" href="striker-saga/" style="--acc:#ffb347" data-id="striker" data-cat="board" data-badge="New"
+         data-title="Striker|Saga" data-chips="Carrom trick shots|Same board for everyone|vs Computer|2 players, one phone">
+        <div class="shot"><span class="badge b-new">New</span><img src="img/striker-saga.jpg" alt="A wooden carrom board with ivory and ebony coins on a striped dhurrie" width="640" height="360" loading="lazy"><span class="go"></span></div>
+        <div class="body">
+          <h3>Striker Saga</h3>
+          <div class="gen"><span>Carrom</span><span>Daily</span><span>Touch &amp; mouse</span></div>
+          <p>The carrom board from every Indian home. Clear today's trick-shot board in fewer strikes than par, then take on the computer or a friend on the same phone.</p>
+          <div class="progress" data-progress="striker"></div>
         </div>
       </a>
       <a class="tile" href="gully-rumble/" style="--acc:#ff6a3d" data-id="gully" data-cat="fighting" data-badge="New"
@@ -400,6 +410,8 @@
       progress.lastlight = 'Welcome back, ' + n + (bits.length ? ' · ' + bits.join(' · ') : ''); } } catch {}
   try { const a = JSON.parse(get('aakhriover.stats') || 'null');
     if (a && (a.played || a.matches)) progress.aakhri = [a.matches ? `${a.mwon || 0} of ${a.matches} matches won` : '', a.streak > 1 ? `${a.streak}-day streak` : '', a.played ? `${a.won} of ${a.played} overs chased` : ''].filter(Boolean).join(' · '); } catch {}
+  try { const k = JSON.parse(get('strikerSaga.v1') || 'null');
+    if (k && k.played) progress.striker = (k.streak > 1 ? `${k.streak}-day streak · ` : '') + `${k.cleared || 0} of ${k.played} boards cleared`; } catch {}
   try { const g = JSON.parse(get('gullyrumble.stats') || 'null');
     if (g && (g.wins || g.losses)) progress.gully = `${g.wins} wins · ${g.losses} losses` + (g.best > 1 ? ` · best streak ${g.best}` : ''); } catch {}
   try { const b = Number(get('rangolidrop.best')); if (b > 0) progress.rangoli = 'Your best: ' + b.toLocaleString(); } catch {}
