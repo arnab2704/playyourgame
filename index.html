@@ -326,6 +326,26 @@
           <div class="progress" data-progress="striker"></div>
         </div>
       </a>
+      <a class="tile" href="ludo-quest/" style="--acc:#ffd84a" data-id="ludo" data-cat="board" data-badge="New"
+         data-title="Ludo|Quest" data-chips="Classic Ludo|8 levels|vs Computer|2-4 players, one screen">
+        <div class="shot"><span class="badge b-new">New</span><img src="img/ludo-quest.jpg" alt="A Ludo board with red, green, yellow and blue yards on a wooden table" width="640" height="360" loading="lazy"><span class="go"></span></div>
+        <div class="body">
+          <h3>Ludo Quest</h3>
+          <div class="gen"><span>Ludo</span><span>8 levels</span><span>Touch &amp; mouse</span></div>
+          <p>Classic Ludo on a wooden table. Beat eight levels of smarter computer players for stars, or fill the table with up to four friends and bots.</p>
+          <div class="progress" data-progress="ludo"></div>
+        </div>
+      </a>
+      <a class="tile" href="drone-rush/" style="--acc:#7cf7ff" data-id="drone" data-cat="racing" data-badge="New"
+         data-title="Drone|Rush" data-chips="3D drone racing|6 tracks|3 rival drones|Touch &amp; keys">
+        <div class="shot"><span class="badge b-new">New</span><img src="img/drone-rush.jpg" alt="Racing drones fly through a canyon towards a glowing gate" width="640" height="360" loading="lazy"><span class="go"></span></div>
+        <div class="body">
+          <h3>Drone Rush</h3>
+          <div class="gen"><span>Racing</span><span>6 tracks</span><span>Touch &amp; keys</span></div>
+          <p>Thread a racing drone through glowing gates. Hit the centre rings for boost and beat three rivals through a meadow, a city, a canyon, a night forest and a stormy peak.</p>
+          <div class="progress" data-progress="drone"></div>
+        </div>
+      </a>
       <a class="tile" href="gully-rumble/" style="--acc:#ff6a3d" data-id="gully" data-cat="fighting" data-badge="New"
          data-title="Gully|Rumble" data-chips="Street fighter|10 cartoon fighters|10 Indian cities|Touch &amp; keys">
         <div class="shot"><span class="badge b-new">New</span><img src="img/gully-rumble.jpg" alt="A caped cartoon cricketer fights a chai seller in front of India Gate" width="640" height="360" loading="lazy"><span class="go"></span></div>
@@ -412,6 +432,11 @@
     if (a && (a.played || a.matches)) progress.aakhri = [a.matches ? `${a.mwon || 0} of ${a.matches} matches won` : '', a.streak > 1 ? `${a.streak}-day streak` : '', a.played ? `${a.won} of ${a.played} overs chased` : ''].filter(Boolean).join(' · '); } catch {}
   try { const k = JSON.parse(get('strikerSaga.v1') || 'null');
     if (k && k.played) progress.striker = (k.streak > 1 ? `${k.streak}-day streak · ` : '') + `${k.cleared || 0} of ${k.played} boards cleared`; } catch {}
+  try { const l = JSON.parse(get('ludo-quest-progress') || 'null');
+    if (l && l.stars) { const won = l.stars.filter(Boolean).length, st = l.stars.reduce((a, b) => a + b, 0);
+      if (won) progress.ludo = `${won} of 8 levels won · ${st} of 24 stars`; } } catch {}
+  try { const r = JSON.parse(get('drone-rush-progress') || 'null');
+    if (r && r.best && r.best.some(b => b != null)) progress.drone = `${Math.min(6, r.unlocked || 1)} of 6 tracks open`; } catch {}
   try { const g = JSON.parse(get('gullyrumble.stats') || 'null');
     if (g && (g.wins || g.losses)) progress.gully = `${g.wins} wins · ${g.losses} losses` + (g.best > 1 ? ` · best streak ${g.best}` : ''); } catch {}
   try { const b = Number(get('rangolidrop.best')); if (b > 0) progress.rangoli = 'Your best: ' + b.toLocaleString(); } catch {}

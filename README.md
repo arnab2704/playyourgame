@@ -8,6 +8,8 @@ Free little browser games for a quick break: https://playyourgame.vercel.app
 | Last Light | `last-light/` | Dusk fishing off an old pier |
 | Mohalla Match | `mohalla-match/` | 3D gully cricket: 4, 6 or 10-over matches vs the computer (bat and bowl) with Hindi commentary, plus the daily Aakhri Over chase. `aakhri-over/` only forwards old links here |
 | Striker Saga | `striker-saga/` | Carrom: a daily trick-shot board with par, plus matches vs the computer or 2 players on one phone |
+| Ludo Quest | `ludo-quest/` | Ludo: 8 levels of smarter computer players, or 2-4 players and bots on one screen |
+| Drone Rush | `drone-rush/` | 3D drone racing through gates: 6 tracks, 3 rivals, centre-ring boost |
 | Gully Rumble | `gully-rumble/` | Cartoon street fighter: 10 original fighters, 10 Indian cities |
 | Rangoli Drop | `rangoli-drop/` | Festival-night block puzzle; cleared rows grow a rangoli mandala |
 

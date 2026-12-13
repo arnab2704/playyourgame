@@ -6,6 +6,8 @@
   var GAMES = [
     { slug: 'mohalla-match', name: 'Mohalla Match', tag: 'Cricket', acc: '#7dff6a' },
     { slug: 'striker-saga', name: 'Striker Saga', tag: 'Carrom', acc: '#ffb347' },
+    { slug: 'ludo-quest', name: 'Ludo Quest', tag: 'Ludo', acc: '#ffd84a' },
+    { slug: 'drone-rush', name: 'Drone Rush', tag: 'Drone racing', acc: '#7cf7ff' },
     { slug: 'gully-rumble', name: 'Gully Rumble', tag: 'Fighting', acc: '#ff6a3d' },
     { slug: 'rangoli-drop', name: 'Rangoli Drop', tag: 'Puzzle', acc: '#ff3d9a' },
     { slug: 'tuktuk-dash', name: 'Tuktuk Dash', tag: 'Racing', acc: '#ffd23f' },
