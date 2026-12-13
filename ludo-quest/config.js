@@ -8,7 +8,7 @@ window.CONFIG = {
   volume: { value: 0.5, min: 0, max: 1, step: 0.05 },
 
   // Pace (seconds)
-  roll_time:        { value: 0.55, min: 0.1, max: 2,   step: 0.05 }, // the die tumbles this long
+  roll_time:        { value: 0.95, min: 0.2, max: 2,   step: 0.05 }, // the thrown die bounces and settles in this long
   hop_time:         { value: 0.13, min: 0.04, max: 0.5, step: 0.01 }, // one square of a token's move
   bot_think:        { value: 0.5,  min: 0,   max: 2,   step: 0.05 }, // a bot waits this long before it rolls
   bot_pick:         { value: 0.4,  min: 0,   max: 2,   step: 0.05 }, // and this long before it moves

@@ -336,6 +336,16 @@
           <div class="progress" data-progress="ludo"></div>
         </div>
       </a>
+      <a class="tile" href="murga-jhapat/" style="--acc:#ff8a1e" data-id="murga" data-cat="fighting" data-badge="New"
+         data-title="Murga|Jhapat" data-chips="Desi playground game|8 levels|vs Computer|Touch &amp; keys">
+        <div class="shot"><span class="badge b-new">New</span><img src="img/murga-jhapat.jpg" alt="Two kids hop on one leg in a chalk circle in a gully while a crowd of children cheers" width="640" height="360" loading="lazy"><span class="go"></span></div>
+        <div class="body">
+          <h3>Murga Jhapat</h3>
+          <div class="gen"><span>Fighting</span><span>8 levels</span><span>Touch &amp; keys</span></div>
+          <p>The school-ground "cock fight". Hop on one leg, hold your ankle and shoulder-shove eight desi kids out of the chalk circle, from the PE period to the gully final.</p>
+          <div class="progress" data-progress="murga"></div>
+        </div>
+      </a>
       <a class="tile" href="drone-rush/" style="--acc:#7cf7ff" data-id="drone" data-cat="racing" data-badge="New"
          data-title="Drone|Rush" data-chips="3D drone racing|6 tracks|3 rival drones|Touch &amp; keys">
         <div class="shot"><span class="badge b-new">New</span><img src="img/drone-rush.jpg" alt="Racing drones fly through a canyon towards a glowing gate" width="640" height="360" loading="lazy"><span class="go"></span></div>
@@ -437,6 +447,8 @@
       if (won) progress.ludo = `${won} of 8 levels won · ${st} of 24 stars`; } } catch {}
   try { const r = JSON.parse(get('drone-rush-progress') || 'null');
     if (r && r.best && r.best.some(b => b != null)) progress.drone = `${Math.min(6, r.unlocked || 1)} of 6 tracks open`; } catch {}
+  try { const m = JSON.parse(get('murga-jhapat-progress') || 'null');
+    if (m && m.won) { const w = m.won.filter(Boolean).length; if (w) progress.murga = w >= 8 ? 'Gully champion · all 8 kids beaten' : `${w} of 8 kids beaten`; } } catch {}
   try { const g = JSON.parse(get('gullyrumble.stats') || 'null');
     if (g && (g.wins || g.losses)) progress.gully = `${g.wins} wins · ${g.losses} losses` + (g.best > 1 ? ` · best streak ${g.best}` : ''); } catch {}
   try { const b = Number(get('rangolidrop.best')); if (b > 0) progress.rangoli = 'Your best: ' + b.toLocaleString(); } catch {}
