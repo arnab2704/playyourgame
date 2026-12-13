@@ -97,22 +97,22 @@
   .fade { animation: fadeUp .55s var(--ease); }
   @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } }
 
-  .picker { display: flex; gap: 12px; padding: 0 48px 30px; }
+  .picker { display: flex; gap: 12px; padding: 6px 48px 30px; overflow-x: auto; scrollbar-width: none; scroll-padding-inline: 48px; overscroll-behavior-x: contain; }
+  .picker::-webkit-scrollbar { display: none; }
   .pick { position: relative; flex: 0 0 auto; width: 170px; border-radius: 14px; overflow: hidden; border: 2px solid transparent; cursor: pointer; background: #000; padding: 0; opacity: .6; transition: opacity .2s, border-color .2s, transform .2s; }
   .pick img { aspect-ratio: 16/9; object-fit: cover; width: 100%; }
   .pick b { position: absolute; left: 8px; bottom: 7px; font: 900 12px/1 var(--display); text-transform: uppercase; text-shadow: 0 1px 6px #000; }
   .pick.on, .pick:hover { opacity: 1; }
   .pick.on { border-color: var(--acc); transform: translateY(-3px); }
-  .pick .bar2 { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--acc); }
-  .pick.on .bar2 { animation: fill var(--dur, 7s) linear forwards; }
-  .paused .pick.on .bar2 { animation-play-state: paused; }
-  @keyframes fill { to { width: 100%; } }
+  .pick .bar2 { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--acc); transition: width .1s linear; }
+  .pick:not(.on) .bar2 { transition: none; }
+  /* the active thumbnail's bar is filled from the carousel's own clock (script below), so bar and switch never drift apart */
 
   @media (max-width: 900px) {
     .hero .inner { grid-template-columns: 1fr; padding: 22px 20px 18px; gap: 22px; min-height: 0; }
     .hero .screen { order: -1; transform: none; }
     .hero::before { background: linear-gradient(0deg, rgba(8,8,15,.95) 30%, rgba(8,8,15,.4)); }
-    .picker { padding: 0 20px 20px; overflow-x: auto; scrollbar-width: none; }
+    .picker { padding: 6px 20px 20px; scroll-padding-inline: 20px; }
     .pick { width: 132px; }
     .hero p.blurb { min-height: 0; font-size: 16px; }
   }
@@ -453,14 +453,20 @@
 
   // ---------- featured showcase ----------
   const hero = $('#hero'), picker = $('#picker'), DUR = 7000;
-  let cur = -1, timer = null;
+  let cur = -1;
   tiles.forEach((t, i) => {
     const b = document.createElement('button'); b.className = 'pick'; b.type = 'button';
     b.style.setProperty('--acc', t.style.getPropertyValue('--acc')); b.style.setProperty('--dur', DUR / 1000 + 's');
     b.innerHTML = `<img src="${t.querySelector('img').getAttribute('src')}" alt=""><b>${t.querySelector('h3').textContent}</b><span class="bar2"></span>`;
-    b.addEventListener('click', () => { show(i); restart(); });
+    b.addEventListener('click', () => { show(i); });
     picker.appendChild(b);
   });
+  // keep the active thumbnail in view by scrolling the strip itself (never the page)
+  function reveal(i, smooth) {
+    const p = picker.children[i]; if (!p || !picker.clientWidth) return;
+    const left = p.offsetLeft - (picker.clientWidth - p.offsetWidth) / 2;
+    picker.scrollTo({ left: Math.max(0, left), behavior: smooth && !reduce ? 'smooth' : 'auto' });
+  }
   function show(i) {
     if (i === cur) return; cur = i;
     const t = tiles[i], acc = t.style.getPropertyValue('--acc'), [a, b] = t.dataset.title.split('|'), img = t.querySelector('img').getAttribute('src');
@@ -475,12 +481,24 @@
     $('#hplaylabel').textContent = progress[t.dataset.id] ? 'Continue' : 'Play now';
     $('#hprog').textContent = progress[t.dataset.id] || '';
     if (!reduce) { const x = $('#htext'); x.classList.remove('fade'); void x.offsetWidth; x.classList.add('fade'); }
-    [...picker.children].forEach((p, j) => { p.classList.toggle('on', j === i); const bar = p.querySelector('.bar2'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; });
+    [...picker.children].forEach((p, j) => { p.classList.toggle('on', j === i); p.querySelector('.bar2').style.width = '0'; });
+    elapsed = 0; reveal(i, true);
   }
-  function restart() { clearInterval(timer); if (!reduce) timer = setInterval(() => { if (!hero.classList.contains('paused') && !document.hidden) show((cur + 1) % tiles.length); }, DUR); }
+  // one clock drives the bar and the switch: it stops while a mouse is over the showcase or the tab is hidden
+  let elapsed = 0, lastT = null;
+  function tick() {
+    const t = performance.now();
+    if (lastT != null && !hero.classList.contains('paused') && !document.hidden) elapsed += Math.min(t - lastT, 250);
+    lastT = t;
+    const bar = picker.children[cur] && picker.children[cur].querySelector('.bar2');
+    if (bar) bar.style.width = Math.min(100, elapsed / DUR * 100) + '%';
+    if (elapsed >= DUR) show((cur + 1) % tiles.length);
+  }
   hero.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hero.classList.add('paused'); });
   hero.addEventListener('pointerleave', () => hero.classList.remove('paused'));
-  show(0); restart();
+  addEventListener('resize', () => reveal(cur, false));
+  show(0);
+  setInterval(tick, 100); // advances with reduced motion too: only the fade and the smooth scroll are left out there
 
   // ---------- genre filters ----------
   const filters = $('#filters');
