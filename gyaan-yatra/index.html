@@ -13,12 +13,13 @@
   canvas { display: block; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
   #rotate { display: none; position: fixed; inset: 0; z-index: 5; background: #e8b04a; color: #3a1a08; flex-direction: column;
     align-items: center; justify-content: center; text-align: center; padding: 24px; font: 800 24px system-ui, sans-serif; }
-  @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
 <div id="rotate">Turn your phone sideways to start the Gyaan Yatra</div>
+<script src="portrait.js"></script>
+<script src="portrait-layout.js"></script>
 <script src="config.js"></script>
 <script>
 'use strict';
@@ -364,16 +365,14 @@ const hash = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return
 
 // ---- Screen -------------------------------------------------------------------------------
 const canvas = document.getElementById('game');
-let ctx = canvas.getContext('2d');
+let ctx = PORT.off.getContext('2d');
 function fit() {
-  W = clamp(Math.round(H * innerWidth / Math.max(1, innerHeight)), 1280, 1600); OX = (W - 1280) / 2;
-  const s = Math.min(innerWidth / W, innerHeight / H), r = s * Math.min(devicePixelRatio || 1, 2);
-  canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
-  canvas.style.width = Math.round(W * s) + 'px'; canvas.style.height = Math.round(H * s) + 'px';
-  canvas.style.marginTop = Math.max(0, Math.floor((innerHeight - H * s) / 2)) + 'px';
+  // upright on a phone the frame stays 1280 wide and portrait.js lays its parts out down the tall screen
+  W = PORT.UPRIGHT.matches ? 1280 : clamp(Math.round(H * innerWidth / Math.max(1, innerHeight)), 1280, 1600); OX = (W - 1280) / 2;
+  const r = PORT.fit(W, H);
   ctx.setTransform(r, 0, 0, r, 0, 0); RS = r;
 }
-addEventListener('resize', fit); fit();
+addEventListener('resize', fit); PORT.UPRIGHT.addEventListener('change', () => { fit(); if (scene === 'play') hit.add('KeyP'); }); fit();
 function text(s, x, y, size, c, align = 'center', weight = '700', font = FONT) {
   ctx.fillStyle = c; ctx.font = `${weight} ${size}px ${font}`; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
 }
@@ -410,9 +409,9 @@ function goFullscreen() {
   const el = document.documentElement;
   if (document.fullscreenElement || document.webkitFullscreenElement) return;
   const req = el.requestFullscreen || el.webkitRequestFullscreen; if (!req) return;
-  try { const r = req.call(el, { navigationUI: 'hide' }); if (r && r.then) r.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch (err) {}
+  try { const r = req.call(el, { navigationUI: 'hide' }); if (r && r.then) r.catch(() => {}); } catch (err) {}
 }
-function logical(e) { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
+function logical(e) { return PORT.toLogical(e); }
 canvas.addEventListener('pointerdown', e => {
   startAudio(); const p = logical(e); ptr.x = p.x; ptr.y = p.y; ptr.down = true; ptr.pressed = true;
   if (e.pointerType === 'touch') goFullscreen();
@@ -1402,7 +1401,7 @@ function tick() {
   while (acc >= STEP) { step(); acc -= STEP; }
   drawFrame();
 }
-function drawFrame() { scenes[scene].draw(); if (muted) text('Muted', W - 16, H - 14, 14, '#fff', 'right'); }
+function drawFrame() { scenes[scene].draw(); if (muted) text('Muted', W - 16, H - 14, 14, '#fff', 'right'); PORT.present(scene); }
 function frame() { tick(); requestAnimationFrame(frame); }
 function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
 
@@ -1424,5 +1423,6 @@ last = clock.now();
 if (params.get('manual') === '1') drawFrame();
 else { requestAnimationFrame(frame); setInterval(timer, 50); }
 </script>
-<script src="/nav.js" defer></script></body>
+<script src="/nav.js" defer></script>
+</body>
 </html>

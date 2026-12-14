@@ -18,7 +18,6 @@
   #rotate { display: none; position: fixed; inset: 0; background: #1b1030; color: #fbe9cf; z-index: 5;
             font: 22px Georgia, serif; text-align: center; align-items: center; justify-content: center; flex-direction: column; }
   #rotate svg { width: 120px; height: 120px; margin-bottom: 18px; }
-  @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
 </style>
 </head>
 <body>
@@ -31,6 +30,37 @@
   </svg>
   Turn your phone sideways to play
 </div>
+<script src="portrait.js"></script>
+<script>
+// Upright on a phone: where each part of the wide frame goes (portrait.js). Board in the middle, big;
+// the rangoli, next pieces and score above it; the thumb pads along the bottom.
+window.PORTRAIT_BACKDROP = (scene) => scene === 'title' ? ['#150c26', '#24143a', '#3c1d3a', '#24121c'] : ['#1c102e', '#140b22', '#1e0f1e'];
+window.PORTRAIT_LAYOUT = (scene, PW, PH, place) => {
+  if (scene === 'figures') return null;
+  if (scene === 'title') return [
+    place([0, 0, 640, 64], 0, 0, PW, 80, 't'),                                     // garland
+    place([170, 210, 320, 320], 0, PH * 0.07, PW, PH * 0.36, 'c', { soft: 50 }),    // the rangoli
+    place([0, 560, 420, 160], 0, PH - 170, 360, 170, 'lb', { soft: 22 }),           // houses and diyas, left
+    place([860, 560, 420, 160], PW - 360, PH - 170, 360, 170, 'rb', { soft: 22 }),  // and right
+    place([600, 150, 620, 395], 0, PH * 0.44, PW, PH * 0.4, 'c', { soft: 28 }),     // title, words, Play
+  ];
+  if (scene === 'pause') return [
+    place([1118, 28, 136, 68], PW - 150, 12, 144, 72, 'r'),
+    place([1280 / 2 - 183, 197, 366, 326], 0, PH * 0.2, PW, PH * 0.5),
+  ];
+  if (scene === 'over') return [place([1280 / 2 - 233, 147, 466, 426], 0, PH * 0.16, PW, PH * 0.6)];
+  const top = 12, padsH = 230, by = top + 208, bh = PH - padsH - by - 8;
+  return [
+    place([60, 96, 380, 380], 6, top, 200, 196),                       // rangoli mandala panel
+    place([848, 100, 254, 112], 210, top + 4, 250, 110),               // NEXT
+    place([1118, 28, 136, 68], PW - 150, top, 144, 72, 'r'),           // mute and pause icons
+    place([848, 378, 262, 182], 462, top + 76, 252, 130),              // score, level, rows, best
+    place([466, 44, 353, 660], 0, by, PW, bh),                         // board
+    place([28, 566, 388, 154], 0, PH - padsH, 372, padsH, 'lb'),       // left, right, down pads
+    place([1010, 562, 266, 158], PW - 352, PH - padsH, 352, padsH, 'rb'), // rotate and drop pads
+  ];
+};
+</script>
 <script src="config.js"></script>
 <script>
 'use strict';
@@ -65,16 +95,11 @@ const events = [];
 
 // ---- Screen ---------------------------------------------------------------------------
 const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
+const ctx = PORT.off.getContext('2d');
 let RATIO = 1;
 function fit() {
-  const k = Math.min(innerWidth / W, innerHeight / H);
-  const r = k * Math.min(devicePixelRatio || 1, 2);
-  RATIO = r;
-  canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
-  canvas.style.width = Math.round(W * k) + 'px'; canvas.style.height = Math.round(H * k) + 'px';
-  canvas.style.marginTop = Math.max(0, Math.floor((innerHeight - H * k) / 2)) + 'px';
-  ctx.setTransform(r, 0, 0, r, 0, 0);
+  RATIO = PORT.fit(W, H); // wide screens show the frame as it is; upright phones get portrait.js's layout
+  ctx.setTransform(RATIO, 0, 0, RATIO, 0, 0);
   bgCanvas = null;
 }
 let bgCanvas = null;
@@ -120,8 +145,7 @@ const PADS = { // code: [x, y, radius, label]
 };
 const ptrs = new Map();
 function toCanvas(e) {
-  const b = canvas.getBoundingClientRect();
-  return { x: (e.clientX - b.left) * W / b.width, y: (e.clientY - b.top) * H / b.height };
+  return PORT.toLogical(e);
 }
 function padAt(p) {
   let best = null, bd = Infinity;
@@ -134,8 +158,7 @@ function padAt(p) {
 function goFullscreen() {
   const el = document.documentElement;
   if (document.fullscreenElement || !el.requestFullscreen) return;
-  el.requestFullscreen().then(() => screen.orientation && screen.orientation.lock &&
-    screen.orientation.lock('landscape').catch(() => {})).catch(() => {});
+  el.requestFullscreen().catch(() => {}); // either way up: portrait.js lays the game out for a tall screen
 }
 canvas.addEventListener('pointerdown', e => {
   e.preventDefault(); startAudio();
@@ -162,7 +185,7 @@ canvas.addEventListener('pointerup', release);
 canvas.addEventListener('pointercancel', release);
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('visibilitychange', () => { if (document.hidden && scene === 'play') pauseGame(); });
-matchMedia('(orientation: portrait)').addEventListener('change', m => { if (m.matches && touchMode && scene === 'play') pauseGame(); });
+PORT.UPRIGHT.addEventListener('change', () => { fit(); if (touchMode && scene === 'play') pauseGame(); });
 
 // ---- Audio: effects and a soft drone-and-pluck tune ----------------------------------------
 let audio = null, muted = false, noiseBuf = null;
@@ -877,7 +900,7 @@ function tick() {
   ALPHA = acc / STEP;
   drawFrame();
 }
-function drawFrame() { zones = []; ctx.setTransform(RATIO, 0, 0, RATIO, 0, 0); scenes[scene].draw(); }
+function drawFrame() { zones = []; ctx.setTransform(RATIO, 0, 0, RATIO, 0, 0); scenes[scene].draw(); PORT.present(scene); }
 function frame() { tick(); requestAnimationFrame(frame); }
 function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
 
@@ -901,5 +924,6 @@ last = clock.now();
 if (params.get('manual') === '1') drawFrame();
 else { requestAnimationFrame(frame); setInterval(timer, 50); }
 </script>
-<script src="/nav.js" defer></script></body>
+<script src="/nav.js" defer></script>
+</body>
 </html>

@@ -13,12 +13,36 @@
   canvas { display: block; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
   #rotate { display: none; position: fixed; inset: 0; z-index: 5; background: #3e2210; color: #ffe08a; flex-direction: column;
     align-items: center; justify-content: center; text-align: center; padding: 24px; font: 800 24px system-ui, sans-serif; }
-  @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
 <div id="rotate">Turn your phone sideways to play Ludo Quest</div>
+<script src="portrait.js"></script>
+<script>
+// PROTOTYPE - NOT FOR PRODUCTION
+// Upright phone layout: which parts of the wide frame go where on a tall screen (see portrait.js).
+window.PORTRAIT_BACKDROP = () => ['#5a3418', '#3e2210', '#2b1a0e'];
+window.PORTRAIT_LAYOUT = (scene, PW, PH, place) => {
+  if (scene === 'figures') return null;
+  if (scene === 'title') return [place([290, 30, 700, 670], 0, 0, PW, PH, 'c', { soft: 40 })];
+  if (scene === 'levels') {
+    const head = place([250, 20, 780, 110], 0, 16, PW, 110, 'c', { soft: 20 }), out = [head], top = 140, foot = 90;
+    const ch = (PH - top - foot) / 4, cw = Math.min(PW / 2, ch * 260 / 230);
+    for (let i = 0; i < 8; i++) {
+      const col = i % 2, row = i >> 1;
+      out.push(place([70 + (i % 4) * 290 - 4, (i < 4 ? 150 : 400) - 4, 268, 238], PW / 2 - cw + col * cw, top + row * ch, cw, ch));
+    }
+    out.push(place([40, 650, 160, 56], 16, PH - foot + 12, 200, 70, 'l'));
+    return out;
+  }
+  if (scene === 'setup') return [place([250, 20, 780, 110], 0, 30, PW, 120, 'c', { soft: 20 }), place([290, 130, 700, 545], 0, 170, PW, PH - 300, 't'), place([40, 650, 160, 56], 16, PH - 110, 220, 80, 'l')];
+  const board = place([28, 18, 690, 690], 0, 0, PW, PW), panel = place([728, 18, 524, 684], 0, PW + 8, PW, PH - PW - 8, 't');
+  if (scene === 'results') return [place([308, 78, 664, 600], 0, PH * 0.15, PW, PH * 0.6)];
+  if (scene === 'pause') return [board, panel, place([440, 290, 400, 130], 0, PW - 120, PW, 240)];
+  return [board, panel];
+};
+</script>
 <script src="config.js"></script>
 <script>
 'use strict';
@@ -50,17 +74,13 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // ---- Screen ---------------------------------------------------------------------------
 const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
+const ctx = PORT.off.getContext('2d');
 let VIEW = { s: 1 };
 function fit() {
-  const k = Math.min(innerWidth / W, innerHeight / H);
-  const s = k, r = s * (devicePixelRatio || 1);
-  canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
-  canvas.style.width = Math.round(W * s) + 'px'; canvas.style.height = Math.round(H * s) + 'px';
-  canvas.style.marginTop = Math.max(0, Math.floor((innerHeight - H * s) / 2)) + 'px';
+  const r = PORT.fit(W, H);
   ctx.setTransform(r, 0, 0, r, 0, 0); ctx.imageSmoothingEnabled = true;
 }
-addEventListener('resize', fit); fit();
+addEventListener('resize', fit); PORT.UPRIGHT.addEventListener('change', fit); fit();
 function clear(c) { ctx.fillStyle = c; ctx.fillRect(0, 0, W, H); }
 function text(s, x, y, size, c, align = 'center', weight = '600') {
   ctx.fillStyle = c; ctx.font = `${weight} ${size}px ${FONT}`; ctx.textAlign = align;
@@ -81,7 +101,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => down.delete(e.code));
 let clickAt = null, mouse = { x: -1, y: -1 };
-function toLogical(e) { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
+function toLogical(e) { return PORT.toLogical(e); }
 canvas.addEventListener('pointerdown', e => { startAudio(); clickAt = toLogical(e); });
 canvas.addEventListener('pointermove', e => { mouse = toLogical(e); });
 addEventListener('blur', () => down.clear());
@@ -1114,7 +1134,7 @@ function tick() {
   ALPHA = acc / STEP;
   drawFrame();
 }
-function drawFrame() { scenes[scene].draw(); text(muted ? 'Muted' : '', W - 20, H - 14, 14, '#e8d6b0', 'right'); }
+function drawFrame() { scenes[scene].draw(); text(muted ? 'Muted' : '', W - 20, H - 14, 14, '#e8d6b0', 'right'); PORT.present(scene); }
 function frame() { tick(); requestAnimationFrame(frame); }
 function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
 
@@ -1137,5 +1157,6 @@ last = clock.now();
 if (params.get('manual') === '1') drawFrame();
 else { requestAnimationFrame(frame); setInterval(timer, 50); }
 </script>
-<script src="/nav.js" defer></script></body>
+<script src="/nav.js" defer></script>
+</body>
 </html>
