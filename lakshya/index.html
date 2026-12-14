@@ -37,6 +37,7 @@ const FONT = '"Trebuchet MS", "Segoe UI", system-ui, sans-serif';
 const TITLE = 'Lakshya';
 const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 };
 const CHEAP = params.get('render') === 'cheap';
+const AUTO = params.get('autoplay') === '1'; // test hook: draws and looses arrows at the sight by itself
 let seed;
 function rng() {
   seed = (seed + 0x6D2B79F5) | 0;
@@ -188,13 +189,30 @@ function bunting(y, cols, t) {
   for (let i = -6; i < 38; i++) { const x = i * 36, yy = y + 40 * (1 - Math.pow((x - 640) / (640 + OX), 2)) * 0.5 + 1; ctx.fillStyle = cols[(i + 60) % cols.length]; ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + 24, yy); ctx.lineTo(x + 12, yy + 22 + Math.sin(t * 4 + i) * 2); ctx.fill(); }
 }
 function drawPlace(place, t) { ctx.save(); ctx.translate(OX, 0); drawPlaceAt(place, t); ctx.restore(); }
+function windNow() { return (state && state.L && state.wind) || 0; }
+function drawGrass(place, t) { // tufts near the archer that lean with the wind
+  if (place === 'palace' || place === 'ghat' || CHEAP) return;
+  const w = windNow(), col = place === 'monsoon' ? '#3a5a2a' : place === 'field' ? '#5f8f34' : '#a8904a';
+  ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  for (let i = 0; i < 46; i++) { const x = (i * 131) % W, y = H - 6 - (i * 17) % 40, h = 18 + (i * 7) % 16, lean = w * 2.4 + Math.sin(t * (2 + Math.abs(w) * 0.6) + i) * (2 + Math.abs(w) * 0.8);
+    for (const d of [-4, 0, 4]) { ctx.beginPath(); ctx.moveTo(x + d, y); ctx.quadraticCurveTo(x + d + lean * 0.3, y - h * 0.6, x + d + lean, y - h); ctx.stroke(); } }
+}
+function drawStuckArrow(x, y, len, wob, steep = 0) { // an arrow stuck in, seen from behind: shaft toward us, fletching at the end
+  const a = 0.95 - steep + wob, ex = x + Math.cos(a) * len * 0.55, ey = y + Math.sin(a) * len;
+  ctx.fillStyle = 'rgba(30,20,10,0.7)'; ctx.beginPath(); ctx.arc(x, y, 2, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#c8a070'; ctx.lineWidth = Math.max(3, len * 0.08); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.stroke();
+  const v = len * 0.22; ctx.fillStyle = '#e03a3a';
+  for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex + d * v * 0.6, ey - v * 0.2); ctx.lineTo(ex + d * v * 0.5, ey - v * 1.1); ctx.lineTo(ex, ey - v * 0.9); ctx.fill(); }
+  ctx.fillStyle = '#f2efe4'; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex + v * 0.15, ey - v * 1.1); ctx.lineTo(ex - v * 0.15, ey - v * 1.1); ctx.fill();
+}
+function quiver(t0 = state.hitT) { const dt = state.t - t0; return dt < 0 || dt > 1.5 ? 0 : Math.sin(dt * 55) * Math.exp(-dt * 5) * 0.25; }
 function drawPlaceAt(place, t) {
   if (place === 'akhada' || place === 'village') {
     sky('#86c9f2', '#e9f6fb'); ground('#c99a62', '#a8794a');
     ctx.fillStyle = '#d8b48a'; ctx.fillRect(-OX, 280, W, 80); ctx.fillStyle = '#b88a5a'; ctx.fillRect(-OX, 276, W, 8); // mud wall
     tree(170, 330, 2.1); tree(1120, 330, 1.8);
     if (place === 'village') { for (const [x, s] of [[360, 0.9], [930, 1]]) { ctx.fillStyle = '#e0b84a'; ctx.beginPath(); ctx.moveTo(x - 70 * s, 360); ctx.quadraticCurveTo(x, 360 - 150 * s, x + 70 * s, 360); ctx.fill(); } }
-    else { ctx.fillStyle = '#e2672b'; ctx.fillRect(1010, 200, 6, 90); ctx.beginPath(); ctx.moveTo(1016, 200); ctx.lineTo(1060, 214); ctx.lineTo(1016, 228); ctx.fill(); }
+    else { const w = windNow(), m = Math.min(1, Math.abs(w) / 6), sd = Math.sign(w) || 1; ctx.fillStyle = '#e2672b'; ctx.fillRect(1010, 200, 6, 90); ctx.beginPath(); ctx.moveTo(1013, 200); ctx.lineTo(1013 + sd * (14 + 34 * m), 214 + (1 - m) * 22 + Math.sin(t * (4 + 8 * m)) * 3); ctx.lineTo(1013, 228); ctx.fill(); }
   } else if (place === 'mela') {
     sky('#7fc4ff', '#fff0d0'); ground('#d4a873', '#b0814e');
     for (let i = -1; i < 7; i++) { const x = i * 210; ctx.fillStyle = ['#e63946', '#2a9d8f', '#f4a261', '#8338ec'][(i + 4) % 4]; ctx.beginPath(); ctx.moveTo(x, 260); ctx.lineTo(x + 100, 200); ctx.lineTo(x + 200, 260); ctx.fill(); ctx.fillStyle = '#fff4df'; ctx.fillRect(x + 12, 260, 176, 100); }
@@ -212,7 +230,7 @@ function drawPlaceAt(place, t) {
     for (let x = -OX - 40; x < 1280 + OX; x += 60) ctx.fillRect(x, 166, 34, 30);
     ctx.fillStyle = '#b87d44'; for (let x = -OX; x < 1280 + OX; x += 120) { ctx.fillRect(x + 40, 230, 22, 40); ctx.beginPath(); ctx.arc(x + 51, 230, 11, Math.PI, 0); ctx.fill(); }
     ctx.fillStyle = '#c98b4d'; ctx.fillRect(560, 120, 160, 80); ctx.beginPath(); ctx.arc(640, 120, 50, Math.PI, 0); ctx.fill(); // chhatri
-    ctx.fillStyle = '#ff9933'; ctx.fillRect(1176, 100, 4, 70); ctx.beginPath(); ctx.moveTo(1180, 100); ctx.lineTo(1216 + Math.sin(t * 5) * 4, 110); ctx.lineTo(1180, 122); ctx.fill();
+    { const w = windNow(), m = Math.min(1, Math.abs(w) / 6), sd = Math.sign(w) || 1; ctx.fillStyle = '#ff9933'; ctx.fillRect(1176, 100, 4, 70); ctx.beginPath(); ctx.moveTo(1178, 100); ctx.lineTo(1178 + sd * (16 + 30 * m), 110 + (1 - m) * 20 + Math.sin(t * (5 + 8 * m)) * 4); ctx.lineTo(1178, 122); ctx.fill(); }
   } else if (place === 'field') {
     sky('#8fd3ff', '#f2fbff'); ground('#9cc45a', '#6f9a3a');
     ctx.fillStyle = '#7ab04a'; ctx.beginPath(); ctx.moveTo(-OX, 330); ctx.quadraticCurveTo(300, 270, 700, 320); ctx.quadraticCurveTo(1000, 280, 1280 + OX, 320); ctx.lineTo(1280 + OX, 360); ctx.lineTo(-OX, 360); ctx.fill();
@@ -223,7 +241,7 @@ function drawPlaceAt(place, t) {
     ctx.fillStyle = 'rgba(30,30,45,0.6)'; for (let i = 0; i < 8; i++) { ctx.beginPath(); ctx.ellipse(i * 190 - 60, 80 + (i % 3) * 20, 150, 46, 0, 0, 7); ctx.fill(); }
     for (let i = 0; i < 9; i++) pine(i * 160 - 40, 360, 1.2 + (i % 3) * 0.2, '#2b4a2a');
     ctx.strokeStyle = 'rgba(200,215,255,0.35)'; ctx.lineWidth = 1.5;
-    for (let i = 0; i < 90; i++) { const x = (i * 97 + t * 300) % (1280 + 2 * OX) - OX, y = (i * 53 + t * 900) % H; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 5, y + 16); ctx.stroke(); }
+    const rw = windNow() * 30; for (let i = 0; i < 90; i++) { const x = ((i * 97 + t * (300 + rw)) % (1280 + 2 * OX) + 1280 + 2 * OX) % (1280 + 2 * OX) - OX, y = (i * 53 + t * 900) % H; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + rw * 0.06 - 5, y + 16); ctx.stroke(); }
   } else if (place === 'palace') {
     sky('#ffd9a0', '#fff3de'); ground('#e9d3b0', '#cdb08a');
     ctx.fillStyle = '#f2e0c0'; ctx.fillRect(-OX, 120, W, 240);
@@ -282,7 +300,7 @@ function drawTargets(L, t, T) {
     for (const s of [-1, 1]) { ctx.strokeStyle = '#4a3020'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(s * L.tr * 0.9, L.tr * 1.6, L.tr * 0.36, 0, 7); ctx.stroke(); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + T.x / 30; ctx.beginPath(); ctx.moveTo(s * L.tr * 0.9, L.tr * 1.6); ctx.lineTo(s * L.tr * 0.9 + Math.cos(a) * L.tr * 0.36, L.tr * 1.6 + Math.sin(a) * L.tr * 0.36); ctx.stroke(); } }
     ctx.restore();
     drawFace(T.x, T.y, L.tr * 1.0);
-  } else { drawBoss(T.x, T.y, L.tr); drawFace(T.x, T.y, L.tr); }
+  } else { const bs = Math.sin(t * 40) * (state.bossShake || 0) * 3; drawBoss(T.x + bs, T.y, L.tr); drawFace(T.x + bs, T.y, L.tr); }
 }
 // score of a strike at screen point p against the targets at their arrival time
 function scoreAt(L, T, p) {
@@ -297,7 +315,8 @@ function scoreAt(L, T, p) {
 // ---- The bow at the bottom of the screen ------------------------------------------------------
 function drawBow(x, y, draw, t) {
   ctx.save(); ctx.translate(x, y);
-  const pull = draw * 70;
+  const tw = (state && state.twang) || 0; ctx.translate(-tw * 14, tw * 16); ctx.rotate(-tw * 0.14); // follow-through after the shot
+  const pull = draw * 70 + Math.sin(t * 95) * tw * 9; // the string buzzes as it settles
   // the recurve limbs
   ctx.strokeStyle = '#4a2a14'; ctx.lineWidth = 11; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(0, -210); ctx.quadraticCurveTo(-46 - draw * 8, -120, 0, -20); ctx.quadraticCurveTo(-46 - draw * 8, 80, 0, 170); ctx.stroke();
@@ -334,34 +353,36 @@ let scene, state;
 function reset() { seed = Number(params.get('seed')) || CONFIG.seed; const keep = state ? { sel: state.sel, menuSel: state.menuSel } : {}; state = Object.assign({ t: 0, broken: [], hits: [], sel: Math.min(progress.unlocked - 1, 7), menuSel: 0 }, keep); }
 function startLevel(li) {
   reset(); const L = LEVELS[li];
-  Object.assign(state, { level: li, L, arrow: 0, score: 0, hits: [], broken: [], phase: 'aim', draw: 0, holdT: 0, sight: [OX + 640, L.kind === 'pots' ? 290 : L.kind === 'fish' ? 250 : 300], fly: null, pops: [], shards: [], hint: '', inset: 0, last: null });
+  Object.assign(state, { level: li, L, arrow: 0, score: 0, hits: [], broken: [], phase: 'aim', draw: 0, holdT: 0, sight: [OX + 640, L.kind === 'pots' ? 290 : L.kind === 'fish' ? 250 : 300], fly: null, pops: [], shards: [], hint: '', inset: 0, last: null, ground: [], twang: 0, bossShake: 0, hitT: -9 });
   newWind(); scene = 'play';
   events.push({ type: 'start', level: li });
 }
 function newWind() { const [a, b] = state.L.wind; state.wind = (a + (b - a) * rng()) * (rng() < 0.5 ? -1 : 1); }
-function swayNow() {
-  const T = state.L.tr / 100;
-  let amp;
+function swayNow() { // slow drift, breathing (held at a full draw until the arm tires) and a fast tremor
+  const T = state.L.tr / 100, t = state.t;
+  let amp, breathK = 1, trem = tune.tremor;
   if (state.phase !== 'draw') amp = tune.sway_steady;
   else if (state.draw < 1) amp = tune.sway_steady + tune.sway_draw * (1 - state.draw);
-  else amp = Math.min(tune.sway_max, tune.sway_steady + Math.max(0, state.holdT - tune.steady_time) * tune.sway_grow);
-  const t = state.t;
-  return [amp * T * (Math.sin(t * 2.1) * 0.6 + Math.sin(t * 3.7 + 1) * 0.4), amp * T * (Math.cos(t * 1.7) * 0.6 + Math.sin(t * 2.9 + 2) * 0.4)];
+  else { const over = Math.max(0, state.holdT - tune.steady_time); amp = Math.min(tune.sway_max, tune.sway_steady + over * tune.sway_grow); breathK = over > 0 ? Math.min(2.5, 1 + over) : 0.2; trem = tune.tremor * (1 + over * 1.5); }
+  const dx = amp * (Math.sin(t * 2.1) * 0.6 + Math.sin(t * 3.7 + 1) * 0.4) + trem * (Math.sin(t * 31) * 0.5 + Math.sin(t * 47 + 2) * 0.5);
+  const dy = amp * (Math.cos(t * 1.7) * 0.6 + Math.sin(t * 2.9 + 2) * 0.4) + tune.breath * breathK * Math.sin(t * 1.75) + trem * (Math.sin(t * 37 + 1) * 0.5 + Math.sin(t * 53) * 0.5);
+  return [dx * T, dy * T];
 }
 function release() {
   const L = state.L, d = state.draw, sw = swayNow();
   state.phase = 'flight';
   if (d < tune.min_draw) { // it falls off the string
     state.fly = { t: 0, dur: 0.35, from: bowPos(), to: [state.sight[0] + 30, H - 30], weak: true, res: { pts: 0, label: 'Dropped!' } };
-    sfx.creak(); return;
+    state.twang = 0.4; sfx.creak(); return;
   }
   const k = L.tr / FACE_M;
   const dist = L.d / 50, near = L.d / 30;
   const dropM = tune.drop_k * dist * dist / (d * d), windM = state.wind * tune.wind_k * dist;
   const nx = gauss() * tune.scatter * near, ny = gauss() * tune.scatter * near;
-  const p = [state.sight[0] + sw[0] + (windM + nx) * k, state.sight[1] + sw[1] + (dropM + ny) * k];
+  const aim = [state.sight[0] + sw[0], state.sight[1] + sw[1]], dev = [(windM + nx) * k, (dropM + ny) * k], p = [aim[0] + dev[0], aim[1] + dev[1]];
   const dur = tune.flight_base * (L.d / 25) / Math.sqrt(d);
-  state.fly = { t: 0, dur, from: bowPos(), to: p, arrive: state.t + dur };
+  state.fly = { t: 0, dur, from: bowPos(), to: p, aim, dev, zr: Math.max(4, L.d / 1.2), arrive: state.t + dur };
+  state.twang = 1;
   sfx.twang(); sfx.whoosh(Math.min(1, dur));
   events.push({ type: 'shot', draw: +d.toFixed(2) });
 }
@@ -369,7 +390,10 @@ function land() {
   const L = state.L, f = state.fly, T = targetAt(L, state.t);
   const res = f.res || scoreAt(L, T, f.to);
   state.score += res.pts; state.arrow++;
-  if (res.pot !== undefined) { state.broken[res.pot] = true; sfx.smash(); for (let i = 0; i < 14; i++) state.shards.push({ x: f.to[0], y: f.to[1], vx: (rng() - 0.5) * 420, vy: -rng() * 300, t: 1 }); }
+  if (res.pot !== undefined) { state.broken[res.pot] = true; sfx.smash(); for (let i = 0; i < 14; i++) state.shards.push({ x: f.to[0], y: f.to[1], vx: (rng() - 0.5) * 420, vy: -rng() * 300, t: 1.4, rot: rng() * 6, vr: (rng() - 0.5) * 14, sz: 4 + rng() * 6 }); for (let i = 0; i < 12; i++) state.shards.push({ water: true, x: f.to[0], y: f.to[1], vx: (rng() - 0.5) * 300, vy: -rng() * 200, t: 0.9 }); }
+  state.hitT = state.t;
+  if (!f.weak && res.rel && Math.hypot(...res.rel) < FACE_M * 1.18) state.bossShake = 1; // the straw boss rocks
+  else if (!f.weak && res.pts === 0 && res.rel && f.to[1] > HZ + 4) state.ground.push({ x: f.to[0], y: f.to[1], t: state.t }); // a miss sticks in the ground
   else if (res.pts >= 9) { sfx.thunk(); sfx.gold(); }
   else if (res.pts > 0) sfx.thunk(); else sfx.miss();
   if (res.rel) state.hits.push({ rel: res.rel, pts: res.pts });
@@ -422,19 +446,28 @@ function drawPlay() {
   drawPlace(L.place, t);
   drawTargets(L, t, T);
   // arrows stuck in a face (moving with a cart)
-  if (L.kind === 'face' || L.kind === 'cart') for (const h of state.hits) { if (Math.hypot(...h.rel) > FACE_M * 1.15) continue; const hx = T.x + h.rel[0] * T.k, hy = T.y + h.rel[1] * T.k; ctx.strokeStyle = '#c8a070'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + 10, hy + 14); ctx.stroke(); ctx.fillStyle = '#e03a3a'; ctx.beginPath(); ctx.moveTo(hx + 10, hy + 14); ctx.lineTo(hx + 16, hy + 12); ctx.lineTo(hx + 12, hy + 20); ctx.fill(); }
-  for (const s of state.shards) { ctx.fillStyle = `rgba(181,84,43,${s.t})`; ctx.fillRect(s.x, s.y, 7, 5); }
+  if (L.kind === 'face' || L.kind === 'cart') state.hits.forEach((h, i) => { if (Math.hypot(...h.rel) > FACE_M * 1.15) return; const bs = Math.sin(t * 40) * state.bossShake * 3, hx = T.x + h.rel[0] * T.k + bs, hy = T.y + h.rel[1] * T.k; drawStuckArrow(hx, hy, 14 + L.tr * 0.3, i === state.hits.length - 1 ? quiver() : 0); });
+  for (const g of state.ground) { const sc = clamp((g.y - HZ) / (H - HZ), 0.15, 1); drawStuckArrow(g.x, g.y, 10 + 60 * sc, quiver(g.t) * 0.6, 0.35); }
+  for (const s of state.shards) { ctx.globalAlpha = clamp(s.t, 0, 1); if (s.water) { ctx.fillStyle = '#9fd6ff'; ctx.beginPath(); ctx.ellipse(s.x, s.y, 2.5, 4, 0, 0, 7); ctx.fill(); } else { ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.rot || 0); ctx.fillStyle = '#b5542b'; ctx.beginPath(); ctx.moveTo(-s.sz, -s.sz * 0.3); ctx.lineTo(s.sz, -s.sz * 0.5); ctx.lineTo(s.sz * 0.2, s.sz * 0.6); ctx.fill(); ctx.restore(); } ctx.globalAlpha = 1; }
   // the arrow in flight: from the bow, shrinking toward the target with a little arc
   if (state.phase === 'flight' && state.fly) {
-    const f = state.fly, u = clamp(f.t / f.dur, 0, 1), e = f.weak ? u : 1 - Math.pow(1 - u, 1.6);
-    const x = lerp(f.from[0], f.to[0], e), y = lerp(f.from[1], f.to[1], e) - (f.weak ? -u * 40 : Math.sin(u * Math.PI) * 60), s = lerp(1, 0.18, e);
-    const ang = Math.atan2(f.to[1] - f.from[1], f.to[0] - f.from[0]);
+    const f = state.fly, u = clamp(f.t / f.dur, 0, 1);
+    let x, y, s, ang;
+    if (f.weak) { x = lerp(f.from[0], f.to[0], u); y = lerp(f.from[1], f.to[1], u) + u * 40; s = 1; ang = Math.atan2(f.to[1] - f.from[1], f.to[0] - f.from[0]) + u * 1.2; }
+    else {
+      const at = uu => { const sz = 1 / (1 + uu * (f.zr - 1)), e = (1 - sz) / (1 - 1 / f.zr); return [lerp(f.from[0], f.aim[0], e) + f.dev[0] * e * e, lerp(f.from[1], f.aim[1], e) + f.dev[1] * e * e, sz, e]; };
+      const a = at(u), b = at(Math.min(1, u + 0.02)); [x, y] = a; s = 0.12 + 0.88 * a[2];
+      ang = Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.sin(f.t * 38) * tune.arrow_wobble * (1 - a[3]); // the arrow fishtails off the bow, then settles
+      const gy = lerp(H - 8, L.kind === 'face' ? T.y + L.tr * 2.1 : HZ + 30, a[3]); // its shadow on the ground
+      ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(x, gy, 60 * s, 5 * s + 1, 0, 0, 7); ctx.fill();
+    }
     ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(s, s);
     ctx.strokeStyle = '#c8a070'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-120, 0); ctx.lineTo(20, 0); ctx.stroke();
     ctx.fillStyle = '#9aa0a8'; ctx.beginPath(); ctx.moveTo(32, 0); ctx.lineTo(16, -8); ctx.lineTo(16, 8); ctx.fill();
     ctx.fillStyle = '#e03a3a'; ctx.beginPath(); ctx.moveTo(-120, 0); ctx.lineTo(-100, -12); ctx.lineTo(-90, 0); ctx.lineTo(-100, 12); ctx.fill();
     ctx.restore();
   }
+  drawGrass(L.place, t);
   // sight and bow
   const sw = swayNow();
   if (state.phase === 'aim' || state.phase === 'draw') drawSight(state.sight[0] + sw[0], state.sight[1] + sw[1], state.phase === 'draw' && state.draw >= 1 && state.holdT < tune.steady_time);
@@ -555,7 +588,8 @@ const scenes = {
       if (pressed('KeyP') || pressed('Escape') || tapPause) { if (tapPause) { ptr.id = null; ptr.down = false; } state.phase = state.phase === 'draw' ? 'aim' : state.phase; scene = 'pause'; return; }
       state.t += dt;
       state.pops = state.pops.filter(p => (p.t -= dt) > 0);
-      state.shards = state.shards.filter(s => { s.vy += 900 * dt; s.x += s.vx * dt; s.y += s.vy * dt; return (s.t -= dt) > 0; });
+      state.shards = state.shards.filter(s => { s.vy += 900 * dt; s.x += s.vx * dt; s.y += s.vy * dt; if (s.rot !== undefined) s.rot += s.vr * dt; return (s.t -= dt) > 0; });
+      state.twang = Math.max(0, state.twang - dt / Math.max(0.01, tune.twang_time)); state.bossShake = Math.max(0, state.bossShake - dt * 3);
       // aiming works while waiting and while drawing
       if (state.phase === 'aim' || state.phase === 'draw') {
         const ks = tune.key_aim_speed * dt;
@@ -566,10 +600,11 @@ const scenes = {
       }
       ptr.dx = ptr.dy = 0;
       if (state.phase === 'aim') {
-        if (pressed('Space') || ptr.down) { state.phase = 'draw'; state.draw = 0; state.holdT = 0; state.by = ptr.down ? 'ptr' : 'key'; sfx.creak(); }
+        if (AUTO && (state.autoT = (state.autoT || 0) + dt) > 0.4) { state.autoT = 0; state.phase = 'draw'; state.draw = 0; state.holdT = 0; state.by = 'auto'; }
+        else if (pressed('Space') || ptr.down) { state.phase = 'draw'; state.draw = 0; state.holdT = 0; state.by = ptr.down ? 'ptr' : 'key'; sfx.creak(); }
       } else if (state.phase === 'draw') {
         if (state.draw < 1) state.draw = Math.min(1, state.draw + dt / tune.draw_time); else state.holdT += dt;
-        const let_go = state.by === 'key' ? !held('Space') : ptr.id === null;
+        const let_go = state.by === 'auto' ? state.holdT > 0.4 : state.by === 'key' ? !held('Space') : ptr.id === null;
         if (let_go) release();
       } else if (state.phase === 'flight') {
         state.fly.t += dt; if (state.fly.t >= state.fly.dur) land();

@@ -11,10 +11,15 @@ window.CONFIG = {
   sway_min:       { value: 3,    min: 0,    max: 30,   step: 0.5 },  // mm of drift while steady
   sway_grow:      { value: 18,   min: 0,    max: 80,   step: 1 },    // mm more drift per second past steady_time
   sway_max:       { value: 34,   min: 5,    max: 120,  step: 1 },
+  breath:         { value: 2.5,  min: 0,    max: 20,   step: 0.5 },  // mm the hand rises and falls with each breath (held while steady)
+  tremor:         { value: 1,    min: 0,    max: 10,   step: 0.1 },  // mm of fast shake, growing as the hand tires
   scatter:        { value: 4.5,  min: 0,    max: 30,   step: 0.5 },  // mm of release error (one standard deviation)
   aim_sens:       { value: 0.8,  min: 0.1,  max: 2,    step: 0.05 }, // sight moves this much per px of finger slide
   key_aim_speed:  { value: 300,  min: 50,   max: 900,  step: 10 },   // px/s with the arrow keys
   flight_time:    { value: 0.22, min: 0.05, max: 1,    step: 0.01 }, // s a dart takes to the board
+  arc_height:     { value: 70,   min: 0,    max: 250,  step: 5 },    // px the dart rises above a straight line in flight
+  bounce_chance:  { value: 0.3,  min: 0,    max: 1,    step: 0.05 }, // chance a dart that lands on a wire bounces out
+  wire_mm:        { value: 1,    min: 0,    max: 5,    step: 0.1 },  // mm either side of a wire that counts as on it
   // Targets
   balloon_r:      { value: 34,   min: 15,   max: 60,   step: 1 },    // px balloon radius
   bob_amp:        { value: 26,   min: 0,    max: 80,   step: 1 },    // px balloons bob up and down
