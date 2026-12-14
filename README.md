@@ -10,6 +10,8 @@ Free little browser games for a quick break: https://playyourgame.vercel.app
 | Striker Saga | `striker-saga/` | Carrom: a daily trick-shot board with par, plus matches vs the computer or 2 players on one phone |
 | Ludo Quest | `ludo-quest/` | Ludo: 8 levels of smarter computer players, or 2-4 players and bots on one screen |
 | Murga Jhapat | `murga-jhapat/` | The desi playground cock fight: hop on one leg and shove 8 kids out of the chalk circle |
+| Lakshya | `lakshya/` | Archery: hold to draw, read wind and drop, 8 desi ranges with moving targets |
+| Mela Darts | `mela-darts/` | Darts: mela balloon stalls, dartboard challenges, 301 vs computer |
 | Drone Rush | `drone-rush/` | 3D drone racing through gates: 6 tracks, 3 rivals, centre-ring boost |
 | Gully Rumble | `gully-rumble/` | Cartoon street fighter: 10 original fighters, 10 Indian cities |
 | Rangoli Drop | `rangoli-drop/` | Festival-night block puzzle; cleared rows grow a rangoli mandala |

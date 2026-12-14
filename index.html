@@ -300,7 +300,7 @@
     <div class="sec-head">
       <h2 class="display">All <em>games</em> <span class="count" style="display:inline;font-family:var(--sans);text-transform:none;letter-spacing:0">· tap one to play</span></h2>
       <div class="filters" id="filters">
-        <button class="on" data-f="all">All</button><button data-f="sports">Cricket</button><button data-f="fighting">Fighting</button><button data-f="racing">Racing</button><button data-f="board">Board</button><button data-f="puzzle">Puzzle</button><button data-f="chill">Chill</button>
+        <button class="on" data-f="all">All</button><button data-f="sports">Cricket</button><button data-f="fighting">Fighting</button><button data-f="aim">Aim</button><button data-f="racing">Racing</button><button data-f="board">Board</button><button data-f="puzzle">Puzzle</button><button data-f="chill">Chill</button>
       </div>
     </div>
 
@@ -344,6 +344,26 @@
           <div class="gen"><span>Fighting</span><span>8 levels</span><span>Touch &amp; keys</span></div>
           <p>The school-ground "cock fight". Hop on one leg, hold your ankle and shoulder-shove eight desi kids out of the chalk circle, from the PE period to the gully final.</p>
           <div class="progress" data-progress="murga"></div>
+        </div>
+      </a>
+      <a class="tile" href="lakshya/" style="--acc:#ffd23f" data-id="lakshya" data-cat="aim" data-badge="New"
+         data-title="Lak|shya" data-chips="Archery|8 desi ranges|Wind &amp; drop|One thumb">
+        <div class="shot"><span class="badge b-new">New</span><img src="img/lakshya.jpg" alt="An archery target on a stand at a river ghat at sunset, a bow drawn in front" width="640" height="360" loading="lazy"><span class="go"></span></div>
+        <div class="body">
+          <h3>Lakshya</h3>
+          <div class="gen"><span>Archery</span><span>8 levels</span><span>Touch &amp; mouse</span></div>
+          <p>Hold to draw the bow, read the wind flag and let go. Hit the gold from an akhada to a fort wall, smash swinging matkas, and finish on the swayamvar fish.</p>
+          <div class="progress" data-progress="lakshya"></div>
+        </div>
+      </a>
+      <a class="tile" href="mela-darts/" style="--acc:#ff3d6e" data-id="meladarts" data-cat="aim" data-badge="New"
+         data-title="Mela|Darts" data-chips="Darts|Balloon stall|301 vs computer|One thumb">
+        <div class="shot"><span class="badge b-new">New</span><img src="img/mela-darts.jpg" alt="Coloured balloons on a wooden stall board at a mela" width="640" height="360" loading="lazy"><span class="go"></span></div>
+        <div class="body">
+          <h3>Mela Darts</h3>
+          <div class="gen"><span>Darts</span><span>8 levels</span><span>Touch &amp; mouse</span></div>
+          <p>Steady your hand and throw. Pop balloons at the mela stall, go round the clock on a real dartboard, then beat the dhaba champion at 301.</p>
+          <div class="progress" data-progress="meladarts"></div>
         </div>
       </a>
       <a class="tile" href="drone-rush/" style="--acc:#7cf7ff" data-id="drone" data-cat="racing" data-badge="New"
@@ -449,6 +469,10 @@
     if (r && r.best && r.best.some(b => b != null)) progress.drone = `${Math.min(6, r.unlocked || 1)} of 6 tracks open`; } catch {}
   try { const m = JSON.parse(get('murga-jhapat-progress') || 'null');
     if (m && m.won) { const w = m.won.filter(Boolean).length; if (w) progress.murga = w >= 8 ? 'Gully champion · all 8 kids beaten' : `${w} of 8 kids beaten`; } } catch {}
+  try { const a = JSON.parse(get('lakshya-progress') || 'null');
+    if (a && a.stars) { const s = a.stars.reduce((x, y) => x + (y || 0), 0); if (s) progress.lakshya = `${s} of 24 stars`; } } catch {}
+  try { const d = JSON.parse(get('mela-darts-progress') || 'null');
+    if (d && d.stars) { const s = d.stars.reduce((x, y) => x + (y || 0), 0); if (s) progress.meladarts = `${s} of 24 stars`; } } catch {}
   try { const g = JSON.parse(get('gullyrumble.stats') || 'null');
     if (g && (g.wins || g.losses)) progress.gully = `${g.wins} wins · ${g.losses} losses` + (g.best > 1 ? ` · best streak ${g.best}` : ''); } catch {}
   try { const b = Number(get('rangolidrop.best')); if (b > 0) progress.rangoli = 'Your best: ' + b.toLocaleString(); } catch {}

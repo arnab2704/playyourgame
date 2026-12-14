@@ -1,0 +1,687 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Is drawing a bow with one thumb, then reading wind and drop to land arrows in the gold, satisfying enough to chase three stars across eight ranges? -->
+<!-- Date: 2026-12-14 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1b2a1a">
+<title>Lakshya</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #142014; overflow: hidden; overscroll-behavior: none; }
+  body { font-variant-numeric: tabular-nums; }
+  canvas { display: block; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  #rotate { display: none; position: fixed; inset: 0; z-index: 5; background: #f4c542; color: #2a1a10; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; padding: 24px; font: 800 24px system-ui, sans-serif; }
+  @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="rotate">Turn your phone sideways to shoot</div>
+<script src="config.js"></script>
+<script>
+'use strict';
+// PROTOTYPE - NOT FOR PRODUCTION
+// Question: Is drawing a bow with one thumb, then reading wind and drop to land arrows in the gold, satisfying enough to chase three stars across eight ranges?
+// Date: 2026-12-14
+
+// ---- Built to be checked ----------------------------------------------------------------
+const params = new URLSearchParams(location.search);
+const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value });
+const STEP = 1 / 60;
+const H = 720;
+let W = 1280, OX = 0; // W grows to fill a wide phone (up to 20:9); OX centres the 1280-wide range
+const FONT = '"Trebuchet MS", "Segoe UI", system-ui, sans-serif';
+const TITLE = 'Lakshya';
+const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 };
+const CHEAP = params.get('render') === 'cheap';
+let seed;
+function rng() {
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function gauss() { const u = Math.max(1e-6, rng()), v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(Math.PI * 2 * v); }
+const events = [];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+
+// ---- Screen -------------------------------------------------------------------------------
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+function fit() {
+  W = clamp(Math.round(H * innerWidth / Math.max(1, innerHeight)), 1280, 1600); OX = (W - 1280) / 2;
+  const s = Math.min(innerWidth / W, innerHeight / H), r = s * Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
+  canvas.style.width = Math.round(W * s) + 'px'; canvas.style.height = Math.round(H * s) + 'px';
+  canvas.style.marginTop = Math.max(0, Math.floor((innerHeight - H * s) / 2)) + 'px';
+  ctx.setTransform(r, 0, 0, r, 0, 0);
+}
+addEventListener('resize', fit); fit();
+function text(s, x, y, size, c, align = 'center', weight = '800') {
+  ctx.fillStyle = c; ctx.font = `${weight} ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function outlineText(s, x, y, size, c, stroke = '#1d1408', align = 'center', lw = 6) {
+  ctx.font = `900 ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.strokeText(s, x, y); ctx.fillStyle = c; ctx.fillText(s, x, y);
+}
+function rrect(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function drawStar(x, y, r, fill, stroke) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+}
+
+// ---- Input: one pointer or the keys does everything ----------------------------------------
+const down = new Set(), hit = new Set();
+const pressed = code => hit.has(code);
+const held = (...c) => c.some(k => down.has(k));
+addEventListener('keydown', e => {
+  startAudio();
+  if (!e.repeat) { down.add(e.code); hit.add(e.code); }
+  if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+});
+addEventListener('keyup', e => down.delete(e.code));
+addEventListener('blur', () => down.clear());
+let clickAt = null, touchMode = matchMedia('(pointer: coarse)').matches || params.get('touch') === '1';
+const ptr = { id: null, x: 0, y: 0, lx: 0, ly: 0, down: false, up: false, dx: 0, dy: 0 };
+const PAUSE_BTN = { get x() { return W - 46; }, y: 132, r: 26 };
+function logical(e) { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
+// On a phone the first touch goes fullscreen and holds landscape, so the browser's bars don't shrink the game
+function goFullscreen() {
+  const el = document.documentElement;
+  if (document.fullscreenElement || document.webkitFullscreenElement) return;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req) return;
+  try { const r = req.call(el, { navigationUI: 'hide' }); if (r && r.then) r.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch (err) {}
+}
+canvas.addEventListener('pointerdown', e => {
+  startAudio(); const p = logical(e); clickAt = p;
+  if (e.pointerType === 'touch') { touchMode = true; goFullscreen(); }
+  if (ptr.id !== null) return;
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  ptr.id = e.pointerId; ptr.x = ptr.lx = p.x; ptr.y = ptr.ly = p.y; ptr.down = true;
+});
+canvas.addEventListener('pointermove', e => { if (e.pointerId !== ptr.id) return; const p = logical(e); ptr.dx += p.x - ptr.x; ptr.dy += p.y - ptr.y; ptr.x = p.x; ptr.y = p.y; });
+function ptrUp(e) { if (e.pointerId !== ptr.id) return; ptr.id = null; ptr.up = true; }
+canvas.addEventListener('pointerup', ptrUp); canvas.addEventListener('pointercancel', ptrUp);
+
+// ---- Audio --------------------------------------------------------------------------------
+let audio = null, muted = false, noise = null;
+function startAudio() {
+  if (!audio) {
+    try {
+      const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)();
+      const out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume; out.connect(ac.destination);
+      noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; // audio texture only, not gameplay
+      audio = { ac, out };
+    } catch (e) { return; }
+  }
+  if (audio.ac.state === 'suspended') audio.ac.resume();
+}
+function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
+addEventListener('tune', () => setMuted(muted));
+function tone(freq, dur, type = 'square', vol = 0.3, freq2 = null, delay = 0) {
+  if (!audio || muted) return;
+  const t = audio.ac.currentTime + delay, o = audio.ac.createOscillator(), g = audio.ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t); if (freq2) o.frequency.exponentialRampToValueAtTime(freq2, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(audio.out); o.start(t); o.stop(t + dur + 0.02);
+}
+function hiss(dur, vol, f = 1200, q = 0.8, delay = 0) {
+  if (!audio || muted || !noise) return;
+  const t = audio.ac.currentTime + delay, s = audio.ac.createBufferSource(), b = audio.ac.createBiquadFilter(), g = audio.ac.createGain();
+  s.buffer = noise; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  s.connect(b).connect(g).connect(audio.out); s.start(t); s.stop(t + dur + 0.02);
+}
+const sfx = {
+  creak: () => tone(120, 0.25, 'sawtooth', 0.05, 90),
+  twang: () => { tone(190, 0.25, 'triangle', 0.35, 110); hiss(0.25, 0.12, 2600, 1.5); },
+  whoosh: d => hiss(d, 0.12, 1800, 0.6),
+  thunk: () => { tone(140, 0.12, 'square', 0.3, 70); hiss(0.08, 0.25, 500, 1); },
+  gold: () => [784, 988, 1319].forEach((f, i) => tone(f, 0.18, 'triangle', 0.22, null, i * 0.08)),
+  smash: () => { hiss(0.35, 0.4, 900, 0.5); tone(300, 0.12, 'square', 0.15, 120); },
+  miss: () => hiss(0.3, 0.15, 400, 0.6),
+  cheer: () => { hiss(0.9, 0.2, 1500, 0.4); hiss(0.6, 0.12, 2600, 0.6, 0.15); },
+  click: () => tone(880, 0.05, 'square', 0.1),
+  lose: () => [392, 330, 262].forEach((f, i) => tone(f, 0.3, 'triangle', 0.2, null, i * 0.16)),
+};
+
+// ---- Levels -------------------------------------------------------------------------------
+// d: metres to the target · tr: target face radius on screen (px) · wind: [min, max] m/s, a new wind each arrow
+// kind: face (rings), pots (swinging clay pots), cart (a face on a sliding cart), fish (the eye of a fish on a turning wheel)
+const LEVELS = [
+  { name: 'Akhada Practice', place: 'akhada', d: 18, tr: 120, wind: [0, 0],   arrows: 5, kind: 'face', stars: [25, 35, 43] },
+  { name: 'Mela Ground',     place: 'mela',   d: 25, tr: 108, wind: [0, 1.5], arrows: 5, kind: 'face', stars: [28, 36, 43] },
+  { name: 'River Ghat',      place: 'ghat',   d: 35, tr: 94,  wind: [1, 3],   arrows: 6, kind: 'face', stars: [34, 44, 52] },
+  { name: 'Matka Swing',     place: 'village', d: 25, tr: 108, wind: [0, 1],  arrows: 6, kind: 'pots', stars: [20, 30, 40] },
+  { name: 'Fort Wall',       place: 'fort',   d: 50, tr: 80,  wind: [2, 4],   arrows: 6, kind: 'face', stars: [32, 42, 50] },
+  { name: 'Bullock Cart',    place: 'field',  d: 35, tr: 94,  wind: [0, 2],   arrows: 6, kind: 'cart', stars: [28, 40, 50] },
+  { name: 'Monsoon Dusk',    place: 'monsoon', d: 70, tr: 70, wind: [3, 6],   arrows: 6, kind: 'face', stars: [28, 40, 48] },
+  { name: 'Swayamvar',       place: 'palace', d: 30, tr: 100, wind: [0, 0],   arrows: 6, kind: 'fish', stars: [20, 35, 50] },
+];
+const FACE_M = 0.61; // target face radius in metres (a 122 cm face)
+let progress = { unlocked: 1, stars: [] };
+try { const p = JSON.parse(localStorage.getItem('lakshya-progress') || 'null'); if (p && p.stars) progress = p; } catch (e) {}
+if (params.get('unlock') === 'all') progress.unlocked = LEVELS.length;
+function saveProgress() { try { localStorage.setItem('lakshya-progress', JSON.stringify(progress)); } catch (e) {} }
+
+// ---- Places (drawn in 1280 space, shifted by OX; fills reach both edges) -----------------
+const HZ = 360; // horizon
+function sky(a, b) { const g = ctx.createLinearGradient(0, 0, 0, HZ); g.addColorStop(0, a); g.addColorStop(1, b); ctx.fillStyle = g; ctx.fillRect(-OX, 0, W, HZ); }
+function ground(a, b) { const g = ctx.createLinearGradient(0, HZ, 0, H); g.addColorStop(0, a); g.addColorStop(1, b); ctx.fillStyle = g; ctx.fillRect(-OX, HZ, W, H - HZ); }
+function tree(x, y, s, c = '#3f7f36') {
+  ctx.fillStyle = '#5b3d22'; ctx.fillRect(x - 7 * s, y - 70 * s, 14 * s, 70 * s);
+  ctx.fillStyle = c; for (const [dx, dy, r] of [[0, -110, 50], [-38, -86, 38], [38, -86, 38], [0, -74, 40]]) { ctx.beginPath(); ctx.arc(x + dx * s, y + dy * s, r * s, 0, 7); ctx.fill(); }
+}
+function pine(x, y, s, c) { ctx.fillStyle = '#4a3320'; ctx.fillRect(x - 4 * s, y - 20 * s, 8 * s, 20 * s); ctx.fillStyle = c; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(x - (34 - i * 8) * s, y - (18 + i * 30) * s); ctx.lineTo(x, y - (70 + i * 30) * s); ctx.lineTo(x + (34 - i * 8) * s, y - (18 + i * 30) * s); ctx.fill(); } }
+function bunting(y, cols, t) {
+  ctx.strokeStyle = '#5a4030'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-OX, y); ctx.quadraticCurveTo(640, y + 40, 1280 + OX, y); ctx.stroke();
+  for (let i = -6; i < 38; i++) { const x = i * 36, yy = y + 40 * (1 - Math.pow((x - 640) / (640 + OX), 2)) * 0.5 + 1; ctx.fillStyle = cols[(i + 60) % cols.length]; ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + 24, yy); ctx.lineTo(x + 12, yy + 22 + Math.sin(t * 4 + i) * 2); ctx.fill(); }
+}
+function drawPlace(place, t) { ctx.save(); ctx.translate(OX, 0); drawPlaceAt(place, t); ctx.restore(); }
+function drawPlaceAt(place, t) {
+  if (place === 'akhada' || place === 'village') {
+    sky('#86c9f2', '#e9f6fb'); ground('#c99a62', '#a8794a');
+    ctx.fillStyle = '#d8b48a'; ctx.fillRect(-OX, 280, W, 80); ctx.fillStyle = '#b88a5a'; ctx.fillRect(-OX, 276, W, 8); // mud wall
+    tree(170, 330, 2.1); tree(1120, 330, 1.8);
+    if (place === 'village') { for (const [x, s] of [[360, 0.9], [930, 1]]) { ctx.fillStyle = '#e0b84a'; ctx.beginPath(); ctx.moveTo(x - 70 * s, 360); ctx.quadraticCurveTo(x, 360 - 150 * s, x + 70 * s, 360); ctx.fill(); } }
+    else { ctx.fillStyle = '#e2672b'; ctx.fillRect(1010, 200, 6, 90); ctx.beginPath(); ctx.moveTo(1016, 200); ctx.lineTo(1060, 214); ctx.lineTo(1016, 228); ctx.fill(); }
+  } else if (place === 'mela') {
+    sky('#7fc4ff', '#fff0d0'); ground('#d4a873', '#b0814e');
+    for (let i = -1; i < 7; i++) { const x = i * 210; ctx.fillStyle = ['#e63946', '#2a9d8f', '#f4a261', '#8338ec'][(i + 4) % 4]; ctx.beginPath(); ctx.moveTo(x, 260); ctx.lineTo(x + 100, 200); ctx.lineTo(x + 200, 260); ctx.fill(); ctx.fillStyle = '#fff4df'; ctx.fillRect(x + 12, 260, 176, 100); }
+    bunting(110, ['#e63946', '#ffd23f', '#2a9d8f', '#ff7ab8', '#3a86ff'], t);
+  } else if (place === 'ghat') {
+    sky('#ffb26b', '#ffe6c4'); ctx.fillStyle = '#ffcc6e'; ctx.beginPath(); ctx.arc(980, 210, 46, 0, 7); ctx.fill();
+    ctx.fillStyle = '#5a8fa8'; ctx.fillRect(-OX, 250, W, 110);
+    ctx.strokeStyle = 'rgba(255,240,210,0.5)'; ctx.lineWidth = 2; for (let i = 0; i < 18; i++) { const x = (i * 83 + t * 20) % 1500 - 100; ctx.beginPath(); ctx.moveTo(x, 270 + (i % 5) * 18); ctx.lineTo(x + 40, 270 + (i % 5) * 18); ctx.stroke(); }
+    for (const [x, s] of [[230, 1], [820, 0.8]]) { ctx.fillStyle = '#6b3f22'; ctx.beginPath(); ctx.moveTo(x - 60 * s, 300); ctx.quadraticCurveTo(x, 330 * 1, x + 60 * s, 300); ctx.closePath(); ctx.fill(); }
+    ground('#c9a27a', '#a07c58'); for (let i = 0; i < 5; i++) { ctx.fillStyle = i % 2 ? '#b58f68' : '#c9a27a'; ctx.fillRect(-OX, HZ + i * 16, W, 8); } // the steps
+    ctx.fillStyle = '#e8d2b0'; ctx.fillRect(40, 150, 90, 110); ctx.beginPath(); ctx.moveTo(30, 150); ctx.quadraticCurveTo(85, 70, 140, 150); ctx.fill(); // a small temple
+  } else if (place === 'fort') {
+    sky('#9fd3ff', '#fff0d6'); ground('#d9b27a', '#b98d55');
+    ctx.fillStyle = '#d39a5b'; ctx.fillRect(-OX, 190, W, 170);
+    for (let x = -OX - 40; x < 1280 + OX; x += 60) ctx.fillRect(x, 166, 34, 30);
+    ctx.fillStyle = '#b87d44'; for (let x = -OX; x < 1280 + OX; x += 120) { ctx.fillRect(x + 40, 230, 22, 40); ctx.beginPath(); ctx.arc(x + 51, 230, 11, Math.PI, 0); ctx.fill(); }
+    ctx.fillStyle = '#c98b4d'; ctx.fillRect(560, 120, 160, 80); ctx.beginPath(); ctx.arc(640, 120, 50, Math.PI, 0); ctx.fill(); // chhatri
+    ctx.fillStyle = '#ff9933'; ctx.fillRect(1176, 100, 4, 70); ctx.beginPath(); ctx.moveTo(1180, 100); ctx.lineTo(1216 + Math.sin(t * 5) * 4, 110); ctx.lineTo(1180, 122); ctx.fill();
+  } else if (place === 'field') {
+    sky('#8fd3ff', '#f2fbff'); ground('#9cc45a', '#6f9a3a');
+    ctx.fillStyle = '#7ab04a'; ctx.beginPath(); ctx.moveTo(-OX, 330); ctx.quadraticCurveTo(300, 270, 700, 320); ctx.quadraticCurveTo(1000, 280, 1280 + OX, 320); ctx.lineTo(1280 + OX, 360); ctx.lineTo(-OX, 360); ctx.fill();
+    tree(120, 340, 1.4, '#4e8f3a'); tree(1160, 340, 1.6, '#4e8f3a');
+    ctx.strokeStyle = '#8a6a40'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-OX, 452); ctx.lineTo(1280 + OX, 452); ctx.moveTo(-OX, 470); ctx.lineTo(1280 + OX, 470); ctx.stroke(); // the cart track
+  } else if (place === 'monsoon') {
+    sky('#2f3550', '#7a6a7a'); ground('#4f6a3a', '#33482a');
+    ctx.fillStyle = 'rgba(30,30,45,0.6)'; for (let i = 0; i < 8; i++) { ctx.beginPath(); ctx.ellipse(i * 190 - 60, 80 + (i % 3) * 20, 150, 46, 0, 0, 7); ctx.fill(); }
+    for (let i = 0; i < 9; i++) pine(i * 160 - 40, 360, 1.2 + (i % 3) * 0.2, '#2b4a2a');
+    ctx.strokeStyle = 'rgba(200,215,255,0.35)'; ctx.lineWidth = 1.5;
+    for (let i = 0; i < 90; i++) { const x = (i * 97 + t * 300) % (1280 + 2 * OX) - OX, y = (i * 53 + t * 900) % H; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 5, y + 16); ctx.stroke(); }
+  } else if (place === 'palace') {
+    sky('#ffd9a0', '#fff3de'); ground('#e9d3b0', '#cdb08a');
+    ctx.fillStyle = '#f2e0c0'; ctx.fillRect(-OX, 120, W, 240);
+    for (let x = -OX - 60; x < 1280 + OX; x += 150) { ctx.fillStyle = '#d9b88a'; ctx.fillRect(x, 150, 20, 210); ctx.fillStyle = '#7a4a2a'; ctx.beginPath(); ctx.moveTo(x + 20, 360); ctx.lineTo(x + 20, 210); ctx.quadraticCurveTo(x + 85, 140, x + 150, 210); ctx.lineTo(x + 150, 360); ctx.fill(); }
+    ctx.fillStyle = '#c0392b'; ctx.fillRect(-OX, 112, W, 12); bunting(124, ['#ffd23f', '#ff7a1a', '#e63946'], t);
+  }
+}
+
+// ---- Targets ------------------------------------------------------------------------------
+const RINGS = ['#f6f2e6', '#f6f2e6', '#26262a', '#26262a', '#2f7fd6', '#2f7fd6', '#e03a3a', '#e03a3a', '#ffd23f', '#ffd23f'];
+function drawFace(x, y, r) {
+  for (let i = 0; i < 10; i++) { ctx.beginPath(); ctx.arc(x, y, r * (10 - i) / 10, 0, 7); ctx.fillStyle = RINGS[i]; ctx.fill(); ctx.strokeStyle = i === 2 || i === 3 ? '#9a9a9a' : 'rgba(30,30,30,0.6)'; ctx.lineWidth = 1; ctx.stroke(); }
+  ctx.strokeStyle = '#1d1408'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - 4, y); ctx.lineTo(x + 4, y); ctx.moveTo(x, y - 4); ctx.lineTo(x, y + 4); ctx.stroke();
+}
+function drawBoss(x, y, r) { // a straw boss on an A-frame stand behind the face
+  ctx.strokeStyle = '#6b4424'; ctx.lineWidth = Math.max(4, r * 0.09); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x - r * 0.9, y + r * 2.1); ctx.lineTo(x - r * 0.5, y); ctx.moveTo(x + r * 0.9, y + r * 2.1); ctx.lineTo(x + r * 0.5, y); ctx.moveTo(x, y + r * 2.0); ctx.lineTo(x, y + r * 0.5); ctx.stroke();
+  ctx.fillStyle = '#d8b25a'; ctx.beginPath(); ctx.arc(x, y, r * 1.18, 0, 7); ctx.fill(); ctx.strokeStyle = '#a78232'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.strokeStyle = 'rgba(150,110,40,0.5)'; ctx.lineWidth = 1.5; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(x, y, r * (1.05 + i * 0.03), 0, 7); ctx.stroke(); }
+}
+// where everything is, at time t (screen px); k = px per metre
+function targetAt(L, t) {
+  const k = L.tr / FACE_M, cx = OX + 640, cy = 300;
+  if (L.kind === 'cart') return { k, x: cx + Math.sin(t * 0.7) * 300, y: cy + 40 };
+  if (L.kind === 'pots') return { k, x: cx, y: cy, pots: [0, 1, 2, 3].map(i => { const px = cx + (i - 1.5) * 170, py = 130, len = 120 + (i % 2) * 40, a = (0.35 + 0.08 * i) * Math.sin(t * (1.6 + 0.25 * i) + i * 1.7); return { i, px, py, x: px + Math.sin(a) * len, y: py + Math.cos(a) * len, r: k * 0.24 }; }) };
+  if (L.kind === 'fish') { const a = t * 1.25, wr = k * 0.62, wx = cx, wy = 250; const fx = wx + Math.cos(a) * wr, fy = wy + Math.sin(a) * wr * 0.35; const flip = -Math.sin(a) >= 0 ? 1 : -1; return { k, x: wx, y: wy, wr, fish: { x: fx, y: fy, a, flip, eye: [fx + flip * k * 0.13, fy - k * 0.015] } }; }
+  return { k, x: cx, y: cy };
+}
+function drawTargets(L, t, T) {
+  if (L.kind === 'pots') {
+    ctx.fillStyle = '#6b4424'; ctx.fillRect(OX + 300, 120, 680, 16); ctx.fillRect(OX + 300, 120, 14, 260); ctx.fillRect(OX + 966, 120, 14, 260);
+    for (const p of T.pots) {
+      if (state.broken[p.i]) { ctx.strokeStyle = '#7a5a3a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p.px, p.py + 10); ctx.lineTo(p.px + (p.x - p.px) * 0.4, p.py + (p.y - p.py) * 0.4); ctx.stroke(); continue; }
+      ctx.strokeStyle = '#7a5a3a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p.px, p.py + 10); ctx.lineTo(p.x, p.y - p.r); ctx.stroke();
+      ctx.fillStyle = '#b5542b'; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r, p.r * 0.9, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#9a4220'; ctx.fillRect(p.x - p.r * 0.45, p.y - p.r * 1.12, p.r * 0.9, p.r * 0.3);
+      ctx.strokeStyle = '#ffe2a0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r * 0.85, p.r * 0.2, 0, 0, 7); ctx.stroke();
+    }
+    return;
+  }
+  if (L.kind === 'fish') {
+    ctx.fillStyle = '#7a4a2a'; ctx.fillRect(T.x - 6, T.y, 12, 200);
+    ctx.strokeStyle = '#c8a24a'; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(T.x, T.y, T.wr, T.wr * 0.35, 0, 0, 7); ctx.stroke();
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + t * 1.25; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(T.x, T.y); ctx.lineTo(T.x + Math.cos(a) * T.wr, T.y + Math.sin(a) * T.wr * 0.35); ctx.stroke(); }
+    const f = T.fish, k = T.k; ctx.save(); ctx.translate(f.x, f.y);
+    ctx.scale(f.flip, 1);
+    ctx.fillStyle = '#ffb020'; ctx.beginPath(); ctx.ellipse(0, 0, k * 0.2, k * 0.08, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#7a4a10'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-k * 0.18, 0); ctx.lineTo(-k * 0.3, -k * 0.08); ctx.lineTo(-k * 0.3, k * 0.08); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(f.eye[0], f.eye[1], k * 0.045, 0, 7); ctx.fill(); ctx.fillStyle = '#e03a3a'; ctx.beginPath(); ctx.arc(f.eye[0], f.eye[1], k * 0.025, 0, 7); ctx.fill();
+    return;
+  }
+  if (L.kind === 'cart') {
+    ctx.save(); ctx.translate(T.x, T.y);
+    ctx.fillStyle = '#8a5a30'; ctx.fillRect(-L.tr * 1.4, L.tr * 1.2, L.tr * 2.8, L.tr * 0.35);
+    for (const s of [-1, 1]) { ctx.strokeStyle = '#4a3020'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(s * L.tr * 0.9, L.tr * 1.6, L.tr * 0.36, 0, 7); ctx.stroke(); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + T.x / 30; ctx.beginPath(); ctx.moveTo(s * L.tr * 0.9, L.tr * 1.6); ctx.lineTo(s * L.tr * 0.9 + Math.cos(a) * L.tr * 0.36, L.tr * 1.6 + Math.sin(a) * L.tr * 0.36); ctx.stroke(); } }
+    ctx.restore();
+    drawFace(T.x, T.y, L.tr * 1.0);
+  } else { drawBoss(T.x, T.y, L.tr); drawFace(T.x, T.y, L.tr); }
+}
+// score of a strike at screen point p against the targets at their arrival time
+function scoreAt(L, T, p) {
+  if (L.kind === 'pots') { for (const q of T.pots) if (!state.broken[q.i] && Math.hypot(p[0] - q.x, p[1] - q.y) < q.r) return { pts: 10, pot: q.i, label: 'Smash! +10' }; return { pts: 0, label: 'Miss' }; }
+  if (L.kind === 'fish') { const f = T.fish; if (Math.hypot(p[0] - f.eye[0], p[1] - f.eye[1]) < T.k * 0.07) return { pts: 10, label: 'The eye! 10' }; if (Math.hypot((p[0] - f.x) / 0.22, (p[1] - f.y) / 0.1) < T.k) return { pts: 5, label: 'Fish 5' }; return { pts: 0, label: 'Miss' }; }
+  const r = Math.hypot(p[0] - T.x, p[1] - T.y) / T.k;
+  if (r >= FACE_M) return { pts: 0, label: 'Miss', rel: [(p[0] - T.x) / T.k, (p[1] - T.y) / T.k] };
+  const pts = 10 - Math.floor(r / (FACE_M / 10)), x = r < FACE_M / 20;
+  return { pts, label: x ? 'X 10' : String(pts), rel: [(p[0] - T.x) / T.k, (p[1] - T.y) / T.k] };
+}
+
+// ---- The bow at the bottom of the screen ------------------------------------------------------
+function drawBow(x, y, draw, t) {
+  ctx.save(); ctx.translate(x, y);
+  const pull = draw * 70;
+  // the recurve limbs
+  ctx.strokeStyle = '#4a2a14'; ctx.lineWidth = 11; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0, -210); ctx.quadraticCurveTo(-46 - draw * 8, -120, 0, -20); ctx.quadraticCurveTo(-46 - draw * 8, 80, 0, 170); ctx.stroke();
+  ctx.strokeStyle = '#8a5a2a'; ctx.lineWidth = 5; ctx.stroke();
+  ctx.strokeStyle = '#d6b24a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-4, -230); ctx.quadraticCurveTo(-8, -224, 0, -210); ctx.moveTo(-4, 190); ctx.quadraticCurveTo(-8, 184, 0, 170); ctx.stroke();
+  // the string, pulled back toward the viewer (down and right)
+  ctx.strokeStyle = '#f2efe4'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -210); ctx.lineTo(30 + pull, -20 + pull * 0.6); ctx.lineTo(0, 170); ctx.stroke();
+  // the arrow on the string
+  if (state.phase === 'aim' || state.phase === 'draw') {
+    ctx.strokeStyle = '#c8a070'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(30 + pull, -20 + pull * 0.6); ctx.lineTo(-30, -60); ctx.stroke();
+    ctx.fillStyle = '#9aa0a8'; ctx.beginPath(); ctx.moveTo(-30, -60); ctx.lineTo(-18, -66); ctx.lineTo(-22, -52); ctx.fill();
+    ctx.fillStyle = '#e03a3a'; ctx.beginPath(); ctx.moveTo(30 + pull, -20 + pull * 0.6); ctx.lineTo(44 + pull, -30 + pull * 0.6); ctx.lineTo(40 + pull, -10 + pull * 0.6); ctx.fill();
+  }
+  // the bow hand on the grip
+  ctx.fillStyle = '#b97a4a'; ctx.strokeStyle = '#3a2410'; ctx.lineWidth = 3; rrect(-18, -44, 36, 50, 14); ctx.fill(); ctx.stroke();
+  // the drawing hand
+  if (state.phase === 'draw') { ctx.beginPath(); ctx.arc(34 + pull, -18 + pull * 0.6, 16, 0, 7); ctx.fill(); ctx.stroke(); }
+  ctx.restore();
+}
+function drawWind(x, y, wind, t) {
+  rrect(x - 110, y - 40, 220, 92, 14); ctx.fillStyle = 'rgba(20,14,6,0.62)'; ctx.fill();
+  const px = x - 50 - (wind < 0 ? 0 : 0); ctx.strokeStyle = '#e8e0d0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px, y + 40); ctx.lineTo(px, y - 26); ctx.stroke();
+  const s = Math.sign(wind) || 1, m = Math.min(1, Math.abs(wind) / 6);
+  ctx.fillStyle = '#ff7a1a'; ctx.beginPath(); ctx.moveTo(px, y - 26);
+  for (let i = 0; i <= 6; i++) { const u = i / 6; ctx.lineTo(px + s * u * (10 + 44 * m), y - 26 + (1 - m) * u * 30 + Math.sin(t * (6 + 10 * m) + u * 4) * (3 + 3 * m) * u); }
+  for (let i = 6; i >= 0; i--) { const u = i / 6; ctx.lineTo(px + s * u * (10 + 44 * m), y - 26 + 18 * (1 - u * 0.5) + (1 - m) * u * 30 + Math.sin(t * (6 + 10 * m) + u * 4) * (3 + 3 * m) * u); }
+  ctx.fill();
+  text('WIND', x + 50, y - 18, 14, '#ffd9a8', 'center', '800');
+  text(Math.abs(wind) < 0.05 ? 'calm' : `${Math.abs(wind).toFixed(1)} m/s ${wind > 0 ? '→' : '←'}`, x + 50, y + 12, 22, '#fff', 'center', '900');
+}
+
+// ---- State --------------------------------------------------------------------------------
+let scene, state;
+function reset() { seed = Number(params.get('seed')) || CONFIG.seed; const keep = state ? { sel: state.sel, menuSel: state.menuSel } : {}; state = Object.assign({ t: 0, broken: [], hits: [], sel: Math.min(progress.unlocked - 1, 7), menuSel: 0 }, keep); }
+function startLevel(li) {
+  reset(); const L = LEVELS[li];
+  Object.assign(state, { level: li, L, arrow: 0, score: 0, hits: [], broken: [], phase: 'aim', draw: 0, holdT: 0, sight: [OX + 640, L.kind === 'pots' ? 290 : L.kind === 'fish' ? 250 : 300], fly: null, pops: [], shards: [], hint: '', inset: 0, last: null });
+  newWind(); scene = 'play';
+  events.push({ type: 'start', level: li });
+}
+function newWind() { const [a, b] = state.L.wind; state.wind = (a + (b - a) * rng()) * (rng() < 0.5 ? -1 : 1); }
+function swayNow() {
+  const T = state.L.tr / 100;
+  let amp;
+  if (state.phase !== 'draw') amp = tune.sway_steady;
+  else if (state.draw < 1) amp = tune.sway_steady + tune.sway_draw * (1 - state.draw);
+  else amp = Math.min(tune.sway_max, tune.sway_steady + Math.max(0, state.holdT - tune.steady_time) * tune.sway_grow);
+  const t = state.t;
+  return [amp * T * (Math.sin(t * 2.1) * 0.6 + Math.sin(t * 3.7 + 1) * 0.4), amp * T * (Math.cos(t * 1.7) * 0.6 + Math.sin(t * 2.9 + 2) * 0.4)];
+}
+function release() {
+  const L = state.L, d = state.draw, sw = swayNow();
+  state.phase = 'flight';
+  if (d < tune.min_draw) { // it falls off the string
+    state.fly = { t: 0, dur: 0.35, from: bowPos(), to: [state.sight[0] + 30, H - 30], weak: true, res: { pts: 0, label: 'Dropped!' } };
+    sfx.creak(); return;
+  }
+  const k = L.tr / FACE_M;
+  const dist = L.d / 50, near = L.d / 30;
+  const dropM = tune.drop_k * dist * dist / (d * d), windM = state.wind * tune.wind_k * dist;
+  const nx = gauss() * tune.scatter * near, ny = gauss() * tune.scatter * near;
+  const p = [state.sight[0] + sw[0] + (windM + nx) * k, state.sight[1] + sw[1] + (dropM + ny) * k];
+  const dur = tune.flight_base * (L.d / 25) / Math.sqrt(d);
+  state.fly = { t: 0, dur, from: bowPos(), to: p, arrive: state.t + dur };
+  sfx.twang(); sfx.whoosh(Math.min(1, dur));
+  events.push({ type: 'shot', draw: +d.toFixed(2) });
+}
+function land() {
+  const L = state.L, f = state.fly, T = targetAt(L, state.t);
+  const res = f.res || scoreAt(L, T, f.to);
+  state.score += res.pts; state.arrow++;
+  if (res.pot !== undefined) { state.broken[res.pot] = true; sfx.smash(); for (let i = 0; i < 14; i++) state.shards.push({ x: f.to[0], y: f.to[1], vx: (rng() - 0.5) * 420, vy: -rng() * 300, t: 1 }); }
+  else if (res.pts >= 9) { sfx.thunk(); sfx.gold(); }
+  else if (res.pts > 0) sfx.thunk(); else sfx.miss();
+  if (res.rel) state.hits.push({ rel: res.rel, pts: res.pts });
+  else if (res.pts > 0 && L.kind === 'fish') state.hits.push({ fish: true, pts: res.pts });
+  state.last = res; state.pops.push({ s: res.label, x: f.to[0], y: f.to[1], t: 1.1, c: res.pts >= 9 ? '#ffd23f' : res.pts > 0 ? '#fff' : '#ff8a7a' });
+  state.phase = 'show'; state.showT = tune.show_time; state.inset = res.rel ? 1 : 0;
+  events.push({ type: 'land', pts: res.pts });
+}
+function bowPos() { return [lerp(OX + 640, state.sight[0], 0.35) + 160, H - 40]; }
+function starsFor(L, s) { return L.stars.filter(v => s >= v).length; }
+
+// ---- HUD ----------------------------------------------------------------------------------
+function drawHUD() {
+  const L = state.L;
+  rrect(14, 12, 330, 150, 14); ctx.fillStyle = 'rgba(20,14,6,0.66)'; ctx.fill();
+  text(`Level ${state.level + 1}: ${L.name}`, 30, 36, 20, '#fff', 'left', '900');
+  text(`${L.d} m`, 30, 72, 30, '#ffd23f', 'left', '900');
+  text(`Score ${state.score}`, 140, 72, 26, '#fff', 'left', '900');
+  // arrows left
+  for (let i = 0; i < L.arrows; i++) {
+    const x = 30 + i * 24, y = 124, used = i < state.arrow;
+    ctx.globalAlpha = used ? 0.3 : 1; ctx.strokeStyle = '#e8d2a8'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x, y + 26); ctx.lineTo(x, y - 6); ctx.stroke();
+    ctx.fillStyle = '#e03a3a'; ctx.beginPath(); ctx.moveTo(x, y + 18); ctx.lineTo(x - 6, y + 30); ctx.lineTo(x + 6, y + 30); ctx.fill(); ctx.fillStyle = '#9aa0a8'; ctx.beginPath(); ctx.moveTo(x, y - 12); ctx.lineTo(x - 5, y - 2); ctx.lineTo(x + 5, y - 2); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  // star marks
+  rrect(W / 2 - 100, 8, 200, 74, 14); ctx.fillStyle = 'rgba(20,14,6,0.6)'; ctx.fill();
+  for (let i = 0; i < 3; i++) { const on = state.score >= L.stars[i]; drawStar(W / 2 - 60 + i * 60, 34, 18, on ? '#ffd23f' : 'rgba(255,255,255,0.25)', '#1d1408'); text(String(L.stars[i]), W / 2 - 60 + i * 60, 68, 15, '#fff', 'center', '900'); }
+  drawWind(W - 130, 52, state.wind, state.t);
+  if (touchMode) { ctx.beginPath(); ctx.arc(PAUSE_BTN.x, PAUSE_BTN.y, PAUSE_BTN.r, 0, 7); ctx.fillStyle = 'rgba(20,14,6,0.6)'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke(); text('II', PAUSE_BTN.x, PAUSE_BTN.y + 1, 18, '#fff', 'center', '900'); }
+}
+function drawSight(x, y, steady) {
+  ctx.save(); ctx.strokeStyle = steady ? '#7dff6a' : '#fff'; ctx.lineWidth = 3; ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 4;
+  ctx.beginPath(); ctx.arc(x, y, 14, 0, 7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x - 26, y); ctx.lineTo(x - 18, y); ctx.moveTo(x + 18, y); ctx.lineTo(x + 26, y); ctx.moveTo(x, y - 26); ctx.lineTo(x, y - 18); ctx.moveTo(x, y + 18); ctx.lineTo(x, y + 26); ctx.stroke();
+  ctx.fillStyle = steady ? '#7dff6a' : '#fff'; ctx.beginPath(); ctx.arc(x, y, 2.5, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function drawInset() { // a zoom on the face with every arrow of this level
+  if (!state.L || state.L.kind === 'pots' || state.L.kind === 'fish' || !state.hits.length) return;
+  const x = W - 120, y = 250, r = 90;
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r + 8, 0, 7); ctx.fillStyle = 'rgba(20,14,6,0.7)'; ctx.fill();
+  drawFace(x, y, r);
+  state.hits.forEach((h, i) => { const k = r / FACE_M, last = i === state.hits.length - 1; const hx = x + h.rel[0] * k, hy = y + h.rel[1] * k; if (Math.hypot(hx - x, hy - y) > r + 4) return; ctx.fillStyle = last ? '#7dff6a' : '#1d1408'; ctx.beginPath(); ctx.arc(hx, hy, last ? 5 : 4, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); });
+  ctx.restore();
+  outlineText('Your arrows', x, y + r + 22, 16, '#fff', '#1d1408', 'center', 4);
+}
+function drawPlay() {
+  const L = state.L, t = state.t, T = targetAt(L, t);
+  drawPlace(L.place, t);
+  drawTargets(L, t, T);
+  // arrows stuck in a face (moving with a cart)
+  if (L.kind === 'face' || L.kind === 'cart') for (const h of state.hits) { if (Math.hypot(...h.rel) > FACE_M * 1.15) continue; const hx = T.x + h.rel[0] * T.k, hy = T.y + h.rel[1] * T.k; ctx.strokeStyle = '#c8a070'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx + 10, hy + 14); ctx.stroke(); ctx.fillStyle = '#e03a3a'; ctx.beginPath(); ctx.moveTo(hx + 10, hy + 14); ctx.lineTo(hx + 16, hy + 12); ctx.lineTo(hx + 12, hy + 20); ctx.fill(); }
+  for (const s of state.shards) { ctx.fillStyle = `rgba(181,84,43,${s.t})`; ctx.fillRect(s.x, s.y, 7, 5); }
+  // the arrow in flight: from the bow, shrinking toward the target with a little arc
+  if (state.phase === 'flight' && state.fly) {
+    const f = state.fly, u = clamp(f.t / f.dur, 0, 1), e = f.weak ? u : 1 - Math.pow(1 - u, 1.6);
+    const x = lerp(f.from[0], f.to[0], e), y = lerp(f.from[1], f.to[1], e) - (f.weak ? -u * 40 : Math.sin(u * Math.PI) * 60), s = lerp(1, 0.18, e);
+    const ang = Math.atan2(f.to[1] - f.from[1], f.to[0] - f.from[0]);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(s, s);
+    ctx.strokeStyle = '#c8a070'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-120, 0); ctx.lineTo(20, 0); ctx.stroke();
+    ctx.fillStyle = '#9aa0a8'; ctx.beginPath(); ctx.moveTo(32, 0); ctx.lineTo(16, -8); ctx.lineTo(16, 8); ctx.fill();
+    ctx.fillStyle = '#e03a3a'; ctx.beginPath(); ctx.moveTo(-120, 0); ctx.lineTo(-100, -12); ctx.lineTo(-90, 0); ctx.lineTo(-100, 12); ctx.fill();
+    ctx.restore();
+  }
+  // sight and bow
+  const sw = swayNow();
+  if (state.phase === 'aim' || state.phase === 'draw') drawSight(state.sight[0] + sw[0], state.sight[1] + sw[1], state.phase === 'draw' && state.draw >= 1 && state.holdT < tune.steady_time);
+  const [bx, by] = bowPos(); drawBow(bx, by - 120, state.phase === 'draw' ? state.draw : 0, t);
+  if (state.phase === 'draw') { // draw meter
+    const x = bx + 90, y = by - 300, h = 180, f = state.draw, tired = state.draw >= 1 && state.holdT > tune.steady_time;
+    rrect(x, y, 22, h, 10); ctx.fillStyle = 'rgba(20,14,6,0.6)'; ctx.fill();
+    rrect(x, y + h * (1 - f), 22, h * f, 10); ctx.fillStyle = tired ? '#ff7a6e' : f >= 1 ? '#7dff6a' : '#ffd23f'; ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; rrect(x, y, 22, h, 10); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x - 4, y + h * (1 - tune.min_draw)); ctx.lineTo(x + 26, y + h * (1 - tune.min_draw)); ctx.stroke();
+  }
+  for (const p of state.pops) outlineText(p.s, p.x, p.y - 40 - (1.1 - p.t) * 40, 40, p.c, '#1d1408', 'center', 7);
+  drawHUD(); drawInset();
+  if (state.hint) outlineText(state.hint, W / 2, H - 40, 28, '#fff', '#1d1408', 'center', 6);
+}
+
+// ---- Menus --------------------------------------------------------------------------------
+let ui = [];
+function button(id, x, y, w, h, label, sel, disabled, size = 26) {
+  rrect(x, y + 5, w, h, 14); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
+  rrect(x, y, w, h, 14); ctx.fillStyle = disabled ? '#8a8270' : sel ? '#ffb020' : '#fff6e0'; ctx.fill();
+  ctx.lineWidth = sel ? 4 : 3; ctx.strokeStyle = '#1d1408'; ctx.stroke();
+  text(label, x + w / 2, y + h / 2 + 1, size, '#1d1408', 'center', '900');
+  ui.push({ id, x, y, w, h, disabled });
+}
+function hitUI(p) { for (const b of ui) if (!b.disabled && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) return b.id; return null; }
+function drawLock(x, y, s) {
+  ctx.save(); ctx.translate(x, y); ctx.strokeStyle = '#f3e3c3'; ctx.lineWidth = s * 0.14; ctx.beginPath(); ctx.arc(0, -s * 0.15, s * 0.28, Math.PI, 0); ctx.stroke();
+  rrect(-s * 0.42, -s * 0.15, s * 0.84, s * 0.65, s * 0.1); ctx.fillStyle = '#f3e3c3'; ctx.fill(); ctx.fillStyle = '#5a4524'; ctx.beginPath(); ctx.arc(0, s * 0.1, s * 0.09, 0, 7); ctx.fill(); ctx.restore();
+}
+function levelThumb(L, x, y, w, h, t) { // a little view of the range
+  ctx.save(); rrect(x, y, w, h, 10); ctx.clip();
+  ctx.translate(x, y); ctx.scale(w / 1280, h / 720 * 1.4); ctx.translate(0, -120);
+  const keepOX = OX, keepW = W; OX = 0; W = 1280; drawPlace(L.place, t);
+  const T = targetAt(L, t); drawTargets(L, t, T);
+  OX = keepOX; W = keepW; ctx.restore();
+}
+const scenes = {
+  figures: {
+    update(dt) { state.t += dt; if (!state.L) { state.L = LEVELS[0]; state.broken = []; state.phase = 'draw'; state.draw = 0.8; } },
+    draw() {
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#fff1d0'); g.addColorStop(1, '#e8c890'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      outlineText('Lakshya: bow, targets and marks', W / 2, 44, 34, '#fff');
+      const x0 = OX;
+      drawBow(x0 + 150, 470, 0.8, 0); text('Bow, drawn', x0 + 150, 690, 20, '#1d1408');
+      drawBoss(x0 + 400, 260, 90); drawFace(x0 + 400, 260, 90); text('Target face', x0 + 400, 480, 20, '#1d1408');
+      const pot = { i: 9, px: x0 + 640, py: 140, x: x0 + 640, y: 280, r: 42 };
+      ctx.fillStyle = '#b5542b'; ctx.beginPath(); ctx.ellipse(pot.x, pot.y, pot.r, pot.r * 0.9, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#9a4220'; ctx.fillRect(pot.x - pot.r * 0.45, pot.y - pot.r * 1.12, pot.r * 0.9, pot.r * 0.3);
+      ctx.strokeStyle = '#ffe2a0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(pot.x, pot.y, pot.r * 0.85, pot.r * 0.2, 0, 0, 7); ctx.stroke();
+      text('Matka (clay pot)', x0 + 640, 480, 20, '#1d1408');
+      const FL = LEVELS[7], FT = targetAt(FL, 0.3); ctx.save(); ctx.translate(x0 + 880 - FT.x, 270 - FT.y); drawTargets(FL, 0.3, FT); ctx.restore(); text('Swayamvar fish', x0 + 880, 480, 20, '#1d1408');
+      drawWind(x0 + 1130, 250, 3.4, state.t); text('Wind flag', x0 + 1130, 480, 20, '#1d1408');
+      drawSight(x0 + 1130, 600, true); text('Sight (green: steady)', x0 + 1130, 650, 18, '#1d1408');
+      drawStar(x0 + 640, 600, 26, '#ffd23f', '#1d1408'); text('Star', x0 + 640, 650, 18, '#1d1408');
+      drawLock(x0 + 400, 600, 50); text('Locked range', x0 + 400, 650, 18, '#1d1408');
+    },
+  },
+  title: {
+    update(dt) {
+      state.t += dt;
+      if (pressed('ArrowDown') || pressed('ArrowUp') || pressed('KeyS') || pressed('KeyW')) state.menuSel = 1 - state.menuSel;
+      let pick = (pressed('Enter') || pressed('Space')) ? (state.menuSel ? 'levels' : 'play') : null;
+      if (clickAt) pick = hitUI(clickAt) || pick;
+      if (pick === 'play') { sfx.click(); startLevel(Math.min(progress.unlocked - 1, 7)); }
+      if (pick === 'levels') { sfx.click(); scene = 'levels'; }
+    },
+    draw() {
+      ui = [];
+      drawPlace('akhada', state.t);
+      drawBoss(OX + 640, 300, 110); drawFace(OX + 640, 300, 110);
+      ctx.fillStyle = 'rgba(20,14,6,0.18)'; ctx.fillRect(0, 0, W, H);
+      state.phase = 'draw'; drawBow(OX + 1130, H - 160, 0.75 + 0.25 * Math.sin(state.t * 1.5), state.t); state.phase = 'aim';
+      outlineText(TITLE, W / 2, 90, 100, '#ffd23f', '#1d1408', 'center', 10);
+      outlineText('Draw, read the wind, hit the gold. Eight desi ranges.', W / 2, 160, 26, '#fff', '#1d1408', 'center', 5);
+      const done = progress.stars.reduce((a, b) => a + (b || 0), 0);
+      button('play', W / 2 - 330, 470, 260, 64, progress.unlocked > 1 ? `Play level ${progress.unlocked}` : 'Play', state.menuSel === 0);
+      button('levels', W / 2 + 70, 470, 260, 64, `Levels (${done}/24 stars)`, state.menuSel === 1, false, 22);
+      const lines = touchMode ? ['Touch and hold to draw, slide to aim, let go to shoot'] : ['Hold the mouse (or Space) to draw, move to aim (or arrows), let go to shoot'];
+      lines.forEach((l, i) => outlineText(l, W / 2, 580 + i * 34, 22, '#fff', '#1d1408', 'center', 5));
+    },
+  },
+  levels: {
+    update(dt) {
+      state.t += dt;
+      if (pressed('ArrowRight') || pressed('KeyD')) state.sel = Math.min(7, state.sel + 1);
+      if (pressed('ArrowLeft') || pressed('KeyA')) state.sel = Math.max(0, state.sel - 1);
+      if (pressed('ArrowDown') || pressed('KeyS')) state.sel = Math.min(7, state.sel + 4);
+      if (pressed('ArrowUp') || pressed('KeyW')) state.sel = Math.max(0, state.sel - 4);
+      if (pressed('Escape')) { scene = 'title'; return; }
+      let pick = (pressed('Enter') || pressed('Space')) ? 'L' + state.sel : null;
+      if (clickAt) pick = hitUI(clickAt) || pick;
+      if (pick === 'back') { scene = 'title'; return; }
+      if (pick && pick[0] === 'L') { const i = +pick.slice(1); if (i < progress.unlocked) { sfx.click(); state.sel = i; startLevel(i); } }
+    },
+    draw() {
+      ui = [];
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2f4a2a'); g.addColorStop(1, '#142014'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      outlineText('Ranges', W / 2, 50, 48, '#ffd23f', '#1d1408', 'center', 8);
+      text('Earn a star on a range to open the next.', W / 2, 94, 20, '#e8f0d8', 'center', '700');
+      LEVELS.forEach((L, i) => {
+        const x = OX + 50 + (i % 4) * 300, y = 120 + Math.floor(i / 4) * 270, w = 280, h = 255, open = i < progress.unlocked, sel = i === state.sel;
+        rrect(x, y + 5, w, h, 18); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
+        rrect(x, y, w, h, 18); ctx.fillStyle = open ? (sel ? '#ffe08a' : '#fff6e0') : '#7d7a68'; ctx.fill(); ctx.lineWidth = sel ? 5 : 3; ctx.strokeStyle = sel ? '#fff' : '#1d1408'; ctx.stroke();
+        ui.push({ id: 'L' + i, x, y, w, h, disabled: !open });
+        text(`${i + 1}. ${L.name}`, x + w / 2, y + 26, 21, '#1d1408', 'center', '900');
+        if (!open) { drawLock(x + w / 2, y + 140, 70); return; }
+        levelThumb(L, x + 16, y + 46, w - 32, 140, state.t);
+        text(`${L.d} m · ${L.wind[1] ? `wind to ${L.wind[1]} m/s` : 'no wind'}`, x + w / 2, y + 206, 16, '#5a4a30', 'center', '800');
+        for (let s = 0; s < 3; s++) drawStar(x + w / 2 - 40 + s * 40, y + 234, 15, (progress.stars[i] || 0) > s ? '#ffd23f' : 'rgba(0,0,0,0.15)', '#1d1408');
+      });
+      button('back', 40, 652, 150, 50, 'Back', false, false, 22);
+      text(touchMode ? 'Tap a range to shoot' : 'Arrows choose · Enter shoot · Esc back', W / 2, 680, 18, '#e8f0d8', 'center', '700');
+    },
+  },
+  play: {
+    update(dt) {
+      const tapPause = touchMode && ptr.down && Math.hypot(ptr.x - PAUSE_BTN.x, ptr.y - PAUSE_BTN.y) < PAUSE_BTN.r * 1.4;
+      if (pressed('KeyP') || pressed('Escape') || tapPause) { if (tapPause) { ptr.id = null; ptr.down = false; } state.phase = state.phase === 'draw' ? 'aim' : state.phase; scene = 'pause'; return; }
+      state.t += dt;
+      state.pops = state.pops.filter(p => (p.t -= dt) > 0);
+      state.shards = state.shards.filter(s => { s.vy += 900 * dt; s.x += s.vx * dt; s.y += s.vy * dt; return (s.t -= dt) > 0; });
+      // aiming works while waiting and while drawing
+      if (state.phase === 'aim' || state.phase === 'draw') {
+        const ks = tune.key_aim_speed * dt;
+        state.sight[0] += ((held('ArrowRight', 'KeyD') ? 1 : 0) - (held('ArrowLeft', 'KeyA') ? 1 : 0)) * ks;
+        state.sight[1] += ((held('ArrowDown', 'KeyS') ? 1 : 0) - (held('ArrowUp', 'KeyW') ? 1 : 0)) * ks;
+        if (ptr.id !== null || ptr.up) { state.sight[0] += ptr.dx * tune.aim_sens; state.sight[1] += ptr.dy * tune.aim_sens; }
+        state.sight[0] = clamp(state.sight[0], 40, W - 40); state.sight[1] = clamp(state.sight[1], 60, H - 200);
+      }
+      ptr.dx = ptr.dy = 0;
+      if (state.phase === 'aim') {
+        if (pressed('Space') || ptr.down) { state.phase = 'draw'; state.draw = 0; state.holdT = 0; state.by = ptr.down ? 'ptr' : 'key'; sfx.creak(); }
+      } else if (state.phase === 'draw') {
+        if (state.draw < 1) state.draw = Math.min(1, state.draw + dt / tune.draw_time); else state.holdT += dt;
+        const let_go = state.by === 'key' ? !held('Space') : ptr.id === null;
+        if (let_go) release();
+      } else if (state.phase === 'flight') {
+        state.fly.t += dt; if (state.fly.t >= state.fly.dur) land();
+      } else if (state.phase === 'show') {
+        state.showT -= dt; state.inset = Math.max(0, state.inset - dt);
+        if (state.showT <= 0) {
+          if (state.arrow >= state.L.arrows || (state.L.kind === 'pots' && state.broken.filter(Boolean).length === 4)) toResults();
+          else { state.phase = 'aim'; newWind(); }
+        }
+      }
+      // hints on the first range
+      if (state.level === 0 && state.arrow < 2) state.hint = state.phase === 'aim' ? (touchMode ? 'Touch and hold anywhere to draw' : 'Hold the mouse button or Space to draw') : state.phase === 'draw' ? (state.draw < 1 ? 'Slide to aim at the gold...' : 'Let go to shoot!') : '';
+      else if (state.level === 4 && state.arrow === 0 && state.phase === 'aim') state.hint = 'Long range: aim a little above the gold, and into the wind';
+      else if (state.level === 5 && state.arrow === 0 && state.phase === 'aim') state.hint = 'The cart moves while the arrow flies: aim ahead of it';
+      else if (state.level === 7 && state.arrow === 0 && state.phase === 'aim') state.hint = 'Hit the fish\'s eye for 10';
+      else state.hint = '';
+    },
+    draw() { drawPlay(); },
+  },
+  pause: {
+    update() {
+      const pick = clickAt ? hitUI(clickAt) : null;
+      if (pressed('KeyP') || pressed('Escape') || pick === 'resume') scene = 'play';
+      else if (pressed('Enter') || pick === 'restart') startLevel(state.level);
+      else if (pressed('KeyQ') || pick === 'levels') scene = 'levels';
+    },
+    draw() {
+      drawPlay(); ui = [];
+      ctx.fillStyle = 'rgba(10,10,5,0.65)'; ctx.fillRect(0, 0, W, H);
+      outlineText('Paused', W / 2, 200, 64, '#fff', '#1d1408', 'center', 8);
+      button('resume', W / 2 - 330, 270, 210, 64, 'Resume', true);
+      button('restart', W / 2 - 105, 270, 210, 64, 'Restart');
+      button('levels', W / 2 + 120, 270, 210, 64, 'Ranges');
+      ['Hold to draw: the meter fills. Green sight = steady.', 'Hold too long and the bow shakes.', 'Far targets drop the arrow: aim higher. Wind pushes it: aim into the wind.', 'A weak draw (below the line) falls off the string.'].forEach((m, i) => text(m, W / 2, 410 + i * 34, 20, '#f0e6d0', 'center', '700'));
+    },
+  },
+  results: {
+    update(dt) {
+      state.t += dt;
+      const canNext = state.stars > 0 && state.level < LEVELS.length - 1;
+      let pick = null;
+      if (pressed('Enter') || pressed('Space')) pick = canNext ? 'next' : 'again';
+      if (pressed('KeyR')) pick = 'again';
+      if (pressed('Escape')) pick = 'levels';
+      if (clickAt) pick = hitUI(clickAt) || pick;
+      if (pick === 'next') { state.sel = state.level + 1; startLevel(state.level + 1); }
+      else if (pick === 'again') startLevel(state.level);
+      else if (pick === 'levels') { state.sel = Math.min(progress.unlocked - 1, 7); scene = 'levels'; }
+    },
+    draw() {
+      drawPlace(state.L.place, state.t); ui = [];
+      ctx.fillStyle = 'rgba(10,10,5,0.55)'; ctx.fillRect(0, 0, W, H);
+      const L = state.L, st = state.stars;
+      rrect(W / 2 - 360, 70, 720, 560, 24); ctx.fillStyle = '#fff6e0'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#1d1408'; ctx.stroke();
+      outlineText(st ? (st === 3 ? 'Bullseye master!' : 'Range cleared!') : 'Not this time', W / 2, 130, 52, st ? '#ffb020' : '#ff7a6e', '#1d1408', 'center', 8);
+      text(`${L.name} · ${L.d} m`, W / 2, 180, 22, '#5a4a30', 'center', '800');
+      text(`${state.score}`, W / 2, 260, 90, '#1d1408', 'center', '900');
+      text('points', W / 2, 318, 20, '#5a4a30', 'center', '800');
+      for (let s = 0; s < 3; s++) { const x = W / 2 - 90 + s * 90; drawStar(x, 390, 34, s < st ? '#ffd23f' : 'rgba(0,0,0,0.15)', '#1d1408'); text(String(L.stars[s]), x, 440, 18, '#1d1408', 'center', '900'); }
+      const canNext = st > 0 && state.level < LEVELS.length - 1;
+      if (canNext) { button('next', W / 2 - 330, 490, 210, 64, 'Next range', true); button('again', W / 2 - 105, 490, 210, 64, 'Again'); }
+      else button('again', W / 2 - 330, 490, 435, 64, st ? 'Shoot again' : 'Try again', true);
+      button('levels', W / 2 + 120, 490, 210, 64, 'Ranges');
+      text(canNext ? `Next: ${LEVELS[state.level + 1].name}, ${LEVELS[state.level + 1].d} m` : st ? 'All ranges done!' : `Score ${L.stars[0]} for a star`, W / 2, 595, 18, '#7a5a30', 'center', '800');
+    },
+  },
+};
+function toResults() {
+  const L = state.L, st = starsFor(L, state.score);
+  state.stars = st;
+  if (st > (progress.stars[state.level] || 0)) progress.stars[state.level] = st;
+  if (st > 0) progress.unlocked = Math.max(progress.unlocked, Math.min(LEVELS.length, state.level + 2));
+  saveProgress();
+  if (st) sfx.cheer(); else sfx.lose();
+  events.push({ type: 'end', score: state.score, stars: st });
+  scene = 'results';
+}
+
+// ---- Loop -----------------------------------------------------------------------------
+function step() {
+  if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
+  scenes[scene].update(STEP); hit.clear(); clickAt = null; ptr.down = false; ptr.up = false;
+  if (scene !== 'play') { ptr.dx = ptr.dy = 0; }
+}
+let last, acc = 0, ALPHA = 1;
+function tick() {
+  const now = clock.now();
+  acc += Math.min(now - last, 0.25); last = now;
+  while (acc >= STEP) { step(); acc -= STEP; }
+  ALPHA = acc / STEP;
+  drawFrame();
+}
+function drawFrame() { scenes[scene].draw(); if (muted) text('Muted', W - 16, H - 14, 14, '#fff', 'right'); }
+function frame() { tick(); requestAnimationFrame(frame); }
+function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
+
+window.game = {
+  get scene() { return scene; },
+  get state() { return state; },
+  press(code) { hit.add(code); },
+  hold(code, on) { on ? down.add(code) : down.delete(code); },
+  get events() { return events; },
+  step(n = 1, draw = true, alpha = 1) { for (let i = 0; i < n; i++) step(); if (draw) { ALPHA = alpha; drawFrame(); } },
+};
+
+reset();
+scene = params.get('scene') || 'title';
+if (scene === 'play') startLevel(clamp((Number(params.get('level')) || 1) - 1, 0, LEVELS.length - 1));
+last = clock.now();
+if (params.get('manual') === '1') drawFrame();
+else { requestAnimationFrame(frame); setInterval(timer, 50); }
+</script>
+<script src="/nav.js" defer></script>
+</body>
+</html>
