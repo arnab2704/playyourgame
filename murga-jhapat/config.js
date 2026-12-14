@@ -13,6 +13,12 @@ window.CONFIG = {
   friction:       { value: 5,    min: 0.5,  max: 15,  step: 0.25 }, // how fast sliding stops (per second)
   max_speed:      { value: 3.4,  min: 1,    max: 8,   step: 0.1 },  // m/s from hopping alone; shoves can go past it
   hop_cost:       { value: 1.2,  min: 0,    max: 10,  step: 0.1 },  // balance per hop
+  hop_lift:       { value: 1.15, min: 0.3,  max: 3,   step: 0.05 }, // m/s straight up off the standing foot: a real hop leaves the ground
+  air_drag:       { value: 0.6,  min: 0,    max: 5,   step: 0.1 },  // how fast a kid slows in the air (the ground does the real stopping)
+  body_bounce:    { value: 0.05,  min: 0,    max: 1,   step: 0.05 }, // how much two kids rebound when they bump chests
+  sway_stiff:     { value: 55,   min: 10,   max: 200, step: 1 },    // how hard a full-balance kid pulls back upright (less when tired)
+  stumble_push:   { value: 0.8,  min: 0,    max: 3,   step: 0.05 }, // m/s of each stumbling hop after a big shove
+  stumble_share:  { value: 0.85, min: 0.4,  max: 1,   step: 0.05 }, // share of a shove's knockback that is a slide; the rest comes out as stumbling hops
 
   // Shove and brace
   shove_windup:   { value: 0.15, min: 0.02, max: 0.5, step: 0.01 }, // s of lean-back before the lunge: the tell

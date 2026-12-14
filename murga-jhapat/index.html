@@ -36,6 +36,8 @@ const FONT = '"Trebuchet MS", "Segoe UI", system-ui, sans-serif';
 const TITLE = 'Murga Jhapat';
 const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 };
 const CHEAP = params.get('render') === 'cheap';
+const AUTOPLAY = params.get('autoplay') === '1'; // a test hook: the computer fights for you too
+const AUTO_KID = { aggr: 0.5, react: 0.3, brace: 0.4, dodge: 0.2, edge: 0.7 };
 let seed;
 function rng() {
   seed = (seed + 0x6D2B79F5) | 0;
@@ -153,6 +155,8 @@ function hiss(dur, vol, f = 1200, q = 0.8, delay = 0) {
 const sfx = {
   whistle: () => { for (let i = 0; i < 6; i++) tone(2350 + (i % 2) * 140, 0.07, 'square', 0.12, null, i * 0.06); tone(2400, 0.35, 'sine', 0.15, 2300, 0.36); },
   hop: () => hiss(0.05, 0.06, 500, 1.5),
+  land: (v, vz) => { tone(95, 0.07, 'sine', 0.16 * v * clamp(vz / 1.2, 0.4, 1.4), 55); hiss(0.05, 0.05 * v, 350, 1.2); }, // the thud of a bare foot on hard dirt
+  pant: () => { hiss(0.16, 0.05, 900, 1.5); hiss(0.2, 0.04, 700, 1.5, 0.3); },
   shove: () => { tone(170, 0.18, 'sawtooth', 0.35, 70); hiss(0.15, 0.3, 700, 0.7); },
   brace: () => { tone(260, 0.12, 'square', 0.2, 180); hiss(0.1, 0.18, 1800, 2); },
   miss: () => hiss(0.22, 0.2, 2400, 0.5),
@@ -210,9 +214,10 @@ function drawKid(x, y, s, kid, pose = {}) {
   const brace = pose.brace ? 1 : 0, wind = pose.windup || 0, wob = pose.wobble || 0;
   const hipY = -48 + brace * 6;
   // folded leg behind: thigh down, shin up behind, foot held by the back hand
-  const foot = [-22 - wind * 3, -42 + brace * 4];
-  limb([[-4, hipY], [-4, hipY + 22], foot], 9, K.skin);
-  ctx.fillStyle = '#3a2a20'; ctx.beginPath(); ctx.ellipse(foot[0] - 4, foot[1] - 2, 7, 5, -0.6, 0, Math.PI * 2); ctx.fill(); stroke(2);
+  const sag = pose.sag || 0, down = pose.footDown; // a tired grip lets the held foot sink toward the dirt
+  const foot = down ? [-10, -3] : [-22 - wind * 3 + sag * 8, -42 + brace * 4 + sag * 26];
+  if (down) { limb([[-4, hipY], [-7, hipY + 24], foot], 10, K.skin); ctx.fillStyle = '#3a2a20'; ctx.beginPath(); ctx.ellipse(foot[0] - 2, foot[1], 9, 4.5, 0, 0, Math.PI * 2); ctx.fill(); stroke(2); }
+  else { limb([[-4, hipY], [-4 + sag * 3, hipY + 22 + sag * 6], foot], 9, K.skin); ctx.fillStyle = '#3a2a20'; ctx.beginPath(); ctx.ellipse(foot[0] - 4, foot[1] - 2, 7, 5, -0.6 + sag * 0.5, 0, Math.PI * 2); ctx.fill(); stroke(2); }
   // standing leg
   limb([[2, hipY], [3 + brace * 3, -4]], 10, K.skin);
   ctx.fillStyle = '#f2f2f2'; ctx.beginPath(); ctx.ellipse(8, -3, 11, 5, 0, 0, Math.PI * 2); ctx.fill(); stroke(2); // canvas shoe
@@ -231,7 +236,8 @@ function drawKid(x, y, s, kid, pose = {}) {
   if (kid === 'bunty') { ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 3; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(-tw + 2, top + 12 + i * 10); ctx.lineTo(tw - 2, top + 12 + i * 10); ctx.stroke(); } }
   if (kid === 'you') { ctx.fillStyle = '#fff'; ctx.font = `900 14px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('1', 0, top + 24); }
   // back arm holds the ankle; front arm folded across the chest (or flung out when wobbling or shoving)
-  limb([[-tw + 4, top + 6], [-tw - 4, top + 26], [foot[0] + 2, foot[1] - 4]], 8, K.skin);
+  if (down) limb([[-tw + 4, top + 6], [-tw - 2, top + 30], [-tw + 2, hipY + 6]], 8, K.skin); // let go: the hand drops to the knee
+  else limb([[-tw + 4, top + 6], [-tw - 4, top + 26 + sag * 10], [foot[0] + 2, foot[1] - 4]], 8, K.skin);
   if (wob > 0.05) { const a = Math.sin((pose.t || 0) * 22) * 0.8; limb([[tw - 4, top + 6], [tw + 14 + Math.cos(a) * 6, top - 8 + Math.sin(a) * 10], [tw + 26 + Math.cos(a) * 10, top - 22 + Math.sin(a) * 14]], 8, K.skin); }
   else if (pose.shove) limb([[tw - 4, top + 8], [tw + 10, top + 14], [tw + 2, top + 22]], 8, K.skin); // elbow out in front: the shoulder leads
   else limb([[tw - 4, top + 8], [tw + 6, top + 22], [-2, top + 22]], 8, K.skin);
@@ -352,6 +358,10 @@ function drawRing(R, t) {
   ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 6; ctx.setLineDash([26, 7, 40, 5]);
   ctx.beginPath(); ctx.ellipse(cx, cy, R * S, R * S * KY, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
   ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx, cy, R * S + 5, R * S * KY + 3, 0.02, 0, 7); ctx.stroke();
+  for (const sc of (state && state.scuffs) || []) { // where feet landed on the line, the chalk is smeared out into the dirt
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 16; ctx.beginPath(); ctx.ellipse(cx, cy, R * S + 3, R * S * KY + 2, 0, sc.a - sc.w, sc.a + sc.w); ctx.stroke();
+    ctx.strokeStyle = 'rgba(90,60,35,0.55)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(cx, cy, R * S, R * S * KY, 0, sc.a - sc.w * 0.5, sc.a + sc.w * 0.5); ctx.stroke();
+  }
   // the edge zone: chalk scuffs that warn where the line starts to tip you
   ctx.strokeStyle = 'rgba(255,90,120,0.13)'; ctx.lineWidth = (1 - tune.edge_zone) * R * S * KY * 2;
   ctx.beginPath(); ctx.ellipse(cx, cy, R * S * (1 + tune.edge_zone) / 2, R * S * KY * (1 + tune.edge_zone) / 2, 0, 0, 7); ctx.stroke();
@@ -363,11 +373,11 @@ let scene, state;
 function reset() { seed = Number(params.get('seed')) || CONFIG.seed; const keep = state ? { sel: state.sel, menuSel: state.menuSel } : {}; state = Object.assign({ t: 0, score: 0, gained: '', sel: Math.min(progress.unlocked - 1, 7), menuSel: 0 }, keep); }
 function makeKid(id, x, y) {
   const K = KIDS[id];
-  return { id, K, x, y, vx: 0, vy: 0, bal: K.bal, maxBal: K.bal, hopT: 0, hopA: 0, st: 'idle', stT: 0, shoveCd: 0, dir: [1, 0], hasHit: false, brace: false, braceT: 0, braceCd: 0, lastHit: -9, face: 1, wob: 0, ouch: 0,
+  return { id, K, x, y, vx: 0, vy: 0, bal: K.bal, maxBal: K.bal, hopT: 0, hopA: 0, st: 'idle', stT: 0, shoveCd: 0, dir: [1, 0], hasHit: false, brace: false, braceT: 0, braceCd: 0, lastHit: -9, face: 1, wob: 0, ouch: 0, z: 0, vz: 0, sway: 0, swayV: 0, stumble: 0, stumT: 0, sdir: [0, 0],
     ai: { t: 0, mx: 0, my: 0, braceT: 0, wantShove: false } };
 }
 function startMatch(li) {
-  reset(); state.level = li; state.L = LEVELS[li]; state.wins = [0, 0]; state.round = 0; state.fx = []; state.pops = [];
+  reset(); state.level = li; state.L = LEVELS[li]; state.wins = [0, 0]; state.round = 0; state.fx = []; state.pops = []; state.prints = []; state.scuffs = [];
   const n = 26; state.crowd = [];
   for (let i = 0; i < n; i++) { const a = Math.PI * (1.08 + i / (n - 1) * 0.84) + (rng() - 0.5) * 0.05, rr = state.L.ring + 1.3 + rng() * 1.2; state.crowd.push({ x: Math.cos(a) * rr, y: Math.sin(a) * rr * 1.05, i }); }
   for (let i = 0; i < 6; i++) { const side = i % 2 ? 1 : -1, rr = state.L.ring + 1.6 + (i >> 1) * 0.6; state.crowd.push({ x: side * rr, y: 0.4 + (i >> 1) * 0.9, i: i + 30 }); }
@@ -392,8 +402,8 @@ function playerInput() {
   const roles = new Set(touch.ptrs.values());
   return { mx, my, shove: pressed('KeyJ') || pressed('Space') || touch.tapShove, brace: held('KeyK', 'ShiftLeft', 'ShiftRight') || roles.has('brace') };
 }
-function aiInput(k, o, dt) {
-  const A = k.K, ai = k.ai, R = state.L.ring;
+function aiInput(k, o, dt, prof) {
+  const A = prof || k.K, ai = k.ai, R = state.L.ring;
   ai.t -= dt; ai.braceT -= dt;
   const out = { mx: ai.mx, my: ai.my, shove: false, brace: ai.braceT > 0 };
   if (ai.t > 0) return out;
@@ -456,23 +466,52 @@ function updateKid(k, o, inp, dt) {
       let hx = inp.mx / Math.max(1, m), hy = inp.my / Math.max(1, m);
       if (k.bal < k.maxBal * 0.3) { hx += (rng() - 0.5) * 0.7; hy += (rng() - 0.5) * 0.7; } // a tired leg hops crooked
       k.vx += hx * tune.hop_impulse * K.spd; k.vy += hy * tune.hop_impulse * K.spd;
-      k.hopT = tune.hop_interval; k.hopA = 1; k.bal -= tune.hop_cost;
+      k.hopT = tune.hop_interval; k.hopA = 1; k.bal -= tune.hop_cost; k.vz = tune.hop_lift; k.z = Math.max(k.z, 0.001);
       if (k === state.you) sfx.hop();
-      state.fx.push({ x: k.x, y: k.y, t: 0.35, kind: 'dust' });
     }
     const sp = Math.hypot(k.vx, k.vy), cap = tune.max_speed * K.spd;
     if (sp > cap && k.st === 'idle' && k.ouch <= 0) { k.vx *= cap / sp; k.vy *= cap / sp; }
   }
   // sliding stops; bracing digs in; mud slides
-  const fr = tune.friction * slip * (k.brace ? 3 : 1);
+  // stumbling: a hard shove comes out as a few forced hops the way it pushed, each one taking balance
+  k.stumT -= dt;
+  if (k.stumble > 0 && k.z <= 0 && k.stumT <= 0 && k.st !== 'shove') {
+    k.vx += k.sdir[0] * tune.stumble_push; k.vy += k.sdir[1] * tune.stumble_push; k.vz = tune.hop_lift * 0.75; k.z = 0.001;
+    k.stumble--; k.stumT = 0.15; k.bal -= 2; k.swayV += k.sdir[0] * 2.2; k.lastHit = state.t;
+  }
+  const air = k.z > 0;
+  const fr = air ? tune.air_drag : tune.friction * slip * (k.brace ? 3 : 1);
   if (k.st !== 'shove') { const f = Math.exp(-fr * dt); k.vx *= f; k.vy *= f; }
   k.x += k.vx * dt; k.y += k.vy * dt;
+  k.airT = air ? (k.airT || 0) + dt : 0;
+  if (air || k.vz > 0) { // up and down off the one standing foot
+    k.vz -= 9.8 * dt; k.z += k.vz * dt;
+    if (k.z <= 0) {
+      k.z = 0; const v = Math.hypot(k.vx, k.vy); land(k, -k.vz, v); k.vz = 0;
+      // the foot plants: the dirt takes back the speed it would have rubbed off while the kid was in the air
+      const g = Math.exp(-tune.friction * slip * (k.brace ? 3 : 1) * Math.min(k.airT || 0, 0.4)); if (k.st !== 'shove') { k.vx *= g; k.vy *= g; }
+    }
+  }
+  // the body sways over the foot like a stick balanced on a palm: a full-balance kid snaps back, a tired one wobbles wide
+  const stiff = tune.sway_stiff * (0.35 + 0.65 * clamp(k.bal / k.maxBal, 0, 1)) * (k.brace ? 1.6 : 1);
+  k.swayV += (-stiff * k.sway - 2 * Math.sqrt(stiff) * 0.55 * k.swayV) * dt;
+  if (k.st === 'windup') k.swayV -= k.face * 1.5 * dt;
+  k.sway = clamp(k.sway + k.swayV * dt, -0.7, 0.7);
   k.hopA = Math.max(0, k.hopA - dt / tune.hop_interval);
   // balance
   const R = state.L.ring, rr = Math.hypot(k.x, k.y) / R;
   if (rr > tune.edge_zone) { k.bal -= tune.edge_drain * dt; k.wob = Math.min(1, k.wob + dt * 3); }
   else { k.wob = Math.max(0, k.wob - dt * 2); if (state.t - k.lastHit > tune.regen_delay) k.bal = Math.min(k.maxBal, k.bal + tune.balance_regen * dt); }
   if (k.bal < k.maxBal * 0.25) k.wob = Math.max(k.wob, 0.5);
+}
+function land(k, vz, v) { // a hop comes down: dust, a print in the dirt, a thud, and a little sway from the sideways speed
+  const mud = state.L.slip;
+  state.fx.push({ x: k.x, y: k.y, t: 0.35, kind: mud ? 'splash' : 'dust' });
+  state.prints.push({ x: k.x + k.face * 0.05, y: k.y, face: k.face, t: mud ? 8 : 5 }); if (state.prints.length > 70) state.prints.shift();
+  k.swayV += (k.vx * 0.35) + (rng() - 0.5) * 0.4 * (1.4 - k.bal / k.maxBal);
+  const rr = Math.hypot(k.x, k.y) / state.L.ring;
+  if (Math.abs(rr - 1) < 0.07 && state.scuffs.length < 40) state.scuffs.push({ a: Math.atan2(k.y, k.x), w: 0.05 + rng() * 0.05 }); // feet smudge the chalk
+  sfx.land(k === state.you ? 1 : 0.6, vz);
 }
 function landShove(a, d) {
   a.hasHit = true;
@@ -486,7 +525,10 @@ function landShove(a, d) {
     a.vx = -a.dir[0] * tune.shove_power * tune.brace_bounce; a.vy = -a.dir[1] * tune.shove_power * tune.brace_bounce; a.bal -= 8; a.lastHit = state.t; a.ouch = 0.25;
     sfx.brace();
   } else { a.vx *= 0.25; a.vy *= 0.25; sfx.shove(); }
-  d.vx += a.dir[0] * kb; d.vy += a.dir[1] * kb; d.bal -= dmg; d.lastHit = state.t; d.ouch = 0.35;
+  const sh = d.brace ? 1 : tune.stumble_share;
+  d.vx += a.dir[0] * kb * sh; d.vy += a.dir[1] * kb * sh; d.bal -= dmg; d.lastHit = state.t; d.ouch = 0.35;
+  d.swayV += a.dir[0] * kb * 0.5; d.vz = Math.max(d.vz, 0.6); d.z = Math.max(d.z, 0.001); // the hit lifts them off their foot
+  if (!d.brace) { d.stumble = clamp(Math.round(kb * (1 - sh) / tune.stumble_push * 1.2), 1, 3); d.sdir = a.dir.slice(); d.stumT = 0.12; }
   const mx = (a.x + d.x) / 2, my = (a.y + d.y) / 2;
   state.fx.push({ x: mx, y: my, t: 0.4, kind: 'hit' });
   state.pops.push({ s: label, x: mx, y: my, t: 0.9, c: label === 'BLOCKED!' ? '#9fe0ff' : '#ffd84a' });
@@ -499,10 +541,12 @@ function separate(a, b) {
   const push = min - d, ma = a.K.mass * (a.brace ? 2 : 1), mb = b.K.mass * (b.brace ? 2 : 1), sa = mb / (ma + mb), sb = ma / (ma + mb);
   const ux = dx / d, uy = dy / d;
   a.x -= ux * push * sa; a.y -= uy * push * sa; b.x += ux * push * sb; b.y += uy * push * sb;
+  const vn = (b.vx - a.vx) * ux + (b.vy - a.vy) * uy; // chests bump: they trade momentum, the lighter kid gives more
+  if (vn < 0) { const j = -(1 + tune.body_bounce) * vn / (1 / ma + 1 / mb); a.vx -= j / ma * ux; a.vy -= j / ma * uy; b.vx += j / mb * ux; b.vy += j / mb * uy; a.swayV -= ux * j * 0.15; b.swayV += ux * j * 0.15; }
 }
 function updateFight(dt) {
   const Y = state.you, O = state.opp;
-  const pin = state.phase === 'fight' ? playerInput() : { mx: 0, my: 0 };
+  const pin = state.phase === 'fight' ? (AUTOPLAY ? aiInput(Y, O, dt, AUTO_KID) : playerInput()) : { mx: 0, my: 0 };
   const oin = state.phase === 'fight' ? aiInput(O, Y, dt) : { mx: 0, my: 0 };
   updateKid(Y, O, pin, dt); updateKid(O, Y, oin, dt);
   separate(Y, O);
@@ -521,7 +565,8 @@ function updateFight(dt) {
 function endRound(loser, why) {
   state.phase = 'roundEnd'; state.phaseT = tune.round_end; state.loser = loser; state.why = why;
   const w = loser === state.you ? 1 : 0; state.wins[w]++;
-  loser.fallen = true; sfx.out(); sfx.cheer();
+  loser.fallen = true; loser.footDown = why === 'Foot down!'; sfx.out(); sfx.cheer();
+  if (why === 'Ring out!') state.fx.push({ x: loser.x, y: loser.y, t: 0.6, kind: 'chalk' });
   events.push({ type: 'round', loser: loser.id, why });
 }
 
@@ -582,21 +627,30 @@ function drawArena() {
   drawRing(L.ring, t);
   // everything that stands on the ground, back to front
   const excite = kids().some(k => Math.hypot(k.x, k.y) / L.ring > tune.edge_zone) || state.phase === 'roundEnd';
+  for (const p of state.prints) { // shoe prints pressed into the dirt (deep and dark in the mud)
+    const [x, y] = P(p.x, p.y), a = Math.min(1, p.t / 2) * (state.L.slip ? 0.35 : 0.18);
+    ctx.fillStyle = state.L.slip ? `rgba(40,22,10,${a})` : `rgba(70,45,25,${a})`;
+    ctx.beginPath(); ctx.ellipse(x + p.face * 6, y, 10, 4, 0, 0, 7); ctx.fill();
+  }
   const items = [];
   for (const c of state.crowd) items.push({ y: c.y, draw: () => { const [x, y] = P(c.x, c.y); drawCrowdKid(x, y, 0.9 + c.y * 0.02, null, t * (excite ? 1.8 : 0.7), c.i); } });
   for (const k of kids()) items.push({ y: k.y, draw: () => {
     const [x, y] = P(k.x, k.y);
-    const hop = Math.sin(k.hopA * Math.PI) * 16 + (k.st === 'idle' && !k.brace ? Math.abs(Math.sin(t * 7 + (k === state.you ? 0 : 1.5))) * 3 : 0);
-    let lean = 0;
-    if (k.st === 'windup') lean = -0.25; else if (k.st === 'shove') lean = 0.32; else if (k.wob > 0) lean = Math.sin(t * 13) * 0.18 * k.wob;
-    if (k.fallen) lean = 0.9 * (k.vx >= 0 ? 1 : -1) * k.face;
-    drawKid(x, y, 1.08 + k.y * 0.03, k.id, { face: k.face, hop, lean, brace: k.brace, windup: k.st === 'windup' ? 1 : 0, shove: k.st === 'shove', wobble: k.wob, ouch: k.ouch > 0 || k.fallen, t, grin: k.st === 'idle' && k.bal > k.maxBal * 0.7 });
+    const hop = k.z * 230 + (k.st === 'idle' && !k.brace && k.z <= 0 ? Math.abs(Math.sin(t * 7 + (k === state.you ? 0 : 1.5))) * 2 : 0);
+    let lean = k.sway * k.face; // drawKid turns lean by face again, so this keeps the sway in world terms
+    if (k.st === 'windup') lean += -0.25; else if (k.st === 'shove') lean += 0.32; else if (k.wob > 0) lean += Math.sin(t * 13) * 0.12 * k.wob;
+    if (k.fallen && !k.footDown) lean = 0.9 * (k.vx >= 0 ? 1 : -1) * k.face;
+    if (k.footDown) lean = 0.12;
+    const sag = k.footDown ? 0 : clamp(1 - k.bal / (k.maxBal * 0.35), 0, 1);
+    drawKid(x, y, 1.08 + k.y * 0.03, k.id, { face: k.face, hop, lean, brace: k.brace, windup: k.st === 'windup' ? 1 : 0, shove: k.st === 'shove', wobble: k.footDown ? 0 : k.wob, ouch: k.ouch > 0 || k.fallen, t, grin: k.st === 'idle' && k.bal > k.maxBal * 0.7, sag, footDown: k.footDown });
     if (k.brace) { ctx.strokeStyle = 'rgba(120,210,255,0.9)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(x, y - 60, 46, 74, 0, 0, 7); ctx.stroke(); }
     if (k.st === 'windup') outlineText('!', x + k.face * 34, y - 150, 34, '#ff7a1a', '#2a1a10', 'center', 5);
   } });
   items.sort((a, b) => a.y - b.y).forEach(i => i.draw());
   for (const f of state.fx) {
     const [x, y] = P(f.x, f.y), k = f.t / (f.kind === 'hit' ? 0.4 : 0.35);
+    if (f.kind === 'splash') { const kk = f.t / 0.35; ctx.fillStyle = `rgba(70,40,18,${0.7 * kk})`; for (let i = 0; i < 6; i++) { const a = Math.PI * (0.1 + i * 0.16), r = 26 * (1.4 - kk); ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * (i % 2 ? 1 : -1), y - 4 - Math.sin(a) * r * 0.8 + (1 - kk) * 14, 3.5, 0, 7); ctx.fill(); } continue; }
+    if (f.kind === 'chalk') { const kk = f.t / 0.6; ctx.fillStyle = `rgba(255,255,255,${0.55 * kk})`; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(x + (i - 2) * 16 * (2 - kk), y - 6 - i % 2 * 8, 10 * (2 - kk), 0, 7); ctx.fill(); } continue; }
     if (f.kind === 'dust') { ctx.fillStyle = `rgba(240,220,190,${0.5 * k})`; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(x + (i - 1) * 12 * (2 - k), y - 2, 6 * (2 - k), 0, 7); ctx.fill(); } }
     else { ctx.save(); ctx.translate(x, y - 80); ctx.rotate(t * 3); ctx.fillStyle = `rgba(255,230,90,${k})`; ctx.beginPath(); for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, r = (i % 2 ? 18 : 42) * (1.4 - k * 0.4); ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.restore(); }
   }
@@ -701,7 +755,8 @@ const scenes = {
       if (pressed('KeyP') || pressed('Escape') || touch.tapPause) { scene = 'pause'; return; }
       state.t += dt;
       state.shake = Math.max(0, (state.shake || 0) - dt);
-      state.fx = state.fx.filter(f => (f.t -= dt) > 0); state.pops = state.pops.filter(p => (p.t -= dt) > 0);
+      state.fx = state.fx.filter(f => (f.t -= dt) > 0); state.pops = state.pops.filter(p => (p.t -= dt) > 0); state.prints = state.prints.filter(p => (p.t -= dt) > 0);
+      if (state.phase === 'fight' && state.you.bal < state.you.maxBal * 0.3) { state.pantT = (state.pantT || 0) - dt; if (state.pantT <= 0) { sfx.pant(); state.pantT = 0.7; } }
       updateFight(dt);
       if (state.phase === 'intro') { state.phaseT -= dt; if (state.phaseT <= 0) { state.phase = 'fight'; } }
       else if (state.phase === 'roundEnd') {
@@ -812,6 +867,5 @@ last = clock.now();
 if (params.get('manual') === '1') drawFrame();
 else { requestAnimationFrame(frame); setInterval(timer, 50); }
 </script>
-<script src="/nav.js" defer></script>
-</body>
+<script src="/nav.js" defer></script></body>
 </html>
