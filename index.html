@@ -300,7 +300,7 @@
     <div class="sec-head">
       <h2 class="display">All <em>games</em> <span class="count" style="display:inline;font-family:var(--sans);text-transform:none;letter-spacing:0">· tap one to play</span></h2>
       <div class="filters" id="filters">
-        <button class="on" data-f="all">All</button><button data-f="sports">Cricket</button><button data-f="fighting">Fighting</button><button data-f="aim">Aim</button><button data-f="racing">Racing</button><button data-f="board">Board</button><button data-f="puzzle">Puzzle</button><button data-f="creative">Creative</button><button data-f="chill">Chill</button>
+        <button class="on" data-f="all">All</button><button data-f="sports">Cricket</button><button data-f="fighting">Fighting</button><button data-f="aim">Aim</button><button data-f="racing">Racing</button><button data-f="board">Board</button><button data-f="puzzle">Puzzle</button><button data-f="quiz">Quiz</button><button data-f="creative">Creative</button><button data-f="chill">Chill</button>
       </div>
     </div>
 
@@ -334,6 +334,16 @@
           <div class="gen"><span>Ludo</span><span>8 levels</span><span>Touch &amp; mouse</span></div>
           <p>Classic Ludo on a wooden table. Beat eight levels of smarter computer players for stars, or fill the table with up to four friends and bots.</p>
           <div class="progress" data-progress="ludo"></div>
+        </div>
+      </a>
+      <a class="tile" href="gyaan-yatra/" style="--acc:#e8b04a" data-id="gyaan" data-cat="quiz" data-badge="New"
+         data-title="Gyaan|Yatra" data-chips="Quiz|25 levels|Ramayana to Republic|Daily quiz">
+        <div class="shot"><span class="badge b-new">New</span><img src="img/gyaan-yatra.jpg" alt="A quiz question about the Ramayana on a palm-leaf manuscript, with brass answer plates and an incense-stick timer" width="640" height="360" loading="lazy"><span class="go"></span></div>
+        <div class="body">
+          <h3>Gyaan Yatra</h3>
+          <div class="gen"><span>Quiz</span><span>25 levels</span><span>Touch &amp; keys</span></div>
+          <p>A quiz journey through the Ramayana, Mahabharata, devi-devta, festivals and tirthas, then Indian history and Bharat Darshan. Beat the agarbatti timer, learn a fact with every answer and fill your Gyaan Kosh.</p>
+          <div class="progress" data-progress="gyaan"></div>
         </div>
       </a>
       <a class="tile" href="chhota-chef/" style="--acc:#ff9f1c" data-id="chef" data-cat="creative" data-badge="New"
@@ -525,6 +535,8 @@
     if (g && g.best) { const s = Object.values(g.best).reduce((x, y) => x + (y.stars || 0), 0); if (s) progress.ghar = `${s} of 24 stars` + (g.streak > 1 ? ` · ${g.streak} day streak` : ''); } } catch {}
   try { const g = JSON.parse(get('gudiya-shaadi-save') || 'null');
     if (g && g.best) { const s = Object.values(g.best).reduce((x, y) => x + (y.stars || 0), 0); if (s) progress.shaadi = `${s} of 30 stars` + (g.streak > 1 ? ` · ${g.streak} day streak` : ''); } } catch {}
+  try { const g = JSON.parse(get('gyaan-yatra-save') || 'null');
+    if (g && g.best) { const s = Object.values(g.best).reduce((x, y) => x + (y.stars || 0), 0), k = Object.values(g.kosh || {}).reduce((x, m) => { let c = 0; while (m) { c += m & 1; m >>>= 1; } return x + c; }, 0); if (s || k) progress.gyaan = `${s} of 75 stars · ${k} of 250 facts` + (g.streak > 1 ? ` · ${g.streak} day streak` : ''); } } catch {}
   try { const u = JSON.parse(get('kanche-progress') || 'null');
     if (u && u.stars) { const s = u.stars.reduce((x, y) => x + (y || 0), 0); if (s) progress.kanche = `${s} of 24 stars`; } } catch {}
   try { const u = JSON.parse(get('gulel-progress') || 'null');

@@ -959,7 +959,7 @@ const scenes = {
         if (!locked && !b) text('Khaali', cw / 2, ch / 2 - 30, 18, 'rgba(255,255,255,0.85)', 'center', '900');
         ctx.font = `700 15px ${HAND}`; let nm = `${i + 1}. ${Lv.title}`; while (ctx.measureText(nm).width > cw - 12 && nm.length > 4) nm = nm.slice(0, -2) + '.';
         text(nm, cw / 2, ch - 40, 15, '#5a0a28', 'center', '700', HAND);
-        for (let k = 0; k < 3; k++) starIcon(cw / 2 - 20 + k * 20, ch - 17, 8, b && b.stars > k);
+        for (let k = 0; k < 3; k++) starIcon(cw / 2 - 20 + k * 20, ch - 17, 8, !!(b && b.stars > k));
         if (sel) { ctx.strokeStyle = '#ff8a1e'; ctx.lineWidth = 5; ctx.strokeRect(0, 0, cw, ch); }
         ctx.restore();
         ui.push({ id: 'L' + i, x: cx, y: cy, w: cw, h: ch, disabled: locked });

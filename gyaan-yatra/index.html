@@ -1,0 +1,1045 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Does a timed quiz across Ramayana, Mahabharata, devi-devta, festivals, Indian history and general knowledge, with a fact after every answer and a collection of facts to complete, make players come back daily to learn more? -->
+<!-- Date: 2026-12-14 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#3a1a08">
+<title>Gyaan Yatra</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1a0c04; overflow: hidden; overscroll-behavior: none; }
+  canvas { display: block; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  #rotate { display: none; position: fixed; inset: 0; z-index: 5; background: #e8b04a; color: #3a1a08; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; padding: 24px; font: 800 24px system-ui, sans-serif; }
+  @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="rotate">Turn your phone sideways to start the Gyaan Yatra</div>
+<script src="config.js"></script>
+<script>
+'use strict';
+// PROTOTYPE - NOT FOR PRODUCTION
+// Question: Does a timed quiz across Ramayana, Mahabharata, devi-devta, festivals, Indian history and general knowledge, with a fact after every answer and a collection of facts to complete, make players come back daily to learn more?
+// Date: 2026-12-14
+
+// ---- The question bank ----------------------------------------------------------------------
+// Each level has ten questions: [question, [right answer, three wrong ones], the fact shown after].
+// The right answer is written first; the game shuffles the options.
+const CHAPTERS = [
+  { name: 'Ramayana', sub: 'Ayodhya se Lanka tak', col: '#e8902a', scene: 0, from: 0, to: 3 },
+  { name: 'Mahabharata', sub: 'Hastinapura aur Kurukshetra', col: '#d04a2a', scene: 1, from: 4, to: 7 },
+  { name: 'Devi-Devta', sub: 'Trimurti, devi aur avatar', col: '#c8a020', scene: 2, from: 8, to: 11 },
+  { name: 'Tyohar, Tirth, Granth', sub: 'Parv, dham aur shastra', col: '#8a5ac8', scene: 3, from: 12, to: 14 },
+  { name: 'Itihas', sub: 'Harappa se Ganatantra tak', col: '#c8503a', scene: 4, from: 15, to: 20 },
+  { name: 'Bharat Darshan', sub: 'Bhugol, vigyan, khel, kala', col: '#3a9a6a', scene: 5, from: 21, to: 24 },
+];
+const LEVELS = [
+  { title: 'Ramayana: Ayodhya', q: [
+    ['Who composed the original Ramayana in Sanskrit?', ['Valmiki', 'Ved Vyasa', 'Tulsidas', 'Kalidasa'], 'Valmiki is called the Adi Kavi, the first poet.'],
+    ['Rama was the eldest son of which king?', ['Dasharatha', 'Janaka', 'Sugriva', 'Drupada'], 'Dasharatha, king of Ayodhya, had four sons: Rama, Bharata, Lakshmana and Shatrughna.'],
+    ['Sita was the daughter of which king?', ['Janaka of Mithila', 'Dasharatha of Ayodhya', 'Drupada of Panchala', 'Virata of Matsya'], 'King Janaka found Sita in a furrow while ploughing a field.'],
+    ['For how many years was Rama sent into exile?', ['14', '12', '10', '7'], 'Rama left Ayodhya for fourteen years in the forest.'],
+    ['Which brother went with Rama into the forest?', ['Lakshmana', 'Bharata', 'Shatrughna', 'Angada'], 'Lakshmana left everything to serve Rama and Sita in exile.'],
+    ['Which queen asked Dasharatha to send Rama into exile?', ['Kaikeyi', 'Kausalya', 'Sumitra', 'Mandodari'], 'Urged on by her maid Manthara, Kaikeyi used two boons Dasharatha had once promised her.'],
+    ['Who was Rama\'s mother?', ['Kausalya', 'Kaikeyi', 'Sumitra', 'Anjana'], 'Kausalya was Dasharatha\'s eldest queen.'],
+    ['Who wrote the Ramcharitmanas?', ['Tulsidas', 'Valmiki', 'Surdas', 'Kabir'], 'Goswami Tulsidas retold the Ramayana in Awadhi in the 16th century.'],
+    ['At Sita\'s swayamvara, whose great bow did Rama break?', ['Shiva\'s', 'Indra\'s', 'Kubera\'s', 'Ravana\'s'], 'Janaka kept Shiva\'s bow; Rama broke it while stringing it and won Sita\'s hand.'],
+    ['While Rama was in exile, what of his did Bharata place on the throne?', ['His paduka (sandals)', 'His bow', 'His crown', 'His ring'], 'Bharata ruled from Nandigram as Rama\'s servant, with Rama\'s paduka on the throne.'],
+  ] },
+  { title: 'Ramayana: Vanvaas', q: [
+    ['Where in the Dandaka forest were Rama, Sita and Lakshmana living when Sita was taken?', ['Panchavati', 'Chitrakoot', 'Kishkindha', 'Ashoka Vatika'], 'Panchavati, by the Godavari, is linked today with Nashik.'],
+    ['Whose nose did Lakshmana cut off?', ['Surpanakha', 'Tataka', 'Trijata', 'Mandodari'], 'Surpanakha was Ravana\'s sister; her humiliation led Ravana to take Sita.'],
+    ['Which rakshasa became a golden deer to lure Rama away?', ['Maricha', 'Subahu', 'Khara', 'Kumbhakarna'], 'Maricha took the form of a golden deer at Ravana\'s command.'],
+    ['Which old vulture fought Ravana to save Sita?', ['Jatayu', 'Sampati', 'Garuda', 'Jambavan'], 'Jatayu, a friend of Dasharatha, fell fighting Ravana and told Rama which way he had gone.'],
+    ['Ravana was the king of which land?', ['Lanka', 'Kishkindha', 'Mithila', 'Kosala'], 'Ravana ruled the golden city of Lanka.'],
+    ['How many heads is Ravana usually shown with?', ['10', '5', '7', '12'], 'He is called Dashanan, the ten-faced one.'],
+    ['Which old woman of the forest offered Rama berries she had tasted first?', ['Shabari', 'Ahalya', 'Anasuya', 'Trijata'], 'Shabari waited years for Rama; her devotion is remembered in every telling.'],
+    ['Who came to Chitrakoot to bring Rama back to Ayodhya?', ['Bharata', 'Shatrughna', 'Sumantra', 'Vasishtha alone'], 'Rama refused to break his father\'s word; Bharata went back with his paduka.'],
+    ['The protective line said to be drawn by Lakshmana is called?', ['Lakshman Rekha', 'Rama Setu', 'Agni Rekha', 'Sita Kund'], 'The Lakshman Rekha comes from later retellings; Valmiki\'s Ramayana does not have it.'],
+    ['Which sage\'s wife was freed from a curse when Rama came to her?', ['Gautama\'s wife Ahalya', 'Atri\'s wife Anasuya', 'Vasishtha\'s wife Arundhati', 'Agastya\'s wife Lopamudra'], 'Ahalya had been cursed by her husband, the sage Gautama.'],
+  ] },
+  { title: 'Ramayana: Hanuman', q: [
+    ['Who was Hanuman\'s mother?', ['Anjana', 'Kunti', 'Sumitra', 'Tara'], 'Hanuman is also called Anjaneya, son of Anjana.'],
+    ['Hanuman is called the son of which god?', ['Vayu, the wind', 'Agni, the fire', 'Surya, the sun', 'Indra'], 'That is why he is called Pavanputra and Maruti.'],
+    ['Which vanara king did Rama help win back his throne?', ['Sugriva', 'Vali', 'Angada', 'Nila'], 'Rama and Sugriva became allies: a kingdom for Sugriva, the search for Sita for Rama.'],
+    ['Who was Sugriva\'s elder brother, killed by Rama?', ['Vali', 'Ravana', 'Angada', 'Jambavan'], 'Vali had driven Sugriva out and taken his wife.'],
+    ['What was the vanara kingdom called?', ['Kishkindha', 'Panchavati', 'Mithila', 'Lanka'], 'Kishkindha is linked today with the area around Hampi in Karnataka.'],
+    ['What did Rama give Hanuman to show Sita?', ['His ring', 'His bow', 'His crown', 'A lock of hair'], 'Sita gave Hanuman her chudamani (hair jewel) to take back to Rama.'],
+    ['Where in Lanka was Sita kept?', ['Ashoka Vatika', 'Pushpaka', 'Kishkindha', 'Panchavati'], 'Hanuman found her under a tree in the Ashoka grove.'],
+    ['When Ravana\'s men set Hanuman\'s tail on fire, what did he do?', ['Set Lanka ablaze', 'Jumped into the sea', 'Begged for mercy', 'Fled to Kishkindha'], 'Lanka Dahan, the burning of Lanka, is one of Hanuman\'s best-known deeds.'],
+    ['Which kand of the Ramayana tells of Hanuman\'s journey to Lanka?', ['Sundara Kanda', 'Bala Kanda', 'Ayodhya Kanda', 'Uttara Kanda'], 'The Sundara Kanda is often read on its own as a prayer.'],
+    ['For whom did Hanuman bring the Sanjeevani herb?', ['Lakshmana', 'Rama', 'Sugriva', 'Angada'], 'Unsure which herb it was, Hanuman carried back the whole mountain.'],
+  ] },
+  { title: 'Ramayana: Yuddh', q: [
+    ['Which vanaras led the building of the bridge to Lanka?', ['Nala and Nila', 'Hanuman and Angada', 'Sugriva and Vali', 'Jambavan and Sushena'], 'In Valmiki\'s telling Nala, son of Vishwakarma, leads the building of the Setu.'],
+    ['Which brother of Ravana left him to join Rama?', ['Vibhishana', 'Kumbhakarna', 'Khara', 'Indrajit'], 'Vibhishana told Ravana to return Sita and was thrown out; Rama later crowned him king of Lanka.'],
+    ['Which giant brother of Ravana slept for months at a time?', ['Kumbhakarna', 'Vibhishana', 'Maricha', 'Atikaya'], 'Kumbhakarna was woken with great effort to fight in the war.'],
+    ['Ravana\'s son Meghnad is also known as?', ['Indrajit', 'Akshaya', 'Narantaka', 'Prahasta'], 'He was called Indrajit because he once defeated Indra.'],
+    ['Who was Ravana\'s chief queen?', ['Mandodari', 'Surpanakha', 'Trijata', 'Tara'], 'Mandodari is counted among the Panchakanya, the five revered women.'],
+    ['Which festival celebrates Rama\'s victory over Ravana?', ['Dussehra', 'Holi', 'Onam', 'Pongal'], 'On Vijayadashami, effigies of Ravana are burnt across India.'],
+    ['Which festival of lamps marks Rama\'s return to Ayodhya?', ['Diwali', 'Lohri', 'Baisakhi', 'Navratri'], 'Ayodhya is said to have been lit with rows of lamps to welcome him home.'],
+    ['What were the names of Rama and Sita\'s sons?', ['Lava and Kusha', 'Nala and Nila', 'Angada and Taara', 'Bharata and Shatrughna'], 'The twins learned the Ramayana and sang it before Rama.'],
+    ['In whose ashram were Lava and Kusha born?', ['Valmiki\'s', 'Vasishtha\'s', 'Vishwamitra\'s', 'Agastya\'s'], 'Sita lived in Valmiki\'s ashram after leaving Ayodhya.'],
+    ['Which wise bear reminded Hanuman of his powers before the leap to Lanka?', ['Jambavan', 'Sugriva', 'Angada', 'Nila'], 'Jambavan\'s words made Hanuman remember his strength and grow to leap the ocean.'],
+  ] },
+  { title: 'Mahabharata: Kuru vansh', q: [
+    ['Who composed the Mahabharata?', ['Ved Vyasa', 'Valmiki', 'Tulsidas', 'Kalidasa'], 'Krishna Dvaipayana Vyasa is also said to have arranged the Vedas.'],
+    ['According to tradition, who wrote the Mahabharata down as Vyasa recited it?', ['Ganesha', 'Saraswati', 'Brahma', 'Narada'], 'Ganesha agreed on one condition: Vyasa must never stop reciting.'],
+    ['How many Pandava brothers were there?', ['5', '3', '7', '100'], 'Yudhishthira, Bhima, Arjuna, Nakula and Sahadeva.'],
+    ['Who was the eldest Pandava?', ['Yudhishthira', 'Bhima', 'Arjuna', 'Sahadeva'], 'Yudhishthira was known for always speaking the truth.'],
+    ['Who was the eldest of the Kauravas?', ['Duryodhana', 'Dushasana', 'Vikarna', 'Karna'], 'Duryodhana was the eldest of Dhritarashtra and Gandhari\'s hundred sons.'],
+    ['Who was the mother of Yudhishthira, Bhima and Arjuna?', ['Kunti', 'Madri', 'Gandhari', 'Satyavati'], 'Nakula and Sahadeva were the sons of Pandu\'s second wife, Madri.'],
+    ['Who was the blind king, father of the Kauravas?', ['Dhritarashtra', 'Pandu', 'Vidura', 'Shantanu'], 'Dhritarashtra was born blind, so his younger brother Pandu first ruled.'],
+    ['Who was the wife of the five Pandavas?', ['Draupadi', 'Subhadra', 'Uttara', 'Hidimbi'], 'Draupadi, princess of Panchala, was born from a sacrificial fire.'],
+    ['Which queen blindfolded herself for life?', ['Gandhari', 'Kunti', 'Madri', 'Satyavati'], 'She chose to share her husband Dhritarashtra\'s blindness.'],
+    ['Who took a vow never to marry or claim the throne?', ['Bhishma', 'Vidura', 'Drona', 'Kripa'], 'Devavrata\'s terrible vow (bhishan pratigya) earned him the name Bhishma.'],
+  ] },
+  { title: 'Mahabharata: Dyut aur vanvaas', q: [
+    ['Which uncle of the Kauravas played the game of dice against Yudhishthira?', ['Shakuni', 'Shalya', 'Drona', 'Kripa'], 'Shakuni, prince of Gandhara, was Gandhari\'s brother.'],
+    ['What was the capital of the Kuru kingdom?', ['Hastinapura', 'Indraprastha', 'Mathura', 'Dwarka'], 'Hastinapura stood on the banks of the Ganga.'],
+    ['Which city did the Pandavas build?', ['Indraprastha', 'Hastinapura', 'Ayodhya', 'Pataliputra'], 'Indraprastha is linked with the area of present-day Delhi.'],
+    ['Who protected Draupadi when the Kauravas tried to disrobe her?', ['Krishna', 'Bhishma', 'Karna', 'Vidura'], 'In the best-known telling, her sari became endless as she called on Krishna.'],
+    ['How long was the Pandavas\' exile after the game of dice?', ['13 years', '12 years', '14 years', '10 years'], 'Twelve years in the forest and one year in hiding.'],
+    ['In which king\'s court did the Pandavas spend their year in hiding?', ['King Virata of Matsya', 'King Drupada of Panchala', 'King Jarasandha of Magadha', 'King Shalya of Madra'], 'Each Pandava took a disguise; Bhima became a cook, Yudhishthira a courtier.'],
+    ['What was Arjuna\'s name as a dance teacher in hiding?', ['Brihannala', 'Kanka', 'Ballava', 'Granthika'], 'He taught dance to Princess Uttara, who later married his son Abhimanyu.'],
+    ['Who was born with armour and earrings, the son of Surya and Kunti?', ['Karna', 'Arjuna', 'Ashwatthama', 'Bhishma'], 'Karna gave away his kavach and kundal to Indra, disguised as a Brahmin.'],
+    ['Who taught archery to both the Pandavas and the Kauravas?', ['Dronacharya', 'Bhishma', 'Parashurama', 'Kripacharya'], 'Drona\'s finest pupil was Arjuna.'],
+    ['Which archer gave his thumb as guru dakshina to Drona?', ['Eklavya', 'Karna', 'Ashwatthama', 'Abhimanyu'], 'Eklavya had learned archery by practising before a clay image of Drona.'],
+  ] },
+  { title: 'Mahabharata: Kurukshetra', q: [
+    ['Where was the great war of the Mahabharata fought?', ['Kurukshetra', 'Panipat', 'Haldighati', 'Plassey'], 'Kurukshetra is in present-day Haryana.'],
+    ['How many days did the Kurukshetra war last?', ['18', '7', '12', '30'], 'Eighteen days, with eighteen akshauhini armies.'],
+    ['Who was Arjuna\'s charioteer in the war?', ['Krishna', 'Shalya', 'Sanjaya', 'Balarama'], 'Krishna chose not to fight and drove Arjuna\'s chariot instead.'],
+    ['The Bhagavad Gita is a part of which epic?', ['Mahabharata', 'Ramayana', 'Rigveda', 'Bhagavata Purana'], 'It is in the Bhishma Parva, before the battle begins.'],
+    ['How many chapters does the Bhagavad Gita have?', ['18', '12', '24', '108'], 'Eighteen chapters and about 700 verses.'],
+    ['Who described the war to the blind king Dhritarashtra?', ['Sanjaya', 'Vidura', 'Vyasa', 'Kripa'], 'Vyasa gave Sanjaya divine sight to see the whole battlefield.'],
+    ['What was the name of Arjuna\'s bow?', ['Gandiva', 'Pinaka', 'Sharanga', 'Vijaya'], 'Agni gave Arjuna the Gandiva.'],
+    ['Which young warrior entered the Chakravyuha but could not get out?', ['Abhimanyu', 'Ghatotkacha', 'Iravan', 'Uttara'], 'Abhimanyu, Arjuna\'s son, had learned how to enter it while still in his mother\'s womb.'],
+    ['Which son of Bhima fought for the Pandavas with magical powers?', ['Ghatotkacha', 'Abhimanyu', 'Babruvahana', 'Iravan'], 'Ghatotkacha was the son of Bhima and Hidimbi.'],
+    ['Which warrior lay on a bed of arrows until the sun turned north?', ['Bhishma', 'Drona', 'Karna', 'Shalya'], 'Bhishma had the boon of choosing the time of his own death.'],
+  ] },
+  { title: 'Krishna Leela', q: [
+    ['In which city was Krishna born, in a prison?', ['Mathura', 'Gokul', 'Dwarka', 'Vrindavan'], 'He was born in Kamsa\'s prison in Mathura.'],
+    ['Who were Krishna\'s birth parents?', ['Devaki and Vasudeva', 'Yashoda and Nanda', 'Kunti and Pandu', 'Rohini and Vasudeva'], 'Vasudeva carried the baby across the Yamuna to Gokul that night.'],
+    ['Who raised Krishna in Gokul?', ['Yashoda and Nanda', 'Devaki and Vasudeva', 'Radha and her family', 'Kunti and Pandu'], 'Krishna grew up among the cowherds of Gokul and Vrindavan.'],
+    ['Which hill did Krishna lift to shelter the people from Indra\'s rain?', ['Govardhan', 'Kailash', 'Mandara', 'Chitrakoot'], 'He held it up on one finger for seven days.'],
+    ['Which wicked king, Krishna\'s uncle, did Krishna kill?', ['Kamsa', 'Jarasandha', 'Shishupala', 'Duryodhana'], 'Kamsa had imprisoned Devaki and Vasudeva because of a prophecy.'],
+    ['Which many-headed serpent did Krishna subdue in the Yamuna?', ['Kaliya', 'Vasuki', 'Takshaka', 'Sheshnag'], 'Krishna danced on Kaliya\'s heads until it left the river.'],
+    ['Which city by the sea did Krishna rule?', ['Dwarka', 'Mathura', 'Hastinapura', 'Puri'], 'Dwarka is on the coast of present-day Gujarat.'],
+    ['Which poor childhood friend brought Krishna a gift of flattened rice?', ['Sudama', 'Uddhava', 'Arjuna', 'Balarama'], 'Krishna ate the poha with joy and Sudama\'s home was filled with plenty.'],
+    ['Who was Krishna\'s elder brother?', ['Balarama', 'Arjuna', 'Satyaki', 'Pradyumna'], 'Balarama carried a plough as his weapon.'],
+    ['Which festival celebrates Krishna\'s birth?', ['Janmashtami', 'Ram Navami', 'Guru Purnima', 'Dussehra'], 'Dahi Handi is part of Janmashtami celebrations, remembering the butter thief of Gokul.'],
+  ] },
+  { title: 'Trimurti', q: [
+    ['In the Trimurti, who is the creator?', ['Brahma', 'Vishnu', 'Shiva', 'Indra'], 'Brahma creates, Vishnu preserves, Shiva destroys and renews.'],
+    ['Who is Vishnu\'s consort?', ['Lakshmi', 'Saraswati', 'Parvati', 'Sita'], 'Lakshmi is the goddess of wealth and good fortune.'],
+    ['Which goddess of learning is Brahma\'s consort?', ['Saraswati', 'Lakshmi', 'Durga', 'Ganga'], 'Saraswati holds a veena and a book.'],
+    ['Who is Shiva\'s consort?', ['Parvati', 'Lakshmi', 'Saraswati', 'Radha'], 'Parvati is the daughter of Himavan, king of the mountains.'],
+    ['Which mountain is Shiva\'s home?', ['Kailash', 'Meru', 'Govardhan', 'Vindhya'], 'Mount Kailash in Tibet is sacred to Hindus, Buddhists and Jains.'],
+    ['On which great serpent does Vishnu rest?', ['Sheshnag', 'Vasuki', 'Kaliya', 'Takshaka'], 'Vishnu reclines on Shesha in the ocean of milk.'],
+    ['What is Shiva\'s weapon?', ['Trishul', 'Sudarshan Chakra', 'Vajra', 'Gada'], 'The trishul, a trident, is one of Shiva\'s main symbols.'],
+    ['What is the name of Vishnu\'s spinning discus?', ['Sudarshan Chakra', 'Pinaka', 'Vajra', 'Pashupatastra'], 'Vishnu also holds a conch (Panchajanya), a mace and a lotus.'],
+    ['Which river flows from Shiva\'s matted hair?', ['Ganga', 'Yamuna', 'Saraswati', 'Narmada'], 'Shiva caught the Ganga in his locks to soften her fall to earth.'],
+    ['Why is Shiva called Neelkanth?', ['His throat turned blue from poison', 'He wears a blue snake', 'He lives by a blue lake', 'He rides a blue bull'], 'He drank the halahala poison from the churning of the ocean to save the world.'],
+  ] },
+  { title: 'Ganesha aur Devi', q: [
+    ['Which animal is Ganesha\'s vahana?', ['A mouse', 'A peacock', 'A swan', 'An elephant'], 'The mouse, Mushak, carries the god of beginnings.'],
+    ['Which bird is Kartikeya\'s vahana?', ['A peacock', 'A swan', 'An owl', 'Garuda'], 'Kartikeya, also called Murugan and Skanda, is Ganesha\'s brother.'],
+    ['Which animal does Goddess Durga ride?', ['A lion', 'An elephant', 'A bull', 'A horse'], 'In some images she rides a tiger.'],
+    ['Which buffalo demon did Durga slay?', ['Mahishasura', 'Raktabija', 'Hiranyakashipu', 'Tarakasura'], 'She is called Mahishasuramardini, the slayer of Mahisha.'],
+    ['Which instrument does Saraswati play?', ['Veena', 'Flute', 'Damru', 'Sitar'], 'Her veena stands for music and learning.'],
+    ['Which sweet is Ganesha\'s favourite?', ['Modak', 'Jalebi', 'Rasgulla', 'Peda'], 'Steamed modaks are offered on Ganesh Chaturthi.'],
+    ['Whose son is Ganesha?', ['Shiva and Parvati', 'Vishnu and Lakshmi', 'Brahma and Saraswati', 'Indra and Shachi'], 'Ganesha is worshipped first, before any other god.'],
+    ['In her best-known image, Goddess Kali stands on whom?', ['Shiva', 'Vishnu', 'Mahishasura', 'Brahma'], 'The image shows Shiva calming her fury.'],
+    ['On what does Lakshmi sit?', ['A lotus', 'A lion', 'A swan', 'A tortoise'], 'She is called Kamala and Padma, the lotus goddess.'],
+    ['Which goddess is worshipped in nine forms during Navratri?', ['Durga', 'Lakshmi', 'Saraswati', 'Ganga'], 'The nine forms are the Navadurga, from Shailaputri to Siddhidatri.'],
+  ] },
+  { title: 'Dashavatar', q: [
+    ['What was Vishnu\'s first avatar?', ['Matsya, the fish', 'Kurma, the tortoise', 'Varaha, the boar', 'Vamana, the dwarf'], 'Matsya saved Manu and the seeds of life from the great flood.'],
+    ['As which animal did Vishnu hold up the mountain during the churning of the ocean?', ['A tortoise (Kurma)', 'A fish (Matsya)', 'A boar (Varaha)', 'A lion (Narasimha)'], 'Mount Mandara rested on Kurma\'s back.'],
+    ['Which avatar lifted the earth from the ocean on its tusks?', ['Varaha', 'Matsya', 'Narasimha', 'Kurma'], 'Varaha defeated the demon Hiranyaksha.'],
+    ['Which avatar was half man and half lion?', ['Narasimha', 'Varaha', 'Vamana', 'Parashurama'], 'He appeared at dusk, neither day nor night, on a threshold.'],
+    ['Which demon king did Narasimha kill?', ['Hiranyakashipu', 'Ravana', 'Kamsa', 'Bali'], 'Hiranyakashipu had a boon that seemed to make him unkillable.'],
+    ['Who was the devotee son of Hiranyakashipu?', ['Prahlada', 'Dhruva', 'Markandeya', 'Nachiketa'], 'Prahlada never stopped praying to Vishnu, whatever his father did.'],
+    ['Which avatar asked for three steps of land?', ['Vamana', 'Parashurama', 'Rama', 'Kalki'], 'With his steps Vamana covered the earth and the heavens.'],
+    ['Which generous king did Vamana send to the netherworld?', ['Mahabali', 'Janaka', 'Harishchandra', 'Shibi'], 'Onam in Kerala welcomes Mahabali home each year.'],
+    ['Which avatar carried an axe?', ['Parashurama', 'Balarama', 'Rama', 'Vamana'], 'Parashurama received his axe (parashu) from Shiva.'],
+    ['Which avatar is yet to come, riding a white horse?', ['Kalki', 'Matsya', 'Buddha', 'Vamana'], 'Kalki is said to come at the end of the Kali Yuga.'],
+  ] },
+  { title: 'Devta aur vahan', q: [
+    ['Which great bird is Vishnu\'s vahana?', ['Garuda', 'Jatayu', 'A peacock', 'A swan'], 'India\'s Garuda Aerospace and Indonesia\'s airline are named after him.'],
+    ['What is the name of Shiva\'s bull?', ['Nandi', 'Airavata', 'Uchchaihshravas', 'Kamadhenu'], 'Nandi sits facing the sanctum in Shiva temples.'],
+    ['What is the name of Indra\'s white elephant?', ['Airavata', 'Nandi', 'Gajendra', 'Ashwatthama'], 'Airavata rose from the churning of the ocean.'],
+    ['Who is the king of the devas, god of rain and thunder?', ['Indra', 'Agni', 'Varuna', 'Surya'], 'Indra\'s weapon is the vajra, the thunderbolt.'],
+    ['Who is the god of fire?', ['Agni', 'Vayu', 'Varuna', 'Soma'], 'Agni carries offerings from the yajna to the gods.'],
+    ['Which animal does Yama, the god of death, ride?', ['A buffalo', 'A bull', 'A horse', 'An owl'], 'Yama\'s helper Chitragupta keeps the record of every life.'],
+    ['How many horses pull the Sun god\'s chariot?', ['7', '4', '5', '9'], 'Aruna, the dawn, is Surya\'s charioteer.'],
+    ['Who is the god of wealth, treasurer of the devas?', ['Kubera', 'Indra', 'Ganesha', 'Varuna'], 'Kubera\'s city is Alaka, in the Himalaya.'],
+    ['What is the churning of the ocean called?', ['Samudra Manthan', 'Ashvamedha', 'Rajasuya', 'Pralaya'], 'The devas and asuras churned it using Mount Mandara and the serpent Vasuki.'],
+    ['What came out of the churning that made the devas immortal?', ['Amrit', 'Soma', 'Halahala', 'Sanjeevani'], 'Vishnu took the form of Mohini to give the amrit to the devas.'],
+  ] },
+  { title: 'Tyohar', q: [
+    ['Which is the festival of colours?', ['Holi', 'Diwali', 'Onam', 'Pongal'], 'Holi marks the coming of spring.'],
+    ['The bonfire on the night before Holi recalls the burning of whom?', ['Holika', 'Ravana', 'Kamsa', 'Mahishasura'], 'Holika tried to burn Prahlada but was burnt herself.'],
+    ['On which festival do sisters tie a rakhi on their brothers\' wrists?', ['Raksha Bandhan', 'Bhai Dooj', 'Karva Chauth', 'Teej'], 'It falls on the full moon of the month of Shravan.'],
+    ['Which festival of Kerala welcomes King Mahabali?', ['Onam', 'Pongal', 'Vishu', 'Bihu'], 'Pookalam flower carpets and the Onam sadya feast are part of it.'],
+    ['Which harvest festival of Tamil Nadu is named after a dish of boiled rice?', ['Pongal', 'Onam', 'Ugadi', 'Lohri'], 'Pongal means to boil over, a sign of plenty.'],
+    ['Which festival marks the sun entering Capricorn, celebrated with kites?', ['Makar Sankranti', 'Basant Panchami', 'Lohri', 'Ugadi'], 'It falls around 14 January each year.'],
+    ['In which state is Ganesh Chaturthi celebrated most grandly?', ['Maharashtra', 'Kerala', 'Punjab', 'Assam'], 'Lokmanya Tilak turned it into a public festival in the 1890s.'],
+    ['Which festival is the great night of Shiva?', ['Maha Shivaratri', 'Janmashtami', 'Ram Navami', 'Guru Purnima'], 'Devotees fast and keep awake through the night.'],
+    ['In which state is Durga Puja celebrated most grandly?', ['West Bengal', 'Rajasthan', 'Gujarat', 'Goa'], 'Kolkata\'s Durga Puja is on UNESCO\'s list of intangible heritage.'],
+    ['Which god is worshipped at Chhath Puja?', ['Surya', 'Indra', 'Shiva', 'Ganesha'], 'Devotees offer arghya to the setting and the rising sun, standing in water.'],
+  ] },
+  { title: 'Tirth', q: [
+    ['The Char Dham are Badrinath, Dwarka, Puri and which other?', ['Rameswaram', 'Kashi', 'Tirupati', 'Somnath'], 'One in each direction: north, west, east and south.'],
+    ['What is another name for Kashi?', ['Varanasi', 'Prayagraj', 'Haridwar', 'Ujjain'], 'Varanasi is one of the oldest living cities in the world.'],
+    ['In which city is the Jagannath temple?', ['Puri', 'Madurai', 'Dwarka', 'Mathura'], 'Its Rath Yatra pulls huge chariots through the streets.'],
+    ['Which form of Vishnu is worshipped at Tirumala-Tirupati?', ['Venkateswara', 'Jagannath', 'Vitthal', 'Ranganatha'], 'The temple is in the Tirumala hills of Andhra Pradesh.'],
+    ['At Prayagraj, the Ganga and Yamuna meet with which unseen river?', ['Saraswati', 'Godavari', 'Narmada', 'Kaveri'], 'The meeting point, the Triveni Sangam, hosts the Kumbh Mela.'],
+    ['How many Jyotirlingas of Shiva are there?', ['12', '7', '51', '108'], 'Somnath in Gujarat is counted as the first.'],
+    ['In which state is the Somnath temple?', ['Gujarat', 'Maharashtra', 'Uttarakhand', 'Madhya Pradesh'], 'It stands on the seashore at Prabhas Patan.'],
+    ['In which city is the Meenakshi Amman temple?', ['Madurai', 'Thanjavur', 'Kanchipuram', 'Mysuru'], 'Its tall gopurams are covered in painted figures.'],
+    ['In which state is the Sun Temple of Konark?', ['Odisha', 'Gujarat', 'Bihar', 'Karnataka'], 'It is built as a giant chariot of the Sun with stone wheels.'],
+    ['In which state is Kedarnath?', ['Uttarakhand', 'Himachal Pradesh', 'Sikkim', 'Jammu and Kashmir'], 'Kedarnath is one of the twelve Jyotirlingas and one of the Chota Char Dham.'],
+  ] },
+  { title: 'Granth', q: [
+    ['How many Vedas are there?', ['4', '3', '6', '18'], 'Rig, Sama, Yajur and Atharva.'],
+    ['Which is the oldest Veda?', ['Rigveda', 'Samaveda', 'Yajurveda', 'Atharvaveda'], 'The Rigveda is a collection of over a thousand hymns.'],
+    ['The Gayatri Mantra comes from which Veda?', ['Rigveda', 'Samaveda', 'Yajurveda', 'Atharvaveda'], 'It is addressed to Savitr, the sun.'],
+    ['Which Veda is the Veda of melodies and chanting?', ['Samaveda', 'Rigveda', 'Yajurveda', 'Atharvaveda'], 'Indian classical music traces its roots to the Samaveda.'],
+    ['The philosophical texts that come at the end of the Vedas are called?', ['Upanishads', 'Puranas', 'Smritis', 'Agamas'], 'They are also called Vedanta, the end of the Vedas.'],
+    ['How many major Puranas (Mahapuranas) are there?', ['18', '4', '12', '108'], 'They include the Vishnu, Shiva and Bhagavata Puranas.'],
+    ['In which language is the Ramcharitmanas written?', ['Awadhi', 'Sanskrit', 'Braj Bhasha', 'Maithili'], 'Awadhi is spoken around Ayodhya and Lucknow.'],
+    ['Who taught Advaita Vedanta and set up four mathas across India?', ['Adi Shankaracharya', 'Ramanujacharya', 'Madhvacharya', 'Chaitanya'], 'The mathas are at Sringeri, Dwarka, Puri and Jyotirmath.'],
+    ['What does the Bhagavad Gita call the path of selfless action?', ['Karma Yoga', 'Bhakti Yoga', 'Hatha Yoga', 'Raja Yoga'], 'Do your duty without attachment to its fruits.'],
+    ['Who compiled the Yoga Sutras?', ['Patanjali', 'Vyasa', 'Valmiki', 'Charaka'], 'The Yoga Sutras describe the eight limbs of yoga (ashtanga).'],
+  ] },
+  { title: 'Prachin Bharat', q: [
+    ['Harappa and Mohenjo-daro belong to which civilisation?', ['Indus Valley', 'Vedic', 'Maurya', 'Gupta'], 'Its cities had grid streets and covered drains about 4,500 years ago.'],
+    ['Where was the Great Bath found?', ['Mohenjo-daro', 'Harappa', 'Lothal', 'Kalibangan'], 'It may have been used for ritual bathing.'],
+    ['Where was Gautama Buddha born?', ['Lumbini', 'Bodh Gaya', 'Sarnath', 'Kushinagar'], 'Lumbini is in present-day Nepal.'],
+    ['Who was the 24th Tirthankara of Jainism?', ['Mahavira', 'Rishabhanatha', 'Parshvanatha', 'Neminatha'], 'Mahavira was born at Vaishali in Bihar.'],
+    ['Where did the Buddha attain enlightenment?', ['Bodh Gaya', 'Sarnath', 'Lumbini', 'Rajgir'], 'He sat in meditation under a pipal tree, the Bodhi tree.'],
+    ['Which ancient university in Bihar drew students from across Asia?', ['Nalanda', 'Takshashila', 'Vikramashila', 'Valabhi'], 'Its ruins are a UNESCO World Heritage Site.'],
+    ['Who wrote the Arthashastra?', ['Chanakya', 'Kalidasa', 'Panini', 'Banabhatta'], 'Chanakya, also called Kautilya, was Chandragupta Maurya\'s adviser.'],
+    ['Who wrote the Sanskrit grammar Ashtadhyayi?', ['Panini', 'Patanjali', 'Aryabhata', 'Bhasa'], 'It sets out Sanskrit in about 4,000 rules.'],
+    ['India\'s first satellite, launched in 1975, was named after which mathematician?', ['Aryabhata', 'Bhaskara', 'Brahmagupta', 'Varahamihira'], 'Aryabhata wrote the Aryabhatiya in 499 CE.'],
+    ['Sushruta of ancient India is known as the father of what?', ['Surgery', 'Astronomy', 'Grammar', 'Music'], 'The Sushruta Samhita describes many operations, including rebuilding the nose.'],
+  ] },
+  { title: 'Samrajya', q: [
+    ['Who founded the Maurya empire?', ['Chandragupta Maurya', 'Ashoka', 'Bindusara', 'Samudragupta'], 'He came to power around 321 BCE with Chanakya\'s help.'],
+    ['Which emperor turned to Buddhism after the Kalinga war?', ['Ashoka', 'Chandragupta Maurya', 'Harsha', 'Kanishka'], 'Ashoka spread his message through edicts carved on rocks and pillars.'],
+    ['India\'s national emblem comes from Ashoka\'s lion capital at which place?', ['Sarnath', 'Sanchi', 'Bodh Gaya', 'Pataliputra'], 'The words Satyameva Jayate are written below it.'],
+    ['What was the capital of the Maurya empire?', ['Pataliputra', 'Ujjain', 'Takshashila', 'Kannauj'], 'Pataliputra is present-day Patna.'],
+    ['Which Greek ambassador wrote about Chandragupta Maurya\'s court?', ['Megasthenes', 'Alexander', 'Ptolemy', 'Herodotus'], 'His book was called Indica.'],
+    ['Which period of Indian history is often called its Golden Age?', ['The Gupta period', 'The Mughal period', 'The Maurya period', 'The Harappan period'], 'Art, science and Sanskrit literature flourished under the Guptas.'],
+    ['Who wrote Abhijnanashakuntalam?', ['Kalidasa', 'Valmiki', 'Banabhatta', 'Bhavabhuti'], 'Kalidasa also wrote Meghaduta, the Cloud Messenger.'],
+    ['Which Chinese traveller visited India in King Harsha\'s time?', ['Xuanzang', 'Fa Xian', 'Marco Polo', 'Ibn Battuta'], 'Xuanzang studied at Nalanda and carried texts back to China.'],
+    ['Which Chola king built the Brihadeeswarar temple at Thanjavur?', ['Rajaraja Chola I', 'Rajendra Chola I', 'Karikala', 'Kulottunga'], 'It was completed around 1010 CE.'],
+    ['Hampi was the capital of which empire?', ['Vijayanagara', 'Chola', 'Maratha', 'Bahmani'], 'Its ruins are a UNESCO World Heritage Site in Karnataka.'],
+  ] },
+  { title: 'Madhyakaal', q: [
+    ['Who founded the Maratha kingdom?', ['Chhatrapati Shivaji', 'Peshwa Bajirao', 'Sambhaji', 'Shahu'], 'Shivaji was crowned at Raigad in 1674.'],
+    ['Who was Shivaji\'s mother?', ['Jijabai', 'Tarabai', 'Ahilyabai', 'Lakshmibai'], 'Jijabai raised Shivaji on stories of the Ramayana and Mahabharata.'],
+    ['Which ruler of Mewar fought Akbar\'s army at Haldighati in 1576?', ['Maharana Pratap', 'Rana Sanga', 'Prithviraj Chauhan', 'Rana Kumbha'], 'He never accepted Mughal rule.'],
+    ['What was the name of Maharana Pratap\'s horse?', ['Chetak', 'Bucephalus', 'Badal', 'Airavat'], 'Chetak carried him to safety at Haldighati.'],
+    ['Who founded the Mughal empire in India?', ['Babur', 'Akbar', 'Humayun', 'Aurangzeb'], 'Babur won the First Battle of Panipat.'],
+    ['In which year was the First Battle of Panipat fought?', ['1526', '1556', '1761', '1192'], 'Babur defeated Ibrahim Lodi.'],
+    ['Which Mughal emperor built the Taj Mahal?', ['Shah Jahan', 'Akbar', 'Jahangir', 'Humayun'], 'He built it in memory of his wife Mumtaz Mahal.'],
+    ['Which minister in Akbar\'s court is famous for his wit?', ['Birbal', 'Todar Mal', 'Abul Fazl', 'Man Singh'], 'Birbal was one of the navaratnas, the nine jewels of Akbar\'s court.'],
+    ['Who was the greatest king of the Vijayanagara empire?', ['Krishnadevaraya', 'Harihara', 'Bukka', 'Rama Raya'], 'He was also a poet who wrote in Telugu.'],
+    ['In which battle did Prithviraj Chauhan first defeat Muhammad Ghori?', ['The First Battle of Tarain', 'The Battle of Panipat', 'The Battle of Haldighati', 'The Battle of Khanwa'], 'In 1191; Ghori returned and won the second battle in 1192.'],
+  ] },
+  { title: 'Swatantrata Sangram I', q: [
+    ['Where did the revolt of 1857 break out on 10 May?', ['Meerut', 'Delhi', 'Kanpur', 'Lucknow'], 'Sepoys at Meerut rose up and marched to Delhi.'],
+    ['Which queen of Jhansi fought the British in 1857?', ['Rani Lakshmibai', 'Rani Durgavati', 'Begum Hazrat Mahal', 'Rani Chennamma'], 'She died fighting at Gwalior in 1858.'],
+    ['Where did Mangal Pandey rise against his officers in March 1857?', ['Barrackpore', 'Meerut', 'Ambala', 'Kolkata Fort'], 'Barrackpore is near Kolkata.'],
+    ['Who said "Swaraj is my birthright and I shall have it"?', ['Bal Gangadhar Tilak', 'Mahatma Gandhi', 'Gopal Krishna Gokhale', 'Lala Lajpat Rai'], 'Tilak was called Lokmanya, accepted by the people.'],
+    ['In which year was the Indian National Congress founded?', ['1885', '1857', '1905', '1920'], 'Its first session was held in Bombay.'],
+    ['In which year did the British partition Bengal?', ['1905', '1911', '1885', '1947'], 'The protests led to the Swadeshi movement; the partition was undone in 1911.'],
+    ['In which city did the Jallianwala Bagh massacre take place?', ['Amritsar', 'Lahore', 'Delhi', 'Ludhiana'], 'On 13 April 1919, troops fired on an unarmed crowd.'],
+    ['Who wrote Vande Mataram?', ['Bankim Chandra Chattopadhyay', 'Rabindranath Tagore', 'Muhammad Iqbal', 'Sarojini Naidu'], 'It first appeared in his novel Anandamath.'],
+    ['Lal, Bal and Pal were Lala Lajpat Rai, Bal Gangadhar Tilak and who?', ['Bipin Chandra Pal', 'Gopal Krishna Gokhale', 'Bhagat Singh', 'Dadabhai Naoroji'], 'The three led the more radical wing of the Congress.'],
+    ['Who founded the Arya Samaj?', ['Dayanand Saraswati', 'Swami Vivekananda', 'Raja Ram Mohan Roy', 'Ramakrishna'], 'He founded it in Bombay in 1875 with the call "Back to the Vedas".'],
+  ] },
+  { title: 'Swatantrata Sangram II', q: [
+    ['Gandhi\'s Dandi March in 1930 protested a tax on what?', ['Salt', 'Cloth', 'Land', 'Tea'], 'He walked about 390 km to the sea at Dandi to make salt.'],
+    ['In which year did the Quit India movement begin?', ['1942', '1930', '1920', '1947'], 'It was launched in Bombay on 8 August 1942.'],
+    ['What was Gandhi\'s call during the Quit India movement?', ['Do or die', 'Inquilab Zindabad', 'Jai Hind', 'Dilli Chalo'], 'Karo ya maro.'],
+    ['Who led the Azad Hind Fauj (Indian National Army)?', ['Subhas Chandra Bose', 'Bhagat Singh', 'Chandrashekhar Azad', 'Jawaharlal Nehru'], 'He was called Netaji.'],
+    ['Who said "Give me blood and I will give you freedom"?', ['Subhas Chandra Bose', 'Bhagat Singh', 'Bal Gangadhar Tilak', 'Lala Lajpat Rai'], 'Tum mujhe khoon do, main tumhe azadi dunga.'],
+    ['Bhagat Singh was hanged in 1931 along with Rajguru and whom?', ['Sukhdev', 'Chandrashekhar Azad', 'Ashfaqulla Khan', 'Batukeshwar Dutt'], 'All three were hanged in Lahore on 23 March 1931.'],
+    ['Where was Gandhi\'s first satyagraha in India, in 1917?', ['Champaran', 'Kheda', 'Dandi', 'Bardoli'], 'He took up the cause of indigo farmers in Bihar.'],
+    ['On which date did India become independent?', ['15 August 1947', '26 January 1950', '26 January 1947', '2 October 1947'], 'Nehru spoke of a "tryst with destiny" at midnight.'],
+    ['Who was India\'s first Prime Minister?', ['Jawaharlal Nehru', 'Sardar Patel', 'Rajendra Prasad', 'Lal Bahadur Shastri'], 'Nehru was Prime Minister from 1947 to 1964.'],
+    ['Who was called the Iron Man of India for uniting the princely states?', ['Sardar Vallabhbhai Patel', 'Bal Gangadhar Tilak', 'Subhas Chandra Bose', 'B. R. Ambedkar'], 'The Statue of Unity in Gujarat honours him.'],
+  ] },
+  { title: 'Ganatantra Bharat', q: [
+    ['On which date did India\'s Constitution come into force?', ['26 January 1950', '15 August 1947', '26 November 1949', '2 October 1950'], 'That is why 26 January is Republic Day.'],
+    ['Who chaired the drafting committee of the Constitution?', ['B. R. Ambedkar', 'Jawaharlal Nehru', 'Rajendra Prasad', 'Sardar Patel'], 'Babasaheb Ambedkar is called the chief architect of the Constitution.'],
+    ['Who was India\'s first President?', ['Rajendra Prasad', 'S. Radhakrishnan', 'Zakir Husain', 'V. V. Giri'], 'He was President from 1950 to 1962.'],
+    ['Who wrote Jana Gana Mana, the national anthem?', ['Rabindranath Tagore', 'Bankim Chandra Chattopadhyay', 'Muhammad Iqbal', 'Subramania Bharati'], 'Tagore was the first Asian to win a Nobel Prize, in 1913.'],
+    ['What is India\'s national animal?', ['The tiger', 'The lion', 'The elephant', 'The peacock'], 'The Bengal tiger.'],
+    ['What is India\'s national flower?', ['The lotus', 'The rose', 'The marigold', 'The jasmine'], 'The lotus is also sacred in Hindu and Buddhist art.'],
+    ['How many spokes does the Ashoka Chakra on the flag have?', ['24', '12', '16', '32'], 'The chakra is navy blue on the white band.'],
+    ['Who was India\'s first woman Prime Minister?', ['Indira Gandhi', 'Sarojini Naidu', 'Pratibha Patil', 'Sucheta Kripalani'], 'She first became Prime Minister in 1966.'],
+    ['Which President was known as the Missile Man of India?', ['A. P. J. Abdul Kalam', 'K. R. Narayanan', 'Zakir Husain', 'Ram Nath Kovind'], 'He led India\'s missile programme before becoming President in 2002.'],
+    ['What is India\'s national bird?', ['The peacock', 'The parrot', 'The eagle', 'The koel'], 'The Indian peafowl, mor.'],
+  ] },
+  { title: 'Bhugol', q: [
+    ['Which is the longest river flowing in India?', ['Ganga', 'Godavari', 'Yamuna', 'Narmada'], 'The Ganga flows about 2,500 km from Gangotri to the Bay of Bengal.'],
+    ['Which is India\'s largest state by area?', ['Rajasthan', 'Madhya Pradesh', 'Maharashtra', 'Uttar Pradesh'], 'Much of it is the Thar desert.'],
+    ['What is the southern tip of mainland India?', ['Kanyakumari', 'Rameswaram', 'Kochi', 'Chennai'], 'Three seas meet there: the Arabian Sea, the Bay of Bengal and the Indian Ocean.'],
+    ['Which river is called the Dakshin Ganga?', ['Godavari', 'Kaveri', 'Krishna', 'Narmada'], 'It is the longest river of peninsular India.'],
+    ['What is the capital of Kerala?', ['Thiruvananthapuram', 'Kochi', 'Kozhikode', 'Thrissur'], 'Its old name is Trivandrum.'],
+    ['Which place in Meghalaya is among the wettest on earth?', ['Mawsynram', 'Shillong', 'Darjeeling', 'Gangtok'], 'Nearby Cherrapunji held the record before it.'],
+    ['The Sundarbans is the largest forest of which kind?', ['Mangrove', 'Pine', 'Rain', 'Bamboo'], 'It is home to the Royal Bengal tiger.'],
+    ['In which state is Chilika lake?', ['Odisha', 'Kerala', 'Andhra Pradesh', 'West Bengal'], 'It is India\'s largest coastal lagoon.'],
+    ['How many states does India have?', ['28', '29', '25', '30'], 'And 8 union territories.'],
+    ['Which range of hills is said to separate north and south India?', ['Vindhya', 'Aravalli', 'Sahyadri', 'Nilgiri'], 'The Narmada flows west between the Vindhya and Satpura ranges.'],
+  ] },
+  { title: 'Vigyan', q: [
+    ['Which Indian scientist won the Nobel Prize in Physics in 1930?', ['C. V. Raman', 'Homi Bhabha', 'J. C. Bose', 'S. N. Bose'], 'For the Raman effect, how light scatters.'],
+    ['On which date is National Science Day celebrated?', ['28 February', '5 September', '14 November', '11 May'], 'It marks Raman\'s discovery in 1928.'],
+    ['Which mission landed near the Moon\'s south pole in 2023?', ['Chandrayaan-3', 'Chandrayaan-2', 'Mangalyaan', 'Aditya-L1'], 'Its lander Vikram touched down on 23 August 2023.'],
+    ['What is India\'s first mission to Mars popularly called?', ['Mangalyaan', 'Chandrayaan', 'Gaganyaan', 'Shukrayaan'], 'India reached Mars orbit on its first attempt, in 2014.'],
+    ['Which mathematician is linked with the number 1729?', ['Srinivasa Ramanujan', 'Aryabhata', 'C. R. Rao', 'Shakuntala Devi'], 'It is the smallest number that is the sum of two cubes in two ways.'],
+    ['Which ancient mathematician gave rules for using zero in sums?', ['Brahmagupta', 'Panini', 'Charaka', 'Kalidasa'], 'He wrote the Brahmasphutasiddhanta in 628 CE.'],
+    ['Who was the first Indian to travel into space?', ['Rakesh Sharma', 'Kalpana Chawla', 'Sunita Williams', 'Ravish Malhotra'], 'In 1984 he told Indira Gandhi that India looked "saare jahan se achha".'],
+    ['Who is called the father of India\'s nuclear programme?', ['Homi J. Bhabha', 'Vikram Sarabhai', 'A. P. J. Abdul Kalam', 'C. V. Raman'], 'The Bhabha Atomic Research Centre is named after him.'],
+    ['Who is called the father of India\'s space programme?', ['Vikram Sarabhai', 'Homi Bhabha', 'Satish Dhawan', 'K. Sivan'], 'He founded ISRO in 1969.'],
+    ['Which ancient text is the classic of Ayurveda medicine, named after its author?', ['Charaka Samhita', 'Arthashastra', 'Natya Shastra', 'Ashtadhyayi'], 'Charaka\'s work deals with diet, disease and cure.'],
+  ] },
+  { title: 'Khel', q: [
+    ['Which cricketer is called the Master Blaster?', ['Sachin Tendulkar', 'Virat Kohli', 'Sunil Gavaskar', 'M. S. Dhoni'], 'He was the first to score 100 international centuries.'],
+    ['In which year did India first win the Cricket World Cup?', ['1983', '2011', '2007', '1975'], 'India beat the West Indies at Lord\'s.'],
+    ['Who was India\'s captain in 1983?', ['Kapil Dev', 'Sunil Gavaskar', 'Mohinder Amarnath', 'Ravi Shastri'], 'His 175 not out against Zimbabwe saved the campaign.'],
+    ['Which hockey player is called "The Wizard"?', ['Dhyan Chand', 'Balbir Singh', 'Dhanraj Pillay', 'Sardar Singh'], 'His birthday, 29 August, is National Sports Day.'],
+    ['In which event did Neeraj Chopra win Olympic gold?', ['Javelin throw', 'Shooting', 'Wrestling', 'Boxing'], 'At the Tokyo Olympics, held in 2021.'],
+    ['Who won India\'s first individual Olympic gold medal?', ['Abhinav Bindra', 'Neeraj Chopra', 'Milkha Singh', 'Leander Paes'], 'In 10 m air rifle shooting, Beijing 2008.'],
+    ['Which Indian chess player was world champion five times?', ['Viswanathan Anand', 'Magnus Carlsen', 'Koneru Humpy', 'D. Gukesh'], 'Anand became India\'s first grandmaster in 1988.'],
+    ['Which athlete was called the Flying Sikh?', ['Milkha Singh', 'Kapil Dev', 'Mohinder Amarnath', 'Balbir Singh'], 'The film Bhaag Milkha Bhaag told his story.'],
+    ['Which badminton player won Olympic medals in 2016 and 2020?', ['P. V. Sindhu', 'Saina Nehwal', 'Jwala Gutta', 'Ashwini Ponnappa'], 'Silver at Rio, bronze at Tokyo.'],
+    ['How many players of each team are on the court in kabaddi?', ['7', '5', '9', '11'], 'The raider must keep chanting "kabaddi" in one breath.'],
+  ] },
+  { title: 'Kala aur Sanskriti', q: [
+    ['Which classical dance of Kerala uses elaborate green face make-up?', ['Kathakali', 'Bharatanatyam', 'Kathak', 'Manipuri'], 'Kathakali dancers tell stories from the epics.'],
+    ['Bharatanatyam comes from which state?', ['Tamil Nadu', 'Kerala', 'Odisha', 'Assam'], 'It grew from the temple dance traditions of Tamil Nadu.'],
+    ['Kuchipudi is named after a village in which state?', ['Andhra Pradesh', 'Karnataka', 'Telangana', 'Tamil Nadu'], 'Kuchipudi is in Krishna district.'],
+    ['With which instrument is Pandit Ravi Shankar linked?', ['Sitar', 'Sarod', 'Tabla', 'Santoor'], 'He brought Indian classical music to audiences around the world.'],
+    ['With which instrument is Ustad Bismillah Khan linked?', ['Shehnai', 'Sitar', 'Flute', 'Sarangi'], 'He played the shehnai at the Red Fort on 15 August 1947.'],
+    ['Madhubani painting comes from which state?', ['Bihar', 'Rajasthan', 'Gujarat', 'Odisha'], 'It is from the Mithila region.'],
+    ['In which state are the Ajanta caves?', ['Maharashtra', 'Madhya Pradesh', 'Karnataka', 'Odisha'], 'Their Buddhist murals are about 2,000 years old in parts.'],
+    ['With which instrument was Ustad Zakir Hussain linked?', ['Tabla', 'Sitar', 'Sarod', 'Mridangam'], 'He was the son of the tabla master Alla Rakha.'],
+    ['Kathak grew up mainly in which part of India?', ['North India', 'Kerala', 'Manipur', 'Odisha'], 'Kathak comes from kathakar, a storyteller.'],
+    ['Which classical dance is named after its state, home of the Konark temple?', ['Odissi', 'Sattriya', 'Mohiniyattam', 'Kuchipudi'], 'Odissi poses echo the sculptures of Odisha\'s temples.'],
+  ] },
+];
+const LETTERS = ['A', 'B', 'C', 'D'];
+
+// ---- Built to be checked ----------------------------------------------------------------
+const params = new URLSearchParams(location.search);
+const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value });
+const STEP = 1 / 60;
+let W = 1280, OX = 0; const H = 720;
+const FONT = '"Trebuchet MS", "Segoe UI", system-ui, sans-serif';
+const SERIF = '"Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif';
+const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 };
+const AUTOPLAY = params.get('autoplay') === '1'; // a test hook: the game answers by itself
+let seed;
+function rng() {
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const events = [];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const hash = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }; // looks only
+
+// ---- Screen -------------------------------------------------------------------------------
+const canvas = document.getElementById('game');
+let ctx = canvas.getContext('2d');
+function fit() {
+  W = clamp(Math.round(H * innerWidth / Math.max(1, innerHeight)), 1280, 1600); OX = (W - 1280) / 2;
+  const s = Math.min(innerWidth / W, innerHeight / H), r = s * Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
+  canvas.style.width = Math.round(W * s) + 'px'; canvas.style.height = Math.round(H * s) + 'px';
+  canvas.style.marginTop = Math.max(0, Math.floor((innerHeight - H * s) / 2)) + 'px';
+  ctx.setTransform(r, 0, 0, r, 0, 0);
+}
+addEventListener('resize', fit); fit();
+function text(s, x, y, size, c, align = 'center', weight = '700', font = FONT) {
+  ctx.fillStyle = c; ctx.font = `${weight} ${size}px ${font}`; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function outlineText(s, x, y, size, c, stroke = '#2a1204', align = 'center', lw = 6, font = FONT) {
+  ctx.font = `900 ${size}px ${font}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.strokeText(s, x, y); ctx.fillStyle = c; ctx.fillText(s, x, y);
+}
+function rrect(x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function ell(x, y, rx, ry, rot = 0) { ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), rot, 0, Math.PI * 2); }
+function rgbOf(c) { if (c[0] === '#') return [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); const m = c.match(/[\d.]+/g); return m ? m.slice(0, 3).map(Number) : [128, 128, 128]; }
+function mix(a, b, t) { const A = rgbOf(a), B = rgbOf(b); return '#' + A.map((v, i) => clamp(Math.round(lerp(v, B[i], t)), 0, 255).toString(16).padStart(2, '0')).join(''); }
+const dk = (c, t = 0.3) => mix(c, '#000000', t), lt = (c, t = 0.3) => mix(c, '#ffffff', t);
+function vgrad(y0, y1, a, b) { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; }
+function hgrad(x0, x1, a, b, c) { const g = ctx.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, a); if (c) { g.addColorStop(0.45, b); g.addColorStop(1, c); } else g.addColorStop(1, b); return g; }
+function wrap(s, w, font) { ctx.font = font; const out = []; let cur = ''; for (const word of s.split(' ')) { const t = cur ? cur + ' ' + word : word; if (ctx.measureText(t).width > w && cur) { out.push(cur); cur = word; } else cur = t; } if (cur) out.push(cur); return out; }
+function fitLines(s, w, maxLines, size, weight, font) { let sz = size, lines; do { lines = wrap(s, w, `${weight} ${sz}px ${font}`); if (lines.length <= maxLines) break; sz -= 2; } while (sz > 12); return { lines, size: sz }; }
+
+// ---- Input -----------------------------------------------------------------------------------
+const down = new Set(), hit = new Set();
+const pressed = code => hit.has(code);
+addEventListener('keydown', e => {
+  startAudio();
+  if (!e.repeat) { down.add(e.code); hit.add(e.code); }
+  if (e.code === 'Space' || e.code.startsWith('Arrow') || e.code === 'Tab' || e.code === 'Backspace') e.preventDefault();
+});
+addEventListener('keyup', e => down.delete(e.code));
+addEventListener('blur', () => { down.clear(); ptr.down = false; });
+const ptr = { x: 640, y: 360, down: false, pressed: false, released: false };
+function goFullscreen() {
+  const el = document.documentElement;
+  if (document.fullscreenElement || document.webkitFullscreenElement) return;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen; if (!req) return;
+  try { const r = req.call(el, { navigationUI: 'hide' }); if (r && r.then) r.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch (err) {}
+}
+function logical(e) { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
+canvas.addEventListener('pointerdown', e => {
+  startAudio(); const p = logical(e); ptr.x = p.x; ptr.y = p.y; ptr.down = true; ptr.pressed = true;
+  if (e.pointerType === 'touch') goFullscreen();
+});
+canvas.addEventListener('pointermove', e => { const p = logical(e); ptr.x = p.x; ptr.y = p.y; });
+function ptrUp() { if (ptr.down) ptr.released = true; ptr.down = false; }
+canvas.addEventListener('pointerup', ptrUp); canvas.addEventListener('pointercancel', ptrUp);
+
+// ---- Audio: temple bell, conch, ticks ---------------------------------------------------------
+let audio = null, muted = false;
+function startAudio() {
+  if (!audio) {
+    try {
+      const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)();
+      const out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume; out.connect(ac.destination);
+      const noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = noise.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; // sound texture only, never gameplay
+      audio = { ac, out, noise };
+    } catch (e) { return; }
+  }
+  if (audio.ac.state === 'suspended') audio.ac.resume();
+}
+function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
+addEventListener('tune', () => setMuted(muted));
+function tone(freq, dur, type = 'sine', vol = 0.25, freq2 = null, delay = 0) {
+  if (!audio || muted) return;
+  const t = audio.ac.currentTime + delay, o = audio.ac.createOscillator(), g = audio.ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t); if (freq2) o.frequency.exponentialRampToValueAtTime(freq2, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(audio.out); o.start(t); o.stop(t + dur + 0.02);
+}
+function swish(f, dur, vol, q = 1, delay = 0) {
+  if (!audio || muted) return;
+  const t = audio.ac.currentTime + delay, s = audio.ac.createBufferSource(), b = audio.ac.createBiquadFilter(), g = audio.ac.createGain();
+  s.buffer = audio.noise; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q;
+  g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.3); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  s.connect(b).connect(g).connect(audio.out); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
+}
+function conch(delay = 0) { // a shankh: a buzzing horn that swells and bends up
+  if (!audio || muted) return;
+  const ac = audio.ac, t = ac.currentTime + delay, o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(220, t); o.frequency.linearRampToValueAtTime(233, t + 0.4); o.frequency.linearRampToValueAtTime(228, t + 1.6);
+  lfo.frequency.value = 5.5; lg.gain.value = 2.5; lfo.connect(lg).connect(o.frequency);
+  f.type = 'lowpass'; f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(1400, t + 0.5); f.Q.value = 4;
+  g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.2, t + 0.35); g.gain.setValueAtTime(0.2, t + 1.3); g.gain.exponentialRampToValueAtTime(0.001, t + 1.9);
+  o.connect(f).connect(g).connect(audio.out); o.start(t); lfo.start(t); o.stop(t + 2); lfo.stop(t + 2);
+}
+const sfx = {
+  click: () => tone(700, 0.04, 'triangle', 0.08),
+  bell: () => [[1, 0.2, 2.2], [2.76, 0.09, 1.4], [5.4, 0.05, 0.9], [8.93, 0.03, 0.5]].forEach(([k, v, d]) => tone(660 * k, d, 'sine', v)),
+  wrong: () => { tone(196, 0.35, 'triangle', 0.2, 150); swish(300, 0.25, 0.15, 1.2); },
+  tick: () => tone(1400, 0.03, 'square', 0.04),
+  half: () => { swish(2500, 0.3, 0.2, 0.8); tone(520, 0.15, 'triangle', 0.1, 260); },
+  time: () => { tone(880, 0.12, 'sine', 0.12); tone(1320, 0.2, 'sine', 0.1, null, 0.1); },
+  coin: (i = 0) => { tone(1568, 0.07, 'square', 0.05, null, i * 0.05); tone(2093, 0.1, 'square', 0.04, null, i * 0.05 + 0.04); },
+  star: (i) => tone(660 * Math.pow(1.26, i), 0.3, 'triangle', 0.2),
+  no: () => tone(200, 0.15, 'square', 0.08, 150),
+};
+
+// ---- What a player keeps -----------------------------------------------------------------------
+const SAVE_KEY = 'gyaan-yatra-save';
+function dayKey(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+const TODAY = (() => { const q = params.get('day'); if (q && /^\d{4}-\d\d-\d\d$/.test(q)) return q; return dayKey(new Date()); })();
+function shiftDay(key, n) { const [y, m, d] = key.split('-').map(Number); return dayKey(new Date(y, m - 1, d + n)); }
+const YESTERDAY = shiftDay(TODAY, -1);
+function freshSave() { return { coins: 0, best: {}, kosh: {}, plays: {}, half: tune.start_lifelines, time: tune.start_lifelines, streak: 0, lastDaily: '', xp: 0, answered: 0, right: 0 }; }
+let save = freshSave();
+try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && s.best) save = Object.assign(freshSave(), s); } catch (e) {}
+function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+const UNLOCK_ALL = params.get('unlock') === 'all';
+const totalStars = () => Object.values(save.best).reduce((a, b) => a + (b.stars || 0), 0);
+const streakNow = () => save.lastDaily === TODAY || save.lastDaily === YESTERDAY ? save.streak : 0;
+const isOpen = i => UNLOCK_ALL || i === 0 || (save.best[i - 1] && save.best[i - 1].stars >= 1);
+const bits = n => { let c = 0; while (n) { c += n & 1; n >>>= 1; } return c; };
+const koshCount = i => bits(save.kosh[i] || 0);
+const koshTotal = () => LEVELS.reduce((a, _, i) => a + koshCount(i), 0);
+const chapterOf = i => CHAPTERS.find(c => i >= c.from && i <= c.to);
+const RANKS = [[0, 'Shishya'], [150, 'Jigyasu'], [500, 'Vidyarthi'], [1200, 'Gyani'], [2500, 'Pandit'], [4000, 'Acharya'], [6000, 'Rishi']];
+function rankOf(xp) { let r = 0; RANKS.forEach((k, i) => { if (xp >= k[0]) r = i; }); return r; }
+const STREAK_GIFTS = [20, 'half', 30, 'time', 40, 'half', 60];
+
+// ---- Painted scenes for the chapters ------------------------------------------------------------
+function sky(a, b, c) { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, a); g.addColorStop(0.6, b); g.addColorStop(1, c || b); ctx.fillStyle = g; ctx.fillRect(-OX, 0, W, H); }
+function sunDisc(x, y, r, c, glow) { const g = ctx.createRadialGradient(x, y, r * 0.2, x, y, r * 5); g.addColorStop(0, glow); g.addColorStop(1, 'rgba(255,200,120,0)'); ctx.fillStyle = g; ell(x, y, r * 5, r * 5); ctx.fill(); ctx.fillStyle = c; ell(x, y, r, r); ctx.fill(); }
+function hills(y, amp, col, seedN, step = 60) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-OX, H); for (let x = -OX; x <= W - OX + step; x += step) ctx.lineTo(x, y - amp * (0.5 + 0.5 * Math.sin(x * 0.006 + seedN) * Math.cos(x * 0.013 + seedN * 2))); ctx.lineTo(W - OX, H); ctx.fill(); }
+function tree(x, y, s, c) { ctx.fillStyle = dk(c, 0.4); ctx.fillRect(x - 4 * s, y - 40 * s, 8 * s, 40 * s); for (let i = 0; i < 5; i++) { ctx.fillStyle = i % 2 ? c : dk(c, 0.15); ell(x + (hash(x + i) - 0.5) * 50 * s, y - 60 * s - hash(x * 3 + i) * 50 * s, 34 * s, 26 * s); ctx.fill(); } }
+function waterShimmer(y0, y1, t, c) { for (let i = 0; i < 60; i++) { const x = -OX + hash(i) * W, y = y0 + hash(i + 9) * (y1 - y0), w = 20 + hash(i + 3) * 60; ctx.fillStyle = c; ctx.globalAlpha = 0.25 + 0.25 * Math.sin(t * 2 + i); ctx.fillRect(x + Math.sin(t + i) * 6, y, w, 2); } ctx.globalAlpha = 1; }
+function flame(x, y, s, t) { const f = 1 + 0.12 * Math.sin(t * 17 + x) + 0.08 * Math.sin(t * 29 + y); const g = ctx.createRadialGradient(x, y - 6 * s, 0, x, y - 6 * s, 26 * s); g.addColorStop(0, 'rgba(255,190,80,0.45)'); g.addColorStop(1, 'rgba(255,190,80,0)'); ctx.fillStyle = g; ell(x, y - 6 * s, 26 * s, 26 * s); ctx.fill(); ctx.fillStyle = '#ffb030'; ctx.beginPath(); ctx.moveTo(x - 4 * s, y); ctx.quadraticCurveTo(x - 4.5 * s, y - 8 * s * f, x, y - 15 * s * f); ctx.quadraticCurveTo(x + 4.5 * s, y - 8 * s * f, x + 4 * s, y); ctx.fill(); ctx.fillStyle = '#fff4c0'; ell(x, y - 4 * s, 1.8 * s, 4 * s); ctx.fill(); }
+function diya(x, y, s, lit, t) { ctx.fillStyle = hgrad(x - 18 * s, x + 18 * s, '#6a2a10', '#c8703a', '#5a200a'); ctx.beginPath(); ctx.moveTo(x - 18 * s, y - 4 * s); ctx.quadraticCurveTo(x, y + 14 * s, x + 18 * s, y - 4 * s); ctx.quadraticCurveTo(x + 22 * s, y - 8 * s, x + 14 * s, y - 6 * s); ctx.lineTo(x - 18 * s, y - 6 * s); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#3a1a06'; ell(x - 2 * s, y - 6 * s, 16 * s, 3 * s); ctx.fill(); if (lit) flame(x + 12 * s, y - 7 * s, s * 0.9, t); }
+function drawScene(n, t) {
+  ctx.save();
+  if (n === 0) { // Panchavati at dawn: forest, the Godavari, a kutia
+    sky('#f8c890', '#f6dcb0', '#c8d8b0'); sunDisc(820, 250, 38, '#fff2c8', 'rgba(255,220,150,0.6)');
+    hills(330, 60, '#9ab08a', 1); hills(380, 50, '#6a8a5a', 3);
+    ctx.fillStyle = vgrad(420, 520, '#9ac0c8', '#5a8a98'); ctx.fillRect(-OX, 420, W, 100); waterShimmer(425, 515, t, '#ffffff');
+    ctx.fillStyle = vgrad(500, H, '#5a7a3a', '#2a4a1a'); ctx.beginPath(); ctx.moveTo(-OX, 510); ctx.quadraticCurveTo(640, 490, W - OX, 515); ctx.lineTo(W - OX, H); ctx.lineTo(-OX, H); ctx.fill();
+    for (let i = 0; i < 9; i++) tree(-OX + 40 + i * 60, 520 + (i % 3) * 30, 1.2 + hash(i) * 0.5, '#3a6a2a');
+    for (let i = 0; i < 6; i++) tree(W - OX - 40 - i * 70, 525 + (i % 2) * 34, 1.3 + hash(i + 4) * 0.4, '#3a6a2a');
+    // the kutia
+    ctx.fillStyle = '#8a6a3a'; ctx.fillRect(900, 540, 110, 70); ctx.fillStyle = '#3a2a10'; ctx.fillRect(940, 565, 30, 45);
+    ctx.fillStyle = vgrad(480, 550, '#c8a060', '#8a6a30'); ctx.beginPath(); ctx.moveTo(880, 548); ctx.lineTo(955, 482); ctx.lineTo(1030, 548); ctx.fill();
+    ctx.strokeStyle = 'rgba(60,40,10,0.4)'; ctx.lineWidth = 1; for (let k = 0; k < 10; k++) { ctx.beginPath(); ctx.moveTo(955, 484); ctx.lineTo(882 + k * 16, 548); ctx.stroke(); }
+    // the golden deer
+    ctx.save(); ctx.translate(330, 560); ctx.fillStyle = hgrad(-40, 40, '#b8801a', '#ffe080', '#a8700a'); ell(0, 0, 36, 16); ctx.fill(); ctx.fillRect(-28, 8, 5, 34); ctx.fillRect(-14, 10, 5, 32); ctx.fillRect(16, 10, 5, 32); ctx.fillRect(26, 8, 5, 34);
+    ctx.beginPath(); ctx.moveTo(26, -6); ctx.lineTo(44, -36); ctx.lineTo(54, -32); ctx.lineTo(38, -2); ctx.fill(); ell(50, -38, 12, 7, -0.3); ctx.fill();
+    ctx.strokeStyle = '#8a5a10'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(46, -44); ctx.lineTo(40, -62); ctx.lineTo(34, -66); ctx.moveTo(40, -62); ctx.lineTo(46, -70); ctx.stroke();
+    for (let i = 0; i < 6; i++) { ctx.fillStyle = 'rgba(255,255,255,0.7)'; ell(-20 + i * 8, -2 + (i % 2) * 6, 2, 2); ctx.fill(); } ctx.restore();
+  }
+  if (n === 1) { // Kurukshetra at sunrise: dust, a chariot, spears
+    sky('#5a1a1a', '#d8602a', '#e8a050'); sunDisc(640, 430, 70, '#ffd890', 'rgba(255,170,80,0.7)');
+    ctx.fillStyle = 'rgba(120,40,20,0.5)'; for (let i = 0; i < 70; i++) { const x = -OX + i * W / 70; ctx.fillRect(x, 420 - (i % 3) * 8, 2, 80); }
+    hills(470, 20, '#7a3a20', 5);
+    ctx.fillStyle = vgrad(480, H, '#8a4a28', '#3a1a0c'); ctx.fillRect(-OX, 480, W, H - 480);
+    { const g = ctx.createLinearGradient(0, 380, 0, 560); g.addColorStop(0, 'rgba(240,170,100,0)'); g.addColorStop(1, 'rgba(240,170,100,0.35)'); ctx.fillStyle = g; ctx.fillRect(-OX, 380, W, 180); }
+    // the chariot with four horses, in silhouette
+    ctx.save(); ctx.translate(330, 560); ctx.fillStyle = '#1a0a06';
+    for (let h = 0; h < 4; h++) { ctx.save(); ctx.translate(140 + h * 12, -10 + h * 4); ell(0, 0, 46, 18); ctx.fill(); ctx.beginPath(); ctx.moveTo(30, -10); ctx.lineTo(56, -50); ctx.lineTo(70, -46); ctx.lineTo(46, -4); ctx.fill(); ell(66, -50, 14, 8, 0.4); ctx.fill(); for (const lx of [-30, -16, 20, 32]) ctx.fillRect(lx, 10, 5, 40 + Math.sin(t * 6 + lx + h) * 4); ctx.restore(); }
+    ctx.fillRect(-60, -30, 130, 40); ctx.beginPath(); ctx.arc(-10, 24, 34, 0, Math.PI * 2); ctx.lineWidth = 6; ctx.strokeStyle = '#1a0a06'; ctx.stroke(); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; ctx.beginPath(); ctx.moveTo(-10, 24); ctx.lineTo(-10 + Math.cos(a) * 34, 24 + Math.sin(a) * 34); ctx.lineWidth = 2; ctx.stroke(); }
+    ctx.fillRect(-40, -160, 4, 130); ctx.beginPath(); ctx.moveTo(-36, -160); ctx.quadraticCurveTo(0, -150 + Math.sin(t * 3) * 6, 30, -146); ctx.lineTo(-36, -124); ctx.fill();
+    ell(-20, -56, 11, 13); ctx.fill(); ctx.fillRect(-30, -46, 22, 20); ell(30, -60, 11, 13); ctx.fill(); ctx.fillRect(20, -50, 22, 24); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(-34, -50, 26, -1.2, 1.2); ctx.stroke(); ctx.restore();
+    for (let i = 0; i < 40; i++) { const x = 760 + i * 14, y = 470 + (i % 4) * 4; ctx.fillStyle = '#2a0e06'; ctx.fillRect(x, y - 50, 2, 50); ctx.beginPath(); ctx.moveTo(x - 3, y - 50); ctx.lineTo(x + 1, y - 60); ctx.lineTo(x + 5, y - 50); ctx.fill(); }
+  }
+  if (n === 2) { // a temple sanctum: stone, bells, diyas, a glowing doorway
+    ctx.fillStyle = vgrad(0, H, '#3a2418', '#1a0e08'); ctx.fillRect(-OX, 0, W, H);
+    { const g = ctx.createRadialGradient(640, 380, 30, 640, 380, 420); g.addColorStop(0, 'rgba(255,190,90,0.6)'); g.addColorStop(1, 'rgba(255,190,90,0)'); ctx.fillStyle = g; ctx.fillRect(-OX, 0, W, H); }
+    ctx.fillStyle = vgrad(160, 620, '#ffd890', '#e8902a'); ctx.beginPath(); ctx.moveTo(540, 620); ctx.lineTo(540, 280); ctx.quadraticCurveTo(640, 140, 740, 280); ctx.lineTo(740, 620); ctx.fill();
+    ctx.strokeStyle = '#6a4a28'; ctx.lineWidth = 16; ctx.beginPath(); ctx.moveTo(540, 620); ctx.lineTo(540, 280); ctx.quadraticCurveTo(640, 140, 740, 280); ctx.lineTo(740, 620); ctx.stroke();
+    for (let i = 0; i < 12; i++) { const k = i / 11, x = lerp(530, 750, k), y = 270 - Math.sin(k * Math.PI) * 110; ctx.fillStyle = i % 2 ? '#f07c1e' : '#f4c21c'; ell(x, y, 9, 9); ctx.fill(); }
+    ctx.fillStyle = 'rgba(80,30,10,0.55)'; ell(640, 560, 46, 16); ctx.fill(); ctx.fillStyle = 'rgba(60,20,5,0.6)'; ctx.beginPath(); ctx.moveTo(610, 560); ctx.quadraticCurveTo(612, 470, 640, 462); ctx.quadraticCurveTo(668, 470, 670, 560); ctx.fill();
+    for (const x of [120, 340, 940, 1160]) { ctx.fillStyle = hgrad(x - 50, x + 50, '#4a3020', '#8a6a48', '#3a2010'); ctx.fillRect(x - 44, 60, 88, 600); for (let k = 0; k < 6; k++) { ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(x - 44, 100 + k * 96, 88, 6); ctx.fillStyle = 'rgba(255,220,170,0.12)'; ctx.fillRect(x - 44, 106 + k * 96, 88, 3); } ctx.fillStyle = 'rgba(0,0,0,0.2)'; for (let k = 0; k < 5; k++) { ell(x, 150 + k * 96, 18, 26); ctx.fill(); } }
+    ctx.fillStyle = vgrad(0, 70, '#5a3a22', '#2a1a0c'); ctx.fillRect(-OX, 0, W, 66);
+    for (const bx of [230, 450, 830, 1050]) { const sw = Math.sin(t * 1.4 + bx) * 0.08; ctx.save(); ctx.translate(bx, 66); ctx.rotate(sw); ctx.strokeStyle = '#8a6a30'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 80); ctx.stroke(); ctx.fillStyle = hgrad(-22, 22, '#7a5208', '#ffe48a', '#6a4206'); ctx.beginPath(); ctx.moveTo(-6, 80); ctx.quadraticCurveTo(-24, 100, -24, 124); ctx.lineTo(24, 124); ctx.quadraticCurveTo(24, 100, 6, 80); ctx.fill(); ctx.fillStyle = '#5a3a06'; ell(0, 128, 4, 4); ctx.fill(); ctx.restore(); }
+    ctx.fillStyle = vgrad(620, H, '#5a4030', '#2a1a10'); ctx.fillRect(-OX, 620, W, 100);
+    for (let i = 0; i < 14; i++) diya(-OX + 40 + i * (W - 80) / 13, 650, 1, true, t + i);
+  }
+  if (n === 3) { // the ghats of Kashi at dusk
+    sky('#2a1a4a', '#c85a6a', '#f0a060');
+    ctx.fillStyle = '#2a1a2a'; for (let i = 0; i < 9; i++) { const x = -OX + i * W / 9, w = W / 9, h = 120 + hash(i) * 120; ctx.fillRect(x, 400 - h, w - 6, h); if (i % 3 === 1) { ctx.beginPath(); ctx.moveTo(x + 10, 400 - h); ctx.quadraticCurveTo(x + w / 2, 400 - h - 120, x + w - 16, 400 - h); ctx.fill(); ctx.fillRect(x + w / 2 - 2, 400 - h - 140, 4, 30); } ctx.fillStyle = 'rgba(255,200,100,0.6)'; for (let k = 0; k < 4; k++) ctx.fillRect(x + 14 + k * 26, 400 - h + 30 + (k % 2) * 30, 8, 12); ctx.fillStyle = '#2a1a2a'; }
+    ctx.fillStyle = '#4a2a2a'; for (let s = 0; s < 8; s++) ctx.fillRect(-OX, 400 + s * 12, W, 10);
+    ctx.fillStyle = vgrad(496, H, '#6a3a5a', '#1a1030'); ctx.fillRect(-OX, 496, W, H - 496); waterShimmer(500, H, t, '#ffb070');
+    for (let i = 0; i < 5; i++) { const x = 180 + i * 220; ctx.fillStyle = '#d8a050'; ctx.fillRect(x - 2, 360, 4, 40); flame(x, 360, 1.6, t + i); }
+    for (let i = 0; i < 16; i++) { const x = -OX + ((hash(i) * W + t * 12) % W), y = 540 + hash(i + 5) * 150; diya(x, y, 0.6, true, t + i); }
+    for (const [bx, by] of [[200, 600], [1000, 640]]) { ctx.fillStyle = '#1a0e10'; ctx.beginPath(); ctx.moveTo(bx - 90, by); ctx.quadraticCurveTo(bx, by + 30, bx + 90, by); ctx.lineTo(bx + 70, by + 16); ctx.lineTo(bx - 70, by + 16); ctx.fill(); }
+  }
+  if (n === 4) { // a red sandstone fort at sunset
+    sky('#3a2a5a', '#e8804a', '#f8c080'); sunDisc(1000, 300, 46, '#fff0c0', 'rgba(255,190,110,0.6)');
+    hills(470, 40, '#8a5a4a', 7);
+    ctx.fillStyle = vgrad(250, 560, '#c8603a', '#7a2a1a'); ctx.fillRect(80, 280, 900, 300);
+    for (let x = 80; x < 980; x += 30) ctx.fillRect(x, 262, 18, 20);
+    for (const bx of [80, 400, 700, 980]) { ctx.fillStyle = hgrad(bx - 60, bx + 60, '#8a3a20', '#d87048', '#7a2a14'); ctx.fillRect(bx - 56, 220, 112, 360); ctx.fillStyle = '#e8d8c0'; ctx.beginPath(); ctx.moveTo(bx - 40, 220); ctx.quadraticCurveTo(bx, 150, bx + 40, 220); ctx.fill(); ctx.fillRect(bx - 2, 140, 4, 20); for (const px of [-36, 32]) ctx.fillRect(bx + px, 222, 4, 30); }
+    ctx.fillStyle = 'rgba(40,10,5,0.5)'; for (let i = 0; i < 8; i++) { const x = 140 + i * 110; ctx.beginPath(); ctx.moveTo(x, 420); ctx.lineTo(x, 380); ctx.quadraticCurveTo(x + 15, 360, x + 30, 380); ctx.lineTo(x + 30, 420); ctx.fill(); }
+    ctx.fillStyle = '#4a1a10'; ctx.beginPath(); ctx.moveTo(530, 580); ctx.lineTo(530, 470); ctx.quadraticCurveTo(560, 420, 590, 470); ctx.lineTo(590, 580); ctx.fill();
+    for (const fx of [400, 700]) { ctx.fillStyle = '#3a1a0a'; ctx.fillRect(fx - 1, 70, 3, 72); ctx.fillStyle = '#f07c1e'; ctx.beginPath(); ctx.moveTo(fx + 2, 72); ctx.quadraticCurveTo(fx + 30, 80 + Math.sin(t * 3 + fx) * 6, fx + 58, 76); ctx.lineTo(fx + 2, 104); ctx.fill(); }
+    ctx.fillStyle = vgrad(560, H, '#9a6a3a', '#4a2a10'); ctx.fillRect(-OX, 576, W, H - 576);
+  }
+  if (n === 5) { // the Himalaya over green plains and a river
+    sky('#6aa8e0', '#cfe6f6', '#e8f2e8');
+    ctx.fillStyle = '#8a9ab8'; ctx.beginPath(); ctx.moveTo(-OX, 380); for (let i = 0; i <= 14; i++) ctx.lineTo(-OX + i * W / 14, 380 - (i % 2 ? 230 + hash(i) * 80 : 120 + hash(i) * 60)); ctx.lineTo(W - OX, 380); ctx.fill();
+    ctx.fillStyle = '#f6f8fc'; for (let i = 1; i <= 13; i += 2) { const x = -OX + i * W / 14, top = 380 - (230 + hash(i) * 80); ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x - 46, top + 70); ctx.lineTo(x - 18, top + 60); ctx.lineTo(x, top + 82); ctx.lineTo(x + 22, top + 58); ctx.lineTo(x + 46, top + 70); ctx.fill(); }
+    hills(420, 60, '#5a8a5a', 9); hills(470, 40, '#7aaa5a', 11);
+    ctx.fillStyle = vgrad(470, H, '#9ac060', '#5a8a3a'); ctx.fillRect(-OX, 470, W, H - 470);
+    for (let r = 0; r < 6; r++) { ctx.fillStyle = r % 2 ? 'rgba(220,200,80,0.35)' : 'rgba(80,140,40,0.35)'; ctx.beginPath(); ctx.moveTo(-OX, 500 + r * 36); ctx.lineTo(W - OX, 490 + r * 40); ctx.lineTo(W - OX, 510 + r * 40); ctx.lineTo(-OX, 520 + r * 36); ctx.fill(); }
+    ctx.strokeStyle = vgrad(420, H, '#9ad0e8', '#4a8ab8'); ctx.lineWidth = 26; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(700, 420); ctx.bezierCurveTo(560, 500, 900, 560, 600, H + 20); ctx.stroke(); ctx.lineCap = 'butt';
+  }
+  ctx.restore();
+}
+
+// ---- The game ----------------------------------------------------------------------------------
+let scene, state, ui = [];
+function reset() { seed = Number(params.get('seed')) || CONFIG.seed; state = { t: 0, sel: 0, score: 0, gained: '' }; }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function makeQ(li, qi) { const [q, opts, fact] = LEVELS[li].q[qi], order = shuffle([0, 1, 2, 3]); return { li, qi, q, opts: order.map(k => opts[k]), ans: order.indexOf(0), fact }; }
+function strHash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function maxOpen() { let m = 0; LEVELS.forEach((_, i) => { if (isOpen(i)) m = i; }); return m; }
+function startLevel(li) {
+  reset(); seed = (Number(params.get('seed')) || CONFIG.seed) * 7919 + li * 101 + (save.plays[li] || 0) * 13;
+  const pick = shuffle([...Array(LEVELS[li].q.length).keys()]).slice(0, clamp(tune.questions_per_level, 1, LEVELS[li].q.length));
+  begin({ mode: 'level', li, qs: pick.map(qi => makeQ(li, qi)) });
+}
+function startDaily() {
+  reset(); seed = strHash('gyaan' + TODAY);
+  const pool = []; for (let li = 0; li <= Math.min(LEVELS.length - 1, maxOpen() + 1); li++) for (let qi = 0; qi < LEVELS[li].q.length; qi++) pool.push([li, qi]);
+  begin({ mode: 'daily', li: -1, qs: shuffle(pool).slice(0, tune.daily_count).map(([li, qi]) => makeQ(li, qi)) });
+}
+function begin(o) {
+  Object.assign(state, o, { qi: 0, correct: 0, combo: 0, bestCombo: 0, score: 0, newFacts: 0, results: [] });
+  ask(); scene = 'play'; events.push({ type: 'start', mode: o.mode, level: o.li + 1 });
+}
+function ask() { Object.assign(state, { phase: 'ask', time: tune.time_per_q, chosen: -1, hidden: [], cur: 0, revealT: 0, lastTick: Math.ceil(tune.time_per_q), autoT: 0.9 }); }
+const curQ = () => state.qs[state.qi];
+function answer(k) {
+  if (state.phase !== 'ask') return;
+  const Q = curQ(), right = k === Q.ans;
+  state.chosen = k; state.phase = 'reveal'; state.revealT = 0;
+  save.answered++;
+  if (right) {
+    state.combo++; state.bestCombo = Math.max(state.bestCombo, state.combo); state.correct++; save.right++;
+    const mult = 1 + Math.min(tune.combo_cap, (state.combo - 1) * tune.combo_step), pts = Math.round((tune.base_points + Math.max(0, state.time) * tune.time_points) * mult);
+    state.score += pts; state.lastPts = pts;
+    const m = 1 << Q.qi; if (!((save.kosh[Q.li] || 0) & m)) { save.kosh[Q.li] = (save.kosh[Q.li] || 0) | m; state.newFacts++; Q.isNew = true; }
+    sfx.bell(); state.petals = 0;
+  } else { state.combo = 0; state.lastPts = 0; sfx.wrong(); state.shake = 0.35; }
+  state.results.push(right);
+  events.push({ type: 'answer', right, q: state.qi + 1 });
+}
+function lifeline(kind) {
+  if (state.phase !== 'ask') return;
+  if (kind === 'half' && state.hidden.length) return;
+  if (save[kind] <= 0) { if (save.coins >= tune.lifeline_price) { save.coins -= tune.lifeline_price; save[kind]++; sfx.coin(0); state.msg = { s: `${kind === 'half' ? '50:50' : '+Samay'} khareeda (${tune.lifeline_price} coins)`, t: 1.6 }; } else { sfx.no(); state.msg = { s: `${tune.lifeline_price} coins chahiye`, t: 1.4 }; return; } }
+  save[kind]--; persist();
+  if (kind === 'half') { const Q = curQ(), wrong = shuffle([0, 1, 2, 3].filter(k => k !== Q.ans)); state.hidden = wrong.slice(0, 2); sfx.half(); }
+  else { state.time += tune.extra_time; sfx.time(); }
+  events.push({ type: 'lifeline', kind });
+}
+function next() {
+  if (state.qi + 1 < state.qs.length) { state.qi++; ask(); sfx.click(); return; }
+  finish();
+}
+function finish() {
+  const n = state.qs.length, c = state.correct, daily = state.mode === 'daily';
+  const stars = daily ? 0 : c >= tune.star3_correct ? 3 : c >= tune.star2_correct ? 2 : c >= tune.pass_correct ? 1 : 0;
+  const li = state.li, prev = !daily && save.best[li], starsBefore = totalStars(), rankBefore = rankOf(save.xp), wasOpen = !daily && li + 1 < LEVELS.length && isOpen(li + 1);
+  let coins = c * tune.coins_per_correct + stars * tune.coins_per_star, gift = null, streakUp = false;
+  if (!daily) { save.plays[li] = (save.plays[li] || 0) + 1; if (!prev || stars > prev.stars || state.score > (prev.score || 0)) save.best[li] = { stars: Math.max(stars, prev ? prev.stars : 0), score: Math.max(state.score, prev ? prev.score || 0 : 0) }; }
+  else if (save.daily !== TODAY) {
+    coins = Math.round(coins * tune.daily_mult);
+    save.streak = save.lastDaily === YESTERDAY ? save.streak + 1 : save.lastDaily === TODAY ? save.streak : 1;
+    save.lastDaily = TODAY; save.daily = TODAY; streakUp = true;
+    const g = STREAK_GIFTS[(save.streak - 1) % 7];
+    if (typeof g === 'number') coins += g + tune.streak_bonus * Math.min(7, save.streak); else { save[g]++; gift = g; }
+  }
+  const xp = Math.round(state.score / 10);
+  save.coins += coins; save.xp += xp; persist();
+  const opened = !daily && !wasOpen && li + 1 < LEVELS.length && isOpen(li + 1);
+  state.result = { n, c, stars, coins, xp, gift, streakUp, opened, rankUp: rankOf(save.xp) > rankBefore, best: !daily && save.best[li] && save.best[li].score === state.score && (!prev || state.score > (prev.score || 0)) };
+  state.resT = 0; scene = 'results';
+  if (stars >= 1 || (daily && c >= 3)) conch(0.2); else sfx.wrong();
+  state.gained = daily ? `Aaj ka Gyaan: ${c}/${n}` : `${LEVELS[li].title}: ${c}/${n}`;
+  events.push({ type: 'finish', mode: state.mode, level: li + 1, correct: c, stars, score: state.score });
+}
+
+// ---- Drawing pieces ---------------------------------------------------------------------------
+function button(id, x, y, w, h, label, opts = {}) {
+  const hov = ptr.x >= x && ptr.x <= x + w && ptr.y >= y && ptr.y <= y + h, on = opts.selected || hov;
+  ctx.fillStyle = 'rgba(0,0,0,0.35)'; rrect(x, y + 4, w, h, 14); ctx.fill();
+  const base = opts.disabled ? '#7a6a5a' : opts.fill || '#e8b04a';
+  ctx.fillStyle = vgrad(y, y + h, lt(base, on && !opts.disabled ? 0.35 : 0.15), dk(base, 0.15)); rrect(x, y, w, h, 14); ctx.fill();
+  ctx.strokeStyle = on && !opts.disabled ? '#fff6d8' : '#3a1a06'; ctx.lineWidth = on ? 3.5 : 2.5; ctx.stroke();
+  text(label, x + w / 2, y + h / 2 + 1, opts.size || 24, opts.disabled ? '#3a2a1a' : '#2a1204', 'center', '900');
+  ui.push({ id, x, y, w, h, disabled: opts.disabled });
+}
+function hitUI(p) { for (let i = ui.length - 1; i >= 0; i--) { const b = ui[i]; if (!b.disabled && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) return b.id; } return null; }
+function coinIcon(x, y, r) { const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 1, x, y, r); g.addColorStop(0, '#fff2a0'); g.addColorStop(1, '#c8901a'); ctx.fillStyle = g; ell(x, y, r, r); ctx.fill(); ctx.strokeStyle = '#8a5a0a'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#8a5a0a'; ctx.font = `900 ${r * 1.1}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('₹', x, y + 1); }
+function starIcon(x, y, r, on = true) { ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } ctx.closePath(); ctx.fillStyle = on ? '#ffd23f' : 'rgba(255,255,255,0.18)'; ctx.fill(); ctx.strokeStyle = on ? '#8a5a0a' : 'rgba(255,255,255,0.3)'; ctx.lineWidth = 2; ctx.stroke(); }
+function flameIcon(x, y, s, on) { ctx.fillStyle = on ? '#ff8a2a' : 'rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.moveTo(x - 8 * s, y + 6 * s); ctx.quadraticCurveTo(x - 10 * s, y - 6 * s, x, y - 14 * s); ctx.quadraticCurveTo(x + 10 * s, y - 6 * s, x + 8 * s, y + 6 * s); ctx.quadraticCurveTo(x, y + 12 * s, x - 8 * s, y + 6 * s); ctx.fill(); if (on) { ctx.fillStyle = '#ffe080'; ell(x, y + 3 * s, 3.5 * s, 5 * s); ctx.fill(); } }
+function lockIcon(x, y, s) { ctx.strokeStyle = '#d8c8b0'; ctx.lineWidth = s * 0.14; ctx.beginPath(); ctx.arc(x, y - s * 0.15, s * 0.28, Math.PI, 0); ctx.stroke(); ctx.fillStyle = '#d8c8b0'; rrect(x - s * 0.42, y - s * 0.15, s * 0.84, s * 0.65, s * 0.1); ctx.fill(); ctx.fillStyle = '#4a3020'; ell(x, y + s * 0.1, s * 0.09, s * 0.09); ctx.fill(); }
+function halfIcon(x, y, s) { ctx.fillStyle = '#2a1204'; ctx.font = `900 ${14 * s}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('50:50', x, y + 1); }
+function clockIcon(x, y, r) { ctx.strokeStyle = '#2a1204'; ctx.lineWidth = 2.5; ell(x, y, r, r); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - r * 0.65); ctx.moveTo(x, y); ctx.lineTo(x + r * 0.5, y + r * 0.2); ctx.stroke(); }
+// the question on a palm-leaf manuscript
+function palmLeaf(x, y, w, h) {
+  ctx.fillStyle = 'rgba(0,0,0,0.35)'; rrect(x + 4, y + 8, w, h, h * 0.3); ctx.fill();
+  ctx.fillStyle = vgrad(y, y + h, '#f2dca0', '#c8a868'); rrect(x, y, w, h, h * 0.3); ctx.fill();
+  ctx.save(); rrect(x, y, w, h, h * 0.3); ctx.clip();
+  for (let i = 0; i < 26; i++) { ctx.strokeStyle = i % 2 ? 'rgba(120,80,20,0.12)' : 'rgba(255,250,220,0.25)'; ctx.lineWidth = 1; const yy = y + 6 + i * (h - 12) / 25; ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + w, yy + Math.sin(i) * 2); ctx.stroke(); }
+  const eg = ctx.createLinearGradient(x, 0, x + w, 0); eg.addColorStop(0, 'rgba(90,50,10,0.45)'); eg.addColorStop(0.06, 'rgba(90,50,10,0)'); eg.addColorStop(0.94, 'rgba(90,50,10,0)'); eg.addColorStop(1, 'rgba(90,50,10,0.45)'); ctx.fillStyle = eg; ctx.fillRect(x, y, w, h);
+  ctx.restore();
+  for (const hx of [x + 30, x + w - 30]) { ctx.fillStyle = '#5a3a14'; ell(hx, y + h / 2, 5, 5); ctx.fill(); ctx.strokeStyle = '#a8202a'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(hx, y + h / 2); ctx.lineTo(hx, y + h - 2); ctx.quadraticCurveTo(hx + 4, y + h + 8, hx - 2, y + h + 14); ctx.stroke(); ctx.fillStyle = '#a8202a'; ell(hx - 2, y + h + 15, 3, 3); ctx.fill(); }
+}
+// an answer on a brass plate; state: 0 normal, 1 hover, 2 right, 3 wrong, 4 struck out
+function brassPlate(x, y, w, h, letter, label, st, t) {
+  ctx.fillStyle = 'rgba(0,0,0,0.4)'; rrect(x + 3, y + 6, w, h, 18); ctx.fill();
+  const base = st === 2 ? '#3aa84a' : st === 3 ? '#c8302a' : st === 4 ? '#6a5a40' : '#c8902a';
+  const g = ctx.createLinearGradient(x, y, x + w * 0.3, y + h); g.addColorStop(0, lt(base, st === 1 ? 0.5 : 0.35)); g.addColorStop(0.5, base); g.addColorStop(1, dk(base, 0.35));
+  ctx.fillStyle = g; rrect(x, y, w, h, 18); ctx.fill();
+  ctx.strokeStyle = dk(base, 0.5); ctx.lineWidth = 2; ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,240,200,0.45)'; ctx.lineWidth = 1.5; rrect(x + 6, y + 6, w - 12, h - 12, 13); ctx.stroke();
+  ctx.save(); rrect(x, y, w, h, 18); ctx.clip(); const sh = (t * 0.25 + x * 0.001) % 1.6 - 0.3; const sg = ctx.createLinearGradient(x + w * sh - 60, 0, x + w * sh + 60, 0); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.5, `rgba(255,255,240,${st === 4 ? 0.05 : 0.2})`); sg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = sg; ctx.fillRect(x, y, w, h); ctx.restore();
+  const mx = x + 40, my = y + h / 2; ctx.fillStyle = vgrad(my - 22, my + 22, dk(base, 0.1), dk(base, 0.5)); ell(mx, my, 22, 22); ctx.fill(); ctx.strokeStyle = lt(base, 0.4); ctx.lineWidth = 2; ctx.stroke();
+  text(letter, mx, my + 1, 22, '#fff8e0', 'center', '900');
+  const f = fitLines(label, w - 96, 2, 24, '800', FONT); ctx.globalAlpha = st === 4 ? 0.45 : 1;
+  f.lines.forEach((l, i) => text(l, x + 76, my + (i - (f.lines.length - 1) / 2) * (f.size + 4), f.size, st === 4 ? '#2a1a0a' : '#1e0c02', 'left', '800'));
+  ctx.globalAlpha = 1;
+  if (st === 4) { ctx.strokeStyle = 'rgba(40,20,5,0.6)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + 70, my); ctx.lineTo(x + w - 20, my); ctx.stroke(); }
+}
+// the timer: an agarbatti in a holder, burning from right to left
+function agarbatti(x0, x1, y, frac, t) {
+  ctx.fillStyle = hgrad(x0 - 30, x0 + 10, '#6a4a20', '#d8b060', '#6a4a20'); ell(x0 - 12, y + 4, 22, 9); ctx.fill(); ctx.fillStyle = '#5a3a10'; ctx.fillRect(x0 - 14, y - 6, 8, 12);
+  const end = x0 + (x1 - x0) * clamp(frac, 0, 1);
+  ctx.fillStyle = '#8a6a40'; ctx.fillRect(x0 - 10, y - 1.5, (x1 - x0) + 10, 3); // the bamboo core runs the whole way
+  ctx.fillStyle = vgrad(y - 5, y + 5, '#5a2a20', '#2a1008'); rrect(x0 - 10, y - 5, end - x0 + 10, 10, 4); ctx.fill();
+  if (frac > 0) {
+    ctx.fillStyle = '#9a9690'; ctx.fillRect(end, y - 4, 10, 8); // ash
+    const g = ctx.createRadialGradient(end, y, 0, end, y, 18); g.addColorStop(0, 'rgba(255,120,40,0.9)'); g.addColorStop(1, 'rgba(255,80,20,0)'); ctx.fillStyle = g; ell(end, y, 18, 18); ctx.fill();
+    ctx.fillStyle = '#ffd070'; ell(end, y, 4, 4.5); ctx.fill();
+    ctx.strokeStyle = 'rgba(230,225,240,0.35)'; ctx.lineWidth = 2;
+    for (let k = 0; k < 2; k++) { ctx.beginPath(); ctx.moveTo(end, y - 4); for (let i = 1; i <= 12; i++) ctx.lineTo(end + Math.sin(t * 1.6 + i * 0.7 + k * 2) * (3 + i * 1.6), y - 4 - i * 6); ctx.stroke(); }
+  }
+}
+function topBar() {
+  ctx.fillStyle = 'rgba(30,14,4,0.85)'; rrect(14, 12, W - 28, 60, 16); ctx.fill(); ctx.strokeStyle = 'rgba(232,176,74,0.5)'; ctx.lineWidth = 2; ctx.stroke();
+  coinIcon(46, 42, 16); text(String(save.coins), 70, 43, 26, '#ffe27a', 'left', '900');
+  starIcon(190, 42, 16); text(`${totalStars()}/${LEVELS.length * 3}`, 212, 43, 24, '#fff', 'left', '900');
+  const st = streakNow(); flameIcon(340, 44, 1.2, st > 0); text(`${st} din`, 358, 43, 22, st > 0 ? '#ffb070' : '#aaa', 'left', '900');
+  ctx.fillStyle = 'rgba(232,176,74,0.9)'; rrect(470, 24, 70, 36, 10); ctx.fill(); halfIcon(505, 42, 1); text(`×${save.half}`, 552, 43, 20, '#fff', 'left', '900');
+  ctx.fillStyle = 'rgba(232,176,74,0.9)'; rrect(610, 24, 44, 36, 10); ctx.fill(); clockIcon(632, 42, 11); text(`×${save.time}`, 664, 43, 20, '#fff', 'left', '900');
+  const r = rankOf(save.xp), nx = RANKS[r + 1];
+  text(RANKS[r][1], W - 380, 33, 20, '#fff', 'left', '900');
+  ctx.fillStyle = 'rgba(255,255,255,0.15)'; rrect(W - 380, 48, 340, 12, 6); ctx.fill();
+  const k = nx ? (save.xp - RANKS[r][0]) / (nx[0] - RANKS[r][0]) : 1; ctx.fillStyle = '#e8b04a'; rrect(W - 380, 48, Math.max(12, 340 * k), 12, 6); ctx.fill();
+  if (nx) text(`${nx[1]} tak ${nx[0] - save.xp}`, W - 40, 33, 14, '#e8d0b0', 'right', '700');
+}
+function nodePos(i) { const r = Math.floor(i / 5), c = i % 5, col = r % 2 ? 4 - c : c; return [452 + col * 188, 148 + r * 120]; }
+// the yatra map, painted on cloth
+function drawMap(t) {
+  ctx.fillStyle = '#2a1408'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(OX, 0);
+  ctx.fillStyle = vgrad(84, 712, '#efd8a8', '#d8b878'); rrect(346, 84, 920, 628, 18); ctx.fill();
+  ctx.save(); rrect(346, 84, 920, 628, 18); ctx.clip();
+  for (let i = 0; i < 160; i++) { ctx.fillStyle = `rgba(120,80,30,${0.03 + hash(i) * 0.05})`; ell(346 + hash(i * 3) * 920, 84 + hash(i * 7) * 628, 10 + hash(i) * 40, 6 + hash(i + 1) * 20); ctx.fill(); }
+  const vg = ctx.createRadialGradient(806, 398, 200, 806, 398, 620); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(90,50,10,0.45)'); ctx.fillStyle = vg; ctx.fillRect(346, 84, 920, 628);
+  ctx.restore();
+  ctx.strokeStyle = '#8a1a1a'; ctx.lineWidth = 6; rrect(356, 94, 900, 608, 14); ctx.stroke(); ctx.strokeStyle = '#c89a3a'; ctx.lineWidth = 2; rrect(366, 104, 880, 588, 10); ctx.stroke();
+  // the road
+  ctx.strokeStyle = 'rgba(120,70,20,0.45)'; ctx.lineWidth = 22; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); for (let i = 0; i < LEVELS.length; i++) { const [x, y] = nodePos(i); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,240,200,0.6)'; ctx.lineWidth = 3; ctx.setLineDash([10, 12]); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = 'butt';
+  for (let i = 0; i < LEVELS.length; i++) {
+    const [x, y] = nodePos(i), open = isOpen(i), b = save.best[i], ch = chapterOf(i), sel = state.sel === i + 1;
+    if (ch.from === i) { ctx.font = `800 13px ${FONT}`; const w = ctx.measureText(ch.name).width + 18, lx = clamp(x, 360 + w / 2, 1252 - w / 2); ctx.fillStyle = ch.col; rrect(lx - w / 2, y + 56, w, 22, 11); ctx.fill(); text(ch.name, lx, y + 67, 13, '#fff', 'center', '800'); }
+    ctx.fillStyle = 'rgba(60,30,5,0.3)'; ell(x, y + 18, 36, 9); ctx.fill();
+    ctx.fillStyle = open ? vgrad(y - 34, y + 30, lt(ch.col, 0.3), dk(ch.col, 0.2)) : '#8a7a68'; ell(x, y, 34, 34); ctx.fill();
+    ctx.strokeStyle = sel ? '#fff' : dk(open ? ch.col : '#8a7a68', 0.4); ctx.lineWidth = sel ? 5 : 3; ctx.stroke();
+    if (open) { diya(x, y + 10, 0.9, true, t + i); text(String(i + 1), x, y - 14, 18, '#fff', 'center', '900'); } else lockIcon(x, y, 34);
+    for (let k = 0; k < 3; k++) starIcon(x - 20 + k * 20, y + 44, 8, !!(b && b.stars > k));
+    if (sel) { ctx.font = `800 14px ${FONT}`; const w = ctx.measureText(LEVELS[i].title).width + 20; ctx.fillStyle = 'rgba(30,14,4,0.9)'; rrect(x - w / 2, y + 56, w, 24, 8); ctx.fill(); text(LEVELS[i].title, x, y + 68, 14, '#ffe8b0', 'center', '800'); }
+    ui.push({ id: 'L' + i, x: x - 40 + OX, y: y - 40, w: 80, h: 96, disabled: !open });
+  }
+  ctx.restore();
+}
+
+// ---- Scenes ------------------------------------------------------------------------------------
+const scenes = {
+  figures: {
+    update(dt) { state.t += dt; },
+    draw() {
+      ctx.fillStyle = '#2a1408'; ctx.fillRect(0, 0, W, H);
+      for (let n = 0; n < 6; n++) { const x = OX + 10 + (n % 3) * 280, y = 10 + Math.floor(n / 3) * 170; ctx.save(); ctx.beginPath(); ctx.rect(x, y, 268, 152); ctx.clip(); ctx.translate(x, y); ctx.scale(268 / 1280, 152 / 720); const keepOX = OX, keepW = W; OX = 0; W = 1280; drawScene(n, state.t); OX = keepOX; W = keepW; ctx.restore(); text(CHAPTERS[n].name, x + 134, y + 140, 14, '#fff', 'center', '900'); }
+      ctx.save(); ctx.translate(OX, 0);
+      palmLeaf(870, 20, 390, 110); text('Palm-leaf question', 1065, 75, 18, '#3a1a04', 'center', '700', SERIF);
+      agarbatti(900, 1240, 170, 0.6, state.t);
+      ['normal', 'hover', 'right', 'wrong', 'struck'].forEach((s, i) => brassPlate(870, 200 + i * 66, 390, 56, LETTERS[i % 4], s, i, state.t));
+      for (let i = 0; i < 6; i++) { diya(60 + i * 120, 420, 1.4, i % 2 === 0, state.t + i); }
+      [['coin', () => coinIcon(60, 500, 18)], ['star', () => starIcon(140, 500, 18)], ['flame', () => flameIcon(220, 504, 1.4, true)], ['lock', () => lockIcon(300, 500, 40)], ['50:50', () => halfIcon(380, 500, 1.2)], ['clock', () => clockIcon(460, 500, 14)]].forEach(([n, f]) => { ctx.fillStyle = '#e8b04a'; rrect(20 + ['coin', 'star', 'flame', 'lock', '50:50', 'clock'].indexOf(n) * 80, 470, 76, 60, 10); ctx.fill(); f(); });
+      ctx.restore();
+    },
+  },
+  title: {
+    update(dt) { state.t += dt; if (pressed('Enter') || pressed('Space') || ptr.pressed) { sfx.click(); scene = 'map'; state.sel = 0; } },
+    draw() {
+      ui = []; ctx.save(); ctx.translate(OX, 0); drawScene(3, state.t); ctx.restore();
+      ctx.fillStyle = 'rgba(20,6,20,0.3)'; ctx.fillRect(0, 0, W, H);
+      ctx.save(); ctx.translate(W / 2, 200); outlineText('Gyaan Yatra', 0, 0, 120, '#ffd56a', '#3a1204', 'center', 16, SERIF); ctx.restore();
+      text('Ramayan se Ganatantra tak · 25 padaav · 250 sawal', W / 2, 300, 26, '#fff2d8', 'center', '800');
+      const lines = ['Ramayana', 'Mahabharata', 'Devi-Devta', 'Tyohar & Tirth', 'Itihas', 'Bharat Darshan'];
+      ctx.font = `800 18px ${FONT}`; let x = W / 2 - lines.reduce((a, l) => a + ctx.measureText(l).width + 34, 0) / 2;
+      lines.forEach((l, i) => { const w = ctx.measureText(l).width + 24; ctx.fillStyle = CHAPTERS[i].col; rrect(x, 334, w, 30, 15); ctx.fill(); text(l, x + w / 2, 350, 18, '#fff', 'center', '800'); x += w + 10; });
+      outlineText(Math.sin(state.t * 4) > -0.3 ? 'Tap to start' : '', W / 2, 640, 34, '#fff', '#3a1204', 'center', 7);
+    },
+  },
+  map: {
+    update(dt) {
+      state.t += dt;
+      const n = LEVELS.length + 2; // 0 daily, 1..25 levels, 26 kosh
+      if (pressed('ArrowRight') || pressed('ArrowDown')) { state.sel = (state.sel + 1) % n; sfx.click(); }
+      if (pressed('ArrowLeft') || pressed('ArrowUp')) { state.sel = (state.sel + n - 1) % n; sfx.click(); }
+      if (pressed('KeyK')) { scene = 'kosh'; state.kSel = Math.max(0, state.sel - 1) % LEVELS.length; return; }
+      if (pressed('Escape')) { scene = 'title'; return; }
+      let pick = ptr.pressed ? hitUI(ptr) : null;
+      if (pressed('Enter') || pressed('Space')) pick = state.sel === 0 ? 'daily' : state.sel === n - 1 ? 'kosh' : 'L' + (state.sel - 1);
+      if (!pick) return;
+      if (pick === 'daily') { if (save.daily !== TODAY) { sfx.click(); startDaily(); } else sfx.no(); return; }
+      if (pick === 'kosh') { sfx.click(); scene = 'kosh'; state.kSel = 0; return; }
+      if (pick === 'buyhalf' || pick === 'buytime') { const k = pick.slice(3); if (save.coins >= tune.lifeline_price) { save.coins -= tune.lifeline_price; save[k]++; persist(); sfx.coin(0); } else sfx.no(); return; }
+      if (pick[0] === 'L') { const i = +pick.slice(1); if (isOpen(i)) { sfx.click(); state.sel = i + 1; startLevel(i); } }
+    },
+    draw() {
+      ui = [];
+      drawMap(state.t);
+      topBar();
+      ui.push({ id: 'buyhalf', x: 470, y: 24, w: 110, h: 36 }, { id: 'buytime', x: 610, y: 24, w: 90, h: 36 });
+      // Aaj ka Gyaan
+      const x = 20, y = 88, w = 312, h = 470, on = state.sel === 0, done = save.daily === TODAY;
+      ctx.fillStyle = 'rgba(0,0,0,0.35)'; rrect(x + 4, y + 6, w, h, 18); ctx.fill();
+      ctx.fillStyle = vgrad(y, y + h, '#fff3d8', '#efd8a8'); rrect(x, y, w, h, 18); ctx.fill(); ctx.strokeStyle = on ? '#ff8a1e' : '#6a3a10'; ctx.lineWidth = on ? 5 : 3; ctx.stroke();
+      ctx.save(); rrect(x, y, w, 150, 18); ctx.clip(); ctx.translate(x, y); ctx.scale(w / 1280, 150 / 420); const keepOX = OX, keepW = W; OX = 0; W = 1280; drawScene(2, state.t); OX = keepOX; W = keepW; ctx.restore();
+      outlineText('Aaj ka Gyaan', x + w / 2, y + 40, 32, '#ffe08a', '#2a1204', 'center', 6, SERIF);
+      text(`${tune.daily_count} sawal, har din naye`, x + w / 2, y + 176, 18, '#3a1a04', 'center', '800');
+      text(`x${tune.daily_mult} coins + streak gift`, x + w / 2, y + 204, 16, '#6a3a10', 'center', '800');
+      const st = streakNow();
+      for (let i = 0; i < 7; i++) { const gx = x + 32 + i * 41, gy = y + 248, got = st > 0 && i < ((st - 1) % 7) + 1, g = STREAK_GIFTS[i]; ctx.fillStyle = got ? '#ffd166' : 'rgba(58,26,6,0.1)'; rrect(gx - 17, gy - 17, 34, 34, 8); ctx.fill(); ctx.strokeStyle = '#3a1a06'; ctx.lineWidth = 1.5; ctx.stroke(); if (typeof g === 'number') text(String(g), gx, gy, 13, '#3a1a06', 'center', '900'); else if (g === 'half') text('½', gx, gy, 18, '#3a1a06', 'center', '900'); else clockIcon(gx, gy, 9); text(String(i + 1), gx, gy + 26, 11, '#6a4a2a', 'center', '800'); }
+      if (done) { text('Aaj ka ho gaya!', x + w / 2, y + 316, 21, '#2a7a2a', 'center', '900'); text('Kal naye sawal aayenge', x + w / 2, y + 344, 15, '#6a4a2a', 'center', '700'); }
+      else button('daily', x + 46, y + 302, w - 92, 56, 'Shuru karo', { fill: '#ff9a3a', selected: on });
+      const kc = koshTotal(), ksel = state.sel === LEVELS.length + 1;
+      button('kosh', x + 30, y + 384, w - 60, 62, `Gyaan Kosh  ${kc}/250`, { fill: '#c8a060', size: 21, selected: ksel });
+      text(`Sahi jawab: ${save.right} / ${save.answered}`, x + w / 2, y + h + 26, 15, '#e8d0b0', 'center', '700');
+      text(`${LEVELS.length} padaav · tap a diya to play`, x + w / 2, y + h + 50, 13, '#b89878', 'center', '700');
+    },
+  },
+  play: {
+    update(dt) {
+      state.t += dt;
+      if (state.msg) { state.msg.t -= dt; if (state.msg.t <= 0) state.msg = null; }
+      if (state.shake > 0) state.shake -= dt;
+      if (pressed('KeyP') || pressed('Escape') || (ptr.pressed && hitUI(ptr) === 'pause')) { scene = 'pause'; return; }
+      if (state.phase === 'ask') {
+        state.time -= dt;
+        const sec = Math.ceil(state.time); if (sec < state.lastTick) { state.lastTick = sec; if (sec <= 5 && sec > 0) sfx.tick(); }
+        if (state.time <= 0) { state.time = 0; answer(-1); return; }
+        if (AUTOPLAY) { state.autoT -= dt; if (state.autoT <= 0) answer(curQ().ans); return; }
+        const keys = ['Digit1', 'Digit2', 'Digit3', 'Digit4'], keysA = ['KeyA', 'KeyB', 'KeyC', 'KeyD'];
+        for (let k = 0; k < 4; k++) if ((pressed(keys[k]) || pressed(keysA[k])) && !state.hidden.includes(k)) { answer(k); return; }
+        if (pressed('ArrowRight')) state.cur = (state.cur + 1) % 4; if (pressed('ArrowLeft')) state.cur = (state.cur + 3) % 4;
+        if (pressed('ArrowDown')) state.cur = (state.cur + 2) % 4; if (pressed('ArrowUp')) state.cur = (state.cur + 2) % 4;
+        if ((pressed('Enter') || pressed('Space')) && !state.hidden.includes(state.cur)) { answer(state.cur); return; }
+        if (pressed('KeyF')) lifeline('half'); if (pressed('KeyT')) lifeline('time');
+        if (ptr.pressed) { const id = hitUI(ptr); if (id && id[0] === 'o') { const k = +id.slice(1); if (!state.hidden.includes(k)) answer(k); } else if (id === 'half' || id === 'time') lifeline(id); }
+      } else {
+        state.revealT += dt;
+        if (state.revealT < tune.reveal_pause) return;
+        const go = pressed('Enter') || pressed('Space') || (ptr.pressed && hitUI(ptr) === 'next') || (AUTOPLAY && state.revealT > 0.9) || (tune.auto_next > 0 && state.revealT > tune.reveal_pause + tune.auto_next);
+        if (go) next();
+      }
+    },
+    draw() {
+      ui = [];
+      const Q = curQ(), li = Q.li, ch = chapterOf(li);
+      ctx.save(); ctx.translate(OX, 0); drawScene(ch.scene, state.t); ctx.restore();
+      ctx.fillStyle = 'rgba(14,6,2,0.45)'; ctx.fillRect(0, 0, W, H);
+      const shake = state.shake > 0 ? Math.sin(state.t * 60) * 6 * state.shake : 0;
+      ctx.save(); ctx.translate(OX + shake, 0);
+      // header
+      ctx.fillStyle = 'rgba(30,14,4,0.85)'; rrect(84, 12, 1182, 52, 14); ctx.fill();
+            const title = state.mode === 'daily' ? `Aaj ka Gyaan · ${LEVELS[li].title}` : `${li + 1}. ${LEVELS[li].title}`;
+      ctx.fillStyle = ch.col; ell(108, 38, 9, 9); ctx.fill(); text(title, 126, 39, 21, '#ffe8c0', 'left', '900');
+      for (let i = 0; i < state.qs.length; i++) { const px = 660 + (i - (state.qs.length - 1) / 2) * 30, r = state.results[i]; ctx.fillStyle = r === true ? '#4ac85a' : r === false ? '#e0503a' : i === state.qi ? '#ffd56a' : 'rgba(255,255,255,0.2)'; ell(px, 38, i === state.qi ? 10 : 8, i === state.qi ? 10 : 8); ctx.fill(); }
+      text(`${state.score}`, 1240, 39, 26, '#ffe27a', 'right', '900');
+      if (state.combo >= 2) { flameIcon(1104 - String(state.score).length * 6, 40, 1, true); text(`x${state.combo}`, 1120 - String(state.score).length * 6, 39, 18, '#ffb070', 'left', '900'); }
+      // timer and the leaf
+      agarbatti(170, 1110, 92, state.time / tune.time_per_q, state.t);
+      text(`${Math.ceil(state.time)}s`, 1140, 92, 18, state.time <= 5 ? '#ff8a6a' : '#f0e0c8', 'left', '900');
+      palmLeaf(120, 116, 1040, 176);
+      const f = fitLines(Q.q, 880, 3, 30, '700', SERIF);
+      f.lines.forEach((l, i) => text(l, 640, 204 + (i - (f.lines.length - 1) / 2) * (f.size + 8), f.size, '#2a1204', 'center', '700', SERIF));
+      // answers
+      for (let k = 0; k < 4; k++) {
+        const x = k % 2 ? 650 : 120, y = k < 2 ? 320 : 426, w = 510, h = 92;
+        const hov = state.phase === 'ask' && ((ptr.x - OX >= x && ptr.x - OX <= x + w && ptr.y >= y && ptr.y <= y + h) || state.cur === k);
+        let st = state.hidden.includes(k) ? 4 : hov ? 1 : 0;
+        if (state.phase === 'reveal') st = k === Q.ans ? 2 : k === state.chosen ? 3 : state.hidden.includes(k) ? 4 : 0;
+        brassPlate(x, y, w, h, LETTERS[k], Q.opts[k], st, state.t);
+        if (state.phase === 'reveal' && k === Q.ans) { const g = ctx.createRadialGradient(x + w / 2, y + h / 2, 10, x + w / 2, y + h / 2, w * 0.6); g.addColorStop(0, `rgba(120,255,140,${0.25 * (1 + Math.sin(state.t * 6)) / 2})`); g.addColorStop(1, 'rgba(120,255,140,0)'); ctx.fillStyle = g; ctx.fillRect(x - 40, y - 40, w + 80, h + 80); }
+        ui.push({ id: 'o' + k, x: x + OX, y, w, h });
+      }
+      if (state.phase === 'ask') {
+        for (const [id, x, label] of [['half', 120, '50:50'], ['time', 300, `+${tune.extra_time}s`]]) {
+          const n = save[id], used = id === 'half' && state.hidden.length > 0;
+          ctx.fillStyle = 'rgba(0,0,0,0.35)'; rrect(x + 2, 538, 164, 54, 14); ctx.fill();
+          ctx.fillStyle = used ? '#6a5a4a' : vgrad(534, 588, '#f2c870', '#b8822a'); rrect(x, 534, 164, 54, 14); ctx.fill(); ctx.strokeStyle = '#3a1a06'; ctx.lineWidth = 2; ctx.stroke();
+          if (id === 'time') clockIcon(x + 30, 561, 12); text(label, x + (id === 'time' ? 92 : 64), 561, 22, '#2a1204', 'center', '900');
+          ctx.fillStyle = n > 0 ? '#2a1204' : '#8a1a1a'; ell(x + 146, 552, 14, 14); ctx.fill(); text(n > 0 ? String(n) : '₹', x + 146, 553, 14, '#fff', 'center', '900');
+          ui.push({ id, x: x + OX, y: 534, w: 164, h: 54, disabled: used });
+        }
+        text('1-4 ya A-D · F 50:50 · T samay', 1160, 562, 15, 'rgba(255,240,220,0.7)', 'right', '700');
+      } else if (state.revealT >= tune.reveal_pause * 0.5) {
+        const right = state.chosen === Q.ans, timeout = state.chosen === -1, a = clamp((state.revealT - tune.reveal_pause * 0.5) * 4, 0, 1);
+        ctx.globalAlpha = a;
+        ctx.fillStyle = 'rgba(30,14,4,0.92)'; rrect(120, 532, 1040, 176, 18); ctx.fill(); ctx.strokeStyle = right ? '#4ac85a' : '#e0503a'; ctx.lineWidth = 3; ctx.stroke();
+        text(right ? 'Sahi jawab!' : timeout ? 'Samay khatam!' : 'Galat', 146, 562, 26, right ? '#7ae88a' : '#ff8a6a', 'left', '900');
+        if (right) { text(`+${state.lastPts}`, 330, 563, 22, '#ffe27a', 'left', '900'); if (Q.isNew) { ctx.fillStyle = '#c8a060'; rrect(420, 550, 168, 26, 13); ctx.fill(); text('Kosh mein juda!', 504, 563, 15, '#2a1204', 'center', '900'); } }
+        else text(`Sahi: ${Q.opts[Q.ans]}`, 146, 596, 20, '#ffe08a', 'left', '800');
+        const ff = fitLines(Q.fact, 780, 3, 20, '600', SERIF);
+        ff.lines.forEach((l, i) => text(l, 146, (right ? 604 : 632) + i * (ff.size + 6), ff.size, '#f6e6c8', 'left', '600', SERIF));
+        ctx.globalAlpha = 1;
+        if (state.revealT >= tune.reveal_pause) { button('next', 980, 626, 160, 62, state.qi + 1 < state.qs.length ? 'Aage' : 'Natija', { fill: '#ff9a3a' }); ui[ui.length - 1].x += OX; }
+        if (right) for (let i = 0; i < 26; i++) { const k = state.revealT * 0.7 + hash(i), x = 120 + hash(i * 3) * 1040, y = -20 + ((k * 400 + hash(i) * 300) % 760); ctx.save(); ctx.translate(x + Math.sin(state.t * 2 + i) * 20, y); ctx.rotate(state.t * 2 + i); ctx.fillStyle = i % 3 ? '#f07c1e' : '#f4c21c'; ctx.globalAlpha = clamp(1.6 - state.revealT * 0.5, 0, 1); ell(0, 0, 7, 4); ctx.fill(); ctx.restore(); }
+        ctx.globalAlpha = 1;
+      }
+      ctx.restore();
+      ctx.fillStyle = 'rgba(30,14,4,0.85)'; rrect(14, 12, 56, 52, 12); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(32, 26, 7, 24); ctx.fillRect(45, 26, 7, 24); ui.push({ id: 'pause', x: 14, y: 12, w: 56, h: 52 });
+      if (state.msg) { ctx.fillStyle = 'rgba(30,14,4,0.92)'; rrect(W / 2 - 200, 606, 400, 44, 14); ctx.fill(); text(state.msg.s, W / 2, 628, 19, '#fff', 'center', '800'); }
+    },
+  },
+  results: {
+    update(dt) {
+      state.t += dt; const before = state.resT; state.resT += dt; const r = state.result;
+      [0.5, 0.8, 1.1].forEach((at, i) => { if (before < at && state.resT >= at && r.stars > i) sfx.star(i); });
+      if (before < 1.5 && state.resT >= 1.5) for (let i = 0; i < 4; i++) sfx.coin(i);
+      if (state.resT < 0.8) return;
+      const id = ptr.pressed ? hitUI(ptr) : null;
+      if (id === 'again' || pressed('KeyR')) { if (state.mode === 'daily') { scene = 'map'; return; } startLevel(state.li); return; }
+      if ((id === 'nextlvl' || pressed('KeyN')) && state.mode === 'level' && state.li + 1 < LEVELS.length && isOpen(state.li + 1)) { startLevel(state.li + 1); return; }
+      if (id === 'map' || pressed('Enter') || pressed('Space') || pressed('Escape')) { scene = 'map'; state.sel = state.mode === 'level' ? Math.min(LEVELS.length, state.li + (state.result.opened ? 2 : 1)) : 0; }
+    },
+    draw() {
+      ui = [];
+      const r = state.result, daily = state.mode === 'daily', ch = daily ? CHAPTERS[2] : chapterOf(state.li);
+      ctx.save(); ctx.translate(OX, 0); drawScene(ch.scene, state.t); ctx.restore();
+      ctx.fillStyle = 'rgba(14,6,2,0.5)'; ctx.fillRect(0, 0, W, H);
+      ctx.save(); ctx.translate(OX, 0);
+      palmLeaf(290, 40, 700, 120);
+      text(daily ? 'Aaj ka Gyaan' : `${state.li + 1}. ${LEVELS[state.li].title}`, 640, 84, 34, '#2a1204', 'center', '700', SERIF);
+      text(`${r.c} / ${r.n} sahi`, 640, 126, 24, '#6a2a04', 'center', '800', SERIF);
+      if (!daily) for (let i = 0; i < 3; i++) { const on = r.stars > i && state.resT > 0.5 + i * 0.3, k = on ? Math.min(1, (state.resT - 0.5 - i * 0.3) * 5) : 1; starIcon(560 + i * 80, 236, 36 * (on ? 0.6 + 0.4 * k : 1), on); }
+      else { flameIcon(640, 236, 3, true); text(`Streak: ${streakNow()} din`, 640, 290, 24, '#ffb070', 'center', '900'); }
+      ctx.fillStyle = 'rgba(30,14,4,0.88)'; rrect(340, 312, 600, 260, 18); ctx.fill(); ctx.strokeStyle = 'rgba(232,176,74,0.6)'; ctx.lineWidth = 2; ctx.stroke();
+      let y = 346;
+      const row = (a, b, c = '#ffe8c0') => { text(a, 370, y, 20, '#d8c0a0', 'left', '800'); text(b, 910, y, 22, c, 'right', '900'); y += 34; };
+      row('Ank (score)', String(state.score), '#ffe27a'); row('Sabse lambi series', `${state.bestCombo}`);
+      row('Kosh mein naye tathya', `+${state.newFacts}`, '#c8f08a');
+      if (state.resT > 1.5) row('Coins', `+${r.coins}   +${r.xp} XP`, '#ffe27a'); else y += 34;
+      if (r.gift) row('Streak gift', r.gift === 'half' ? '+1 50:50' : '+1 Samay', '#c8f08a');
+      if (r.opened) row('Naya padaav khula', `${state.li + 2}. ${LEVELS[state.li + 1].title}`, '#9fe0ff');
+      else if (!daily && r.stars === 0) row(`${tune.pass_correct} sahi chahiye agle padaav ke liye`, 'Phir se!', '#ff9a8a');
+      if (r.best) row('Naya best!', '', '#ffd23f');
+      if (r.rankUp) row('Naya rank', RANKS[rankOf(save.xp)][1], '#ffd23f');
+      if (state.resT > 0.8) {
+        if (!daily) button('again', 340, 600, 180, 62, 'Dobara');
+        if (!daily && state.li + 1 < LEVELS.length && isOpen(state.li + 1)) button('nextlvl', 540, 600, 220, 62, 'Agla padaav', { fill: '#ff9a3a' });
+        button('map', daily ? 540 : 780, 600, 160, 62, 'Naksha', { fill: '#c8a060' });
+        ui.forEach(b => { b.x += OX; });
+      }
+      ctx.restore();
+    },
+  },
+  kosh: {
+    update(dt) {
+      state.t += dt;
+      const n = LEVELS.length;
+      if (pressed('ArrowRight')) state.kSel = (state.kSel + 1) % n; if (pressed('ArrowLeft')) state.kSel = (state.kSel + n - 1) % n;
+      if (pressed('ArrowDown')) state.kSel = (state.kSel + 5) % n; if (pressed('ArrowUp')) state.kSel = (state.kSel + n - 5) % n;
+      if (pressed('Escape') || pressed('KeyK') || pressed('Enter')) { scene = 'map'; return; }
+      if (ptr.pressed) { const id = hitUI(ptr); if (id === 'back') { scene = 'map'; return; } if (id && id[0] === 'K') { state.kSel = +id.slice(1); sfx.click(); } }
+    },
+    draw() {
+      ui = [];
+      ctx.fillStyle = '#2a1408'; ctx.fillRect(0, 0, W, H);
+      ctx.save(); ctx.translate(OX, 0);
+      ctx.fillStyle = vgrad(0, H, '#3a1c0a', '#1a0a04'); ctx.fillRect(-OX, 0, W, H);
+      outlineText('Gyaan Kosh', 30, 44, 40, '#ffd56a', '#2a1204', 'left', 6, SERIF);
+      text(`${koshTotal()} / 250 tathya · sahi jawab do, tathya kosh mein judega`, 290, 46, 17, '#e8d0b0', 'left', '700');
+      button('back', 1120, 16, 140, 52, 'Naksha', { fill: '#c8a060' }); ui[ui.length - 1].x += OX;
+      for (let i = 0; i < LEVELS.length; i++) {
+        const x = 24 + (i % 5) * 122, y = 92 + Math.floor(i / 5) * 122, ch = chapterOf(i), c = koshCount(i), sel = state.kSel === i;
+        ctx.fillStyle = sel ? '#ffe8b0' : vgrad(y, y + 112, '#f0dcb0', '#c8a870'); rrect(x, y, 114, 112, 12); ctx.fill();
+        ctx.strokeStyle = sel ? '#ff8a1e' : dk(ch.col, 0.2); ctx.lineWidth = sel ? 4 : 2; ctx.stroke();
+        ctx.fillStyle = ch.col; rrect(x, y, 114, 26, 12); ctx.fill(); ctx.fillRect(x, y + 14, 114, 12);
+        text(String(i + 1), x + 16, y + 14, 15, '#fff', 'center', '900');
+        const tl = fitLines(LEVELS[i].title, 100, 2, 14, '800', FONT); tl.lines.forEach((l, k) => text(l, x + 57, y + 46 + k * 16, tl.size, '#2a1204', 'center', '800'));
+        ctx.fillStyle = 'rgba(42,18,4,0.15)'; rrect(x + 10, y + 82, 94, 12, 6); ctx.fill(); ctx.fillStyle = c === 10 ? '#3aa84a' : '#c8902a'; rrect(x + 10, y + 82, Math.max(10, 94 * c / 10), 12, 6); ctx.fill();
+        text(`${c}/10`, x + 57, y + 102, 12, '#5a3a14', 'center', '800');
+        ui.push({ id: 'K' + i, x: x + OX, y, w: 114, h: 112 });
+      }
+      // the facts of the chosen level
+      const li = state.kSel, px = 650, pw = 610, mask = save.kosh[li] || 0;
+      palmLeaf(px, 84, pw, 70); text(`${li + 1}. ${LEVELS[li].title}`, px + pw / 2, 119, 24, '#2a1204', 'center', '700', SERIF);
+      ctx.fillStyle = 'rgba(255,240,210,0.06)'; rrect(px, 168, pw, 540, 14); ctx.fill();
+      for (let qi = 0; qi < 10; qi++) {
+        const y = 182 + qi * 52, got = mask & (1 << qi), [q, opts, fact] = LEVELS[li].q[qi];
+        ctx.fillStyle = got ? '#c8902a' : 'rgba(255,255,255,0.12)'; ell(px + 20, y + 12, 11, 11); ctx.fill(); text(String(qi + 1), px + 20, y + 13, 12, got ? '#fff' : '#a89070', 'center', '900');
+        if (got) {
+          const a = fitLines(`${opts[0]}: ${fact}`, pw - 50, 2, 15, '600', SERIF);
+          a.lines.forEach((l, k) => text(l, px + 42, y + 6 + k * (a.size + 3), a.size, k === 0 ? '#ffe8b0' : '#e8d0b0', 'left', '600', SERIF));
+        } else text('? ? ?  (is sawal ka sahi jawab abhi baaki hai)', px + 42, y + 12, 15, 'rgba(232,208,176,0.4)', 'left', '600', SERIF);
+      }
+      ctx.restore();
+    },
+  },
+  pause: {
+    update() {
+      const id = ptr.pressed ? hitUI(ptr) : null;
+      if (pressed('KeyP') || pressed('Escape') || id === 'resume') scene = 'play';
+      if (id === 'quit' || pressed('KeyQ')) { scene = 'map'; }
+    },
+    draw() {
+      scenes.play.draw(); ui = [];
+      ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(0, 0, W, H);
+      outlineText('Vishram', W / 2, 250, 64, '#ffd56a', '#2a1204', 'center', 8, SERIF);
+      text('Agarbatti ruki hui hai', W / 2, 310, 20, '#e8d0b0', 'center', '700');
+      button('resume', W / 2 - 230, 360, 210, 64, 'Chalo');
+      button('quit', W / 2 + 20, 360, 210, 64, 'Naksha', { fill: '#c8a060' });
+    },
+  },
+};
+
+// ---- Loop --------------------------------------------------------------------------------------
+function step() {
+  if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
+  scenes[scene].update(STEP);
+  hit.clear(); ptr.pressed = false; ptr.released = false;
+}
+let last, acc = 0;
+function tick() {
+  const now = clock.now();
+  acc += Math.min(now - last, 0.25); last = now;
+  while (acc >= STEP) { step(); acc -= STEP; }
+  drawFrame();
+}
+function drawFrame() { scenes[scene].draw(); if (muted) text('Muted', W - 16, H - 14, 14, '#fff', 'right'); }
+function frame() { tick(); requestAnimationFrame(frame); }
+function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
+
+window.game = {
+  get scene() { return scene; },
+  get state() { return state; },
+  press(code) { hit.add(code); },
+  hold(code, on) { on ? down.add(code) : down.delete(code); },
+  get events() { return events; },
+  step(n = 1, draw = true) { for (let i = 0; i < n; i++) step(); if (draw) drawFrame(); },
+};
+
+reset();
+scene = params.get('scene') || 'title';
+if (scene === 'play') { if (params.get('daily') === '1') startDaily(); else startLevel(clamp((Number(params.get('level')) || 1) - 1, 0, LEVELS.length - 1)); }
+if (scene === 'kosh') state.kSel = clamp((Number(params.get('level')) || 1) - 1, 0, LEVELS.length - 1);
+if (scene === 'results') { startLevel(clamp((Number(params.get('level')) || 1) - 1, 0, LEVELS.length - 1)); state.qs.forEach(() => { answer(curQ().ans); if (state.qi + 1 < state.qs.length) next(); }); finish(); }
+last = clock.now();
+if (params.get('manual') === '1') drawFrame();
+else { requestAnimationFrame(frame); setInterval(timer, 50); }
+</script>
+<script src="/nav.js" defer></script></body>
+</html>

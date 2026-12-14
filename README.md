@@ -10,6 +10,7 @@ Free little browser games for a quick break: https://playyourgame.vercel.app
 | Striker Saga | `striker-saga/` | Carrom: a daily trick-shot board with par, plus matches vs the computer or 2 players on one phone |
 | Ludo Quest | `ludo-quest/` | Ludo: 8 levels of smarter computer players, or 2-4 players and bots on one screen |
 | Chhota Chef | `chhota-chef/` | Desi kitchen cooking: nine hands-on steps across 8 dishes, a daily special with a twist, streaks, coins and a kitchen shop |
+| Gyaan Yatra | `gyaan-yatra/` | Quiz: 25 levels and 250 questions on the Ramayana, Mahabharata, devi-devta, festivals, tirthas, scriptures, Indian history and general knowledge; a fact after every answer, a daily quiz, streaks and a fact collection |
 | Gudiya Ki Shaadi | `gudiya-ki-shaadi/` | Doll dress-up: 10 family functions judged by the host on colour, style and shringaar, a daily look, streaks, outfits to buy and a photo album |
 | Gudiya Ghar | `gudiya-ghar/` | Dollhouse decorating: 8 visitor and festival rooms judged by the visitor, a daily colour, streaks and decorations to buy |
 | Murga Jhapat | `murga-jhapat/` | The desi playground cock fight: hop on one leg and shove 8 kids out of the chalk circle |
