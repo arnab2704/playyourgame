@@ -346,6 +346,16 @@
           <div class="progress" data-progress="murga"></div>
         </div>
       </a>
+      <a class="tile" href="gulel/" style="--acc:#ffb020" data-id="gulel" data-cat="aim" data-badge="New"
+         data-title="Gu|lel" data-chips="Slingshot|8 levels|Mangoes, cans &amp; matkas|One thumb">
+        <div class="shot"><span class="badge b-new">New</span><img src="img/gulel.jpg" alt="A pyramid of painted tin cans, a clay pot on a pole and mangoes in a tree at dusk" width="640" height="360" loading="lazy"><span class="go"></span></div>
+        <div class="body">
+          <h3>Gulel</h3>
+          <div class="gen"><span>Slingshot</span><span>8 levels</span><span>Touch &amp; mouse</span></div>
+          <p>The village slingshot. Pull back and arc pebbles to knock mangoes off the tree, topple tin-can towers off the school wall and smash matkas, with wind in the orchard.</p>
+          <div class="progress" data-progress="gulel"></div>
+        </div>
+      </a>
       <a class="tile" href="lakshya/" style="--acc:#ffd23f" data-id="lakshya" data-cat="aim" data-badge="New"
          data-title="Lak|shya" data-chips="Archery|8 desi ranges|Wind &amp; drop|One thumb">
         <div class="shot"><span class="badge b-new">New</span><img src="img/lakshya.jpg" alt="An archery target on a stand at a river ghat at sunset, a bow drawn in front" width="640" height="360" loading="lazy"><span class="go"></span></div>
@@ -469,6 +479,8 @@
     if (r && r.best && r.best.some(b => b != null)) progress.drone = `${Math.min(6, r.unlocked || 1)} of 6 tracks open`; } catch {}
   try { const m = JSON.parse(get('murga-jhapat-progress') || 'null');
     if (m && m.won) { const w = m.won.filter(Boolean).length; if (w) progress.murga = w >= 8 ? 'Gully champion · all 8 kids beaten' : `${w} of 8 kids beaten`; } } catch {}
+  try { const u = JSON.parse(get('gulel-progress') || 'null');
+    if (u && u.stars) { const s = u.stars.reduce((x, y) => x + (y || 0), 0); if (s) progress.gulel = `${s} of 24 stars`; } } catch {}
   try { const a = JSON.parse(get('lakshya-progress') || 'null');
     if (a && a.stars) { const s = a.stars.reduce((x, y) => x + (y || 0), 0); if (s) progress.lakshya = `${s} of 24 stars`; } } catch {}
   try { const d = JSON.parse(get('mela-darts-progress') || 'null');

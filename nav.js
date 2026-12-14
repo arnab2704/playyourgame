@@ -7,6 +7,7 @@
     { slug: 'mohalla-match', name: 'Mohalla Match', tag: 'Cricket', acc: '#7dff6a' },
     { slug: 'striker-saga', name: 'Striker Saga', tag: 'Carrom', acc: '#ffb347' },
     { slug: 'murga-jhapat', name: 'Murga Jhapat', tag: 'Desi fight', acc: '#ff8a1e' },
+    { slug: 'gulel', name: 'Gulel', tag: 'Slingshot', acc: '#ffb020' },
     { slug: 'lakshya', name: 'Lakshya', tag: 'Archery', acc: '#ffd23f' },
     { slug: 'mela-darts', name: 'Mela Darts', tag: 'Darts', acc: '#ff3d6e' },
     { slug: 'ludo-quest', name: 'Ludo Quest', tag: 'Ludo', acc: '#ffd84a' },
