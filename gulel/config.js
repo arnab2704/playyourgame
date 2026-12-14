@@ -21,7 +21,16 @@ window.CONFIG = {
   shot_time:      { value: 4,    min: 1,    max: 10,   step: 0.5 },  // s before a pebble is given up on
   // Targets
   can_kick:       { value: 0.55, min: 0,    max: 2,    step: 0.05 }, // share of the pebble's speed a struck can takes
-  can_knock:      { value: 260,  min: 0,    max: 1000, step: 10 },   // px/s a falling can must move to knock another
+  can_push:       { value: 90,   min: 0,    max: 1000, step: 5 },    // px/s a moving can must hit another with to knock it
+  // Realism
+  air_drag:       { value: 0.05, min: 0,    max: 1,    step: 0.01 }, // share of speed a flying pebble or can loses per second
+  pebble_mass:    { value: 0.35, min: 0.05, max: 2,    step: 0.05 }, // pebble's mass against a tin can's
+  body_bounce:    { value: 0.3,  min: 0,    max: 0.9,  step: 0.05 }, // share of speed a falling can or mango keeps off the ground
+  body_friction:  { value: 2.2,  min: 0,    max: 10,   step: 0.1 },  // how fast a can or mango sliding on the ground slows
+  stem_len:       { value: 30,   min: 5,    max: 80,   step: 1 },    // px of stem a mango hangs from
+  sway:           { value: 0.05, min: 0,    max: 0.4,  step: 0.01 }, // radians mangoes swing in the breeze
+  twang_time:     { value: 0.35, min: 0,    max: 1.5,  step: 0.05 }, // s the bands wobble after a shot
+  shake:          { value: 6,    min: 0,    max: 20,   step: 1 },    // px the screen shakes when a stack comes down
   balloon_rise:   { value: 42,   min: 0,    max: 200,  step: 2 },    // px/s the mela balloons rise
   wind_scale:     { value: 1,    min: 0,    max: 3,    step: 0.05 }, // multiplies every level's wind
   // The game's values: speeds, costs, waves, timers, the challenge's ramp. Every number a
