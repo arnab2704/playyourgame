@@ -356,6 +356,16 @@
           <div class="progress" data-progress="ghar"></div>
         </div>
       </a>
+      <a class="tile" href="gudiya-ki-shaadi/" style="--acc:#d0246a" data-id="shaadi" data-cat="creative" data-badge="New"
+         data-title="Gudiya|Ki Shaadi" data-chips="Doll dress-up|10 functions|Daily look|Touch &amp; keys">
+        <div class="shot"><span class="badge b-new">New</span><img src="img/gudiya-ki-shaadi.jpg" alt="A doll dressed as a bride in a red lehenga with gold jewellery and an odhni, under marigold garlands" width="640" height="360" loading="lazy"><span class="go"></span></div>
+        <div class="body">
+          <h3>Gudiya Ki Shaadi</h3>
+          <div class="gen"><span>Dress-up</span><span>10 functions</span><span>Touch &amp; keys</span></div>
+          <p>Dress Gudiya for every family function: yellow for haldi, silver jhumke for garba, white for Holi, and the full bridal set for her shaadi. Lehengas, sarees, gehne and mehendi, then a photo and the host's verdict.</p>
+          <div class="progress" data-progress="shaadi"></div>
+        </div>
+      </a>
       <a class="tile" href="murga-jhapat/" style="--acc:#ff8a1e" data-id="murga" data-cat="fighting" data-badge="New"
          data-title="Murga|Jhapat" data-chips="Desi playground game|8 levels|vs Computer|Touch &amp; keys">
         <div class="shot"><span class="badge b-new">New</span><img src="img/murga-jhapat.jpg" alt="Two kids hop on one leg in a chalk circle in a gully while a crowd of children cheers" width="640" height="360" loading="lazy"><span class="go"></span></div>
@@ -513,6 +523,8 @@
     if (c && c.best) { const s = Object.values(c.best).reduce((x, y) => x + (y.stars || 0), 0); if (s) progress.chef = `${s} of 24 stars` + (c.streak > 1 ? ` · ${c.streak} day streak` : ''); } } catch {}
   try { const g = JSON.parse(get('gudiya-ghar-save') || 'null');
     if (g && g.best) { const s = Object.values(g.best).reduce((x, y) => x + (y.stars || 0), 0); if (s) progress.ghar = `${s} of 24 stars` + (g.streak > 1 ? ` · ${g.streak} day streak` : ''); } } catch {}
+  try { const g = JSON.parse(get('gudiya-shaadi-save') || 'null');
+    if (g && g.best) { const s = Object.values(g.best).reduce((x, y) => x + (y.stars || 0), 0); if (s) progress.shaadi = `${s} of 30 stars` + (g.streak > 1 ? ` · ${g.streak} day streak` : ''); } } catch {}
   try { const u = JSON.parse(get('kanche-progress') || 'null');
     if (u && u.stars) { const s = u.stars.reduce((x, y) => x + (y || 0), 0); if (s) progress.kanche = `${s} of 24 stars`; } } catch {}
   try { const u = JSON.parse(get('gulel-progress') || 'null');

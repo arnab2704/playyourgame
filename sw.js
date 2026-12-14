@@ -1,8 +1,8 @@
 // Offline support. Pages and scripts: network first (always fresh when online), saved copy when offline.
 // Images: saved copy first. A game is saved the first time it is opened; the hub is saved on install.
 // Adding a game: add its folder's files to SHELL below only if it should work offline before its first play.
-const CACHE = 'pyg-v25';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'img/icon-192.png', 'img/icon-512.png', 'img/tuktuk-dash.jpg', 'img/last-light.jpg', 'img/rangoli-drop.jpg', 'img/gully-rumble.jpg', 'img/mohalla-match.jpg', 'img/striker-saga.jpg', 'img/ludo-quest.jpg', 'img/drone-rush.jpg', 'img/murga-jhapat.jpg', 'img/lakshya.jpg', 'img/mela-darts.jpg', 'img/gulel.jpg', 'img/kanche.jpg', 'img/chhota-chef.jpg', 'img/gudiya-ghar.jpg'];
+const CACHE = 'pyg-v26';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'img/icon-192.png', 'img/icon-512.png', 'img/tuktuk-dash.jpg', 'img/last-light.jpg', 'img/rangoli-drop.jpg', 'img/gully-rumble.jpg', 'img/mohalla-match.jpg', 'img/striker-saga.jpg', 'img/ludo-quest.jpg', 'img/drone-rush.jpg', 'img/murga-jhapat.jpg', 'img/lakshya.jpg', 'img/mela-darts.jpg', 'img/gulel.jpg', 'img/kanche.jpg', 'img/chhota-chef.jpg', 'img/gudiya-ghar.jpg', 'img/gudiya-ki-shaadi.jpg'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
