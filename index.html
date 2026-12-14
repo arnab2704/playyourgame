@@ -158,6 +158,10 @@
   .tile:hover .go { transform: scale(1.05); opacity: 1; }
   .badge { position: absolute; z-index: 1; top: 12px; left: 12px; padding: 5px 9px; border-radius: 8px; font: 900 11px/1 var(--display); letter-spacing: .6px; text-transform: uppercase; color: #0a0a10; }
   .b-new { background: var(--lime); } .b-hot { background: var(--yellow); } .b-chill { background: var(--cyan); }
+  .b-hot { background: linear-gradient(135deg, #ffd23f, #ff7a1a); animation: hotpulse 1.8s ease-in-out infinite; }
+  .b-top { background: var(--pink); color: #fff; } .b-trend { background: var(--violet); color: #fff; } .b-desi { background: #ff8a1e; }
+  @keyframes hotpulse { 50% { box-shadow: 0 0 0 4px rgba(255,140,40,.35); } }
+  @media (prefers-reduced-motion: reduce) { .b-hot { animation: none; } }
   .tile .body { padding: 14px 18px 18px; }
   .tile h3 { margin: 0 0 4px; font: 900 22px/1.05 var(--display); text-transform: uppercase; letter-spacing: -.3px; }
   .tile .gen { display: flex; gap: 10px; flex-wrap: wrap; color: var(--mute); font-size: 13px; font-weight: 700; }
@@ -306,9 +310,9 @@
 
     <!-- To add a game: put its folder next to index.html, copy a tile below (data-* feed the showcase), and add its picture to SHELL in sw.js -->
     <div class="grid" id="grid">
-      <a class="tile" href="mohalla-match/" style="--acc:#7dff6a" data-id="aakhri" data-cat="sports" data-badge="New"
+      <a class="tile" href="mohalla-match/" style="--acc:#7dff6a" data-id="aakhri" data-cat="sports" data-badge="Hot"
          data-title="Mohalla|Match" data-chips="Gully cricket vs computer|4, 6 or 10 overs|Hindi commentary|Daily Aakhri Over">
-        <div class="shot"><span class="badge b-new">New</span><img src="img/mohalla-match.jpg" alt="A cartoon batter waits at the crease as a leg spinner runs in, with a Hindi commentary caption" width="640" height="360"><span class="go"></span></div>
+        <div class="shot"><span class="badge b-hot">Hot</span><img src="img/mohalla-match.jpg" alt="A cartoon batter waits at the crease as a leg spinner runs in, with a Hindi commentary caption" width="640" height="360"><span class="go"></span></div>
         <div class="body">
           <h3>Mohalla Match</h3>
           <div class="gen"><span>Cricket</span><span>vs Computer</span><span>Touch &amp; keys</span></div>
@@ -316,9 +320,9 @@
           <div class="progress" data-progress="aakhri"></div>
         </div>
       </a>
-      <a class="tile" href="striker-saga/" style="--acc:#ffb347" data-id="striker" data-cat="board" data-badge="New"
+      <a class="tile" href="striker-saga/" style="--acc:#ffb347" data-id="striker" data-cat="board" data-badge="Top Rated"
          data-title="Striker|Saga" data-chips="Carrom trick shots|Same board for everyone|vs Computer|2 players, one phone">
-        <div class="shot"><span class="badge b-new">New</span><img src="img/striker-saga.jpg" alt="A wooden carrom board with ivory and ebony coins on a striped dhurrie" width="640" height="360" loading="lazy"><span class="go"></span></div>
+        <div class="shot"><span class="badge b-top">Top Rated</span><img src="img/striker-saga.jpg" alt="A wooden carrom board with ivory and ebony coins on a striped dhurrie" width="640" height="360" loading="lazy"><span class="go"></span></div>
         <div class="body">
           <h3>Striker Saga</h3>
           <div class="gen"><span>Carrom</span><span>Daily</span><span>Touch &amp; mouse</span></div>
@@ -326,9 +330,9 @@
           <div class="progress" data-progress="striker"></div>
         </div>
       </a>
-      <a class="tile" href="ludo-quest/" style="--acc:#ffd84a" data-id="ludo" data-cat="board" data-badge="New"
+      <a class="tile" href="ludo-quest/" style="--acc:#ffd84a" data-id="ludo" data-cat="board" data-badge="Hot"
          data-title="Ludo|Quest" data-chips="Classic Ludo|8 levels|vs Computer|2-4 players, one screen">
-        <div class="shot"><span class="badge b-new">New</span><img src="img/ludo-quest.jpg" alt="A Ludo board with red, green, yellow and blue yards on a wooden table" width="640" height="360" loading="lazy"><span class="go"></span></div>
+        <div class="shot"><span class="badge b-hot">Hot</span><img src="img/ludo-quest.jpg" alt="A Ludo board with red, green, yellow and blue yards on a wooden table" width="640" height="360" loading="lazy"><span class="go"></span></div>
         <div class="body">
           <h3>Ludo Quest</h3>
           <div class="gen"><span>Ludo</span><span>8 levels</span><span>Touch &amp; mouse</span></div>
@@ -376,9 +380,9 @@
           <div class="progress" data-progress="shaadi"></div>
         </div>
       </a>
-      <a class="tile" href="murga-jhapat/" style="--acc:#ff8a1e" data-id="murga" data-cat="fighting" data-badge="New"
+      <a class="tile" href="murga-jhapat/" style="--acc:#ff8a1e" data-id="murga" data-cat="fighting" data-badge="Trending"
          data-title="Murga|Jhapat" data-chips="Desi playground game|8 levels|vs Computer|Touch &amp; keys">
-        <div class="shot"><span class="badge b-new">New</span><img src="img/murga-jhapat.jpg" alt="Two kids hop on one leg in a chalk circle in a gully while a crowd of children cheers" width="640" height="360" loading="lazy"><span class="go"></span></div>
+        <div class="shot"><span class="badge b-trend">Trending</span><img src="img/murga-jhapat.jpg" alt="Two kids hop on one leg in a chalk circle in a gully while a crowd of children cheers" width="640" height="360" loading="lazy"><span class="go"></span></div>
         <div class="body">
           <h3>Murga Jhapat</h3>
           <div class="gen"><span>Fighting</span><span>8 levels</span><span>Touch &amp; keys</span></div>
@@ -386,9 +390,9 @@
           <div class="progress" data-progress="murga"></div>
         </div>
       </a>
-      <a class="tile" href="kanche/" style="--acc:#3a86ff" data-id="kanche" data-cat="aim" data-badge="New"
+      <a class="tile" href="kanche/" style="--acc:#3a86ff" data-id="kanche" data-cat="aim" data-badge="Desi Classic"
          data-title="Kan|che" data-chips="Marbles|Carrom-style flick|vs Chotu, Pinky &amp; Dada|One thumb">
-        <div class="shot"><span class="badge b-new">New</span><img src="img/kanche.jpg" alt="Glass marbles in a circle on a dirt square edged with bricks, with holes in the corners" width="640" height="360" loading="lazy"><span class="go"></span></div>
+        <div class="shot"><span class="badge b-desi">Desi Classic</span><img src="img/kanche.jpg" alt="Glass marbles in a circle on a dirt square edged with bricks, with holes in the corners" width="640" height="360" loading="lazy"><span class="go"></span></div>
         <div class="body">
           <h3>Kanche</h3>
           <div class="gen"><span>Marbles</span><span>8 levels</span><span>Touch &amp; mouse</span></div>
@@ -396,9 +400,9 @@
           <div class="progress" data-progress="kanche"></div>
         </div>
       </a>
-      <a class="tile" href="gulel/" style="--acc:#ffb020" data-id="gulel" data-cat="aim" data-badge="New"
+      <a class="tile" href="gulel/" style="--acc:#ffb020" data-id="gulel" data-cat="aim" data-badge="Desi Classic"
          data-title="Gu|lel" data-chips="Slingshot|8 levels|Mangoes, cans &amp; matkas|One thumb">
-        <div class="shot"><span class="badge b-new">New</span><img src="img/gulel.jpg" alt="A pyramid of painted tin cans, a clay pot on a pole and mangoes in a tree at dusk" width="640" height="360" loading="lazy"><span class="go"></span></div>
+        <div class="shot"><span class="badge b-desi">Desi Classic</span><img src="img/gulel.jpg" alt="A pyramid of painted tin cans, a clay pot on a pole and mangoes in a tree at dusk" width="640" height="360" loading="lazy"><span class="go"></span></div>
         <div class="body">
           <h3>Gulel</h3>
           <div class="gen"><span>Slingshot</span><span>8 levels</span><span>Touch &amp; mouse</span></div>
@@ -406,9 +410,9 @@
           <div class="progress" data-progress="gulel"></div>
         </div>
       </a>
-      <a class="tile" href="lakshya/" style="--acc:#ffd23f" data-id="lakshya" data-cat="aim" data-badge="New"
+      <a class="tile" href="lakshya/" style="--acc:#ffd23f" data-id="lakshya" data-cat="aim" data-badge="Top Rated"
          data-title="Lak|shya" data-chips="Archery|8 desi ranges|Wind &amp; drop|One thumb">
-        <div class="shot"><span class="badge b-new">New</span><img src="img/lakshya.jpg" alt="An archery target on a stand at a river ghat at sunset, a bow drawn in front" width="640" height="360" loading="lazy"><span class="go"></span></div>
+        <div class="shot"><span class="badge b-top">Top Rated</span><img src="img/lakshya.jpg" alt="An archery target on a stand at a river ghat at sunset, a bow drawn in front" width="640" height="360" loading="lazy"><span class="go"></span></div>
         <div class="body">
           <h3>Lakshya</h3>
           <div class="gen"><span>Archery</span><span>8 levels</span><span>Touch &amp; mouse</span></div>
@@ -416,9 +420,9 @@
           <div class="progress" data-progress="lakshya"></div>
         </div>
       </a>
-      <a class="tile" href="mela-darts/" style="--acc:#ff3d6e" data-id="meladarts" data-cat="aim" data-badge="New"
+      <a class="tile" href="mela-darts/" style="--acc:#ff3d6e" data-id="meladarts" data-cat="aim" data-badge="Trending"
          data-title="Mela|Darts" data-chips="Darts|Balloon stall|301 vs computer|One thumb">
-        <div class="shot"><span class="badge b-new">New</span><img src="img/mela-darts.jpg" alt="Coloured balloons on a wooden stall board at a mela" width="640" height="360" loading="lazy"><span class="go"></span></div>
+        <div class="shot"><span class="badge b-trend">Trending</span><img src="img/mela-darts.jpg" alt="Coloured balloons on a wooden stall board at a mela" width="640" height="360" loading="lazy"><span class="go"></span></div>
         <div class="body">
           <h3>Mela Darts</h3>
           <div class="gen"><span>Darts</span><span>8 levels</span><span>Touch &amp; mouse</span></div>
@@ -426,9 +430,9 @@
           <div class="progress" data-progress="meladarts"></div>
         </div>
       </a>
-      <a class="tile" href="drone-rush/" style="--acc:#7cf7ff" data-id="drone" data-cat="racing" data-badge="New"
+      <a class="tile" href="drone-rush/" style="--acc:#7cf7ff" data-id="drone" data-cat="racing" data-badge="Trending"
          data-title="Drone|Rush" data-chips="3D drone racing|6 tracks|3 rival drones|Touch &amp; keys">
-        <div class="shot"><span class="badge b-new">New</span><img src="img/drone-rush.jpg" alt="Racing drones fly through a canyon towards a glowing gate" width="640" height="360" loading="lazy"><span class="go"></span></div>
+        <div class="shot"><span class="badge b-trend">Trending</span><img src="img/drone-rush.jpg" alt="Racing drones fly through a canyon towards a glowing gate" width="640" height="360" loading="lazy"><span class="go"></span></div>
         <div class="body">
           <h3>Drone Rush</h3>
           <div class="gen"><span>Racing</span><span>6 tracks</span><span>Touch &amp; keys</span></div>
@@ -436,9 +440,9 @@
           <div class="progress" data-progress="drone"></div>
         </div>
       </a>
-      <a class="tile" href="gully-rumble/" style="--acc:#ff6a3d" data-id="gully" data-cat="fighting" data-badge="New"
+      <a class="tile" href="gully-rumble/" style="--acc:#ff6a3d" data-id="gully" data-cat="fighting" data-badge="Hot"
          data-title="Gully|Rumble" data-chips="Street fighter|10 cartoon fighters|10 Indian cities|Touch &amp; keys">
-        <div class="shot"><span class="badge b-new">New</span><img src="img/gully-rumble.jpg" alt="A caped cartoon cricketer fights a chai seller in front of India Gate" width="640" height="360" loading="lazy"><span class="go"></span></div>
+        <div class="shot"><span class="badge b-hot">Hot</span><img src="img/gully-rumble.jpg" alt="A caped cartoon cricketer fights a chai seller in front of India Gate" width="640" height="360" loading="lazy"><span class="go"></span></div>
         <div class="body">
           <h3>Gully Rumble</h3>
           <div class="gen"><span>Fighting</span><span>10 fighters</span><span>Touch &amp; keys</span></div>
@@ -446,9 +450,9 @@
           <div class="progress" data-progress="gully"></div>
         </div>
       </a>
-      <a class="tile" href="rangoli-drop/" style="--acc:#ff3d9a" data-id="rangoli" data-cat="puzzle" data-badge="New"
+      <a class="tile" href="rangoli-drop/" style="--acc:#ff3d9a" data-id="rangoli" data-cat="puzzle" data-badge="Top Rated"
          data-title="Rangoli|Drop" data-chips="Block puzzle|Endless|3 min a round|Touch &amp; keys">
-        <div class="shot"><span class="badge b-new">New</span><img src="img/rangoli-drop.jpg" alt="Coloured blocks stacking beside a glowing rangoli mandala" width="640" height="360" loading="lazy"><span class="go"></span></div>
+        <div class="shot"><span class="badge b-top">Top Rated</span><img src="img/rangoli-drop.jpg" alt="Coloured blocks stacking beside a glowing rangoli mandala" width="640" height="360" loading="lazy"><span class="go"></span></div>
         <div class="body">
           <h3>Rangoli Drop</h3>
           <div class="gen"><span>Puzzle</span><span>Endless</span><span>Touch &amp; keys</span></div>
@@ -581,7 +585,7 @@
     hero.style.setProperty('--acc', acc);
     $('#hbg').style.backgroundImage = `url(${img})`;
     $('#himg').src = img; $('#himg').alt = t.querySelector('img').alt;
-    $('#hlabel').textContent = t.dataset.badge === 'New' ? 'New game' : t.dataset.badge === 'Hot' ? 'Most played' : 'Featured';
+    $('#hlabel').textContent = ({ 'New': 'New game', 'Hot': 'Most played', 'Top Rated': 'Top rated', 'Trending': 'Trending now', 'Desi Classic': 'Desi classic', 'Chill': 'Chill pick' })[t.dataset.badge] || 'Featured';
     $('#htitle').innerHTML = ''; $('#htitle').append(a, Object.assign(document.createElement('span'), { textContent: b }));
     $('#hchips').innerHTML = t.dataset.chips.split('|').map(c => `<span class="chip">${c}</span>`).join('');
     $('#hblurb').textContent = t.querySelector('p').textContent;
