@@ -31,7 +31,7 @@
 const params = new URLSearchParams(location.search);
 const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value });
 const STEP = 1 / 60;
-const W = 1280, H = 720;
+let W = 1280, OX = 0; const H = 720; // W grows to fill a wide phone (up to 20:9); OX centres the 1280-wide scenery
 const FONT = '"Trebuchet MS", "Segoe UI", system-ui, sans-serif';
 const TITLE = 'Murga Jhapat';
 const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 };
@@ -51,6 +51,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 function fit() {
+  W = clamp(Math.round(H * innerWidth / Math.max(1, innerHeight)), 1280, 1600); OX = (W - 1280) / 2;
   const s = Math.min(innerWidth / W, innerHeight / H), r = s * Math.min(devicePixelRatio || 1, 2);
   canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
   canvas.style.width = Math.round(W * s) + 'px'; canvas.style.height = Math.round(H * s) + 'px';
@@ -84,16 +85,24 @@ addEventListener('blur', () => down.clear());
 let clickAt = null;
 let touchMode = matchMedia('(pointer: coarse)').matches || params.get('touch') === '1';
 const TB = {
-  shove: { x: W - 130, y: H - 140, r: 76, label: 'JHAPAT', c: '#ff7a1a' },
-  brace: { x: W - 290, y: H - 92, r: 56, label: 'BRACE', c: '#3fb6ff' },
-  pause: { x: W / 2, y: 132, r: 26, label: 'II', c: '#ffffff' },
+  shove: { get x() { return W - 130; }, y: H - 140, r: 76, label: 'JHAPAT', c: '#ff7a1a' },
+  brace: { get x() { return W - 290; }, y: H - 92, r: 56, label: 'BRACE', c: '#3fb6ff' },
+  pause: { get x() { return W / 2; }, y: 132, r: 26, label: 'II', c: '#ffffff' },
 };
 const STICK_R = 76;
 const touch = { ptrs: new Map(), stick: null, tapShove: false, tapPause: false };
+// On a phone the first touch goes fullscreen and holds landscape, so the browser's bars don't shrink the game
+function goFullscreen() {
+  const el = document.documentElement;
+  if (document.fullscreenElement || document.webkitFullscreenElement) return;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req) return;
+  try { const r = req.call(el, { navigationUI: 'hide' }); if (r && r.then) r.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch (err) {}
+}
 function logical(e) { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
 canvas.addEventListener('pointerdown', e => {
   startAudio(); const p = logical(e); clickAt = p;
-  if (e.pointerType === 'touch') touchMode = true;
+  if (e.pointerType === 'touch') { touchMode = true; goFullscreen(); }
   if (scene !== 'play' || !touchMode) return;
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
   for (const k in TB) {
@@ -269,10 +278,10 @@ function drawCrowdKid(x, y, s, c, t, i) {
 }
 
 // ---- Places --------------------------------------------------------------------------------
-const CX = W / 2, CY = 430, S = 62, KY = 0.55;
-const P = (x, y) => [CX + x * S, CY + y * S * KY];
-function sky(top, bot) { const g = ctx.createLinearGradient(0, 0, 0, 260); g.addColorStop(0, top); g.addColorStop(1, bot); ctx.fillStyle = g; ctx.fillRect(0, 0, W, 260); }
-function groundFill(c1, c2) { const g = ctx.createLinearGradient(0, 220, 0, H); g.addColorStop(0, c1); g.addColorStop(1, c2); ctx.fillStyle = g; ctx.fillRect(0, 220, W, H - 220); }
+const CY = 430, S = 62, KY = 0.55;
+const P = (x, y) => [W / 2 + x * S, CY + y * S * KY];
+function sky(top, bot) { const g = ctx.createLinearGradient(0, 0, 0, 260); g.addColorStop(0, top); g.addColorStop(1, bot); ctx.fillStyle = g; ctx.fillRect(-OX, 0, W, 260); }
+function groundFill(c1, c2) { const g = ctx.createLinearGradient(0, 220, 0, H); g.addColorStop(0, c1); g.addColorStop(1, c2); ctx.fillStyle = g; ctx.fillRect(-OX, 220, W, H - 220); }
 function house(x, y, w, h, c, roof) {
   ctx.fillStyle = c; ctx.fillRect(x, y - h, w, h); ctx.strokeStyle = 'rgba(40,20,5,0.5)'; ctx.lineWidth = 2; ctx.strokeRect(x, y - h, w, h);
   ctx.fillStyle = 'rgba(40,30,30,0.55)'; for (let i = 0; i < Math.floor(w / 36); i++) ctx.fillRect(x + 10 + i * 36, y - h + 14, 16, 20);
@@ -283,6 +292,9 @@ function tree(x, y, s) {
   ctx.fillStyle = '#3f8f3a'; for (const [dx, dy, r] of [[0, -90, 40], [-30, -70, 30], [30, -70, 30], [0, -60, 32]]) { ctx.beginPath(); ctx.arc(x + dx * s, y + dy * s, r * s, 0, 7); ctx.fill(); }
 }
 function drawPlace(place, t) {
+  ctx.save(); ctx.translate(OX, 0); drawPlaceAt(place, t); ctx.restore();
+}
+function drawPlaceAt(place, t) {
   if (place === 'school' || place === 'school2') {
     sky('#7cc6ff', '#dff2ff'); groundFill('#e0a96a', '#c98b4e');
     ctx.fillStyle = '#f2e3c6'; ctx.fillRect(140, 90, 1000, 150); ctx.fillStyle = '#c0503a'; ctx.fillRect(130, 80, 1020, 16);
@@ -295,11 +307,11 @@ function drawPlace(place, t) {
     if (place === 'dusk') sky('#3a2a6b', '#ff9a5a'); else sky('#8fd0ff', '#fff2d6');
     groundFill(place === 'dusk' ? '#8a7a6a' : '#b7a58e', place === 'dusk' ? '#5e5248' : '#968470');
     const cols = ['#f4b6c2', '#ffd27a', '#9fd3c7', '#c7b8ff', '#ffb38a', '#b8e07a'];
-    for (let i = 0; i < 9; i++) house(-20 + i * 150, 245, 150, 120 + (i * 37 % 60), cols[i % cols.length], '#7a5a4a');
-    ctx.strokeStyle = '#333'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, 120); ctx.quadraticCurveTo(640, 170, 1280, 110); ctx.stroke(); // wires
+    for (let i = -2; i < 11; i++) house(-20 + i * 150, 245, 150, 120 + (i * 37 % 60), cols[(i + 12) % cols.length], '#7a5a4a');
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-OX, 120); ctx.quadraticCurveTo(640, 170, 1280 + OX, 110); ctx.stroke(); // wires
     const clothes = ['#e63946', '#2a9d8f', '#f4a261', '#457b9d', '#ffd23f'];
     for (let i = 0; i < 10; i++) { const x = 80 + i * 115, y = 128 + Math.sin(i) * 6 + (x - 640) * (x - 640) / 30000; ctx.fillStyle = clothes[i % 5]; ctx.fillRect(x, y, 26, 34); }
-    if (place === 'dusk') { ctx.fillStyle = 'rgba(255,200,90,0.9)'; for (let i = 0; i < 14; i++) { ctx.beginPath(); ctx.arc(60 + i * 90, 210 - (i % 3) * 30, 4, 0, 7); ctx.fill(); } }
+    if (place === 'dusk') { ctx.fillStyle = 'rgba(255,200,90,0.9)'; for (let i = -2; i < 16; i++) { ctx.beginPath(); ctx.arc(60 + i * 90, 210 - (i % 3) * 30, 4, 0, 7); ctx.fill(); } }
   } else if (place === 'village' || place === 'mud') {
     sky(place === 'mud' ? '#7d8fa3' : '#9fd8ff', place === 'mud' ? '#c9d2dc' : '#fff4d8');
     groundFill(place === 'mud' ? '#8a6a4a' : '#c99a5e', place === 'mud' ? '#6b4f35' : '#a97b45');
@@ -309,12 +321,12 @@ function drawPlace(place, t) {
     house(900, 245, 160, 90, '#d9a07a', '#8a4a2a'); house(380, 245, 120, 80, '#e8c9a0', '#8a4a2a');
     if (place === 'mud') {
       ctx.strokeStyle = 'rgba(220,235,255,0.5)'; ctx.lineWidth = 1.5;
-      for (let i = 0; i < 70; i++) { const x = (i * 97 + t * 400) % W, y = (i * 53 + t * 700) % H; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 4, y + 14); ctx.stroke(); }
+      for (let i = 0; i < 70; i++) { const x = (i * 97 + t * 400) % W - OX, y = (i * 53 + t * 700) % H; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 4, y + 14); ctx.stroke(); }
       ctx.fillStyle = 'rgba(150,180,210,0.45)'; for (const [x, y, w] of [[200, 520, 90], [1050, 600, 120], [980, 300, 70], [260, 330, 60]]) { ctx.beginPath(); ctx.ellipse(x, y, w, w * 0.25, 0, 0, 7); ctx.fill(); }
     }
   } else if (place === 'roof') {
     sky('#58b4ff', '#e6f6ff'); groundFill('#b9b4ac', '#9a958d');
-    for (let i = 0; i < 7; i++) house(i * 190 - 30, 225, 170, 70 + (i * 23 % 40), ['#f2d0a4', '#c6e2b0', '#ffd6e0', '#cfe0ff'][i % 4]);
+    for (let i = -1; i < 8; i++) house(i * 190 - 30, 225, 170, 70 + ((i + 8) * 23 % 40), ['#f2d0a4', '#c6e2b0', '#ffd6e0', '#cfe0ff'][(i + 8) % 4]);
     for (const x of [140, 1120]) { ctx.fillStyle = '#2a2a2a'; ctx.beginPath(); ctx.ellipse(x, 200, 40, 12, 0, 0, 7); ctx.fill(); ctx.fillRect(x - 40, 140, 80, 60); ctx.beginPath(); ctx.ellipse(x, 140, 40, 12, 0, 0, 7); ctx.fill(); } // water tanks
     const kites = [['#ff3d7f', 300, 70], ['#ffd23f', 820, 50], ['#3fb6ff', 1010, 110], ['#7dff6a', 520, 120]];
     for (const [c, x, y] of kites) {
@@ -322,7 +334,7 @@ function drawPlace(place, t) {
       ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x + dx, y + dy - 20); ctx.lineTo(x + dx + 16, y + dy); ctx.lineTo(x + dx, y + dy + 20); ctx.lineTo(x + dx - 16, y + dy); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = 'rgba(60,60,60,0.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + dx, y + dy + 20); ctx.lineTo(x + dx - 60, 240); ctx.stroke();
     }
-    ctx.fillStyle = '#8a857d'; ctx.fillRect(0, 232, W, 14); // parapet
+    ctx.fillStyle = '#8a857d'; ctx.fillRect(-OX, 232, W, 14); // parapet
   } else if (place === 'mela') {
     sky('#0f0b2a', '#3a1f5a'); groundFill('#6b5038', '#4a3826');
     const wx = 1030, wy = 120;
@@ -330,7 +342,7 @@ function drawPlace(place, t) {
     for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + t * 0.3; ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx + Math.cos(a) * 95, wy + Math.sin(a) * 95); ctx.stroke(); ctx.fillStyle = ['#ff3d7f', '#ffd23f', '#3fb6ff'][i % 3]; ctx.fillRect(wx + Math.cos(a) * 95 - 8, wy + Math.sin(a) * 95, 16, 14); }
     ctx.beginPath(); ctx.moveTo(wx - 60, 250); ctx.lineTo(wx, wy); ctx.lineTo(wx + 60, 250); ctx.stroke();
     for (let i = 0; i < 5; i++) { const x = 60 + i * 170; ctx.fillStyle = ['#e63946', '#f4a261', '#2a9d8f', '#e9c46a', '#8338ec'][i]; ctx.beginPath(); ctx.moveTo(x, 160); ctx.lineTo(x + 75, 120); ctx.lineTo(x + 150, 160); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(255,240,200,0.85)'; ctx.fillRect(x + 10, 160, 130, 80); }
-    for (let k = 0; k < 2; k++) for (let i = 0; i < 30; i++) { const x = i * 44, y = 40 + k * 50 + Math.sin(i * 0.5) * 10; ctx.fillStyle = (i + k + Math.floor(t * 4)) % 3 ? '#ffe07a' : '#ff7ab8'; ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fill(); }
+    for (let k = 0; k < 2; k++) for (let i = -4; i < 34; i++) { const x = i * 44, y = 40 + k * 50 + Math.sin(i * 0.5) * 10; ctx.fillStyle = (i + k + Math.floor(t * 4)) % 3 ? '#ffe07a' : '#ff7ab8'; ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.fill(); }
   }
 }
 function drawRing(R, t) {
@@ -615,11 +627,11 @@ const scenes = {
       outlineText('Murga Jhapat: the kids', W / 2, 44, 36, '#fff');
       const ids = Object.keys(KIDS);
       ids.forEach((id, i) => {
-        const x = 110 + (i % 5) * 265, y = i < 5 ? 300 : 620;
+        const x = OX + 110 + (i % 5) * 265, y = i < 5 ? 300 : 620;
         drawKid(x, y, 1.15, id, { face: 1, grin: true });
         text(KIDS[id].name, x, y + 26, 22, '#2a1a10', 'center', '900');
       });
-      drawCrowdKid(1150, 600, 1.3, null, 0, 1); text('Crowd kid', 1150, 626, 22, '#2a1a10', 'center', '900');
+      drawCrowdKid(OX + 1150, 600, 1.3, null, 0, 1); text('Crowd kid', OX + 1150, 626, 22, '#2a1a10', 'center', '900');
     },
   },
   title: {
@@ -635,8 +647,8 @@ const scenes = {
       ui = [];
       drawPlace('school', state.t);
       ctx.fillStyle = 'rgba(42,26,16,0.25)'; ctx.fillRect(0, 0, W, H);
-      const [cx, cy] = [W / 2, 560];
-      ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 6; ctx.setLineDash([26, 7, 40, 5]); ctx.beginPath(); ctx.ellipse(cx, cy, 300, 110, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+      const [cx, cy] = [W / 2, 600];
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 6; ctx.setLineDash([26, 7, 40, 5]); ctx.beginPath(); ctx.ellipse(cx, cy, 300, 100, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
       const h1 = Math.abs(Math.sin(state.t * 6)) * 16, h2 = Math.abs(Math.sin(state.t * 6 + 1.3)) * 16;
       drawKid(cx - 120, cy + 10, 1.5, 'you', { face: 1, hop: h1, grin: true });
       drawKid(cx + 120, cy - 10, 1.5, 'bunty', { face: -1, hop: h2, windup: Math.sin(state.t * 2) > 0.6 ? 1 : 0 });
@@ -668,7 +680,7 @@ const scenes = {
       outlineText('Levels', W / 2, 52, 50, '#ffd84a', '#2a1a10', 'center', 8);
       text('Beat each kid to face the next. Best of three rounds.', W / 2, 98, 20, '#ffe9c8', 'center', '700');
       LEVELS.forEach((L, i) => {
-        const x = 50 + (i % 4) * 300, y = 130 + Math.floor(i / 4) * 270, w = 280, h = 250, open = i < progress.unlocked, sel = i === state.sel;
+        const x = OX + 50 + (i % 4) * 300, y = 130 + Math.floor(i / 4) * 270, w = 280, h = 250, open = i < progress.unlocked, sel = i === state.sel;
         rrect(x, y + 5, w, h, 18); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
         rrect(x, y, w, h, 18); ctx.fillStyle = open ? (sel ? '#ffd27a' : '#fff3dc') : '#7b6a52'; ctx.fill(); ctx.lineWidth = sel ? 5 : 3; ctx.strokeStyle = sel ? '#fff' : '#2a1a10'; ctx.stroke();
         ui.push({ id: 'L' + i, x, y, w, h, disabled: !open });

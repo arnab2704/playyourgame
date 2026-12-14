@@ -33,7 +33,7 @@
 const params = new URLSearchParams(location.search);
 const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value });
 const STEP = 1 / 60;
-const W = 1280, H = 720;
+let W = 1280; const H = 720; // W grows to fill a wide phone (up to 20:9)
 const FONT = '"Segoe UI", "Helvetica Neue", system-ui, sans-serif';
 const TITLE = 'Drone Rush';
 const TOUCH_CONTROLS = ['Left thumb: drag the stick to turn (sideways) and climb or dive (up and down)', 'Right thumb: hold BOOST, or BRAKE to turn tighter', 'GATE puts you back at the last gate', 'Turn your phone sideways'];
@@ -62,6 +62,8 @@ renderer.setPixelRatio(CHEAP ? 0.5 : Math.min(devicePixelRatio || 1, matchMedia(
 const camera = new THREE.PerspectiveCamera(72, W / H, 0.3, 2400);
 let viewScale = 1;
 function fit() {
+  W = clamp(Math.round(H * innerWidth / Math.max(1, innerHeight)), 1280, 1600);
+  camera.aspect = W / H; camera.updateProjectionMatrix();
   const s = Math.min(innerWidth / W, innerHeight / H), r = s * (devicePixelRatio || 1);
   viewScale = s;
   const cw = Math.round(W * s), ch = Math.round(H * s);
@@ -103,17 +105,25 @@ let clickAt = null;
 const COARSE = matchMedia('(pointer: coarse)').matches;
 let touchMode = COARSE || params.get('touch') === '1';
 const TB = {
-  boost: { x: W - 118, y: H - 150, r: 62, label: 'BOOST', c: '#c6ff4a' },
-  brake: { x: W - 252, y: H - 92, r: 50, label: 'BRAKE', c: '#ff8a5c' },
-  reset: { x: W - 150, y: 262, r: 32, label: 'GATE', c: '#7cf7ff' },
-  pause: { x: W - 62, y: 262, r: 32, label: 'II', c: '#ffffff' },
+  boost: { get x() { return W - 118; }, y: H - 150, r: 62, label: 'BOOST', c: '#c6ff4a' },
+  brake: { get x() { return W - 252; }, y: H - 92, r: 50, label: 'BRAKE', c: '#ff8a5c' },
+  reset: { get x() { return W - 150; }, y: 262, r: 32, label: 'GATE', c: '#7cf7ff' },
+  pause: { get x() { return W - 62; }, y: 262, r: 32, label: 'II', c: '#ffffff' },
 };
 const STICK_R = 74;
 const touch = { ptrs: new Map(), stick: null, tapReset: false, tapPause: false };
+// On a phone the first touch goes fullscreen and holds landscape, so the browser's bars don't shrink the game
+function goFullscreen() {
+  const el = document.documentElement;
+  if (document.fullscreenElement || document.webkitFullscreenElement) return;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req) return;
+  try { const r = req.call(el, { navigationUI: 'hide' }); if (r && r.then) r.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch (err) {}
+}
 function logical(e) { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
 canvas.addEventListener('pointerdown', e => {
   startAudio(); const p = logical(e); clickAt = p;
-  if (e.pointerType === 'touch') touchMode = true;
+  if (e.pointerType === 'touch') { touchMode = true; goFullscreen(); }
   if (scene !== 'play' || !touchMode) return;
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
   for (const k in TB) {
@@ -888,8 +898,8 @@ const scenes = {
         else if (progress.best[i] != null) text(`best ${fmt(progress.best[i])}`, 396, y + 26, 15, c, 'right', '700');
       });
       const T = TRACKS[state.sel];
-      shadowText(T.name, 860, 590, 44, '#fff', 'center', '900');
-      shadowText(state.sel < progress.unlocked ? (touchMode ? 'Tap the track again to race' : 'Enter to race · Esc back') : 'Locked: finish 1st on the track before', 860, 640, 22, '#7cf7ff', 'center', '700');
+      shadowText(T.name, (430 + W) / 2, 590, 44, '#fff', 'center', '900');
+      shadowText(state.sel < progress.unlocked ? (touchMode ? 'Tap the track again to race' : 'Enter to race · Esc back') : 'Locked: finish 1st on the track before', (430 + W) / 2, 640, 22, '#7cf7ff', 'center', '700');
     },
   },
   play: {
