@@ -39,4 +39,11 @@ window.CONFIG = {
   light_traffic_end:    { value: 0.55, min: 0,   max: 2,   step: 0.05 }, // level 4's light traffic
   free_light_traffic:   { value: 0.4,  min: 0,   max: 2,   step: 0.05 }, // free race on a light-traffic street
   bike_weave:           { value: 3.5,  min: 0.5, max: 10,  step: 0.5 },  // s, how often a motorcycle changes line (average)
+  // painted look (visual only: none of these change the race)
+  paint_grain:          { value: 0.55, min: 0,   max: 1,   step: 0.05 }, // strength of the paper grain and soft vignette over the frame
+  paint_particles:      { value: 26,   min: 0,   max: 80,  step: 1 },    // drifting motes, leaves, birds or fireflies on screen
+  paint_particles_lite: { value: 8,    min: 0,   max: 40,  step: 1 },    // the same, in low detail
+  fog_drift:            { value: 18,   min: 0,   max: 80,  step: 1 },    // px/s, how fast the mist bands glide
+  paint_sway:           { value: 1,    min: 0,   max: 3,   step: 0.1 },  // trees and prayer flags swaying in the breeze
+  lite_draw:            { value: 140,  min: 80,  max: 220, step: 10 },   // road segments drawn in low detail (full detail draws 220)
 };
