@@ -346,6 +346,16 @@
           <div class="progress" data-progress="murga"></div>
         </div>
       </a>
+      <a class="tile" href="kanche/" style="--acc:#3a86ff" data-id="kanche" data-cat="aim" data-badge="New"
+         data-title="Kan|che" data-chips="Marbles|Carrom-style flick|vs Chotu, Pinky &amp; Dada|One thumb">
+        <div class="shot"><span class="badge b-new">New</span><img src="img/kanche.jpg" alt="Glass marbles in a circle on a dirt square edged with bricks, with holes in the corners" width="640" height="360" loading="lazy"><span class="go"></span></div>
+        <div class="body">
+          <h3>Kanche</h3>
+          <div class="gen"><span>Marbles</span><span>8 levels</span><span>Touch &amp; mouse</span></div>
+          <p>Glass marbles, carrom-style. Slide your kancha along the line, pull back and flick to knock kanche out of the ring and into the gucchi, then take on Chotu, Pinky and Dada.</p>
+          <div class="progress" data-progress="kanche"></div>
+        </div>
+      </a>
       <a class="tile" href="gulel/" style="--acc:#ffb020" data-id="gulel" data-cat="aim" data-badge="New"
          data-title="Gu|lel" data-chips="Slingshot|8 levels|Mangoes, cans &amp; matkas|One thumb">
         <div class="shot"><span class="badge b-new">New</span><img src="img/gulel.jpg" alt="A pyramid of painted tin cans, a clay pot on a pole and mangoes in a tree at dusk" width="640" height="360" loading="lazy"><span class="go"></span></div>
@@ -479,6 +489,8 @@
     if (r && r.best && r.best.some(b => b != null)) progress.drone = `${Math.min(6, r.unlocked || 1)} of 6 tracks open`; } catch {}
   try { const m = JSON.parse(get('murga-jhapat-progress') || 'null');
     if (m && m.won) { const w = m.won.filter(Boolean).length; if (w) progress.murga = w >= 8 ? 'Gully champion · all 8 kids beaten' : `${w} of 8 kids beaten`; } } catch {}
+  try { const u = JSON.parse(get('kanche-progress') || 'null');
+    if (u && u.stars) { const s = u.stars.reduce((x, y) => x + (y || 0), 0); if (s) progress.kanche = `${s} of 24 stars`; } } catch {}
   try { const u = JSON.parse(get('gulel-progress') || 'null');
     if (u && u.stars) { const s = u.stars.reduce((x, y) => x + (y || 0), 0); if (s) progress.gulel = `${s} of 24 stars`; } } catch {}
   try { const a = JSON.parse(get('lakshya-progress') || 'null');

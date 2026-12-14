@@ -10,6 +10,7 @@ Free little browser games for a quick break: https://playyourgame.vercel.app
 | Striker Saga | `striker-saga/` | Carrom: a daily trick-shot board with par, plus matches vs the computer or 2 players on one phone |
 | Ludo Quest | `ludo-quest/` | Ludo: 8 levels of smarter computer players, or 2-4 players and bots on one screen |
 | Murga Jhapat | `murga-jhapat/` | The desi playground cock fight: hop on one leg and shove 8 kids out of the chalk circle |
+| Kanche | `kanche/` | Marbles, carrom-style: flick kanche out of the ring and into the gucchi, and beat three kids, across 8 levels |
 | Gulel | `gulel/` | Slingshot: knock down mangoes, tin-can towers and matkas across 8 levels |
 | Lakshya | `lakshya/` | Archery: hold to draw, read wind and drop, 8 desi ranges with moving targets |
 | Mela Darts | `mela-darts/` | Darts: mela balloon stalls, dartboard challenges, 301 vs computer |
