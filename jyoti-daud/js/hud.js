@@ -4,7 +4,7 @@
 // hud.js: 2D drawing helpers, the in-run HUD and every screen: title, map, boons, shringar, pause, results.
 'use strict';
 
-const GOLD = '#ffd27a', INK = '#fff4e0', DIM = '#d8c8b0';
+const GOLD = '#ffd66b', INK = '#f6ecd6', DIM = '#d9ccb4', LIME = '#c8e86a'; // cream text, gold and lime highlights
 function text(s, x, y, size, c, align = 'center', weight = '600', font = FONT) {
   ctx.fillStyle = c; ctx.font = `${weight} ${size}px ${font}`; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
 }
@@ -12,18 +12,30 @@ function shadowText(s, x, y, size, c, align = 'center', weight = '800', font = F
   ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.75)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 2; text(s, x, y, size, c, align, weight, font); ctx.restore();
 }
 function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
-function panel(x, y, w, h, edge = 'rgba(255,210,122,.55)') { rrect(x, y, w, h, 18); ctx.fillStyle = 'rgba(16,10,22,.86)'; ctx.fill(); ctx.strokeStyle = edge; ctx.lineWidth = 2; ctx.stroke(); }
+// painted glass: a dark translucent card, a soft light along its top, a thin cream edge
+function glass(x, y, w, h, r, a = 0.74) {
+  rrect(x, y, w, h, r); ctx.fillStyle = `rgba(22,16,32,${a})`; ctx.fill();
+  const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, 'rgba(255,248,230,.13)'); g.addColorStop(0.42, 'rgba(255,248,230,0)'); ctx.fillStyle = g; ctx.fill();
+}
+function panel(x, y, w, h, edge = 'rgba(246,236,214,.3)') { glass(x, y, w, h, 18, 0.8); ctx.strokeStyle = edge; ctx.lineWidth = 1.5; ctx.stroke(); }
+// paper grain over the picture, under the HUD (low detail leaves it out)
+let paperPat = null;
+function paperOverlay() {
+  if (LITE || !(tune.paint_grain > 0)) return;
+  paperPat = paperPat || ctx.createPattern(PAPER, 'repeat');
+  ctx.globalAlpha = tune.paint_grain; ctx.fillStyle = paperPat; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+}
 function button(id, x, y, w, h, label, primary, o = {}) {
   ui.push({ id, x, y, w, h });
   const on = o.selected;
   rrect(x, y, w, h, Math.min(16, h / 2));
-  if (o.disabled) ctx.fillStyle = 'rgba(255,255,255,.06)';
-  else if (primary) { const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#ffc45a'); g.addColorStop(1, '#e8782a'); ctx.fillStyle = g; }
-  else ctx.fillStyle = on ? 'rgba(255,210,122,.22)' : 'rgba(255,255,255,.08)';
-  ctx.fill();
-  ctx.strokeStyle = primary ? '#ffe2a0' : on ? GOLD : 'rgba(255,230,190,.28)'; ctx.lineWidth = on ? 3 : 1.5; ctx.stroke();
-  const tc = o.disabled ? 'rgba(255,244,224,.4)' : primary ? '#2a1206' : INK;
-  if (o.sub) { text(label, x + w / 2, y + h / 2 - 9, o.size || 20, tc, 'center', '800'); text(o.sub, x + w / 2, y + h / 2 + 14, 13, primary ? '#4a2410' : DIM, 'center', '600'); }
+  if (o.disabled) { ctx.fillStyle = 'rgba(22,16,32,.5)'; ctx.fill(); }
+  else if (primary) { const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#ffe38f'); g.addColorStop(1, '#f6b84a'); ctx.fillStyle = g; ctx.fill(); }
+  else { glass(x, y, w, h, Math.min(16, h / 2), on ? 0.82 : 0.66); if (on) { ctx.fillStyle = 'rgba(255,214,107,.14)'; ctx.fill(); } }
+  rrect(x, y, w, h, Math.min(16, h / 2));
+  ctx.strokeStyle = primary ? '#fff0c0' : on ? GOLD : 'rgba(246,236,214,.3)'; ctx.lineWidth = on ? 3 : 1.5; ctx.stroke();
+  const tc = o.disabled ? 'rgba(246,236,214,.4)' : primary ? '#2a1c1a' : INK;
+  if (o.sub) { text(label, x + w / 2, y + h / 2 - 9, o.size || 20, tc, 'center', '800'); text(o.sub, x + w / 2, y + h / 2 + 14, 13, primary ? '#5a3a1a' : DIM, 'center', '600'); }
   else text(label, x + w / 2, y + h / 2 + 1, o.size || 20, tc, 'center', '800');
 }
 function star(x, y, r, filled, col = '#ffd23a') {
@@ -59,7 +71,7 @@ function emblem(i, x, y, r) {
   else { for (let k = 0; k < 8; k++) { ctx.save(); ctx.rotate(k * Math.PI / 4); ctx.beginPath(); ctx.ellipse(0, -s * 0.5, s * 0.2, s * 0.48, 0, 0, 7); ctx.fill(); ctx.restore(); } ctx.fillStyle = '#fff6d0'; ctx.beginPath(); ctx.arc(0, 0, s * 0.22, 0, 7); ctx.fill(); }
   ctx.restore();
 }
-function veil(a) { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `rgba(8,4,14,${a})`); g.addColorStop(0.5, `rgba(8,4,14,${a * 0.45})`); g.addColorStop(1, `rgba(8,4,14,${a})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+function veil(a) { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, `rgba(14,10,24,${a})`); g.addColorStop(0.5, `rgba(14,10,24,${a * 0.4})`); g.addColorStop(1, `rgba(14,10,24,${a})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
 const backKey = () => pressed('Escape') || pressed('Backspace');
 
 // ---- The screens ----------------------------------------------------------------------------
@@ -114,7 +126,7 @@ const screens = {
       pts.forEach((p, i) => {
         const open = unlocked(i * 3), sel = i === selLand;
         ui.push({ id: 'land' + i, x: p.x - rad, y: p.y - rad, w: rad * 2, h: rad * 2 });
-        ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, 7); ctx.fillStyle = open ? 'rgba(30,18,36,.95)' : 'rgba(20,16,24,.85)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, 7); ctx.fillStyle = open ? 'rgba(24,18,34,.86)' : 'rgba(18,14,24,.7)'; ctx.fill(); ctx.fillStyle = 'rgba(255,248,230,.08)'; ctx.beginPath(); ctx.arc(p.x, p.y - rad * 0.2, rad * 0.78, Math.PI * 1.1, Math.PI * 1.9); ctx.fill(); ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, 7);
         ctx.lineWidth = sel ? 5 : 2.5; ctx.strokeStyle = sel ? GOLD : open ? LANDS[i].accent : 'rgba(255,255,255,.2)'; ctx.stroke();
         if (open) emblem(i, p.x, p.y - 4, rad); else lock(p.x, p.y, rad * 0.5);
         text(LANDS[i].name, p.x, p.y + rad + 16, PORTRAIT ? 17 : 16, open ? INK : 'rgba(255,244,224,.45)', 'center', '800');
@@ -160,7 +172,7 @@ const screens = {
         text(b.name, x + cw / 2, y + 40, 22, ok ? INK : 'rgba(255,244,224,.45)', 'center', '800');
         wrapText(b.text, x + cw / 2, y + 78, cw - 30, 16, ok ? DIM : 'rgba(216,200,176,.5)');
         if (!ok) { lock(x + cw / 2 - 30, y + ch - 30, 18); text(`${b.need} stars`, x + cw / 2 + 8, y + ch - 30, 15, DIM, 'left', '700'); }
-        else if (sel) text('Chosen', x + cw / 2, y + ch - 28, 16, GOLD, 'center', '800');
+        else if (sel) text('Chosen', x + cw / 2, y + ch - 28, 16, LIME, 'center', '800');
       });
       const by = 140 + Math.ceil(BOONS.length / cols) * (ch + 20) + 20;
       button('go', W / 2 - 160, by, 320, 66, 'Start', true, { size: 26 });
@@ -230,7 +242,7 @@ const screens = {
       const rows = [['Score', r.score.toLocaleString()], ['Flame left', Math.round(r.flame * 100) + '%'], ['Ghee gathered', r.ghee], ['Diya gates lit', `${r.gatesLit} of ${r.gatesSeen}`]];
       rows.forEach(([a, b], i) => { const y = py + 220 + i * 40; text(a, px + 60, y, 20, DIM, 'left', '600'); text(String(b), px + pw - 60, y, 22, INK, 'right', '800'); });
       const tip = r.mode !== 'level' ? (r.best ? 'A new best for today!' : `Today's best: ${save.daily.best}`) : r.stars < 2 ? `Finish with ${Math.round(tune.star2_flame * 100)}% flame for a second star` : r.stars < 3 ? 'Light every diya gate for the third star' : 'Three stars!';
-      text(tip, W / 2, py + 390, 17, GOLD, 'center', '700');
+      text(tip, W / 2, py + 390, 17, LIME, 'center', '700');
       const bw = (pw - 80) / 3, by = py + 430;
       if (hasNext) { button('next', px + 20, by, bw, 62, 'Next', true, { size: 22 }); button('again', px + 40 + bw, by, bw, 62, 'Again'); }
       else button('again', px + 20, by, bw * 2 + 20, 62, 'Run again', true, { size: 22 });
@@ -267,8 +279,8 @@ function wrapText(s, x, y, maxW, size, col) {
 }
 function swatch(id, x, y, w, h, name, cols, ok, sel, need, lampLook) {
   ui.push({ id, x, y, w, h });
-  rrect(x, y, w, h, 14); ctx.fillStyle = sel ? 'rgba(255,210,122,.2)' : 'rgba(20,12,26,.85)'; ctx.fill();
-  ctx.lineWidth = sel ? 3 : 1.5; ctx.strokeStyle = sel ? GOLD : 'rgba(255,230,190,.3)'; ctx.stroke();
+  glass(x, y, w, h, 14, 0.8); if (sel) { ctx.fillStyle = 'rgba(255,214,107,.14)'; ctx.fill(); }
+  ctx.lineWidth = sel ? 3 : 1.5; ctx.strokeStyle = sel ? GOLD : 'rgba(246,236,214,.3)'; ctx.stroke();
   if (lampLook) diyaIcon(x + w / 2, y + 40, 16, ok ? 0.7 : 0, cols[0]);
   else cols.forEach((c, i) => { ctx.beginPath(); ctx.arc(x + w / 2 - 22 + i * 22, y + 32, 11, 0, 7); ctx.fillStyle = c; ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = 1; ctx.stroke(); });
   text(name, x + w / 2, y + 64, w < 110 ? 11 : 14, ok ? INK : 'rgba(255,244,224,.45)', 'center', '700');
@@ -299,13 +311,13 @@ function drawHUD(paused) {
   shadowText(where, pad, 30, 20, INK, 'left', '800');
   const bw = PORTRAIT ? W - 200 : Math.min(300, W * 0.24);
   if (run.length < 1e8) {
-    rrect(pad, 50, bw, 10, 5); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fill();
+    glass(pad, 50, bw, 10, 5, 0.6); ctx.strokeStyle = 'rgba(246,236,214,.3)'; ctx.lineWidth = 1; ctx.stroke();
     rrect(pad, 50, Math.max(10, bw * clamp(run.d / run.length, 0, 1)), 10, 5); ctx.fillStyle = LANDS[run.spec.land].accent; ctx.fill();
     diyaIcon(pad + bw * clamp(run.d / run.length, 0, 1), 56, 7, 0.6);
   } else shadowText(`${Math.floor(run.d)} m · best ${save.best} m`, pad, 58, 16, DIM, 'left', '700');
   // the flame meter, centre top
   const fx = W / 2, fy = PORTRAIT ? 104 : 52, fw = PORTRAIT ? 280 : 260;
-  rrect(fx - fw / 2 + 30, fy - 8, fw - 30, 16, 8); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fill();
+  glass(fx - fw / 2 + 30, fy - 8, fw - 30, 16, 8, 0.7);
   const fg = ctx.createLinearGradient(fx - fw / 2 + 30, 0, fx + fw / 2, 0); fg.addColorStop(0, '#ff5a1a'); fg.addColorStop(0.5, '#ffa030'); fg.addColorStop(1, '#fff0a0');
   rrect(fx - fw / 2 + 30, fy - 8, Math.max(16, (fw - 30) * k), 16, 8); ctx.fillStyle = k < 0.25 ? (Math.floor(t * 6) % 2 ? '#ff3a1a' : '#ff8a3a') : fg; ctx.fill();
   ctx.strokeStyle = 'rgba(255,230,190,.5)'; ctx.lineWidth = 1.5; rrect(fx - fw / 2 + 30, fy - 8, fw - 30, 16, 8); ctx.stroke();
@@ -322,7 +334,7 @@ function drawHUD(paused) {
   if (run.msgT > 0 && run.msg) {
     const a = Math.min(1, run.msgT * 2), y = PORTRAIT ? 160 : 118;
     const ms = PORTRAIT ? 17 : 22; ctx.globalAlpha = a; ctx.font = `700 ${ms}px ${FONT}`; const w = Math.min(W - 20, ctx.measureText(run.msg).width + 40);
-    rrect(W / 2 - w / 2, y - 22, w, 44, 22); ctx.fillStyle = 'rgba(20,10,26,.78)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,210,122,.5)'; ctx.lineWidth = 1.5; ctx.stroke();
+    glass(W / 2 - w / 2, y - 22, w, 44, 22, 0.78); ctx.strokeStyle = 'rgba(246,236,214,.32)'; ctx.lineWidth = 1.5; ctx.stroke();
     text(run.msg, W / 2, y, ms, INK, 'center', '700'); ctx.globalAlpha = 1;
   }
   // the gate button

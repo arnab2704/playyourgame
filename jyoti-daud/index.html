@@ -12,16 +12,19 @@
   body { font-variant-numeric: tabular-nums; }
   #wrap { position: relative; margin: 0 auto; }
   #wrap canvas { position: absolute; left: 0; top: 0; display: block; }
-  #rotate { display: none; position: fixed; inset: 0; z-index: 5; background: radial-gradient(circle at 50% 40%, #3a1d3c, #0b0a18 70%); color: #ffd27a; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 24px; font: 700 22px "Palatino Linotype", Georgia, serif; }
-  #rotate svg { width: 84px; height: 84px; }
-  #rotate small { font: 600 15px system-ui, sans-serif; color: #e8d8c0; }
+  #rotate { display: none; position: fixed; inset: 0; z-index: 5; background: linear-gradient(180deg, #0b0a24 0%, #3a1d3c 55%, #8a4a32 100%); flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+  #rotate .card { display: flex; flex-direction: column; align-items: center; gap: 14px; background: rgba(22,16,32,.74); border: 1px solid rgba(246,236,214,.3); border-radius: 18px; padding: 26px 30px; max-width: 360px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,248,230,.16); color: #f6ecd6; font: 700 22px "Palatino Linotype", Georgia, serif; }
+  #rotate svg { width: 76px; height: 76px; }
+  #rotate small { font: 600 15px system-ui, sans-serif; color: #c8e86a; }
+  #rotate.force { display: flex; }
   @media (orientation: landscape) and (pointer: coarse) and (max-height: 540px) { #rotate { display: flex; } }
   #game { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 </style>
 </head>
 <body>
 <div id="wrap"><canvas id="gl"></canvas><canvas id="game"></canvas></div>
-<div id="rotate" role="alert"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="6" width="24" height="44" rx="5" fill="none" stroke="#ffd27a" stroke-width="3"/><circle cx="32" cy="43" r="2.2" fill="#ffd27a"/><path d="M50 30a18 18 0 0 1-8 15" fill="none" stroke="#ffb347" stroke-width="3" stroke-linecap="round"/><path d="M39 42l3 4 4-2" fill="none" stroke="#ffb347" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Turn your phone upright to run<small>Jyoti Daud plays in portrait</small></div>
+<div id="rotate" role="alert"><div class="card"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="6" width="24" height="44" rx="5" fill="none" stroke="#ffd66b" stroke-width="3"/><circle cx="32" cy="43" r="2.2" fill="#ffd66b"/><path d="M50 30a18 18 0 0 1-8 15" fill="none" stroke="#ffb347" stroke-width="3" stroke-linecap="round"/><path d="M39 42l3 4 4-2" fill="none" stroke="#ffb347" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Turn your phone upright to run<small>Jyoti Daud plays in portrait</small></div></div>
 <script src="vendor/three.js"></script>
 <script src="config.js"></script>
 <script src="js/core.js"></script>
@@ -30,5 +33,7 @@
 <script src="js/world.js"></script>
 <script src="js/hud.js"></script>
 <script src="js/main.js"></script>
-<script src="/nav.js" defer></script></body>
+<script>if (new URLSearchParams(location.search).get('rotate') === '1') document.getElementById('rotate').classList.add('force'); // preview the sideways prompt on a desktop</script>
+<script src="/nav.js" defer></script>
+</body>
 </html>

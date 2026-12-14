@@ -7,7 +7,7 @@
 const V3 = THREE.Vector3;
 const MATS = {}, GEOS = {};
 function mat(key, make) { return MATS[key] || (MATS[key] = make()); }
-function lam(color, o = {}) { return mat('l' + color + JSON.stringify(o), () => new THREE.MeshLambertMaterial(Object.assign({ color }, o))); }
+function lam(color, o = {}) { return mat('l' + color + JSON.stringify(o), () => new THREE.MeshLambertMaterial(Object.assign({ color, map: WASH }, o))); } // every surface carries the watercolour wash
 function basic(color, o = {}) { return mat('b' + color + JSON.stringify(o), () => new THREE.MeshBasicMaterial(Object.assign({ color }, o))); }
 function geo(key, make) { return GEOS[key] || (GEOS[key] = make()); }
 const box = (w, h, d) => geo(`box${w},${h},${d}`, () => new THREE.BoxGeometry(w, h, d));
@@ -30,6 +30,25 @@ function speckle(g, w, h, n, cols, sz, salt) {
   g.globalAlpha = 1;
 }
 const TEX = {};
+// ---- The painted look: watercolour washes and paper grain, all drawn in code ---------------------
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function rgbaOf(hex, a) { const c = new THREE.Color(hex); return `rgba(${Math.round(c.r * 255)},${Math.round(c.g * 255)},${Math.round(c.b * 255)},${a})`; }
+// soft pigment blooms that wrap at the edges, so the texture still tiles
+function washBlooms(g, w, h, n, cols, salt, a = 0.2, size = 0.2) {
+  for (let i = 0; i < n; i++) {
+    const x = hrand(salt + i * 13) * w, y = hrand(salt + i * 17) * h, r = (size * 0.4 + hrand(salt + i * 19) * size) * Math.max(w, h), c = cols[i % cols.length];
+    for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) {
+      const X = x + dx, Y = y + dy; if (X + r < 0 || X - r > w || Y + r < 0 || Y - r > h) continue;
+      const gr = g.createRadialGradient(X, Y, 0, X, Y, r); gr.addColorStop(0, rgbaOf(c, a)); gr.addColorStop(0.65, rgbaOf(c, a * 0.45)); gr.addColorStop(0.92, rgbaOf(c, a * 0.7)); gr.addColorStop(1, rgbaOf(c, 0)); // a darker rim, as pigment gathers at a wash's edge
+      g.fillStyle = gr; g.fillRect(X - r, Y - r, r * 2, r * 2);
+    }
+  }
+}
+function grain(g, w, h, salt, a = 0.08) { for (let i = 0; i < w * h / 24; i++) { const v = hrand(salt + i * 7); g.fillStyle = v > 0.5 ? `rgba(255,248,232,${a})` : `rgba(30,18,24,${a})`; g.fillRect(hrand(salt + i * 3) * w, hrand(salt + i * 5) * h, 1 + (v > 0.9), 1); } }
+// the wash every plain material carries: near white, so colours stay true, mottled like paint on paper
+const WASH = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#f2f0ec'; g.fillRect(0, 0, w, h); washBlooms(g, w, h, 16, ['#ffffff', '#cfc6bc', '#dcd4e4'], 41, 0.55, 0.22); grain(g, w, h, 43, 0.12); });
+// paper for the frame: a small tile drawn over the picture, under the HUD
+const PAPER = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); grain(g, 256, 256, 71, 0.22); washBlooms(g, 256, 256, 8, ['#fff4e0', '#2a1a2a'], 73, 0.06, 0.3); return c; })();
 // Blend a half-shifted copy over the edges, so a texture tiles with no seam where two pieces of ground meet.
 function seamPass(c, vertical) {
   const w = c.width, h = c.height, t = document.createElement('canvas'); t.width = w; t.height = h; const k = t.getContext('2d');
@@ -69,6 +88,7 @@ function surfTex(name, rep) {
     if (s.pebbles) for (let i = 0; i < 90; i++) { g.fillStyle = s.cols[i % s.cols.length]; g.beginPath(); g.ellipse(hrand(salt + i) * w, hrand(salt + i * 4) * h, 3 + hrand(i) * 7, 2 + hrand(i * 2) * 5, hrand(i * 5) * 3, 0, 7); g.fill(); }
     if (s.leaves) for (let i = 0; i < 70; i++) { g.fillStyle = i % 2 ? s.leaves : '#8a5a2a'; g.beginPath(); g.ellipse(hrand(salt + i) * w, hrand(salt + i * 4) * h, 4, 2, hrand(i) * 6, 0, 7); g.fill(); }
     if (s.tracks) { g.strokeStyle = 'rgba(40,24,14,.45)'; g.lineWidth = 5; [70, 186].forEach(x => { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 6, h); g.stroke(); }); }
+    washBlooms(g, w, h, 9, [shade(s.base, 0.22), shade(s.base, -0.25)], salt + 5, 0.22, 0.24); grain(g, w, h, salt + 9, 0.07);
     if (s.ice) { g.fillStyle = 'rgba(160,200,240,.35)'; for (let i = 0; i < 6; i++) { g.beginPath(); g.ellipse(hrand(salt + i) * w, hrand(salt + i * 3) * h, 30, 12, 0, 0, 7); g.fill(); } }
     seamPass(g.canvas, true); seamPass(g.canvas, false);
     if (s.blocks) {
@@ -126,10 +146,42 @@ function diya(lit, s = 1) {
 
 // ---- The sky: gradient dome, stars, moon and a painted skyline for each land ------------------
 const skyGroup = new THREE.Group();
-function skyTex(cols) {
-  return canvasTex(4, 256, (g, w, h) => { const r = g.createLinearGradient(0, 0, 0, h); r.addColorStop(0, cols[0]); r.addColorStop(0.55, cols[1]); r.addColorStop(1, cols[2]); g.fillStyle = r; g.fillRect(0, 0, w, h); });
+// a watercolour night sky: a graded wash, pigment blooms, a warm glow along the horizon and soft cloud bands
+function skyTex(cols, salt) {
+  const t = canvasTex(LITE ? 256 : 512, 256, (g, w, h) => {
+    const r = g.createLinearGradient(0, 0, 0, h); r.addColorStop(0, cols[0]); r.addColorStop(0.55, cols[1]); r.addColorStop(1, cols[2]); g.fillStyle = r; g.fillRect(0, 0, w, h);
+    washBlooms(g, w, h * 0.5, 10, [cols[1], cols[0], shade(cols[1], 0.15)], salt, 0.35, 0.18); // the upper sky (the dome maps its top half here)
+    const hz = g.createLinearGradient(0, h * 0.42, 0, h * 0.52); hz.addColorStop(0, rgbaOf(cols[2], 0)); hz.addColorStop(1, rgbaOf(shade(cols[2], 0.25), 0.7)); g.fillStyle = hz; g.fillRect(0, h * 0.42, w, h * 0.1);
+    for (let i = 0; i < 14; i++) { // cloud bands, lit from below by the horizon glow
+      const x = hrand(salt + i * 3) * w, y = h * (0.2 + hrand(salt + i * 5) * 0.26), rx = 30 + hrand(salt + i * 7) * 70, ry = 3 + hrand(salt + i * 11) * 6;
+      for (const dx of [-w, 0, w]) { g.fillStyle = rgbaOf(shade(cols[1], 0.14), 0.2); g.beginPath(); g.ellipse(x + dx, y, rx, ry, 0, 0, 7); g.fill(); g.fillStyle = rgbaOf(shade(cols[2], 0.3), 0.16); g.beginPath(); g.ellipse(x + dx + 6, y + ry * 0.6, rx * 0.8, ry * 0.45, 0, 0, 7); g.fill(); }
+    }
+    grain(g, w, h, salt + 3, 0.06);
+  });
+  return t;
 }
-function skylineTex(kind, col) {
+// paints a flat silhouette: misty toward its foot, blooms of pigment, paper grain, a cool rim where the moon catches it
+function paintSilhouette(g, w, h, col, fog, salt, foot = 0.75) {
+  g.save(); g.globalCompositeOperation = 'source-atop';
+  const m = g.createLinearGradient(0, 0, 0, h); m.addColorStop(0, rgbaOf(shade(col, -0.15), 0.6)); m.addColorStop(0.55, rgbaOf(col, 0)); m.addColorStop(1, rgbaOf(fog, foot)); g.fillStyle = m; g.fillRect(0, 0, w, h);
+  washBlooms(g, w, h, 18, [shade(col, 0.25), shade(col, -0.3)], salt, 0.28, 0.06);
+  const lt = g.createLinearGradient(0, 0, w, 0); lt.addColorStop(0, 'rgba(170,190,255,0.18)'); lt.addColorStop(0.35, 'rgba(170,190,255,0)'); g.fillStyle = lt; g.fillRect(0, 0, w, h);
+  grain(g, w, h, salt + 1, 0.08); g.restore();
+}
+// a far range behind each land's skyline: pale, misty, softly lit
+function farTex(kind, col, fog) {
+  return canvasTex(LITE ? 1024 : 2048, 256, (g, w, h) => {
+    g.clearRect(0, 0, w, h); const s = kind.length * 53, tall = kind === 'peaks' || kind === 'hills' || kind === 'shambhala' ? 1 : 0.55;
+    g.fillStyle = col; g.beginPath(); g.moveTo(0, h);
+    for (let x = 0; x <= w; x += 6) { const y = h - 70 - tall * 90 * (0.55 + 0.45 * Math.sin(x * 0.0045 + s)) * (0.6 + 0.4 * Math.sin(x * 0.011 + s * 2)) - Math.sin(x * 0.05 + s) * 3; g.lineTo(x, y); }
+    g.lineTo(w, h); g.fill();
+    if (kind === 'peaks' || kind === 'shambhala') { g.save(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = kind === 'peaks' ? 'rgba(236,242,255,0.75)' : 'rgba(255,225,250,0.5)'; g.fillRect(0, 0, w, h - 150); g.restore(); } // snow, or a pearl glow on the hidden kingdom's hills
+    paintSilhouette(g, w, h, col, fog, s + 7, 0.35);
+  });
+}
+// mist that drifts across the foot of the skyline
+const MIST = canvasTex(1024, 64, (g, w, h) => { for (let i = 0; i < 26; i++) { const x = hrand(i * 7 + 3) * w, y = h * (0.35 + hrand(i * 11) * 0.3), rx = 50 + hrand(i * 13) * 120; for (const dx of [-w, 0, w]) { const gr = g.createRadialGradient(x + dx, y, 0, x + dx, y, rx); gr.addColorStop(0, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.save(); g.translate(x + dx, y); g.scale(1, 0.2); g.translate(-(x + dx), -y); g.fillStyle = gr; g.fillRect(x + dx - rx, y - rx, rx * 2, rx * 2); g.restore(); } } });
+function skylineTex(kind, col, fog) {
   return canvasTex(2048, 256, (g, w, h) => {
     g.clearRect(0, 0, w, h); g.fillStyle = col;
     const s = kind.length * 97;
@@ -142,9 +194,10 @@ function skylineTex(kind, col) {
     else if (kind === 'sea') { for (let i = 0; i < 12; i++) { const x = 1100 + i * 80; shikhara(x, h - 40, 70 + hrand(i) * 60, 46); g.fillRect(x - 40, h - 70, 80, 70); } }
     else if (kind === 'peaks') { g.beginPath(); g.moveTo(0, h); for (let i = 0; i <= 16; i++) { const x = i * w / 16; g.lineTo(x - 60, h - 60 - hrand(s + i) * 60); g.lineTo(x, h - 120 - hrand(s + i * 3) * 120); } g.lineTo(w, h); g.fill(); g.fillStyle = 'rgba(240,248,255,.55)'; for (let i = 0; i <= 16; i++) { const x = i * w / 16, top = h - 120 - hrand(s + i * 3) * 120; g.beginPath(); g.moveTo(x, top); g.lineTo(x - 22, top + 40); g.lineTo(x + 18, top + 36); g.fill(); } }
     else if (kind === 'shambhala') { hills(170, h - 20, 0.003, s); g.fillStyle = 'rgba(255,220,255,.5)'; for (let i = 0; i < 18; i++) { const x = 60 + i * 112; g.beginPath(); g.moveTo(x, h - 230 - hrand(i) * 60); g.lineTo(x + 10, h - 90); g.lineTo(x - 10, h - 90); g.fill(); } }
+    paintSilhouette(g, w, h, col, fog || col, s + 3);
   });
 }
-const SKY = { dome: null, line: null, stars: null, moon: null };
+const SKY = { dome: null, line: null, far: null, mist: null, stars: null, moon: null };
 function buildSky() {
   SKY.dome = new THREE.Mesh(new THREE.SphereGeometry(600, 24, 12), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, depthWrite: false }));
   skyGroup.add(SKY.dome);
@@ -157,11 +210,21 @@ function buildSky() {
   const disc = mesh(new THREE.CircleGeometry(16, 24), basic('#fff6e2', { fog: false }), -160, 190, -478, skyGroup); disc.lookAt(0, 0, 0);
   SKY.line = new THREE.Mesh(new THREE.CylinderGeometry(420, 420, 110, 48, 1, true, Math.PI * 0.55, Math.PI * 0.9), new THREE.MeshBasicMaterial({ transparent: true, side: THREE.BackSide, fog: false, depthWrite: false }));
   SKY.line.position.y = 30; skyGroup.add(SKY.line);
+  // the painted depth behind it: a pale far range, and a band of mist across the skyline's foot
+  SKY.far = new THREE.Mesh(new THREE.CylinderGeometry(480, 480, 150, 48, 1, true, Math.PI * 0.5, Math.PI), new THREE.MeshBasicMaterial({ transparent: true, side: THREE.BackSide, fog: false, depthWrite: false }));
+  SKY.far.position.y = 72; skyGroup.add(SKY.far); // its foot sits just at the horizon, never over the water
+  MIST.wrapS = THREE.RepeatWrapping; MIST.wrapT = THREE.ClampToEdgeWrapping; MIST.repeat.set(2, 1);
+  SKY.mist = new THREE.Mesh(new THREE.CylinderGeometry(390, 390, 34, 48, 1, true, Math.PI * 0.45, Math.PI * 1.1), new THREE.MeshBasicMaterial({ map: MIST, transparent: true, opacity: 0.3, side: THREE.BackSide, fog: false, depthWrite: false }));
+  SKY.mist.position.y = 6; skyGroup.add(SKY.mist); SKY.mist.visible = !LITE;
+  SKY.dome.renderOrder = -4; SKY.stars.renderOrder = -3; SKY.far.renderOrder = -2; SKY.line.renderOrder = -1; SKY.mist.renderOrder = 0;
 }
 const skyCache = {};
 function setSky(land) {
   const L = LANDS[land];
-  const c = skyCache[land] || (skyCache[land] = { dome: skyTex(L.sky), line: skylineTex(L.sky2, shade(L.fog, -0.35)) });
+  const c = skyCache[land] || (skyCache[land] = { dome: skyTex(L.sky, land * 97 + 11), line: skylineTex(L.sky2, shade(L.fog, -0.35), L.fog), far: farTex(L.sky2, shade(L.sky[1], 0.12), shade(L.sky[2], 0.1)) });
+  c.far.wrapS = THREE.ClampToEdgeWrapping; c.far.repeat.set(1, 1);
+  SKY.far.material.map = c.far; SKY.far.material.needsUpdate = true;
+  SKY.mist.material.color.set(shade(L.fog, 0.2));
   SKY.dome.material.map = c.dome; SKY.dome.material.needsUpdate = true;
   c.line.wrapS = THREE.ClampToEdgeWrapping; c.line.repeat.set(1, 1);
   SKY.line.material.map = c.line; SKY.line.material.needsUpdate = true;

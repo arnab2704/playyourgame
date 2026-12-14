@@ -221,6 +221,9 @@ function updateVisuals(dt, t) {
   if (play && run.shake > 0) camera.position.add(new V3(Math.sin(t * 61) * run.shake * 0.15, Math.sin(t * 47) * run.shake * 0.12, 0));
   camera.lookAt(camLook);
   skyGroup.position.copy(camera.position);
+  // the painted sky turns a little with the path's bends, the clouds and the mist drift (still under reduced motion)
+  SKY.line.rotation.y = -bendA * 0.1; SKY.far.rotation.y = -bendA * 0.04;
+  if (!RM) { SKY.dome.rotation.y = t * tune.sky_drift; MIST.offset.x = t * tune.fog_drift; }
   fillLight.position.copy(camera.position); fillLight.intensity = play ? 3.5 : 0.8;
   under.position.x = camera.position.x; under.position.z = camera.position.z - 200;
   under.material.map.offset.y = -runD / 26;
@@ -291,6 +294,7 @@ function drawFrame(dt = STEP) {
   renderer.render(scene3, camera);
   ui = [];
   ctx.clearRect(0, 0, W, H);
+  paperOverlay();
   (screens[scene] || screens.title).draw();
   if (muted) text('Muted', 16, H - 18, 14, 'rgba(255,255,255,.7)', 'left', '600');
 }

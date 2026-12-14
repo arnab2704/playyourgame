@@ -63,4 +63,9 @@ window.CONFIG = {
   score_ghee:     { value: 10,   min: 0,   max: 100, step: 1 },
   score_gate:     { value: 250,  min: 0,   max: 1000,step: 10 },
   score_smash:    { value: 50,   min: 0,   max: 500, step: 5 },    // breaking through something while shielded
+
+  // The painted look (looks only: none of these touch the run)
+  paint_grain:    { value: 0.5,  min: 0,   max: 1,    step: 0.05 },  // paper grain over the picture (off in low detail)
+  fog_drift:      { value: 0.004,min: 0,   max: 0.03, step: 0.001 }, // how fast the mist glides along the skyline (share of a turn a second)
+  sky_drift:      { value: 0.003,min: 0,   max: 0.02, step: 0.001 }, // how fast the painted clouds turn overhead (radians a second)
 };

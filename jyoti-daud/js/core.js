@@ -12,7 +12,7 @@ const TITLE = 'Jyoti Daud';
 const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 };
 const CHEAP = params.get('render') === 'cheap';
 const COARSE = matchMedia('(pointer: coarse)').matches;
-const LITE = CHEAP || (COARSE && (navigator.hardwareConcurrency || 4) <= 4) || (navigator.deviceMemory || 8) <= 2;
+const LITE = params.get('lite') === '1' || (params.get('lite') !== '0' && (CHEAP || (COARSE && (navigator.hardwareConcurrency || 4) <= 4) || (navigator.deviceMemory || 8) <= 2)); // lite=1 / lite=0 force it, for checks
 let seed = 1;
 function rng() { // mulberry32; every gameplay random call reads this, never Math.random
   seed = (seed + 0x6D2B79F5) | 0;
