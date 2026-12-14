@@ -37,6 +37,7 @@ const TITLE = 'Ludo Quest';
 const CONTROLS = ['Click the die or press Space to roll', 'Click a glowing token (or 1-4) to move it', 'P: pause   M: mute   Esc: menu'];
 const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 };
 const CHEAP = params.get('render') === 'cheap';
+const AUTOPLAY = params.get('autoplay') === '1'; // a test hook: the game rolls and moves for you
 let seed;
 function rng() {
   seed = (seed + 0x6D2B79F5) | 0;
@@ -92,7 +93,9 @@ function startAudio() {
     try {
       const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)();
       const out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume;
-      out.connect(ac.destination); audio = { ac, out };
+      out.connect(ac.destination);
+      const noise = ac.createBuffer(1, ac.sampleRate / 2, ac.sampleRate), d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; // sound texture only
+      audio = { ac, out, noise };
     } catch (e) { return; }
   }
   if (audio.ac.state === 'suspended') audio.ac.resume();
@@ -107,6 +110,13 @@ function tone(freq, dur, type = 'square', vol = 0.3, freq2 = null, delay = 0) {
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   o.connect(g).connect(audio.out); o.start(t); o.stop(t + dur + 0.02);
 }
+function click(f, dur, vol, q = 2, delay = 0) { // a short filtered tick of noise: plastic or wood on card
+  if (!audio || muted) return;
+  const t = audio.ac.currentTime + delay, src = audio.ac.createBufferSource(), b = audio.ac.createBiquadFilter(), g = audio.ac.createGain();
+  src.buffer = audio.noise; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  src.connect(b).connect(g).connect(audio.out); src.start(t); src.stop(t + dur + 0.02);
+}
 // the die knocks on the tray at each bounce, softer each time, then a short slide
 function rattle(dur = 0.9) {
   THROW_BOUNCES.forEach((p, i) => { const v = 0.22 * Math.pow(0.6, i); tone(1700 - i * 150, 0.025, 'square', v * 0.5, 900, p * dur); tone(230, 0.06, 'triangle', v, 140, p * dur); });
@@ -115,7 +125,9 @@ function rattle(dur = 0.9) {
 const sfx = {
   roll: rattle,
   land: v => tone(440 + v * 40, 0.12, 'triangle', 0.25),
-  hop: i => tone(620 + i * 30, 0.05, 'sine', 0.12),
+  hop: i => { click(2400 + (i % 3) * 180, 0.035, 0.32, 3); tone(520 + (i % 3) * 25, 0.04, 'triangle', 0.08, 380); }, // a plastic token tapped down on card
+  knock: () => { click(3000, 0.04, 0.45, 2); click(2200, 0.05, 0.35, 2, 0.03); tone(300, 0.08, 'triangle', 0.12, 180); },
+  clatter: () => { click(2600, 0.03, 0.3, 3); click(2300, 0.03, 0.18, 3, 0.07); click(2500, 0.025, 0.1, 3, 0.12); },
   exit: () => { tone(523, 0.1, 'triangle', 0.25); tone(784, 0.15, 'triangle', 0.25, null, 0.08); },
   capture: () => { tone(160, 0.25, 'sawtooth', 0.35, 60); tone(90, 0.3, 'square', 0.2, 50, 0.05); },
   home: () => [659, 784, 988, 1319].forEach((f, i) => tone(f, 0.18, 'triangle', 0.22, null, i * 0.07)),
@@ -233,7 +245,7 @@ function beginGame(g) {
   reset();
   Object.assign(state, keepSel, g, {
     turn: 0, phase: 'await', timer: 0.6, roll: 0, shown: 1, sixes: 0, legal: [], anim: null,
-    log: [], finished: [], last: null, flash: null, tip: '', rollFx: 0, over: false, ranking: null,
+    log: [], finished: [], last: null, flash: null, knocks: [], tip: '', rollFx: 0, over: false, ranking: null,
   });
   say(seatName(cur()) === 'You' ? 'You roll first.' : `${seatName(cur())} rolls first.`);
   scene = 'play';
@@ -317,6 +329,9 @@ function resolveMove() {
         o.tokens.forEach((p, i) => {
           if (p >= 0 && p <= LAST_MAIN && absOf(o.col, p) === sq) {
             o.tokens[i] = -1; o.lost++; s.caps++; extra = true;
+            const fr = tokenXY(s.col, a.ti, a.to), dx = fr[0] - tokenXY(s.col, a.ti, a.to - 1)[0], dy = fr[1] - tokenXY(s.col, a.ti, a.to - 1)[1];
+            state.knocks.push({ col: o.col, ti: i, from: [fr[0] + dx * 0.3, fr[1] + dy * 0.3], to: tokenXY(o.col, i, -1), t: 0, spin: (dx - dy >= 0 ? 1 : -1) * (2 + (i % 2)) });
+            sfx.knock();
             say(`${seatName(s)} captured ${seatName(o)}!`);
             state.flash = { x: tokenXY(s.col, a.ti, a.to), t: 0, col: s.col };
             sfx.capture(); events.push({ type: 'capture', by: s.col, of: o.col });
@@ -423,9 +438,13 @@ function botPick(s) {
 function drawPawn(x, y, s, col, opts = {}) {
   const c = COLORS[col], lift = opts.lift || 0;
   ctx.save(); ctx.translate(x, y);
-  ctx.fillStyle = 'rgba(0,0,0,0.28)';
-  ctx.beginPath(); ctx.ellipse(0, s * 0.42, s * 0.42 * (1 - lift * 0.15), s * 0.14, 0, 0, Math.PI * 2); ctx.fill();
+  // the lamp is up and to the left, so a lifted token's shadow slides right and down and goes soft
+  const sh = Math.min(lift, 3);
+  ctx.fillStyle = `rgba(0,0,0,${0.3 / (1 + sh * 0.6)})`;
+  ctx.beginPath(); ctx.ellipse(s * 0.05 + sh * s * 0.28, s * 0.42 + sh * s * 0.1, s * 0.42 * (1 + sh * 0.18), s * 0.14 * (1 + sh * 0.18), 0, 0, Math.PI * 2); ctx.fill();
   ctx.translate(0, -lift * s * 0.6);
+  if (opts.rot || opts.tilt) { ctx.translate(0, s * 0.38); ctx.rotate((opts.rot || 0) + (opts.tilt || 0)); ctx.translate(0, -s * 0.38); }
+  if (opts.squash) { ctx.translate(0, s * 0.38); ctx.scale(1 + opts.squash * 0.6, 1 - opts.squash); ctx.translate(0, -s * 0.38); }
   if (opts.ring) {
     ctx.strokeStyle = opts.ringColor || '#fff'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.ellipse(0, s * 0.38, s * 0.55, s * 0.2, 0, 0, Math.PI * 2); ctx.stroke();
@@ -467,6 +486,9 @@ function drawPawn(x, y, s, col, opts = {}) {
   }
   ctx.fillStyle = 'rgba(255,255,255,0.45)';
   ctx.beginPath(); ctx.ellipse(-s * 0.08, -s * 0.05, s * 0.04, s * 0.12, 0.2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.7)'; // a hard glint off the plastic, where the lamp catches it
+  ctx.beginPath(); ctx.arc(-s * 0.1, col === 1 ? -s * 0.48 : col === 3 ? -s * 0.38 : col === 2 ? -s * 0.4 : -s * 0.44, s * 0.045, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.ellipse(-s * 0.18, s * 0.3, s * 0.12, s * 0.03, 0, 0, Math.PI * 2); ctx.fill(); // the rim of the base
   ctx.restore();
 }
 function drawStar(x, y, r, fill, stroke) {
@@ -624,10 +646,23 @@ function drawTable() {
     ctx.stroke();
   }
 }
+let grain = null;
+function cardGrain() { // the fibres and flecks of printed card, made once from a fixed hash so it never shimmers
+  if (grain) return grain;
+  const S = 15 * C, g = document.createElement('canvas'); g.width = S; g.height = S; const c = g.getContext('2d');
+  const hh = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+  for (let i = 0; i < 2600; i++) { const x = hh(i, 1) * S, y = hh(i, 2) * S, d = hh(i, 3); c.fillStyle = d > 0.5 ? `rgba(80,55,25,${0.05 + d * 0.05})` : `rgba(255,255,255,${0.08 + d * 0.1})`; c.fillRect(x, y, 1 + hh(i, 4) * 2, 1); }
+  for (let i = 0; i < 40; i++) { const x = hh(i, 5) * S, y = hh(i, 6) * S; c.strokeStyle = 'rgba(90,60,30,0.06)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (hh(i, 7) - 0.5) * 40, y + (hh(i, 8) - 0.5) * 12); c.stroke(); }
+  // worn corners, where hands pick the board up
+  for (const [cx, cy] of [[0, 0], [S, 0], [0, S], [S, S]]) { const r = c.createRadialGradient(cx, cy, 0, cx, cy, 70); r.addColorStop(0, 'rgba(120,90,50,0.16)'); r.addColorStop(1, 'rgba(120,90,50,0)'); c.fillStyle = r; c.fillRect(cx - 70, cy - 70, 140, 140); }
+  return (grain = g);
+}
 function drawBoard() {
   const S = 15 * C;
-  ctx.fillStyle = 'rgba(0,0,0,0.4)'; rrect(BX - 6, BY - 2, S + 16, S + 16, 10); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,0.35)'; rrect(BX - 2, BY + 6, S + 18, S + 14, 10); ctx.fill(); // cast on the table, away from the lamp
+  ctx.fillStyle = '#3e2610'; rrect(BX - 10, BY - 6, S + 20, S + 20, 10); ctx.fill(); // the board's edge, seen below its face
   ctx.fillStyle = '#5a3a1a'; rrect(BX - 10, BY - 10, S + 20, S + 20, 10); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,220,170,0.25)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(BX - 4, BY - 9); ctx.lineTo(BX + S + 4, BY - 9); ctx.stroke();
   ctx.fillStyle = '#fbf6ea'; ctx.fillRect(BX, BY, S, S);
   // yards
   YARD.forEach(([yx, yy], col) => {
@@ -666,6 +701,18 @@ function drawBoard() {
   });
   drawStar(cx, cy, C * 0.45, '#ffd84a', '#7a5a00');
   ctx.strokeStyle = '#3d2a14'; ctx.lineWidth = 3; ctx.strokeRect(BX, BY, S, S);
+  ctx.drawImage(cardGrain(), BX, BY);
+  // a folding board has a crease down the middle: a dark valley with a lit lip on the lamp side
+  const mx = BX + S / 2;
+  ctx.fillStyle = 'rgba(40,25,10,0.18)'; ctx.fillRect(mx, BY, 3, S);
+  ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(mx - 2, BY, 2, S);
+  const sh = ctx.createLinearGradient(mx, 0, mx + 40, 0); sh.addColorStop(0, 'rgba(40,25,10,0.07)'); sh.addColorStop(1, 'rgba(40,25,10,0)'); ctx.fillStyle = sh; ctx.fillRect(mx, BY, 40, S);
+}
+function drawLamp() { // a warm pool of light from a lamp over the board, falling off into the room
+  if (tune.lamp <= 0) return;
+  const g = ctx.createRadialGradient(BX + 5 * C, BY + 4 * C, 60, BX + 7.5 * C, BY + 7.5 * C, 900);
+  g.addColorStop(0, `rgba(255,214,150,${0.12 * tune.lamp})`); g.addColorStop(0.45, 'rgba(255,200,130,0)'); g.addColorStop(1, `rgba(10,4,0,${0.75 * tune.lamp})`);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 }
 
 // ---- Drawing: play ----------------------------------------------------------------------------
@@ -687,6 +734,7 @@ function tokenDrawList() {
   const list = []; const stacks = {};
   for (const s of state.seats) s.tokens.forEach((p, ti) => {
     if (state.anim && state.anim.col === s.col && state.anim.ti === ti) return;
+    if (state.knocks.some(k => k.col === s.col && k.ti === ti)) return;
     const key = p < 0 || p === HOME ? `y${s.col}${ti}${p}` : (p <= LAST_MAIN ? 'm' + absOf(s.col, p) : `l${s.col}${p}`);
     (stacks[key] = stacks[key] || []).push({ s, ti, p });
   });
@@ -694,16 +742,25 @@ function tokenDrawList() {
     const g = stacks[k];
     g.forEach((e, i) => {
       let [x, y] = tokenXY(e.s.col, e.ti, e.p);
+      const h = Math.sin((e.s.col * 7 + e.ti * 13 + e.p * 31) * 12.9898) * 43758.5453, j = tune.placement_jitter; // set down by hand, never dead centre
+      x += ((h - Math.floor(h)) - 0.5) * 2 * j; y += ((h * 7.3 - Math.floor(h * 7.3)) - 0.5) * 2 * j;
       let size = 34;
       if (g.length > 1) { const a = i / g.length * Math.PI * 2 + 0.6; x += Math.cos(a) * 9; y += Math.sin(a) * 7; size = 28; }
       if (e.p === HOME) size = 22;
-      list.push({ col: e.s.col, ti: e.ti, p: e.p, x, y, size });
+      const L = state.last, sq = L && L.col === e.s.col && L.ti === e.ti && L.t < 0.16 ? 1 - L.t / 0.16 : 0;
+      list.push({ col: e.s.col, ti: e.ti, p: e.p, x, y, size, squash: sq * 0.14 });
     });
   }
   if (state.anim) {
-    const a = state.anim, k = Math.min(1, a.t / tune.hop_time);
+    const a = state.anim, k = Math.min(1, a.t / tune.hop_time), e = k * k * (3 - 2 * k); // pick up slowly, travel, set down slowly
     const [x0, y0] = tokenXY(a.col, a.ti, a.at), [x1, y1] = tokenXY(a.col, a.ti, a.at < 0 ? 0 : a.at + 1);
-    list.push({ col: a.col, ti: a.ti, x: x0 + (x1 - x0) * k, y: y0 + (y1 - y0) * k, size: 36, lift: Math.sin(k * Math.PI) * 0.8 + 0.15, moving: true });
+    const up = (a.at < 0 ? 2.2 : 1) * tune.hop_height; // out of the yard is a long lift across the board
+    list.push({ col: a.col, ti: a.ti, x: x0 + (x1 - x0) * e, y: y0 + (y1 - y0) * e, size: 36, lift: Math.sin(e * Math.PI) * 0.8 * up + 0.08, moving: true,
+      tilt: clamp((x1 - x0) / C, -1.5, 1.5) * 0.22 * Math.sin(k * Math.PI), squash: a.hops ? Math.max(0, 1 - k / 0.2) * 0.12 : 0 });
+  }
+  for (const n of state.knocks) { // a knocked-off token flies home in an arc, spinning
+    const k = clamp(n.t / tune.knock_time, 0, 1), e = 1 - (1 - k) * (1 - k);
+    list.push({ col: n.col, ti: n.ti, x: n.from[0] + (n.to[0] - n.from[0]) * e, y: n.from[1] + (n.to[1] - n.from[1]) * e, size: 34, lift: Math.sin(k * Math.PI) * 2.6, rot: n.spin * k * Math.PI * 2 * (1 - k * 0.3), moving: true });
   }
   list.sort((a, b) => a.y - b.y);
   return list;
@@ -781,12 +838,13 @@ function drawPlay() {
   state.hits = [];
   for (const e of list) {
     const can = !e.moving && legalHere(e.col, e.ti);
-    drawPawn(e.x, e.y, e.size, e.col, { lift: e.lift || (can ? 0.15 + 0.1 * Math.sin(state.t * 8) : 0), ring: can, ringColor: '#fff' });
+    drawPawn(e.x, e.y, e.size, e.col, { lift: e.lift || (can ? 0.15 + 0.1 * Math.sin(state.t * 8) : 0), ring: can, ringColor: '#fff', tilt: e.tilt, rot: e.rot, squash: e.squash });
     if (can) {
       state.hits.push({ ti: e.ti, x: e.x, y: e.y - 6 });
       text(String(e.ti + 1), e.x + 15, e.y - 22, 14, '#fff', 'center', '800');
     }
   }
+  drawLamp();
   if (state.flash) {
     const f = state.flash, k = f.t / 0.6;
     ctx.strokeStyle = `rgba(255,255,255,${1 - k})`; ctx.lineWidth = 4;
@@ -941,13 +999,14 @@ const scenes = {
       if (state.last) state.last.t += dt;
       if (state.flash) { state.flash.t += dt; if (state.flash.t > 0.6) state.flash = null; }
       if (state.banner) { state.banner.t += dt; if (state.banner.t > 1.4) state.banner = null; }
+      state.knocks = state.knocks.filter(n => { n.t += dt * pace(); if (n.t >= tune.knock_time) { sfx.clatter(); return false; } return true; });
       const s = cur();
       const click = clickAt ? hitUI(clickAt) : null;
       switch (state.phase) {
         case 'await':
           if (state.timer > 0) { state.timer -= dt; break; }
           if (s.kind === 'bot') doRoll();
-          else if (pressed('Space') || pressed('Enter') || click === 'die') doRoll();
+          else if (AUTOPLAY || pressed('Space') || pressed('Enter') || click === 'die') doRoll();
           break;
         case 'rolling':
           state.timer -= dt; if (state.timer <= 0) afterRoll();
@@ -964,6 +1023,7 @@ const scenes = {
             let bestD = 26;
             for (const h of state.hits) { const d = Math.hypot(clickAt.x - h.x, clickAt.y - h.y); if (d < bestD) { bestD = d; pick = h.ti; } }
           }
+          if (AUTOPLAY && pick < 0) pick = state.legal[state.legal.length - 1];
           if (pick >= 0) startMove(pick);
           break;
         }
@@ -971,7 +1031,7 @@ const scenes = {
           const a = state.anim;
           a.t += dt * pace();
           if (a.t >= tune.hop_time) {
-            a.t = 0; a.at = a.at < 0 ? 0 : a.at + 1; sfx.hop(a.at % 6);
+            a.t = 0; a.at = a.at < 0 ? 0 : a.at + 1; a.hops = (a.hops || 0) + 1; sfx.hop(a.at % 6);
             if (a.at >= a.to) resolveMove();
           }
           break;
@@ -1076,6 +1136,5 @@ last = clock.now();
 if (params.get('manual') === '1') drawFrame();
 else { requestAnimationFrame(frame); setInterval(timer, 50); }
 </script>
-<script src="/nav.js" defer></script>
-</body>
+<script src="/nav.js" defer></script></body>
 </html>

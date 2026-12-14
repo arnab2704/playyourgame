@@ -14,6 +14,10 @@ window.CONFIG = {
   bot_pick:         { value: 0.4,  min: 0,   max: 2,   step: 0.05 }, // and this long before it moves
   auto_move_delay:  { value: 0.3,  min: 0,   max: 2,   step: 0.05 }, // a human's only legal move plays itself after this
   no_move_pause:    { value: 0.9,  min: 0.2, max: 3,   step: 0.1 },  // "no move" shows this long
+  knock_time:       { value: 0.6,  min: 0.1, max: 2,   step: 0.05 }, // a captured token's flight back to its yard
+  hop_height:       { value: 1.0,  min: 0,   max: 3,   step: 0.1 },  // how high a token hops, in token heights
+  placement_jitter: { value: 2.5,  min: 0,   max: 8,   step: 0.5 },  // px a token sits off-centre, the way a hand puts it down
+  lamp:             { value: 0.35, min: 0,   max: 1,   step: 0.05 }, // strength of the warm pool of lamplight over the table
   bots_only_speed:  { value: 2.5,  min: 1,   max: 6,   step: 0.5 },  // pace multiplier once no human is left to play
 
   // Computer players: how much each thing about a move is worth
