@@ -1,50 +1,84 @@
 // Play Your Game: a "Games" button inside every game, back to the hub or straight to another game.
-// Shown on menus, pause and results; hidden while you are actually playing, so it never covers the action.
-// Each game page loads this with <script src="/nav.js" defer></script>; it reads window.game.scene.
+// Shown on title, pause and results screens; hidden while you are actually playing, so it never covers the action.
+// After a results screen it also suggests similar games (and, once, installing the app), in a small card
+// that never blocks the game. Each game page loads this with <script src="/nav.js" defer></script>; it reads
+// window.game.scene.
 (function () {
   if (window.top !== window || document.getElementById('pyg-nav')) return; // not inside test frames
+  // m: the moods used by the home page filters; similar games share them
   var GAMES = [
-    { slug: 'mohalla-match', name: 'Mohalla Match', tag: 'Cricket', acc: '#7dff6a' },
-    { slug: 'striker-saga', name: 'Striker Saga', tag: 'Carrom', acc: '#ffb347' },
-    { slug: 'chhota-chef', name: 'Chhota Chef', tag: 'Cooking', acc: '#ff9f1c' },
-    { slug: 'gudiya-ghar', name: 'Gudiya Ghar', tag: 'Dollhouse', acc: '#ff4d8a' },
-    { slug: 'gyaan-yatra', name: 'Gyaan Yatra', tag: 'Quiz', acc: '#e8b04a' },
-    { slug: 'gudiya-ki-shaadi', name: 'Gudiya Ki Shaadi', tag: 'Dress-up', acc: '#d0246a' },
-    { slug: 'murga-jhapat', name: 'Murga Jhapat', tag: 'Desi fight', acc: '#ff8a1e' },
-    { slug: 'kanche', name: 'Kanche', tag: 'Marbles', acc: '#3a86ff' },
-    { slug: 'gulel', name: 'Gulel', tag: 'Slingshot', acc: '#ffb020' },
-    { slug: 'lakshya', name: 'Lakshya', tag: 'Archery', acc: '#ffd23f' },
-    { slug: 'mela-darts', name: 'Mela Darts', tag: 'Darts', acc: '#ff3d6e' },
-    { slug: 'ludo-quest', name: 'Ludo Quest', tag: 'Ludo', acc: '#ffd84a' },
-    { slug: 'drone-rush', name: 'Drone Rush', tag: 'Drone racing', acc: '#7cf7ff' },
-    { slug: 'gully-rumble', name: 'Gully Rumble', tag: 'Fighting', acc: '#ff6a3d' },
-    { slug: 'rangoli-drop', name: 'Rangoli Drop', tag: 'Puzzle', acc: '#ff3d9a' },
-    { slug: 'tuktuk-dash', name: 'Tuktuk Dash', tag: 'Racing', acc: '#ffd23f' },
-    { slug: 'last-light', name: 'Last Light', tag: 'Chill', acc: '#29e0ff' },
+    { slug: 'mohalla-match', name: 'Mohalla Match', tag: 'Cricket', acc: '#7dff6a', m: 'cricket quick friends' },
+    { slug: 'striker-saga', name: 'Striker Saga', tag: 'Carrom', acc: '#ffb347', m: 'friends classic quick' },
+    { slug: 'chhota-chef', name: 'Chhota Chef', tag: 'Cooking', acc: '#ff9f1c', m: 'chill quick' },
+    { slug: 'gudiya-ghar', name: 'Gudiya Ghar', tag: 'Dollhouse', acc: '#ff4d8a', m: 'chill' },
+    { slug: 'gyaan-yatra', name: 'Gyaan Yatra', tag: 'Quiz', acc: '#e8b04a', m: 'quick chill' },
+    { slug: 'gudiya-ki-shaadi', name: 'Gudiya Ki Shaadi', tag: 'Dress-up', acc: '#d0246a', m: 'chill classic' },
+    { slug: 'murga-jhapat', name: 'Murga Jhapat', tag: 'Desi fight', acc: '#ff8a1e', m: 'quick classic' },
+    { slug: 'kanche', name: 'Kanche', tag: 'Marbles', acc: '#3a86ff', m: 'classic quick' },
+    { slug: 'gulel', name: 'Gulel', tag: 'Slingshot', acc: '#ffb020', m: 'classic quick' },
+    { slug: 'lakshya', name: 'Lakshya', tag: 'Archery', acc: '#ffd23f', m: 'quick' },
+    { slug: 'mela-darts', name: 'Mela Darts', tag: 'Darts', acc: '#ff3d6e', m: 'quick classic' },
+    { slug: 'ludo-quest', name: 'Ludo Quest', tag: 'Ludo', acc: '#ffd84a', m: 'friends classic' },
+    { slug: 'drone-rush', name: 'Drone Rush', tag: 'Drone racing', acc: '#7cf7ff', m: 'quick' },
+    { slug: 'gully-rumble', name: 'Gully Rumble', tag: 'Fighting', acc: '#ff6a3d', m: 'quick' },
+    { slug: 'rangoli-drop', name: 'Rangoli Drop', tag: 'Puzzle', acc: '#ff3d9a', m: 'chill quick' },
+    { slug: 'tuktuk-dash', name: 'Tuktuk Dash', tag: 'Racing', acc: '#ffd23f', m: 'quick' },
+    { slug: 'last-light', name: 'Last Light', tag: 'Chill', acc: '#29e0ff', m: 'chill' },
   ];
   var ACTIVE = { play: 1, race: 1, vs: 1 }; // scenes where the button hides
+  var RESULTS = { results: 1, result: 1, over: 1 }; // scenes where a round has just ended
   var here = location.pathname.split('/').filter(Boolean)[0] || '';
+  var me = null; GAMES.forEach(function (g) { if (g.slug === here) me = g; });
+  function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function keep(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  // the home page lists recently played games first
+  if (me) keep('pyg-recent', [here].concat(load('pyg-recent', []).filter(function (x) { return x !== here; })).slice(0, 8));
+  // other games, the most similar first (shared moods), with a daily shuffle among equals for variety
+  function similar() {
+    var mine = me ? me.m.split(' ') : [], day = Math.floor(Date.now() / 864e5);
+    return GAMES.map(function (g, i) {
+      var sc = 0; g.m.split(' ').forEach(function (x) { if (mine.indexOf(x) >= 0) sc++; });
+      return { g: g, sc: sc, k: (i * 7 + day) % GAMES.length };
+    }).filter(function (o) { return o.g.slug !== here; }).sort(function (a, b) { return b.sc - a.sc || a.k - b.k; }).map(function (o) { return o.g; });
+  }
   var css = '' +
     '#pyg-nav{position:fixed;z-index:2147483000;left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}' +
-    '#pyg-nav .b{display:flex;align-items:center;gap:7px;height:40px;padding:0 14px 0 10px;border-radius:20px;border:2px solid rgba(255,159,28,.8);background:rgba(10,14,40,.88);color:#fff4e0;font:900 14px/1 "Arial Black","Segoe UI Black",system-ui,sans-serif;letter-spacing:.3px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:opacity .2s}' +
+    '#pyg-nav .b{display:flex;align-items:center;gap:7px;height:44px;padding:0 14px 0 10px;border-radius:22px;border:2px solid rgba(255,159,28,.8);background:rgba(10,14,40,.88);color:#fff4e0;font:900 14px/1 "Arial Black","Segoe UI Black",system-ui,sans-serif;letter-spacing:.3px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:opacity .2s}' +
     '#pyg-nav .b:hover{background:rgba(30,26,70,.95)}' +
     '#pyg-nav .g{display:grid;grid-template-columns:7px 7px;gap:3px}#pyg-nav .g i{width:7px;height:7px;border-radius:2px;background:#ff9f1c}' +
     '#pyg-nav.off .b{opacity:0;pointer-events:none}' +
-    '#pyg-nav .p{position:absolute;top:48px;left:0;width:min(300px,calc(100vw - 20px));max-height:calc(100vh - 80px);overflow:auto;padding:10px;border-radius:16px;background:rgba(8,10,30,.96);border:2px solid rgba(255,159,28,.55);box-shadow:0 10px 30px rgba(0,0,0,.5);display:none}' +
+    '#pyg-nav .p{position:absolute;top:52px;left:0;width:min(310px,calc(100vw - 20px));max-height:calc(100vh - 80px);overflow:auto;padding:10px;border-radius:16px;background:rgba(8,10,30,.97);border:2px solid rgba(255,159,28,.55);box-shadow:0 10px 30px rgba(0,0,0,.5);display:none}' +
     '#pyg-nav.open .p{display:block}' +
-    '#pyg-nav a{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;color:#fff4e0;text-decoration:none}' +
-    '#pyg-nav a:hover,#pyg-nav a:focus{background:rgba(255,255,255,.08);outline:none}' +
-    '#pyg-nav a img{width:72px;height:40px;object-fit:cover;border-radius:8px;border:2px solid var(--acc)}' +
-    '#pyg-nav a b{display:block;font:900 15px/1.1 "Arial Black","Segoe UI Black",system-ui,sans-serif}#pyg-nav a small{color:rgba(255,244,224,.7);font-size:12px}' +
-    '#pyg-nav a.home{justify-content:center;margin-bottom:6px;background:#ff9f1c;color:#160c18;font:900 15px/1 "Arial Black","Segoe UI Black",system-ui,sans-serif}' +
-    '#pyg-nav a.home:hover{background:#ffb347}' +
-    '#pyg-nav .h{margin:6px 8px 4px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,244,224,.55)}';
+    '#pyg-nav .acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:6px}' +
+    '#pyg-nav .acts a,#pyg-nav .acts button{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 6px;border-radius:12px;border:0;background:rgba(255,255,255,.08);color:#fff4e0;font:900 13px/1.1 "Arial Black","Segoe UI Black",system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer}' +
+    '#pyg-nav .acts a.home{background:#ff9f1c;color:#160c18}#pyg-nav .acts a.home:hover{background:#ffb347}' +
+    '#pyg-nav .acts button:hover{background:rgba(255,255,255,.15)}' +
+    '#pyg-nav .p>a{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 8px;border-radius:12px;color:#fff4e0;text-decoration:none}' +
+    '#pyg-nav .p>a:hover{background:rgba(255,255,255,.08)}' +
+    '#pyg-nav a:focus-visible,#pyg-nav button:focus-visible{outline:3px solid #49e7ff;outline-offset:2px}' +
+    '#pyg-nav .p>a img{width:72px;height:40px;object-fit:cover;border-radius:8px;border:2px solid var(--acc)}' +
+    '#pyg-nav .p>a b{display:block;font:900 15px/1.1 "Arial Black","Segoe UI Black",system-ui,sans-serif}#pyg-nav .p>a small{color:rgba(255,244,224,.75);font-size:12px}' +
+    '#pyg-nav .h{margin:8px 8px 4px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,244,224,.7)}' +
+    '#pyg-rec{position:fixed;z-index:2147483100;right:calc(10px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));width:min(318px,calc(100vw - 20px));padding:10px 10px 10px;border-radius:16px;background:rgba(8,10,30,.95);border:2px solid rgba(169,255,69,.55);box-shadow:0 10px 30px rgba(0,0,0,.5);color:#fff4e0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;opacity:0;transform:translateY(16px);transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1)}' +
+    '#pyg-rec.in{opacity:1;transform:none}' +
+    '#pyg-rec .hd{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px 4px;font:900 13px/1 "Arial Black","Segoe UI Black",system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;color:#a9ff45}' +
+    '#pyg-rec .x{width:44px;height:36px;margin:-6px -4px -6px 0;border:0;border-radius:10px;background:none;color:#fff;font-size:16px;cursor:pointer}#pyg-rec .x:hover{background:rgba(255,255,255,.1)}' +
+    '#pyg-rec .ls{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}' +
+    '#pyg-rec .ls a{display:block;min-height:44px;padding:4px;border-radius:10px;color:#fff4e0;text-decoration:none;text-align:center}#pyg-rec .ls a:hover{background:rgba(255,255,255,.08)}' +
+    '#pyg-rec .ls img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:2px solid var(--acc)}' +
+    '#pyg-rec .ls b{display:block;margin-top:4px;font:800 12px/1.15 system-ui,sans-serif}' +
+    '#pyg-rec .in2{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin-top:8px;border:1px solid rgba(169,255,69,.5);border-radius:12px;background:rgba(169,255,69,.12);color:#a9ff45;font:800 13px system-ui,sans-serif;cursor:pointer}' +
+    '#pyg-rec a:focus-visible,#pyg-rec button:focus-visible{outline:3px solid #49e7ff;outline-offset:2px}' +
+    '#pyg-rec .tg{display:none}' +
+    '@media (max-height:560px),(max-width:700px){#pyg-rec:not(.open){width:auto;padding:0;border-radius:999px}#pyg-rec:not(.open) .hd,#pyg-rec:not(.open) .ls,#pyg-rec:not(.open) .in2{display:none}#pyg-rec:not(.open) .tg{display:flex}}' +
+    '#pyg-rec .tg{align-items:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:none;color:#a9ff45;font:900 13px/1 "Arial Black","Segoe UI Black",system-ui,sans-serif;letter-spacing:.4px;text-transform:uppercase;cursor:pointer}' +
+    '@media (prefers-reduced-motion: reduce){#pyg-rec{transition:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   var nav = document.createElement('div'); nav.id = 'pyg-nav';
-  var html = '<button class="b" type="button" aria-haspopup="true" aria-expanded="false"><span class="g"><i></i><i></i><i></i><i></i></span>GAMES</button><div class="p" role="menu">' +
-    '<a class="home" href="/" role="menuitem">All games</a><div class="h">Play another</div>';
-  GAMES.forEach(function (g) {
-    if (g.slug === here) return;
+  var html = '<button class="b" type="button" aria-haspopup="true" aria-expanded="false"><span class="g"><i></i><i></i><i></i><i></i></span>GAMES</button><div class="p" role="menu" aria-label="Games menu">' +
+    '<div class="acts"><a class="home" href="/" role="menuitem">Home</a><button type="button" data-act="restart" role="menuitem">Restart</button><button type="button" data-act="resume" role="menuitem">Continue</button></div>' +
+    '<div class="h">Play another game</div>';
+  similar().forEach(function (g) {
     html += '<a href="/' + g.slug + '/" role="menuitem" style="--acc:' + g.acc + '"><img src="/img/' + g.slug + '.jpg" alt="" loading="lazy"><span><b>' + g.name + '</b><small>' + g.tag + '</small></span></a>';
   });
   nav.innerHTML = html + '</div>';
@@ -53,10 +87,41 @@
   // keep taps and keys on the menu away from the game underneath
   ['pointerdown', 'pointerup', 'mousedown', 'touchstart', 'click', 'keydown'].forEach(function (t) { nav.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
   btn.addEventListener('click', function () { setOpen(!nav.classList.contains('open')); });
+  nav.querySelector('[data-act="restart"]').addEventListener('click', function () { location.reload(); });
+  nav.querySelector('[data-act="resume"]').addEventListener('click', function () { setOpen(false); btn.focus(); });
   document.addEventListener('pointerdown', function (e) { if (!nav.contains(e.target)) setOpen(false); }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('open')) { setOpen(false); } }, true);
   function add() { document.body.appendChild(nav); }
   document.body ? add() : document.addEventListener('DOMContentLoaded', add);
+
+  // ---------- install: offered once a game has been finished, never as a popup ----------
+  var deferred = null;
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
+  addEventListener('appinstalled', function () { deferred = null; var b = document.querySelector('#pyg-rec .in2'); if (b) b.remove(); });
+  function canInstall() { return !!deferred && Number(load('pyg-install-later', 0)) < Date.now(); }
+
+  // ---------- after results: similar games, in a small corner card ----------
+  var rec = null, resultsAt = 0, recDone = false;
+  function showRec() {
+    if (rec || recDone || !me) return; recDone = true;
+    var list = similar().slice(0, 3), h = '<div class="hd"><span>More like ' + me.name + '</span><button class="x" type="button" aria-label="Close suggestions">\u2715</button></div><div class="ls">';
+    list.forEach(function (g) { h += '<a href="/' + g.slug + '/" style="--acc:' + g.acc + '"><img src="/img/' + g.slug + '.jpg" alt="" loading="lazy"><b>' + g.name + '</b></a>'; });
+    h += '</div>' + (canInstall() ? '<button class="in2" type="button">Install app \u00b7 play offline</button>' : '');
+    rec = document.createElement('aside'); rec.id = 'pyg-rec'; rec.setAttribute('aria-label', 'Games like this one'); rec.innerHTML = h;
+    ['pointerdown', 'pointerup', 'mousedown', 'touchstart', 'click', 'keydown'].forEach(function (t) { rec.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
+    rec.insertAdjacentHTML('afterbegin', '<button class="tg" type="button" aria-expanded="false">More games \u25b8</button>');
+    rec.querySelector('.tg').addEventListener('click', function () { rec.classList.add('open'); var a = rec.querySelector('.ls a'); if (a) a.focus(); });
+    rec.querySelector('.x').addEventListener('click', hideRec);
+    var ib = rec.querySelector('.in2');
+    if (ib) ib.addEventListener('click', function () {
+      if (!deferred) return; deferred.prompt();
+      deferred.userChoice.then(function (c) { if (!c || c.outcome !== 'accepted') keep('pyg-install-later', Date.now() + 14 * 864e5); }).catch(function () {});
+      deferred = null; ib.remove();
+    });
+    document.body.appendChild(rec); requestAnimationFrame(function () { if (rec) rec.classList.add('in'); });
+  }
+  function hideRec() { if (!rec) return; var r = rec; rec = null; r.classList.remove('in'); setTimeout(function () { r.remove(); }, 300); }
+
   // hide while playing; a game without window.game keeps the button visible
   var lastScene = null;
   setInterval(function () {
@@ -64,6 +129,9 @@
     nav.classList.toggle('off', off); if (off) setOpen(false);
     // games with no level hook of their own: a trip to the results screen counts as one finished level
     if (WATCH[here] && s !== lastScene && s === 'results' && lastScene) levelDone(WATCH[here]);
+    if (s !== lastScene) { if (RESULTS[s]) { resultsAt = Date.now(); recDone = false; } else hideRec(); }
+    // the suggestion card waits for the review popup, and only comes while the results screen is up
+    if (RESULTS[s] && !rec && !recDone && !open && Date.now() - resultsAt > 2600) showRec();
     lastScene = s;
   }, 250);
 
@@ -77,8 +145,6 @@
   var TAGNAME = {}; TAGS.forEach(function (t) { TAGNAME[t[0]] = t[1]; });
   var KEY = 'pyg-reviews', PEND = 'pyg-reviews-pending', SKIP = 'pyg-reviews-skip';
   var acc = '#ff9f1c'; GAMES.forEach(function (g) { if (g.slug === here) acc = g.acc; });
-  function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
-  function keep(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function levelKey(l) { return String(l == null ? '' : l).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24); }
   var community = null; // { levelKey: { n, avg, tags } } for this game, read once
   function fetchCommunity() {

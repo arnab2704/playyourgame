@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-label="Play Your Game">
+  <defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#53e9ff"/><stop offset=".52" stop-color="#8e6dff"/><stop offset="1" stop-color="#ff4ea3"/></linearGradient></defs>
+  <rect x="8" y="8" width="164" height="164" rx="48" fill="url(#g)"/>
+  <path d="M49 65c5-17 22-27 41-27h1c19 0 36 10 41 27l12 40c4 15-8 27-23 23l-16-5H75l-16 5c-15 4-27-8-23-23z" fill="#101124" stroke="#f8f7ff" stroke-width="6"/>
+  <path d="M73 77h17m-8-8v17" stroke="#a9ff45" stroke-linecap="round" stroke-width="8"/>
+  <circle cx="122" cy="73" r="6" fill="#ff4ea3"/><circle cx="139" cy="89" r="6" fill="#49e7ff"/>
+  <path d="M98 103c8 7 18 7 26 0" fill="none" stroke="#f8f7ff" stroke-linecap="round" stroke-width="5"/>
+</svg>
