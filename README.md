@@ -9,6 +9,8 @@ Free little browser games for a quick break: https://playyourgame.vercel.app
 | Mohalla Match | `mohalla-match/` | 3D gully cricket: 4, 6 or 10-over matches vs the computer (bat and bowl) with Hindi commentary, plus the daily Aakhri Over chase. `aakhri-over/` only forwards old links here |
 | Striker Saga | `striker-saga/` | Carrom: a daily trick-shot board with par, plus matches vs the computer or 2 players on one phone |
 | Ludo Quest | `ludo-quest/` | Ludo: 8 levels of smarter computer players, or 2-4 players and bots on one screen |
+| Chhota Chef | `chhota-chef/` | Desi kitchen cooking: nine hands-on steps across 8 dishes, a daily special with a twist, streaks, coins and a kitchen shop |
+| Gudiya Ghar | `gudiya-ghar/` | Dollhouse decorating: 8 visitor and festival rooms judged by the visitor, a daily colour, streaks and decorations to buy |
 | Murga Jhapat | `murga-jhapat/` | The desi playground cock fight: hop on one leg and shove 8 kids out of the chalk circle |
 | Kanche | `kanche/` | Marbles, carrom-style: flick kanche out of the ring and into the gucchi, and beat three kids, across 8 levels |
 | Gulel | `gulel/` | Slingshot: knock down mangoes, tin-can towers and matkas across 8 levels |

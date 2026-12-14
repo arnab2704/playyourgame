@@ -300,7 +300,7 @@
     <div class="sec-head">
       <h2 class="display">All <em>games</em> <span class="count" style="display:inline;font-family:var(--sans);text-transform:none;letter-spacing:0">· tap one to play</span></h2>
       <div class="filters" id="filters">
-        <button class="on" data-f="all">All</button><button data-f="sports">Cricket</button><button data-f="fighting">Fighting</button><button data-f="aim">Aim</button><button data-f="racing">Racing</button><button data-f="board">Board</button><button data-f="puzzle">Puzzle</button><button data-f="chill">Chill</button>
+        <button class="on" data-f="all">All</button><button data-f="sports">Cricket</button><button data-f="fighting">Fighting</button><button data-f="aim">Aim</button><button data-f="racing">Racing</button><button data-f="board">Board</button><button data-f="puzzle">Puzzle</button><button data-f="creative">Creative</button><button data-f="chill">Chill</button>
       </div>
     </div>
 
@@ -334,6 +334,26 @@
           <div class="gen"><span>Ludo</span><span>8 levels</span><span>Touch &amp; mouse</span></div>
           <p>Classic Ludo on a wooden table. Beat eight levels of smarter computer players for stars, or fill the table with up to four friends and bots.</p>
           <div class="progress" data-progress="ludo"></div>
+        </div>
+      </a>
+      <a class="tile" href="chhota-chef/" style="--acc:#ff9f1c" data-id="chef" data-cat="creative" data-badge="New"
+         data-title="Chhota|Chef" data-chips="Desi cooking|8 dishes|Daily special|Touch &amp; keys">
+        <div class="shot"><span class="badge b-new">New</span><img src="img/chhota-chef.jpg" alt="A home kitchen with a steel pot on a gas stove, a masala dabba of spices and Dadi at the door" width="640" height="360" loading="lazy"><span class="go"></span></div>
+        <div class="body">
+          <h3>Chhota Chef</h3>
+          <div class="gen"><span>Cooking</span><span>8 dishes</span><span>Touch &amp; keys</span></div>
+          <p>Cook real desi food step by step: pour, catch the chai at the boil, chop on the beat, roll a round paratha, fry puris golden. Dadi, Papa and the shaadi guests are waiting, and there's a new special every day.</p>
+          <div class="progress" data-progress="chef"></div>
+        </div>
+      </a>
+      <a class="tile" href="gudiya-ghar/" style="--acc:#ff4d8a" data-id="ghar" data-cat="creative" data-badge="New"
+         data-title="Gudiya|Ghar" data-chips="Dollhouse decorating|8 festival rooms|Daily theme|Drag &amp; drop">
+        <div class="shot"><span class="badge b-new">New</span><img src="img/gudiya-ghar.jpg" alt="A dollhouse courtyard at Diwali evening with diyas, a rangoli, a toran on the door and lights on the wall" width="640" height="360" loading="lazy"><span class="go"></span></div>
+        <div class="body">
+          <h3>Gudiya Ghar</h3>
+          <div class="gen"><span>Decorating</span><span>8 rooms</span><span>Touch &amp; mouse</span></div>
+          <p>Decorate a desi dollhouse for every visitor and festival: diyas and rangoli for Diwali, kites on the chhat, lanterns for Eid. Drag, arrange and recolour, then ring the bell and see if Nani loves it.</p>
+          <div class="progress" data-progress="ghar"></div>
         </div>
       </a>
       <a class="tile" href="murga-jhapat/" style="--acc:#ff8a1e" data-id="murga" data-cat="fighting" data-badge="New"
@@ -489,6 +509,10 @@
     if (r && r.best && r.best.some(b => b != null)) progress.drone = `${Math.min(6, r.unlocked || 1)} of 6 tracks open`; } catch {}
   try { const m = JSON.parse(get('murga-jhapat-progress') || 'null');
     if (m && m.won) { const w = m.won.filter(Boolean).length; if (w) progress.murga = w >= 8 ? 'Gully champion · all 8 kids beaten' : `${w} of 8 kids beaten`; } } catch {}
+  try { const c = JSON.parse(get('chhota-chef-save') || 'null');
+    if (c && c.best) { const s = Object.values(c.best).reduce((x, y) => x + (y.stars || 0), 0); if (s) progress.chef = `${s} of 24 stars` + (c.streak > 1 ? ` · ${c.streak} day streak` : ''); } } catch {}
+  try { const g = JSON.parse(get('gudiya-ghar-save') || 'null');
+    if (g && g.best) { const s = Object.values(g.best).reduce((x, y) => x + (y.stars || 0), 0); if (s) progress.ghar = `${s} of 24 stars` + (g.streak > 1 ? ` · ${g.streak} day streak` : ''); } } catch {}
   try { const u = JSON.parse(get('kanche-progress') || 'null');
     if (u && u.stars) { const s = u.stars.reduce((x, y) => x + (y || 0), 0); if (s) progress.kanche = `${s} of 24 stars`; } } catch {}
   try { const u = JSON.parse(get('gulel-progress') || 'null');
