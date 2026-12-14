@@ -22,6 +22,12 @@ window.CONFIG = {
   roll_drag:       { value: 0.35, min: 0,    max: 4,    step: 0.05 }, // extra slowing per second, share of speed
   restitution:     { value: 0.92, min: 0.3,  max: 1,    step: 0.01 }, // glass on glass: share of speed kept in a hit
   wall_bounce:     { value: 0.6,  min: 0,    max: 1,    step: 0.05 }, // share of speed kept off a brick or stone
+  slide_friction:  { value: 0.3,  min: 0,    max: 6,    step: 0.1 },  // extra friction share while a struck kancha skids before it rolls
+  slide_time:      { value: 0.35, min: 0.05, max: 2,    step: 0.05 }, // s a struck kancha skids before it rolls cleanly
+  bumpiness:       { value: 20,   min: 0,    max: 400,  step: 5 },    // px/s/s the dirt's lumps push a rolling kancha sideways (the angan floor is smoother)
+  dust_speed:      { value: 420,  min: 50,   max: 3000, step: 10 },   // px/s of impact that kicks up dust
+  trail_time:      { value: 1.6,  min: 0,    max: 6,    step: 0.1 },  // s the tracks in the dirt take to fade
+  shake:           { value: 4,    min: 0,    max: 20,   step: 1 },    // px the view shakes on a hard break
   hole_r:          { value: 24,   min: 10,   max: 50,   step: 1 },    // px, the gucchi (hole)
   hole_speed:      { value: 700,  min: 50,   max: 2000, step: 10 },   // px/s; faster than this a kancha skips over the gucchi
   hole_pull:       { value: 1400,  min: 0,    max: 4000, step: 25 },   // px/s/s the gucchi's lip pulls a nearby kancha in

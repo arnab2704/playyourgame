@@ -123,7 +123,8 @@ function startAudio() {
       const out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume; out.connect(ac.destination);
       noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; // audio texture only, not gameplay
-      audio = { ac, out };
+      const roll = ac.createBufferSource(), rb = ac.createBiquadFilter(), rg = ac.createGain(); roll.buffer = noise; roll.loop = true; rb.type = 'bandpass'; rb.frequency.value = 420; rb.Q.value = 0.7; rg.gain.value = 0; roll.connect(rb).connect(rg).connect(out); roll.start();
+      audio = { ac, out, rollGain: rg };
     } catch (e) { return; }
   }
   if (audio.ac.state === 'suspended') audio.ac.resume();
@@ -148,7 +149,7 @@ const sfx = {
   flick: () => { hiss(0.08, 0.3, 2600, 1.2); tone(180, 0.05, 'square', 0.08, 90); },
   click: v => { if (clickBudget <= 0) return; clickBudget--; const k = clamp(v / 900, 0.08, 1); tone(2600 + v * 0.4, 0.06, 'triangle', 0.35 * k, 1900); tone(4100, 0.03, 'sine', 0.12 * k); },
   stone: v => { if (clickBudget <= 0) return; clickBudget--; tone(420, 0.06, 'square', 0.12 * clamp(v / 700, 0.1, 1), 200); },
-  sink: () => { tone(520, 0.08, 'triangle', 0.3, 260); tone(180, 0.12, 'sine', 0.3, 90, 0.07); },
+  sink: () => { tone(520, 0.08, 'triangle', 0.3, 260); tone(180, 0.12, 'sine', 0.3, 90, 0.07); tone(240, 0.06, 'triangle', 0.15, 160, 0.16); tone(300, 0.04, 'triangle', 0.08, 200, 0.24); }, // tok, tok-tok as it settles in the hole
   out: () => tone(1320, 0.12, 'triangle', 0.18, 1760),
   foul: () => [330, 262].forEach((f, i) => tone(f, 0.2, 'triangle', 0.22, null, i * 0.12)),
   slide: () => hiss(0.05, 0.06, 900, 1),
@@ -231,13 +232,16 @@ function drawPlace(L, t) {
 }
 
 // ---- Drawing the pieces ------------------------------------------------------------------------
-function drawKancha(x, y, r, c, rot, shooter) {
-  ctx.fillStyle = 'rgba(40,25,10,0.3)'; ctx.beginPath(); ctx.ellipse(x + r * 0.25, y + r * 0.35, r, r * 0.9, 0, 0, 7); ctx.fill();
+function drawKancha(x, y, r, c, rot, shooter, b) {
+  ctx.fillStyle = 'rgba(40,25,10,0.32)'; ctx.beginPath(); ctx.ellipse(x + r * 0.45, y + r * 0.55, r * 1.1, r * 0.8, 0.7, 0, 7); ctx.fill();
+  if (!CHEAP) { ctx.fillStyle = shooter ? 'rgba(255,255,240,0.55)' : c[1]; ctx.globalAlpha *= 0.6; ctx.beginPath(); ctx.ellipse(x + r * 0.55, y + r * 0.7, r * 0.35, r * 0.2, 0.7, 0, 7); ctx.fill(); ctx.globalAlpha /= 0.6; } // light through the glass
   const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
   g.addColorStop(0, shooter ? '#ffffff' : c[1]); g.addColorStop(0.55, shooter ? '#e4ecf4' : c[1]); g.addColorStop(1, c[0]);
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
   if (!CHEAP) { // the swirl inside the glass turns as it rolls
-    ctx.save(); ctx.beginPath(); ctx.arc(x, y, r * 0.92, 0, 7); ctx.clip(); ctx.translate(x, y); ctx.rotate(rot);
+    ctx.save(); ctx.beginPath(); ctx.arc(x, y, r * 0.92, 0, 7); ctx.clip(); ctx.translate(x, y);
+    if (b && b.rx !== undefined) { const ox = Math.sin(b.rx) * r * 0.5, oy = Math.sin(b.ry) * r * 0.5; ctx.translate(ox, oy); ctx.scale(0.6 + 0.4 * Math.abs(Math.cos(b.rx)), 0.6 + 0.4 * Math.abs(Math.cos(b.ry))); } // the swirl rolls over with the glass
+    ctx.rotate(rot);
     ctx.strokeStyle = c[0]; ctx.lineWidth = r * 0.28; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(-r * 0.8, -r * 0.2); ctx.quadraticCurveTo(0, r * 0.7, r * 0.8, -r * 0.1); ctx.stroke();
     if (shooter) { ctx.strokeStyle = c[1]; ctx.beginPath(); ctx.moveTo(-r * 0.6, r * 0.5); ctx.quadraticCurveTo(0, -r * 0.6, r * 0.6, r * 0.45); ctx.stroke(); }
@@ -293,11 +297,11 @@ function drawKid(kid, x, y, reach) { // a kid crouched at the top line, seen fro
 // ---- State and physics ----------------------------------------------------------------------
 let scene, state;
 function reset() { seed = Number(params.get('seed')) || CONFIG.seed; const keep = state ? { sel: state.sel, menuSel: state.menuSel } : {}; state = Object.assign({ t: 0, sel: Math.min(progress.unlocked - 1, 7), menuSel: 0 }, keep); }
-function makeMarbles(L) { const g = geo(L); return L.marbles.map(([dx, dy], i) => ({ x: g.center[0] + dx, y: g.center[1] + dy, vx: 0, vy: 0, r: tune.marble_r, m: 1, c: COLS[i % COLS.length], rot: hash(i) * 6, state: 'in', by: -1, sinkT: 0, hole: null, i })); }
+function makeMarbles(L) { const g = geo(L); return L.marbles.map(([dx, dy], i) => ({ x: g.center[0] + dx, y: g.center[1] + dy, vx: 0, vy: 0, r: tune.marble_r, m: 1, c: COLS[i % COLS.length], rot: hash(i) * 6, rx: hash(i + 9) * 6, ry: hash(i + 4) * 6, slide: 0, state: 'in', by: -1, sinkT: 0, hole: null, i })); }
 function startLevel(li) {
   reset(); const L = LEVELS[li], g = geo(L);
   Object.assign(state, { level: li, L, g, kid: L.vs ? KIDS[L.vs] : null, marbles: makeMarbles(L), stones: L.stones || [], won: [0, 0], used: 0, fouls: 0, flicks: 0,
-    phase: 'place', side: 0, px: 640, shooter: null, drag: null, pull: [0, 0], keyAim: { ang: 90, pow: 0.6 }, labels: [], hint: '', turnWon: 0, rollT: 0, ai: null, doneT: 0, turnText: '', turnT: 0 });
+    phase: 'place', side: 0, px: 640, shooter: null, drag: null, pull: [0, 0], keyAim: { ang: 90, pow: 0.6 }, labels: [], hint: '', turnWon: 0, rollT: 0, ai: null, doneT: 0, turnText: '', turnT: 0, fx: [], trails: [], shake: 0, snapT: 0 });
   startTurn(0); scene = 'play'; events.push({ type: 'start', level: li });
 }
 function goal() { return state.L.need || state.L.marbles.length; }
@@ -305,7 +309,7 @@ function remaining() { return state.marbles.filter(m => m.state === 'in').length
 function startTurn(side) {
   const g = state.g;
   state.side = side; state.turnWon = 0; state.rollT = 0; state.pull = [0, 0]; state.drag = null;
-  state.shooter = { x: side ? 640 : state.px, y: g.lineY[side], vx: 0, vy: 0, r: tune.shooter_r, m: tune.shooter_mass, rot: 0, state: 'ready', shooter: true, side };
+  state.shooter = { x: side ? 640 : state.px, y: g.lineY[side], vx: 0, vy: 0, r: tune.shooter_r, m: tune.shooter_mass, rot: 0, rx: 0, ry: 0, slide: 0, state: 'ready', shooter: true, side };
   if (side === 0) { state.phase = 'place'; if (state.kid) say('Your flick', '#ffd23f'); }
   else { state.phase = 'ai'; state.ai = aiPlan(); state.ai.t = 0; state.ai.fromX = 640; say(`${state.kid.name}'s flick`, '#bfe8ff'); }
 }
@@ -314,7 +318,7 @@ function flick(dirx, diry, k) {
   const sh = state.shooter, sp = tune.max_speed * clamp(k, 0, 1);
   sh.vx = dirx * sp; sh.vy = diry * sp; sh.state = 'roll';
   state.phase = 'roll'; state.rollT = 0; state.flicks++; if (state.side === 0) state.used++;
-  sfx.flick(); events.push({ type: 'flick', side: state.side, power: +k.toFixed(2) });
+  state.snapT = 0.25; state.snapK = k; sfx.flick(); events.push({ type: 'flick', side: state.side, power: +k.toFixed(2) });
 }
 function clampPull(dx, dy) { const m = Math.hypot(dx, dy); if (m > tune.max_pull) { dx *= tune.max_pull / m; dy *= tune.max_pull / m; } return [dx, dy]; }
 function bodies() { const out = state.marbles.filter(m => m.state === 'in' || m.state === 'out'); if (state.shooter && state.shooter.state === 'roll') out.push(state.shooter); return out; }
@@ -325,22 +329,31 @@ function collide(a, b) {
   a.x -= nx * ov * ia / (ia + ib); a.y -= ny * ov * ia / (ia + ib); b.x += nx * ov * ib / (ia + ib); b.y += ny * ov * ib / (ia + ib);
   const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
   if (vn >= 0) return;
-  const j = -(1 + tune.restitution) * vn / (ia + ib);
+  const sa = Math.hypot(a.vx, a.vy), sb = Math.hypot(b.vx, b.vy), j = -(1 + tune.restitution) * vn / (ia + ib);
   a.vx -= j * ia * nx; a.vy -= j * ia * ny; b.vx += j * ib * nx; b.vy += j * ib * ny;
-  sfx.click(-vn);
+  (sa < sb ? a : b).slide = 1; sfx.click(-vn); // the kancha that was hit starts out skidding, it has not picked up its roll yet
+  if (-vn > tune.dust_speed) dust((a.x + b.x) / 2, (a.y + b.y) / 2, 3);
+  if (-vn > 900) state.shake = Math.min(1, state.shake + 0.5);
 }
 function stepPhysics(dt) {
   const L = state.L, g = state.g, bs = bodies();
   for (const b of bs) {
     const s = Math.hypot(b.vx, b.vy);
-    if (s > 0) { const ns = Math.max(0, s - tune.friction * dt - s * tune.roll_drag * dt); b.vx *= ns / s; b.vy *= ns / s; }
+    if (s > 0) {
+      const fr = tune.friction * (1 + tune.slide_friction * (b.slide || 0)), ns = Math.max(0, s - fr * dt - s * tune.roll_drag * dt); b.vx *= ns / s; b.vy *= ns / s;
+      // the dirt's lumps nudge a rolling kancha off its line, most of all when it is slow
+      if (ns > tune.stop_speed) { const bump = tune.bumpiness * (L.mode === 'board' ? 0.25 : 1) * lumps(b.x, b.y) * dt * Math.min(1, 300 / (ns + 60)); b.vx += -b.vy / ns * bump; b.vy += b.vx / ns * bump; }
+    }
+    b.slide = Math.max(0, (b.slide || 0) - dt / Math.max(0.01, tune.slide_time));
     // the gucchi's lip pulls a slow kancha in
     for (const h of g.holes) { const dx = h[0] - b.x, dy = h[1] - b.y, d = Math.hypot(dx, dy), reach = holeR(L) * 1.6; if (d < reach && d > 0.5 && s > 0) { const f = tune.hole_pull * (1 - d / reach) * dt; b.vx += dx / d * f; b.vy += dy / d * f; } }
-    b.x += b.vx * dt; b.y += b.vy * dt; b.rot += Math.hypot(b.vx, b.vy) * dt / b.r * (b.vx >= 0 ? 1 : -1);
+    const px = b.x, py = b.y; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += Math.hypot(b.vx, b.vy) * dt / b.r * (b.vx >= 0 ? 1 : -1) * 0.2;
+    const roll = 1 - 0.7 * (b.slide || 0); b.rx = (b.rx || 0) + b.vx * dt / b.r * roll; b.ry = (b.ry || 0) + b.vy * dt / b.r * roll; // a skidding kancha turns less than it travels
+    track(b, px, py);
   }
   for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) collide(bs[i], bs[j]);
   for (const b of bs) {
-    for (const s of state.stones) { const dx = b.x - s[0], dy = b.y - s[1], d = Math.hypot(dx, dy), rr = b.r + s[2]; if (d < rr && d > 0.001) { const nx = dx / d, ny = dy / d; b.x = s[0] + nx * rr; b.y = s[1] + ny * rr; const vn = b.vx * nx + b.vy * ny; if (vn < 0) { b.vx -= (1 + tune.wall_bounce) * vn * nx; b.vy -= (1 + tune.wall_bounce) * vn * ny; sfx.stone(-vn); } } }
+    for (const s of state.stones) { const dx = b.x - s[0], dy = b.y - s[1], d = Math.hypot(dx, dy), rr = b.r + s[2]; if (d < rr && d > 0.001) { const nx = dx / d, ny = dy / d; b.x = s[0] + nx * rr; b.y = s[1] + ny * rr; const vn = b.vx * nx + b.vy * ny; if (vn < 0) { b.vx -= (1 + tune.wall_bounce) * vn * nx; b.vy -= (1 + tune.wall_bounce) * vn * ny; sfx.stone(-vn); if (-vn > tune.dust_speed) dust(b.x, b.y, 2); } } }
     // walls: the board's bricks, or the edge of the screen
     const x0 = L.mode === 'board' ? BOARD.x0 : -OX, x1 = L.mode === 'board' ? BOARD.x1 : 1280 + OX, y0 = L.mode === 'board' ? BOARD.y0 : 0, y1 = L.mode === 'board' ? BOARD.y1 : H;
     if (b.x < x0 + b.r) { b.x = x0 + b.r; b.vx = Math.abs(b.vx) * tune.wall_bounce; sfx.stone(b.vx); }
@@ -350,8 +363,29 @@ function stepPhysics(dt) {
     // into a gucchi
     for (const h of g.holes) if (Math.hypot(b.x - h[0], b.y - h[1]) < holeR(L) && Math.hypot(b.vx, b.vy) < tune.hole_speed) sink(b, h);
     // out of the ring
-    if (L.mode === 'ring' && !b.shooter && b.state === 'in' && Math.hypot(b.x - C[0], b.y - C[1]) > L.R) { b.state = 'out'; b.by = state.side; state.won[state.side]++; state.turnWon++; sfx.out(); label(state.side ? `${state.kid.name} +1` : '+1', b.x, b.y, state.side ? '#bfe8ff' : '#ffd23f'); events.push({ type: 'won', side: state.side, how: 'ring' }); }
+    if (L.mode === 'ring' && !b.shooter && b.state === 'in' && Math.hypot(b.x - C[0], b.y - C[1]) > L.R) { dust(b.x, b.y, 2); b.state = 'out'; b.by = state.side; state.won[state.side]++; state.turnWon++; sfx.out(); label(state.side ? `${state.kid.name} +1` : '+1', b.x, b.y, state.side ? '#bfe8ff' : '#ffd23f'); events.push({ type: 'won', side: state.side, how: 'ring' }); }
   }
+}
+function lumps(x, y) { return Math.sin(x * 0.043 + y * 0.021) * 0.5 + Math.sin(x * 0.011 - y * 0.057 + 1.3) * 0.35 + Math.sin(x * 0.091 + y * 0.077 + 2.1) * 0.15; }
+function dust(x, y, n) { for (let i = 0; i < n; i++) state.fx.push({ x: x + (i - n / 2) * 6, y: y + (i % 2) * 4, vx: (i - n / 2) * 30, vy: -10 - i * 6, r: 5, t: 0.7 }); }
+function track(b, px, py) { // a faint groove left in the dirt
+  if (tune.trail_time <= 0) return; const last = b.lastTr;
+  if (!last) { b.lastTr = [px, py]; return; }
+  if (Math.hypot(b.x - last[0], b.y - last[1]) < 7) return;
+  state.trails.push({ x0: last[0], y0: last[1], x1: b.x, y1: b.y, w: b.r * 0.5, t: tune.trail_time }); b.lastTr = [b.x, b.y];
+  if (state.trails.length > 500) state.trails.shift();
+}
+function drawFlickHand(sh) { // the hand behind the shooter: knuckles on the ground, the middle finger cocked against the thumb
+  const a = state.phase === 'aim' ? aimVector() : null, ux = a ? a.ux : 0, uy = a ? a.uy : -1, k = a ? a.k : 0.15;
+  const snap = state.snapT > 0 ? state.snapT / 0.25 : 0, ang = Math.atan2(uy, ux), x = OX + sh.x - ux * (sh.r + 26), y = sh.y - uy * (sh.r + 26);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang + Math.PI / 2); ctx.globalAlpha = snap ? snap : 1;
+  ctx.fillStyle = '#c98a5a'; ctx.strokeStyle = '#8a5a34'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(0, 22, 22, 17, 0, 0, 7); ctx.fill(); ctx.stroke(); // the back of the hand
+  ctx.beginPath(); ctx.ellipse(-16, 4, 7, 12, 0.5, 0, 7); ctx.fill(); ctx.stroke(); // the thumb, braced
+  const pull = snap ? -10 : k * 14; ctx.beginPath(); ctx.ellipse(4, -2 + pull, 7, 13, 0, 0, 7); ctx.fill(); ctx.stroke(); // the middle finger, drawn back further for a harder flick
+  ctx.fillStyle = '#e8b890'; ctx.beginPath(); ctx.ellipse(4, -12 + pull, 4, 3, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#e8c39a'; ctx.fillRect(-20, 36, 40, 22); // the kurta sleeve
+  ctx.restore();
 }
 function sink(b, h) {
   if (b.state === 'sunk') return;
@@ -398,7 +432,8 @@ function aimHelp(sx, sy, m, dirx, diry) { // ghost point behind m for pushing it
 }
 function powerFor(d, travel, cut, soft) { // launch share that carries the kancha `travel` px after the hit
   const a = tune.friction + tune.roll_drag * 350, e = tune.restitution, ms = tune.shooter_mass, share = cut * (1 + e) * ms / (ms + 1);
-  const vm = Math.sqrt(2 * a * travel + (soft ? 120 * 120 : 160 * 160)), vs = vm / Math.max(0.2, share);
+  const skid = tune.friction * tune.slide_friction * tune.slide_time / 2; // speed a struck kancha loses while it skids
+  const vm = Math.sqrt(2 * a * travel + (soft ? 120 * 120 : 160 * 160)) + skid, vs = vm / Math.max(0.2, share);
   return Math.sqrt(vs * vs + 2 * a * d) / tune.max_speed;
 }
 function aiPlan(side = 1, sigma = state.kid.sigma) {
@@ -448,16 +483,18 @@ function drawTable() { // the ground, the ring or the board, the gucchis, stones
     ctx.strokeStyle = 'rgba(70,45,20,0.6)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
     for (const s of state.kid ? [0, 1] : [0]) { ctx.beginPath(); ctx.moveTo(OX + g.lx0 - 20, g.lineY[s]); ctx.lineTo(OX + g.lx1 + 20, g.lineY[s]); ctx.stroke(); }
   }
+  if (state.trails) { ctx.strokeStyle = L.mode === 'board' ? 'rgba(90,60,30,0.18)' : 'rgba(70,45,20,0.28)'; ctx.lineCap = 'round'; for (const tr of state.trails) { ctx.globalAlpha = clamp(tr.t / Math.max(0.01, tune.trail_time), 0, 1); ctx.lineWidth = tr.w; ctx.beginPath(); ctx.moveTo(OX + tr.x0, tr.y0); ctx.lineTo(OX + tr.x1, tr.y1); ctx.stroke(); } ctx.globalAlpha = 1; }
   for (const h of g.holes) drawHole(h[0], h[1], holeR(L));
   for (const s of state.stones) drawStone(s);
   for (const m of state.marbles) {
     if (m.state === 'gone' || m.state === 'done') continue;
     if (m.state === 'sunk') { const k = clamp(m.sinkT / 0.3, 0, 1); ctx.globalAlpha = k; drawKancha(OX + lerp(m.hole[0], m.x, k), lerp(m.hole[1], m.y, k), m.r * (0.5 + k * 0.5), m.c, m.rot, false); ctx.globalAlpha = 1; continue; }
-    drawKancha(OX + m.x, m.y, m.r, m.c, m.rot, false);
+    drawKancha(OX + m.x, m.y, m.r, m.c, m.rot, false, m);
   }
 }
 function drawPlay() {
   const L = state.L, g = state.g, sh = state.shooter;
+  ctx.save(); if (state.shake > 0 && tune.shake > 0) ctx.translate(Math.sin(state.t * 97) * state.shake * tune.shake, Math.cos(state.t * 83) * state.shake * tune.shake);
   drawTable();
   if (state.kid) { const s = state.side === 1 && sh ? sh : null, x = s ? s.x : 640, reach = s && state.phase === 'ai' ? (state.ai.t > tune.ai_think + tune.ai_slide_time ? -6 : 0) : -40; drawKid(state.kid, OX + x, g.lineY[1] - 6, reach); }
   // the aim line, stopping at the first kancha
@@ -475,7 +512,8 @@ function drawPlay() {
       ctx.strokeStyle = a.k > 0.85 ? '#ff6a4a' : '#ffd23f'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(OX + sh.x, sh.y, sh.r + 9, -Math.PI / 2, -Math.PI / 2 + a.k * Math.PI * 2); ctx.stroke();
     }
   }
-  if (sh && sh.state !== 'sunk') drawKancha(OX + sh.x, sh.y, sh.r, SHOOTER_COL[sh.side], sh.rot, true);
+  if (sh && sh.state !== 'sunk') drawKancha(OX + sh.x, sh.y, sh.r, SHOOTER_COL[sh.side], sh.rot, true, sh);
+  if (sh && sh.side === 0 && (state.phase === 'place' || state.phase === 'aim' || state.snapT > 0)) drawFlickHand(sh);
   if (sh && sh.state === 'sunk') { const k = clamp(sh.sinkT / 0.3, 0, 1); ctx.globalAlpha = k; drawKancha(OX + sh.hole[0], sh.hole[1], sh.r * (0.5 + k * 0.5), SHOOTER_COL[sh.side], sh.rot, true); ctx.globalAlpha = 1; }
   // the slider for placing the shooter
   if (state.phase === 'place' || (state.phase === 'aim' && state.drag !== 'key')) {
@@ -484,6 +522,8 @@ function drawPlay() {
     for (const d of [-1, 1]) { ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); const ax = d < 0 ? x0 + 16 : x1 - 16; ctx.moveTo(ax, (SLIDER.y0 + SLIDER.y1) / 2); ctx.lineTo(ax - d * 10, SLIDER.y0 + 18); ctx.lineTo(ax - d * 10, SLIDER.y1 - 18); ctx.fill(); }
     if (sh) { ctx.fillStyle = '#fff6e0'; ctx.beginPath(); ctx.arc(OX + sh.x, (SLIDER.y0 + SLIDER.y1) / 2, 15, 0, 7); ctx.fill(); ctx.strokeStyle = '#1d1408'; ctx.lineWidth = 3; ctx.stroke(); }
   }
+  for (const f of state.fx) { ctx.globalAlpha = clamp(f.t * 1.5, 0, 0.55); ctx.fillStyle = L.place === 'school' ? '#d89060' : '#e0c898'; ctx.beginPath(); ctx.arc(OX + f.x, f.y, f.r, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
+  ctx.restore();
   for (const l of state.labels) outlineText(l.s, l.x, l.y - 26 - (1.1 - l.t) * 30, 26, l.c, '#1d1408', 'center', 6);
   if (state.turnT > 0 && state.kid) { ctx.globalAlpha = clamp(state.turnT * 2, 0, 1); outlineText(state.turnText, W / 2, state.side ? 200 : 520, 40, state.turnC, '#1d1408', 'center', 8); ctx.globalAlpha = 1; }
   drawHUD();
@@ -611,6 +651,9 @@ const scenes = {
       const tapPause = touchMode && ptr.down && Math.hypot(ptr.x - PAUSE_BTN.x, ptr.y - PAUSE_BTN.y) < PAUSE_BTN.r * 1.4;
       if (pressed('KeyP') || pressed('Escape') || tapPause) { if (tapPause) ptr.id = null; if (state.phase === 'aim') { state.phase = 'place'; state.pull = [0, 0]; state.drag = null; } scene = 'pause'; return; }
       state.t += dt; clickBudget = 4;
+      state.fx = state.fx.filter(f => { f.x += f.vx * dt; f.y += f.vy * dt; f.r += 22 * dt; return (f.t -= dt) > 0; });
+      state.trails = state.trails.filter(tr => (tr.t -= dt) > 0); state.shake = Math.max(0, state.shake - dt * 3); state.snapT = Math.max(0, state.snapT - dt);
+      if (audio && audio.rollGain) { const sp = state.phase === 'roll' ? bodies().reduce((a, b) => a + Math.hypot(b.vx, b.vy), 0) : 0; audio.rollGain.gain.setTargetAtTime(Math.min(0.5, sp / 3000) * (state.L.mode === 'board' ? 0.5 : 1), audio.ac.currentTime, 0.05); }
       state.labels = state.labels.filter(l => (l.t -= dt) > 0);
       state.turnT = Math.max(0, state.turnT - dt);
       for (const m of state.marbles) if (m.state === 'sunk' && (m.sinkT -= dt) <= 0) m.state = 'done';
@@ -729,7 +772,7 @@ function toResults() {
 // ---- Loop -----------------------------------------------------------------------------
 function step() {
   if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
-  scenes[scene].update(STEP); hit.clear(); clickAt = null; ptr.down = false; ptr.up = false;
+  scenes[scene].update(STEP); if (audio && audio.rollGain && scene !== 'play') audio.rollGain.gain.value = 0; hit.clear(); clickAt = null; ptr.down = false; ptr.up = false;
 }
 let last, acc = 0, ALPHA = 1;
 function tick() {
@@ -759,6 +802,5 @@ last = clock.now();
 if (params.get('manual') === '1') drawFrame();
 else { requestAnimationFrame(frame); setInterval(timer, 50); }
 </script>
-<script src="/nav.js" defer></script>
-</body>
+<script src="/nav.js" defer></script></body>
 </html>
