@@ -736,6 +736,7 @@ function finishVisit() {
   state.gained = `${L.title}: ${Math.round(q * 100)}%`;
   scene = 'results'; (q >= tune.star_2 ? sfx.cheer : sfx.hmm)();
   events.push({ type: 'judged', level: i + 1, score: +q.toFixed(2), stars });
+  try { dispatchEvent(new CustomEvent('pyg:level', { detail: { level: i + 1, label: L.title } })); } catch (_) {} // ask for a level review (site nav.js)
 }
 // the autoplay decorator: what each need asks for, placed where Space would put it
 function autoDecorate() {

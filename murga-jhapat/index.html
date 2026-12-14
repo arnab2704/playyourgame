@@ -830,6 +830,7 @@ function toResults() {
   if (won) { progress.won[state.level] = true; progress.unlocked = Math.max(progress.unlocked, Math.min(LEVELS.length, state.level + 2)); saveProgress(); sfx.win(); } else sfx.lose();
   state.gained = won ? `Beat ${state.opp.K.name}` : `Lost to ${state.opp.K.name}`;
   events.push({ type: 'end', won });
+  try { dispatchEvent(new CustomEvent('pyg:level', { detail: { level: state.level + 1, label: LEVELS[state.level].name } })); } catch (_) {} // ask for a level review (site nav.js)
   scene = 'results';
 }
 

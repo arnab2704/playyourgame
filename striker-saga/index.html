@@ -285,8 +285,9 @@ function endDaily(win) {
   G.result = win ? 'win' : 'lose'; G.phase = 'over'; G.over = true; G.bigT = 0;
   if (G.official) recordDaily(G.day, win, G.strikes, shareLine());
   win ? sfx.win() : sfx.lose(); scene = 'result';
+  try { dispatchEvent(new CustomEvent('pyg:level', { detail: { level: 'daily', label: 'today\'s trick shot' } })); } catch (_) {} // ask for a level review (site nav.js)
 }
-function endMatch(side) { G.bigT = 0; G.winner = side; G.phase = 'over'; G.over = true; scene = 'result'; (mode === 'cpu' && side === 1) ? sfx.lose() : sfx.win(); }
+function endMatch(side) { G.bigT = 0; G.winner = side; G.phase = 'over'; G.over = true; scene = 'result'; try { dispatchEvent(new CustomEvent('pyg:level', { detail: { level: mode === 'cpu' ? 'vs-computer' : 'vs-friend', label: 'this match' } })); } catch (_) {} (mode === 'cpu' && side === 1) ? sfx.lose() : sfx.win(); }
 
 // ---------------- computer opponent ----------------
 // speed left after sliding a distance, with the same friction as physicsStep
@@ -656,6 +657,5 @@ draw();
 if (!MANUAL) requestAnimationFrame(frame);
 })();
 </script>
-<script src="/nav.js" defer></script>
-</body>
+<script src="/nav.js" defer></script></body>
 </html>

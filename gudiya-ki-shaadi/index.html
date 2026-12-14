@@ -851,6 +851,7 @@ function settle() {
   state.gained = `${L.title}: ${Math.round(q * 100)}%`;
   (q >= tune.star_2 ? sfx.cheer : sfx.hmm)();
   events.push({ type: 'judged', level: i + 1, score: +q.toFixed(2), stars });
+  try { dispatchEvent(new CustomEvent('pyg:level', { detail: { level: state.daily ? 'daily' : i + 1, label: L.title } })); } catch (_) {} // ask for a level review (site nav.js)
 }
 // the autoplay stylist: an outfit of the right style and colour, then each must-have
 function autoDress() {

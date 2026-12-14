@@ -378,6 +378,7 @@ function gameOver() {
   state.overT = 0;
   scene = 'over'; sfx.over();
   events.push({ type: 'over', score: state.score });
+  try { dispatchEvent(new CustomEvent('pyg:level', { detail: { level: 'game', label: 'this round' } })); } catch (_) {} // ask for a level review (site nav.js)
 }
 function startGame() { reset(); scene = 'play'; }
 function pauseGame() { if (scene === 'play') scene = 'pause'; }
@@ -900,6 +901,5 @@ last = clock.now();
 if (params.get('manual') === '1') drawFrame();
 else { requestAnimationFrame(frame); setInterval(timer, 50); }
 </script>
-<script src="/nav.js" defer></script>
-</body>
+<script src="/nav.js" defer></script></body>
 </html>

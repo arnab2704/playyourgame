@@ -41,3 +41,18 @@ Mohalla Match is built from `d:/codebase/aakhri-over-3d` (`npx next build`, copy
 ## Try it locally
 
 `python -m http.server 8000` in this folder, then open http://localhost:8000.
+
+## Level reviews
+
+After a level ends, every game shows a small popup asking for 1–5 stars and up to three quick tags
+(Fun, Addictive, Just right, Too easy, Too hard, Boring). `nav.js` shows the popup when a game calls
+`dispatchEvent(new CustomEvent('pyg:level', { detail: { level, label } }))`. Mohalla Match and
+Last Light have no hook, so `nav.js` treats their results screen as the end of a level.
+
+- `api/reviews.js` keeps one JSON document of totals: for each game and level, the number of ratings,
+  the star sum and the tag counts. It stores no names and no free text.
+- **Storage:** `reviews.json` in Vercel Blob when the project has a Blob store connected
+  (`BLOB_READ_WRITE_TOKEN`). When running locally, it uses `data/reviews.json`, which git ignores.
+- Each player's own ratings stay in `localStorage` (`pyg-reviews`), so they are asked about each
+  level only once. Ratings made offline wait in `pyg-reviews-pending` and are sent on the next visit.
+- To move to a real database, replace `readDoc()` and `writeDoc()` in `api/reviews.js`.

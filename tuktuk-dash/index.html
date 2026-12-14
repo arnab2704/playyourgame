@@ -597,7 +597,8 @@ function finishRace() {
     career.beaten[careerLvl] = 1;
     if (careerLvl + 1 < CAREER.length) { s.nextLvl = careerLvl + 1; if (career.unlocked < careerLvl + 2) { career.unlocked = careerLvl + 2; s.unlockedNew = true; } menuLvl = careerLvl + 1; }
     saveCareer();
-  } scene = 'results'; engineSet(false); s.place === 1 ? sfx.win() : sfx.lose(); }
+  } scene = 'results'; engineSet(false);
+  try { dispatchEvent(new CustomEvent('pyg:level', { detail: careerLvl !== null ? { level: careerLvl + 1, label: `race ${careerLvl + 1}` } : { level: 'quick-race', label: 'this race' } })); } catch (_) {} s.place === 1 ? sfx.win() : sfx.lose(); } // the dispatch asks for a level review (site nav.js)
 function updateBackground(dt, sp) { const seg = findSegment(state.position + PLAYER_Z); state.skyOff = (state.skyOff + 0.001 * seg.curve * sp + 1) % 1; state.hillOff = (state.hillOff + 0.002 * seg.curve * sp + 1) % 1; state.treeOff = (state.treeOff + 0.003 * seg.curve * sp + 1) % 1; }
 
 // ---------------- render ----------------
@@ -919,6 +920,5 @@ draw();
 if (!MANUAL) requestAnimationFrame(frame);
 })();
 </script>
-<script src="/nav.js" defer></script>
-</body>
+<script src="/nav.js" defer></script></body>
 </html>

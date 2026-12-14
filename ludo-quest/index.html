@@ -378,6 +378,7 @@ function checkEnd() {
   } else { state.gained = `${seatName(state.ranking[0])} wins!`; sfx.win(); }
   void humanDone;
   events.push({ type: 'end', ranking: state.ranking.map(s => s.col) });
+  try { dispatchEvent(new CustomEvent('pyg:level', { detail: state.mode === 'level' ? { level: state.level + 1, label: `level ${state.level + 1}` } : { level: 'local', label: 'this game' } })); } catch (_) {} // ask for a level review (site nav.js)
   return true;
 }
 const score = s => s.tokens.reduce((a, p) => a + (p < 0 ? 0 : p + 1), 0);

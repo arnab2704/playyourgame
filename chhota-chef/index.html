@@ -653,6 +653,7 @@ function finishDish() {
   state.gained = `${d.name}: ${Math.round(q * 100)}%`;
   sfx.serve(); scene = 'results';
   events.push({ type: 'dish', dish: d.id, quality: +q.toFixed(2), stars });
+  try { dispatchEvent(new CustomEvent('pyg:level', { detail: { level: d.id, label: d.name } })); } catch (_) {} // ask for a level review (site nav.js)
 }
 
 // the shared input for a step: the main action is Space, or the pointer anywhere in the kitchen (not on a button)

@@ -766,6 +766,7 @@ function toResults() {
   saveProgress();
   if (st) { sfx.win(); sfx.cheer(); } else sfx.lose();
   events.push({ type: 'end', stars: st });
+  try { dispatchEvent(new CustomEvent('pyg:level', { detail: { level: state.level + 1, label: LEVELS[state.level].name } })); } catch (_) {} // ask for a level review (site nav.js)
   scene = 'results';
 }
 

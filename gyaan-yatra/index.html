@@ -1025,6 +1025,7 @@ function finish() {
   const opened = !daily && !wasOpen && li + 1 < LEVELS.length && isOpen(li + 1);
   state.result = { n, c, stars, coins, xp, gift, streakUp, opened, rankUp: rankOf(save.xp) > rankBefore, best: !daily && save.best[li] && save.best[li].score === state.score && (!prev || state.score > (prev.score || 0)) };
   state.resT = 0; scene = 'results';
+  try { dispatchEvent(new CustomEvent('pyg:level', { detail: { level: daily ? 'daily' : li + 1, label: daily ? 'today\'s Aaj ka Gyaan' : `level ${li + 1}, ${LEVELS[li].title}` } })); } catch (_) {} // ask for a level review (site nav.js)
   if (stars >= 1 || (daily && c >= 3)) conch(0.2); else sfx.wrong();
   state.gained = daily ? `Aaj ka Gyaan: ${c}/${n}` : `${LEVELS[li].title}: ${c}/${n}`;
   events.push({ type: 'finish', mode: state.mode, level: li + 1, correct: c, stars, score: state.score });

@@ -748,6 +748,7 @@ function toResults() {
   saveProgress();
   state.results = { rows, won, place, newBest, bestLap: Math.min(...P.lapTimes), perfects: P.perfects, hits: P.hits };
   state.gained = won ? `${T.name} won` : `${ord(place)} on ${T.name}`;
+  try { dispatchEvent(new CustomEvent('pyg:level', { detail: { level: state.ti + 1, label: T.name } })); } catch (_) {} // ask for a level review (site nav.js)
   scene = 'results';
 }
 

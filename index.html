@@ -159,6 +159,7 @@
   .badge { position: absolute; z-index: 1; top: 12px; left: 12px; padding: 5px 9px; border-radius: 8px; font: 900 11px/1 var(--display); letter-spacing: .6px; text-transform: uppercase; color: #0a0a10; }
   .b-new { background: var(--lime); } .b-hot { background: var(--yellow); } .b-chill { background: var(--cyan); }
   .b-hot { background: linear-gradient(135deg, #ffd23f, #ff7a1a); animation: hotpulse 1.8s ease-in-out infinite; }
+  .gen .rate { color: #ffc83a; font-weight: 800; }
   .b-top { background: var(--pink); color: #fff; } .b-trend { background: var(--violet); color: #fff; } .b-desi { background: #ff8a1e; }
   @keyframes hotpulse { 50% { box-shadow: 0 0 0 4px rgba(255,140,40,.35); } }
   @media (prefers-reduced-motion: reduce) { .b-hot { animation: none; } }
@@ -511,6 +512,17 @@
   const tiles = [...document.querySelectorAll('.tile[data-id]')];
   $('#gcount').textContent = $('#gcount2').textContent = tiles.length;
   tiles.forEach(t => t.querySelector('.body').insertAdjacentHTML('beforeend', '<span class="playtag">Play &#9654;</span>'));
+  // players' level reviews: each game's average stars, from /api/reviews
+  fetch('/api/reviews').then(r => r.ok ? r.json() : null).then(d => {
+    if (!d || !d.games) return;
+    tiles.forEach(t => {
+      const g = d.games[t.getAttribute('href').replace(/\/$/, '')], gen = t.querySelector('.gen');
+      if (!g || !g.n || !gen) return;
+      const s = document.createElement('span'); s.className = 'rate';
+      s.textContent = '\u2605 ' + g.avg.toFixed(1) + ' (' + g.n + ')'; s.title = g.n + ' level rating' + (g.n === 1 ? '' : 's') + ' from players';
+      gen.prepend(s);
+    });
+  }).catch(() => {});
 
   // ---------- saved progress, read from each game's own storage ----------
   const get = k => { try { return localStorage.getItem(k); } catch { return null; } };

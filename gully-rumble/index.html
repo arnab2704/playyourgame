@@ -1096,6 +1096,7 @@ function endMatch(M) {
   M.score = stats.wins;
   scene = 'results'; M.pt = 0;
   events.push({ type: 'match', winner: M.winner });
+  try { dispatchEvent(new CustomEvent('pyg:level', { detail: { level: 'match', label: 'this fight' } })); } catch (_) {} // ask for a level review (site nav.js)
 }
 
 // ---- Drawing the fight -------------------------------------------------------------------
@@ -1450,6 +1451,5 @@ last = clock.now();
 if (params.get('manual') === '1') drawFrame();
 else { requestAnimationFrame(frame); setInterval(timer, 50); }
 </script>
-<script src="/nav.js" defer></script>
-</body>
+<script src="/nav.js" defer></script></body>
 </html>
