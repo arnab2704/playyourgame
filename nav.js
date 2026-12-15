@@ -11,6 +11,8 @@
     { slug: 'striker-saga', name: 'Striker Saga', tag: 'Carrom', acc: '#ffb347', m: 'friends classic quick' },
     { slug: 'chhota-chef', name: 'Chhota Chef', tag: 'Cooking', acc: '#ff9f1c', m: 'chill quick' },
     { slug: 'gudiya-ghar', name: 'Gudiya Ghar', tag: 'Dollhouse', acc: '#ff4d8a', m: 'chill' },
+    { slug: 'baoli', name: 'Baoli', tag: 'Sword platformer', acc: '#e8a04a', m: '' },
+    { slug: 'chhalaang', name: 'Chhalaang', tag: 'Platformer', acc: '#7ad0ff', m: 'quick' },
     { slug: 'chhupan-chhupai', name: 'Chhupan Chhupai', tag: 'Hide and seek', acc: '#ff8fb1', m: 'classic quick' },
     { slug: 'jyoti-daud', name: 'Jyoti Daud', tag: 'Runner', acc: '#ffb347', m: 'quick classic' },
     { slug: 'gyaan-yatra', name: 'Gyaan Yatra', tag: 'Quiz', acc: '#e8b04a', m: 'quick chill' },
