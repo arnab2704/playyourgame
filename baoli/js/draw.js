@@ -287,18 +287,74 @@ function drawPaused() {
   button('retry', W / 2 - 120, H / 2 + 6, 240, 48, 'Restart storey', false, { size: 18 });
   button('map', W / 2 - 120, H / 2 + 66, 240, 48, 'Map', false, { size: 18 });
 }
+function archPath(g, x, y, w, h, sh) { // a cusped jharokha arch: straight sides, an ogee top rising to a point
+  g.beginPath(); g.moveTo(x, y + h); g.lineTo(x, y + sh);
+  g.bezierCurveTo(x, y + sh * 0.35, x + w * 0.34, y + sh * 0.42, x + w * 0.5, y);
+  g.bezierCurveTo(x + w * 0.66, y + sh * 0.42, x + w, y + sh * 0.35, x + w, y + sh); g.lineTo(x + w, y + h); g.closePath();
+}
+function paintPlaque(g, w, h) { // sandstone frame, carved dots, a parchment field inside
+  const sh = 130, f = 18;
+  archPath(g, 2, 20, w - 4, h - 22, sh); const st = g.createLinearGradient(0, 0, w, h); st.addColorStop(0, shade(STONE, 0.12)); st.addColorStop(1, shade(STONE, -0.2)); g.fillStyle = st; g.fill(); ink(g, 3);
+  g.save(); archPath(g, 2, 20, w - 4, h - 22, sh); g.clip(); washBlooms(g, w, h, 6, ['#e8a04a', '#7a4a2a', '#fff0c8'], 61, 0.18, 0.35); g.globalAlpha = 0.35; g.fillStyle = g.createPattern(GRAIN, 'repeat'); g.fillRect(0, 0, w, h); g.globalAlpha = 1; g.restore();
+  // the finial on the point
+  g.beginPath(); g.ellipse(w / 2, 14, 7, 10, 0, 0, 7); fillInk(g, shade(STONE, 0.15), 1.8); g.beginPath(); g.moveTo(w / 2, 4); g.lineTo(w / 2, -2); ink(g, 1.6);
+  // carved beads along the frame
+  for (let i = 0; i < 28; i++) { const yy = 20 + sh + i * (h - sh - 40) / 27; for (const xx of [f / 2 + 2, w - f / 2 - 2]) { g.beginPath(); g.arc(xx, yy, 2.4, 0, 7); g.fillStyle = shade(STONE, -0.32); g.fill(); } }
+  // the parchment field
+  archPath(g, 2 + f, 20 + f + 6, w - 4 - f * 2, h - 22 - f * 2 - 6, sh - 12); const pa = g.createRadialGradient(w / 2, h * 0.45, 20, w / 2, h * 0.5, h * 0.7); pa.addColorStop(0, '#fbecc8'); pa.addColorStop(1, '#e2c48e'); g.fillStyle = pa; g.fill(); ink(g, 2);
+  g.save(); archPath(g, 2 + f, 20 + f + 6, w - 4 - f * 2, h - 22 - f * 2 - 6, sh - 12); g.clip();
+  washBlooms(g, w, h, 7, ['#e8b060', '#c89060', '#fff6e0'], 73, 0.16, 0.3); g.globalAlpha = 0.4; g.fillStyle = g.createPattern(GRAIN, 'repeat'); g.fillRect(0, 0, w, h); g.globalAlpha = 1;
+  g.restore();
+  // an inked border of small lotus-buds just inside the field
+  g.strokeStyle = 'rgba(122,42,16,.45)'; g.lineWidth = 1.2; archPath(g, 2 + f + 8, 20 + f + 16, w - 4 - f * 2 - 16, h - 22 - f * 2 - 24, sh - 22); g.setLineDash([2, 6]); g.stroke(); g.setLineDash([]);
+}
 function drawResults(S) {
-  const R = S.result, last = S.lv.i >= LEVELS.length - 1;
-  ctx.fillStyle = 'rgba(20,10,20,.5)'; ctx.fillRect(0, 0, W, H);
-  glass(W / 2 - 230, H / 2 - 190, 460, 380, 24);
-  txt(last ? 'Free of the baoli!' : 'Veera climbs on!', W / 2, H / 2 - 140, 40, GOLD, 'center', '800', SERIF);
-  txt(last ? 'The Senapati is beaten and the stair is open.' : `${S.L.name} is behind her`, W / 2, H / 2 - 98, 17, CREAM, 'center', '600');
-  for (let k = 0; k < 3; k++) starShape(W / 2 - 56 + k * 56, H / 2 - 44, 22, R.stars > k);
-  txt(`time ${Math.floor(R.time / 60)}:${String(Math.floor(R.time % 60)).padStart(2, '0')} (par ${Math.floor(S.L.par / 60)}:${String(S.L.par % 60).padStart(2, '0')})   ·   deaths ${R.deaths}`, W / 2, H / 2 + 8, 17, CREAM, 'center', '700');
-  txt('stars: climb out · no deaths · under par', W / 2, H / 2 + 36, 13, DIM, 'center', '600');
-  if (!last) button('next', W / 2 - 130, H / 2 + 62, 260, 54, 'Next storey', true); else button('retry', W / 2 - 130, H / 2 + 62, 260, 54, 'Play again', true);
-  button(last ? 'map' : 'retry', W / 2 - 130, H / 2 + 124, 125, 44, last ? 'Map' : 'Again', false, { size: 17 });
-  button(last ? 'back' : 'map', W / 2 + 5, H / 2 + 124, 125, 44, last ? 'Title' : 'Map', false, { size: 17 });
+  const R = S.result, last = S.lv.i >= LEVELS.length - 1, a = R.anim || 0, portrait = H > W;
+  ctx.fillStyle = 'rgba(20,10,20,.55)'; ctx.fillRect(0, 0, W, H);
+  const cw = Math.min(440, W - 28), ch = 470, cx = portrait ? W / 2 : W / 2 + 60, cy = portrait ? H * 0.56 : H / 2 + 6, x0 = cx - cw / 2, y0 = cy - ch / 2;
+  // warm rays fanning from behind the arch, slowly turning
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(cx, y0 + 110); ctx.rotate(a * 0.05);
+  const reach = Math.max(W, H) * 0.8, fade = Math.min(1, a * 1.5);
+  for (let i = 0; i < 14; i++) { ctx.rotate(Math.PI / 7); const gr = ctx.createLinearGradient(0, 0, reach, 0); gr.addColorStop(0, `rgba(255,190,90,${0.13 * fade})`); gr.addColorStop(1, 'rgba(255,170,70,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(reach, -reach * 0.09); ctx.lineTo(reach, reach * 0.09); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  // marigold petals drifting down
+  for (let i = 0; i < 26; i++) {
+    const px = hrand(i * 3 + 7) * W + Math.sin(a * 1.3 + i) * 18, py = ((a * (40 + hrand(i * 3 + 8) * 50) + hrand(i * 3 + 9) * (H + 40)) % (H + 40)) - 20, rot = a * 2 + i;
+    ctx.save(); ctx.translate(px, py); ctx.rotate(rot); ctx.beginPath(); ctx.ellipse(0, 0, 5, 2.6, 0, 0, 7); ctx.fillStyle = i % 3 ? '#f6a21a' : '#e8601a'; ctx.globalAlpha = 0.85; ctx.fill(); ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+  // the arch itself, rising into place
+  const rise = Math.max(0, 1 - a * 3), pl = stamp('plaque', 440, 470, paintPlaque, 0);
+  ctx.save(); ctx.translate(0, rise * rise * 40); ctx.globalAlpha = 1 - rise;
+  ctx.fillStyle = 'rgba(10,4,8,.4)'; ctx.beginPath(); ctx.ellipse(cx, y0 + ch + 2, cw * 0.46, 10, 0, 0, 7); ctx.fill();
+  ctx.drawImage(pl.c, x0, y0, cw, ch);
+  const INKR = '#5a1e0c', halo = 'rgba(255,244,220,.7)';
+  txt(last ? 'Free of the baoli!' : 'Veera climbs on!', cx, y0 + 140, portrait ? 30 : 36, '#8a2a10', 'center', '800', SERIF, halo);
+  txt(last ? 'The Senapati is beaten, the stair open.' : `${S.L.name} is behind her`, cx, y0 + 176, 16, INKR, 'center', '700', SANS, halo);
+  // the stars pop in one by one
+  for (let k = 0; k < 3; k++) {
+    const t0 = 0.45 + k * 0.28, u = Math.max(0, Math.min(1, (a - t0) / 0.3)), got = R.stars > k, sc = got ? 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2) : 1, sx = cx - 64 + k * 64, sy = y0 + 236;
+    ctx.save(); ctx.translate(sx, sy); ctx.scale(got ? Math.max(0.01, sc) : 1, got ? Math.max(0.01, sc) : 1);
+    if (got && u > 0) { const gl = ctx.createRadialGradient(0, 0, 4, 0, 0, 40); gl.addColorStop(0, 'rgba(255,220,120,.6)'); gl.addColorStop(1, 'rgba(255,200,90,0)'); ctx.fillStyle = gl; ctx.fillRect(-40, -40, 80, 80); }
+    if (got && u > 0) { starShape(0, 0, 25, true); ctx.beginPath(); ctx.ellipse(-7, -8, 4, 2, -0.6, 0, 7); ctx.fillStyle = 'rgba(255,255,240,.8)'; ctx.fill(); }
+    else { ctx.beginPath(); for (let i = 0; i < 10; i++) { const an = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 11 : 25; ctx.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } ctx.closePath(); ctx.fillStyle = 'rgba(122,70,30,.18)'; ctx.fill(); ctx.strokeStyle = 'rgba(122,42,16,.5)'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.restore();
+    if (got && u > 0 && u < 1) for (let s = 0; s < 8; s++) { const an = s * Math.PI / 4, d = 24 + u * 26; ctx.fillStyle = `rgba(255,210,90,${1 - u})`; ctx.beginPath(); ctx.arc(sx + Math.cos(an) * d, sy + Math.sin(an) * d, 2.5, 0, 7); ctx.fill(); }
+  }
+  const mm = v => `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, '0')}`;
+  txt(`time ${mm(R.time)}  (par ${mm(S.L.par)})   ·   deaths ${R.deaths}`, cx, y0 + 290, 16, INKR, 'center', '800', SANS, halo);
+  txt('stars: climb out · no deaths · under par', cx, y0 + 314, 13, 'rgba(90,30,12,.75)', 'center', '600', SANS, 'rgba(0,0,0,0)');
+  const bx = cx - 130, by = y0 + 334;
+  if (!last) button('next', bx, by, 260, 52, 'Next storey', true); else button('retry', bx, by, 260, 52, 'Play again', true);
+  button(last ? 'map' : 'retry', bx, by + 60, 125, 42, last ? 'Map' : 'Again', false, { size: 17 });
+  button(last ? 'back' : 'map', bx + 135, by + 60, 125, 42, last ? 'Title' : 'Map', false, { size: 17 });
+  ctx.restore();
+  // Veera beside the arch, talwar raised
+  const vx = portrait ? cx : x0 - 70, vy = portrait ? y0 + 6 : y0 + ch - 6, vs = portrait ? 1.3 : 1.8;
+  if (!portrait || y0 > 150) {
+    ctx.fillStyle = 'rgba(10,4,8,.35)'; ctx.beginPath(); ctx.ellipse(vx, vy + 2, 28 * vs, 5 * vs, 0, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(vx, vy); ctx.scale(vs, vs); painted(ctx, 0, vs * fit.r, 0, 0, 160, 150, g => drawFighter(g, 'veera', a < 0.5 ? 'up' : 'wind', a, 0, 1)); ctx.restore();
+  }
 }
 
 // ---- Figures: every figure with its name ----------------------------------------------------------------------------
