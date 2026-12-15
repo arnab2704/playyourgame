@@ -177,7 +177,8 @@ const scenes = {
     draw() { ui = []; clear('#2a1420'); drawWorld(state); paperOverlay(); drawPaused(); },
   },
   results: {
-    update() {
+    update(dt) {
+      state.result.anim = (state.result.anim || 0) + dt;
       if (pressed('Enter') || pressed('Space')) uiAction(state.result.win && state.lv.i < LEVELS.length - 1 ? 'next' : 'retry');
       else if (pressed('KeyR')) uiAction('retry'); else if (pressed('Escape')) uiAction('map');
     },

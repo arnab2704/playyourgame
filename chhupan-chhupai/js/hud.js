@@ -275,20 +275,80 @@ function drawMap(t, sel) {
   button('back', 14, H - 66, 90, 48, 'Back', false, { size: 18 });
 }
 
-// ---- Results ------------------------------------------------------------------------------------------
+// ---- Results: a parchment card in a carved wooden frame, with a peacock feather -----------------------------
+function morPankh(g, x, y, s, rot, t) { // a peacock feather: a quill, green barbs, and the eye
+  g.save(); g.translate(x, y); g.rotate(rot + Math.sin(t * 1.6) * 0.04); g.scale(s, s);
+  g.strokeStyle = '#3a6a2a'; g.lineWidth = 1.2;
+  for (let i = 0; i < 26; i++) { const u = i / 25, yy = 60 - u * 92, l = 6 + Math.sin(u * Math.PI) * 18; for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(0, yy); g.quadraticCurveTo(sd * l * 0.6, yy - 4, sd * l, yy - 10); g.strokeStyle = i % 3 ? '#4f8a3a' : '#7ab04a'; g.stroke(); } }
+  g.strokeStyle = '#c8b890'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 74); g.quadraticCurveTo(2, 20, 0, -40); g.stroke();
+  for (const [rx, ry, c] of [[17, 22, '#4f8a3a'], [13, 17, '#d8b030'], [10, 13, '#1a8a8a'], [7, 9, '#2a5ab0'], [4, 5.5, '#142040']]) { g.beginPath(); g.ellipse(0, -40, rx, ry, 0, 0, 7); g.fillStyle = c; g.fill(); }
+  g.beginPath(); g.ellipse(0, -40, 17, 22, 0, 0, 7); g.strokeStyle = INKC; g.lineWidth = 1.3; g.stroke();
+  g.restore();
+}
+let CARD = null;
+function paintCard(w, h) { // the wooden frame and parchment, painted once
+  const sr = LITE ? 1 : Math.min(2, fit.r || 1.5), c = mkCanvas(w * sr, h * sr), g = c.getContext('2d'); g.scale(sr, sr); g.lineJoin = 'round';
+  const fr = 16;
+  rrectG(g, 2, 2, w - 4, h - 4, 22); const wd = g.createLinearGradient(0, 0, w, h); wd.addColorStop(0, '#9a5a2a'); wd.addColorStop(1, '#5a2a14'); g.fillStyle = wd; g.fill(); g.strokeStyle = INKC; g.lineWidth = 3; g.stroke();
+  g.save(); rrectG(g, 2, 2, w - 4, h - 4, 22); g.clip(); g.strokeStyle = 'rgba(40,16,6,.35)'; g.lineWidth = 1; for (let i = 0; i < 40; i++) { const y = hrand(i * 3) * h; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * 0.3, y + 6, w * 0.6, y - 6, w, y + 3); g.stroke(); } g.restore();
+  for (let i = 0; i < 4; i++) { const cx = i % 2 ? w - fr / 2 - 2 : fr / 2 + 2, cy = i < 2 ? fr / 2 + 2 : h - fr / 2 - 2; g.beginPath(); g.arc(cx, cy, 5, 0, 7); g.fillStyle = '#d8a848'; g.fill(); g.strokeStyle = INKC; g.lineWidth = 1; g.stroke(); }
+  rrectG(g, fr, fr, w - fr * 2, h - fr * 2, 14); const pa = g.createRadialGradient(w / 2, h * 0.42, 20, w / 2, h / 2, h * 0.75); pa.addColorStop(0, '#fcf0d0'); pa.addColorStop(1, '#e6c890'); g.fillStyle = pa; g.fill(); g.strokeStyle = INKC; g.lineWidth = 2; g.stroke();
+  g.save(); rrectG(g, fr, fr, w - fr * 2, h - fr * 2, 14); g.clip(); washBlooms(g, w, h, 7, ['#e8b060', '#c89060', '#fff6e0', '#8fb85a'], 83, 0.14, 0.3); g.globalAlpha = 0.35; g.fillStyle = g.createPattern(GRAIN, 'repeat'); g.fillRect(0, 0, w, h); g.globalAlpha = 1; g.restore();
+  // a border of small painted lotus buds inside the field
+  for (let i = 0; i < 14; i++) { const x = fr + 22 + i * (w - fr * 2 - 44) / 13; lotus(g, x, h - fr - 10, 0.55, i % 2 ? '#f27aa0' : '#f6c13a'); }
+  g.strokeStyle = 'rgba(122,42,16,.4)'; g.lineWidth = 1.2; g.setLineDash([2, 6]); rrectG(g, fr + 8, fr + 8, w - fr * 2 - 16, h - fr * 2 - 16, 10); g.stroke(); g.setLineDash([]);
+  return { c, w, h };
+}
+function rrectG(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function drawResults(S) {
-  const R = S.result, bw = Math.min(460, W - 40), bh = 300, x = (W - bw) / 2, y = (H - bh) / 2;
-  ctx.fillStyle = 'rgba(20,10,20,.5)'; ctx.fillRect(0, 0, W, H);
-  glass(x, y, bw, bh, 22, 0.84);
-  txt(R.title, W / 2, y + 44, Math.min(26, bw * 0.06), R.win ? GOLD : '#ffb0a0', 'center', '800', SERIF);
-  for (let s = 0; s < 3; s++) starShape(W / 2 - 50 + s * 50, y + 100, 20, R.stars > s);
-  txt(R.line, W / 2, y + 150, 15, CREAM, 'center', '600');
+  const R = S.result, a = R.anim || 0, portrait = H > W, L = LEVELS[S.lv.i], seek = L.mode === 'seek';
+  ctx.fillStyle = R.win ? 'rgba(20,10,20,.45)' : 'rgba(20,10,30,.6)'; ctx.fillRect(0, 0, W, H);
+  const bw = Math.min(480, W - 32), bh = 360, cx = portrait ? W / 2 : W / 2 + 70, x = cx - bw / 2, y = (H - bh) / 2 + (portrait ? 40 : 10);
+  if (R.win) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(cx, y + 60); ctx.rotate(a * 0.05);
+    const reach = Math.max(W, H) * 0.8, f = Math.min(1, a * 1.5);
+    for (let i = 0; i < 14; i++) { ctx.rotate(Math.PI / 7); const gr = ctx.createLinearGradient(0, 0, reach, 0); gr.addColorStop(0, `rgba(255,200,110,${0.1 * f})`); gr.addColorStop(1, 'rgba(255,180,90,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(reach, -reach * 0.09); ctx.lineTo(reach, reach * 0.09); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+    for (let i = 0; i < 26; i++) {
+      const px = hrand(i * 3 + 7) * W + Math.sin(a * 1.3 + i) * 18, py = ((a * (40 + hrand(i * 3 + 8) * 50) + hrand(i * 3 + 9) * (H + 40)) % (H + 40)) - 20;
+      ctx.save(); ctx.translate(px, py); ctx.rotate(a * 2 + i); ctx.beginPath(); ctx.ellipse(0, 0, 5.5, 2.8, 0, 0, 7); ctx.fillStyle = i % 3 === 0 ? '#f27aa0' : i % 3 === 1 ? '#f6a21a' : '#fff0f4'; ctx.globalAlpha = 0.85; ctx.fill(); ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+  const rise = Math.max(0, 1 - a * 3);
+  if (!CARD || CARD.w !== Math.round(bw)) CARD = paintCard(Math.round(bw), bh);
+  ctx.save(); ctx.translate(0, rise * rise * 40); ctx.globalAlpha = 1 - rise;
+  ctx.fillStyle = 'rgba(10,4,8,.35)'; ctx.beginPath(); ctx.ellipse(cx, y + bh + 4, bw * 0.45, 10, 0, 0, 7); ctx.fill();
+  ctx.drawImage(CARD.c, x, y, bw, bh);
+  morPankh(ctx, x + bw - 2, y + 4, 0.95, 0.62, a);
+  const INKR = '#5a1e0c', halo = 'rgba(255,244,220,.7)';
+  ctx.font = `800 30px ${SERIF}`; const fs = Math.min(30, 30 * (bw - 150) / Math.max(1, ctx.measureText(R.title).width));
+  txt(R.title, cx, y + 58, fs, R.win ? '#9a2a10' : '#4a2a6a', 'center', '800', SERIF, halo);
+  txt(`${S.lv.i + 1}. ${L.name} · ${seek ? 'seeking as Krishna' : 'hiding as Radha'}`, cx, y + 92, 14, INKR, 'center', '700', SANS, halo);
+  for (let k = 0; k < 3; k++) {
+    const got = R.stars > k, u = Math.max(0, Math.min(1, (a - 0.45 - k * 0.28) / 0.3)), sc = got ? (u > 0 ? 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2) : 0) : 1, sx = cx - 58 + k * 58, sy = y + 140;
+    ctx.save(); ctx.translate(sx, sy); ctx.scale(Math.max(0.01, sc), Math.max(0.01, sc));
+    if (got) { const gl = ctx.createRadialGradient(0, 0, 4, 0, 0, 36); gl.addColorStop(0, 'rgba(255,220,120,.55)'); gl.addColorStop(1, 'rgba(255,200,90,0)'); ctx.fillStyle = gl; ctx.fillRect(-36, -36, 72, 72); starShape(0, 0, 22, true); }
+    else { ctx.beginPath(); for (let i = 0; i < 10; i++) { const an = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 10 : 22; ctx.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } ctx.closePath(); ctx.fillStyle = 'rgba(122,70,30,.18)'; ctx.fill(); ctx.strokeStyle = 'rgba(122,42,16,.5)'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.restore();
+    if (got && u > 0 && u < 1) for (let s = 0; s < 8; s++) { const an = s * Math.PI / 4, d = 22 + u * 26; ctx.fillStyle = `rgba(255,210,90,${1 - u})`; ctx.beginPath(); ctx.arc(sx + Math.cos(an) * d, sy + Math.sin(an) * d, 2.4, 0, 7); ctx.fill(); }
+  }
+  ctx.font = `600 15px ${SANS}`; const ls = Math.min(15, 15 * (bw - 70) / Math.max(1, ctx.measureText(R.line).width));
+  txt(R.line, cx, y + 186, ls, INKR, 'center', '700', SANS, halo);
   const next = R.win && S.lv.i < LEVELS.length - 1;
-  if (R.win && S.lv.i === LEVELS.length - 1) txt('You have played all of Vrindavan!', W / 2, y + 180, 15, LIME, 'center', '700');
-  const b2 = (bw - 60) / 2;
-  button(next ? 'next' : 'retry', x + 20, y + bh - 84, b2, 58, next ? 'Aage (Next)' : 'Phir se (Retry)', true, { size: 19 });
-  button('map', x + 40 + b2, y + bh - 84, b2, 58, 'Map', false, { size: 19 });
-  if (next) button('retry', x + 20, y + bh - 132, bw - 40, 38, 'Play again for more stars', false, { size: 15 });
+  if (R.win && S.lv.i === LEVELS.length - 1) txt('You have played all of Vrindavan!', cx, y + 210, 15, '#2a6a1a', 'center', '800', SANS, halo);
+  const b2 = (bw - 76) / 2, by = y + bh - 98;
+  button(next ? 'next' : 'retry', x + 30, by, b2, 54, next ? 'Aage (Next)' : 'Phir se (Retry)', true, { size: 18 });
+  button('map', x + 46 + b2, by, b2, 54, 'Map', false, { size: 18 });
+  if (next) button('retry', x + 30, by - 46, bw - 60, 36, 'Play again for more stars', false, { size: 14 });
+  ctx.restore();
+  // who you played, painted beside the card: happy on a win, giggling ruefully on a loss
+  const who = seek ? 'krishna' : 'radha', ps = portrait ? 1.6 : 1.9, px = portrait ? cx : x - 84, py = portrait ? y - 10 : y + bh - 8;
+  if (!portrait || y > 170) {
+    ctx.save(); ctx.translate(px, py); ctx.scale(ps, ps);
+    paintedPerson(ctx, 10, who, 0, 0, a, { pose: R.win ? (seek ? 'flute' : 'giggle') : 'stand', face: 1 }, ps * (fit.r || 1)); ctx.restore();
+    if (R.win && seek && !RM) for (let i = 0; i < 3; i++) { const ph = (a * 0.5 + i / 3) % 1; ctx.globalAlpha = 1 - ph; noteGlyph(ctx, px + 30 * ps / 1.5 + ph * 40, py - 100 * ps / 1.5 - ph * 50, 1.4, '#ffd27a'); ctx.globalAlpha = 1; }
+  }
 }
 function drawPaused() {
   ctx.fillStyle = 'rgba(20,10,20,.55)'; ctx.fillRect(0, 0, W, H);
