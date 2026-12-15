@@ -180,7 +180,7 @@ const scenes = {
       if (pressed('Enter') || pressed('Space')) uiAction(state.result.win ? 'next' : 'retry');
       else if (pressed('KeyR')) uiAction('retry'); else if (pressed('Escape')) uiAction('map');
     },
-    draw() { ui = []; drawWorld(state); paperOverlay(!!TODS[state.R.tod].night); drawResults(state); },
+    draw() { ui = []; drawWorld(state, true); paperOverlay(!!TODS[state.R.tod].night); drawResults(state); },
   },
 };
 

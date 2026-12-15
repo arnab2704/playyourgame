@@ -46,7 +46,7 @@ function drawString(pts, c, w, glow) {
 }
 
 // ---- The world --------------------------------------------------------------------------------------------
-function drawWorld(S) {
+function drawWorld(S, still) { // still: the results card is up, so your flyers stand beside it instead
   const R = S.R, t = S.t, lay = S.lay, night = !!TODS[R.tod].night;
   drawSky(R, t); drawCity(R);
   if (motesFor !== 'play') { motesFor = 'play'; }
@@ -57,7 +57,7 @@ function drawWorld(S) {
   }
   // your string
   const p = S.p;
-  if (p.state === 'fly') drawString(linePts(S.anchor.x, S.anchor.y, p.x, p.y, p.L), night ? '#ff8ab0' : '#d0205a', 1.7, true);
+  if (p.state === 'fly' && !still) drawString(linePts(S.anchor.x, S.anchor.y, p.x, p.y, p.L), night ? '#ff8ab0' : '#d0205a', 1.7, true);
   // falling cut kites with a loose end of string
   for (const k of S.loose) {
     ctx.globalAlpha = k.landed ? Math.max(0, 1 - (k.t - 3) / 2) : 1;
@@ -69,19 +69,21 @@ function drawWorld(S) {
   // rival kites
   for (const e of S.rivals) drawKite(ctx, e.x, e.y, e.nose, e.st, t + e.id, 0.95, night);
   // your kite, glowing a little so it is easy to find
-  if (p.state === 'fly') {
+  if (p.state === 'fly' && !still) {
     const gl = ctx.createRadialGradient(p.x, p.y, 10, p.x, p.y, 54); gl.addColorStop(0, 'rgba(255,240,180,.35)'); gl.addColorStop(1, 'rgba(255,240,180,0)'); ctx.fillStyle = gl; ctx.fillRect(p.x - 54, p.y - 54, 108, 108);
     ctx.globalAlpha = p.grace > 0 ? 0.55 + 0.45 * Math.sin(t * 20) : 1; drawKite(ctx, p.x, p.y, p.nose, 0, t, 1.05, night); ctx.globalAlpha = 1;
   }
   // pigeons
   for (const b of S.pigeons) { ctx.save(); ctx.translate(b.x, b.y); drawPigeon(ctx, b.ph, Math.sign(b.vx)); ctx.restore(); }
   // Pappu and Munni on your roof
+  if (!still) {
   const hx = S.anchor.x - lay.ax + 18, pull = p.state === 'fly' && p.mode === 'pull';
   ctx.fillStyle = 'rgba(30,15,10,.25)'; ctx.beginPath(); ctx.ellipse(lay.ax - 4, lay.roofY + 2, 56, 7, 0, 0, 7); ctx.fill();
   painted(ctx, 6, fit.r * 1.15, lay.ax - 48, lay.roofY + 2, 60, 80, g => { g.scale(1.15 / 1.15, 1); drawMunni(g, t, p.state === 'fly' ? -p.L * 0.05 : 0); });
   ctx.save(); ctx.translate(lay.ax - 14, lay.roofY + 2); ctx.scale(1.15, 1.15);
   painted(ctx, 7, fit.r * 1.15, 0, 0, 80, 110, g => drawPappu(g, t, pull, hx * 0.9 + 4, -72 - (pull ? 6 : 0)));
   ctx.restore();
+  }
   // a pennant on your roof shows the wind
   const w = windAt(S, lay.roofY * 0.5), px = lay.ax + 70, py = lay.roofY - 4;
   ctx.strokeStyle = '#6a4a2a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - 70); ctx.stroke();
@@ -210,36 +212,145 @@ function drawPaused() {
   button('retry', W / 2 - 120, H / 2 + 6, 240, 48, 'Restart round', false, { size: 18 });
   button('map', W / 2 - 120, H / 2 + 66, 240, 48, 'Rounds', false, { size: 18 });
 }
-function drawResults(S) {
-  const R = S.result, a = R.anim || 0, win = R.win, portrait = H > W;
-  ctx.fillStyle = 'rgba(20,10,20,.5)'; ctx.fillRect(0, 0, W, H);
-  const cw = Math.min(460, W - 28), ch = 400, cx = W / 2, x0 = cx - cw / 2, y0 = H / 2 - ch / 2 + (portrait ? 20 : 16);
-  if (win) { // kites tumbling down behind the card, cut ones
-    for (let i = 0; i < 7; i++) { const x = hrand(i * 7) * W, y = ((a * (40 + i * 6) + hrand(i * 7 + 1) * H) % (H + 80)) - 40; ctx.globalAlpha = 0.8; drawKite(ctx, x, y, Math.sin(a * 2 + i) * 0.8, i + 1, a + i, 0.7); ctx.globalAlpha = 1; }
+// ---- Results: a painted card framed in kite bamboo, with Pappu and Munni on their roof beside it ----------
+let KCARD = null;
+function bambooStick(g, x1, y1, x2, y2, salt) { // a split-bamboo kite stick with knotted nodes
+  const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+  g.lineCap = 'round';
+  g.strokeStyle = INKC; g.lineWidth = 11; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+  g.strokeStyle = '#b98a48'; g.lineWidth = 8; g.stroke();
+  g.strokeStyle = 'rgba(240,206,140,.85)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x1 - uy * 1.5, y1 + ux * 1.5); g.lineTo(x2 - uy * 1.5, y2 + ux * 1.5); g.stroke();
+  for (let d = 40 + hrand(salt) * 30; d < L - 20; d += 70 + hrand(salt + d) * 40) { // the nodes
+    const nx = x1 + ux * d, ny = y1 + uy * d;
+    g.strokeStyle = '#7a5226'; g.lineWidth = 3; g.beginPath(); g.moveTo(nx - uy * 5, ny + ux * 5); g.lineTo(nx + uy * 5, ny - ux * 5); g.stroke();
   }
+}
+function paintCard(cw, ch, win, sr) {
+  const pad = 16, c = mkCanvas((cw + pad * 2) * sr, (ch + pad * 2) * sr), g = c.getContext('2d');
+  g.scale(sr, sr); g.translate(pad, pad); g.lineJoin = 'round';
+  // the paper of a kite: warm on a win, dusk-grey on a loss
+  g.save(); rrectG(g, 0, 0, cw, ch, 14); g.clip();
+  const pg = g.createLinearGradient(0, 0, 0, ch); pg.addColorStop(0, win ? '#fcefcf' : '#ece0d4'); pg.addColorStop(1, win ? '#efcf98' : '#cdb8ae');
+  g.fillStyle = pg; g.fillRect(0, 0, cw, ch);
+  washBlooms(g, cw, ch, 9, win ? ['#f3a63a', '#e8336a', '#f6d27a'] : ['#8a6aa8', '#c89a8a', '#6a7aa0'], win ? 71 : 83, 0.12, 0.28);
+  // a faint kite in the middle of the paper, the way thin paper shows its sticks
+  g.globalAlpha = 0.09; g.strokeStyle = '#5a1e0c'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(cw / 2, 26); g.lineTo(cw - 60, ch * 0.45); g.lineTo(cw / 2, ch - 26); g.lineTo(60, ch * 0.45); g.closePath(); g.stroke();
+  g.beginPath(); g.moveTo(cw / 2, 26); g.lineTo(cw / 2, ch - 26); g.stroke();
+  g.beginPath(); g.moveTo(60, ch * 0.45); g.quadraticCurveTo(cw / 2, ch * 0.2, cw - 60, ch * 0.45); g.stroke();
+  g.globalAlpha = 0.4; g.fillStyle = g.createPattern(GRAIN, 'repeat'); g.fillRect(0, 0, cw, ch);
+  // edges darken where the wash dried
+  const eg = g.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.35, cw / 2, ch / 2, Math.max(cw, ch) * 0.72);
+  eg.addColorStop(0, 'rgba(120,60,20,0)'); eg.addColorStop(1, win ? 'rgba(150,70,20,.28)' : 'rgba(60,30,70,.3)');
+  g.globalAlpha = 1; g.fillStyle = eg; g.fillRect(0, 0, cw, ch);
+  g.restore();
+  rrectG(g, 0, 0, cw, ch, 14); g.strokeStyle = INKC; g.lineWidth = 2.5; g.stroke();
+  // bamboo sticks along the edges, crossing at the corners
+  const o = 3;
+  bambooStick(g, -10, o, cw + 10, o, 11); bambooStick(g, -10, ch - o, cw + 10, ch - o, 23);
+  bambooStick(g, o, -10, o, ch + 10, 37); bambooStick(g, cw - o, -10, cw - o, ch + 10, 41);
+  // red manja lashed round each corner
+  for (const [x, y] of [[o, o], [cw - o, o], [o, ch - o], [cw - o, ch - o]]) {
+    for (let i = -2; i <= 2; i++) {
+      g.strokeStyle = i % 2 ? '#e8336a' : '#b0204a'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(x - 8 + i * 2.5, y - 8 - i * 2.5); g.lineTo(x + 8 + i * 2.5, y + 8 - i * 2.5); g.stroke();
+      g.beginPath(); g.moveTo(x + 8 + i * 2.5, y - 8 + i * 2.5); g.lineTo(x - 8 + i * 2.5, y + 8 + i * 2.5); g.stroke();
+    }
+    g.fillStyle = '#b0204a'; g.beginPath(); g.arc(x, y, 3.2, 0, 7); g.fill();
+  }
+  return { c, pad };
+}
+function rrectG(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function drawResults(S) {
+  const R = S.result, a = R.anim || 0, win = R.win, portrait = H > W, S2 = S.R;
+  ctx.fillStyle = win ? 'rgba(30,12,20,.42)' : 'rgba(16,10,36,.62)'; ctx.fillRect(0, 0, W, H);
+  const cw = Math.min(460, W - 28), ch = 400;
+  // where the card and the figures go: figures on the left in landscape, above the card in portrait
+  let x0, y0, figs = null, fs = portrait ? 1.3 : 1.5;
+  if (portrait) {
+    x0 = W / 2 - cw / 2; y0 = Math.min(H - ch - 24, Math.max(300, H / 2 - ch / 2 + 120));
+    if (y0 > 250) figs = { x: W / 2, y: y0 - 8 };
+  } else if (W >= cw + 330) {
+    const gx = (W - (cw + 230)) / 2; x0 = gx + 230; y0 = H / 2 - ch / 2 + 16;
+    figs = { x: gx + 100, y: y0 + ch - 10 };
+  } else { x0 = W / 2 - cw / 2; y0 = H / 2 - ch / 2 + 16; }
+  const cx = x0 + cw / 2;
+  if (win && !RM) { // warm rays turning slowly behind the card
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(cx, y0 + 150); ctx.rotate(a * 0.15);
+    for (let i = 0; i < 12; i++) {
+      ctx.rotate(Math.PI / 6); const rg = ctx.createLinearGradient(0, 0, 0, -Math.max(W, H));
+      rg.addColorStop(0, 'rgba(255,196,96,.12)'); rg.addColorStop(1, 'rgba(255,160,60,0)');
+      ctx.fillStyle = rg; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-70, -Math.max(W, H)); ctx.lineTo(70, -Math.max(W, H)); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+    for (let i = 0; i < 6; i++) { // the kites you cut, tumbling down
+      const x = hrand(i * 7) * W, y = ((a * (40 + i * 6) + hrand(i * 7 + 1) * H) % (H + 80)) - 40;
+      ctx.globalAlpha = 0.75; drawKite(ctx, x, y, Math.sin(a * 2 + i) * 0.9, i + 1, a + i, 0.6); ctx.globalAlpha = 1;
+    }
+  }
+  if (figs) drawResultFigures(figs.x, figs.y, fs, a, win);
+  // the card rises in
   const rise = Math.max(0, 1 - a * 3); ctx.save(); ctx.translate(0, rise * rise * 40); ctx.globalAlpha = 1 - rise;
-  // a paper card, like a kite's own paper
-  rrect(x0, y0, cw, ch, 20); const pg = ctx.createLinearGradient(0, y0, 0, y0 + ch); pg.addColorStop(0, win ? '#fbecc8' : '#e8d8c8'); pg.addColorStop(1, win ? '#e8c48e' : '#c8b0a0'); ctx.fillStyle = pg; ctx.fill(); ctx.strokeStyle = INKC; ctx.lineWidth = 3; ctx.stroke();
-  ctx.save(); rrect(x0, y0, cw, ch, 20); ctx.clip(); ctx.globalAlpha = 0.35; ctx.fillStyle = ctx.createPattern(GRAIN, 'repeat'); ctx.fillRect(x0, y0, cw, ch); ctx.globalAlpha = 1;
-  ctx.fillStyle = win ? 'rgba(232,51,106,.85)' : 'rgba(90,58,138,.85)'; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + 90, y0); ctx.lineTo(x0, y0 + 90); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(x0 + cw, y0 + ch); ctx.lineTo(x0 + cw - 90, y0 + ch); ctx.lineTo(x0 + cw, y0 + ch - 90); ctx.closePath(); ctx.fill();
-  ctx.restore();
-  drawKite(ctx, cx, y0 - 6, Math.sin(a * 2) * 0.25, win ? 0 : 1, a, 1.3);
-  const INKR = '#5a1e0c', halo = 'rgba(255,244,220,.7)', S2 = S.R;
-  txt(win ? 'Bo Kaata!' : 'Patang kat gayi', cx, y0 + 76, portrait ? 34 : 40, win ? '#b0204a' : '#4a2a6a', 'center', '800', SERIF, halo);
-  txt(win ? `Round ${S2.n} won: ${S2.name}` : `Your kites were cut in round ${S2.n}`, cx, y0 + 114, 16, INKR, 'center', '700', SANS, halo);
+  const sr = Math.min(2, fit.r || 1), key = `${cw}|${ch}|${win}|${sr}`;
+  if (!KCARD || KCARD.key !== key) KCARD = { key, ...paintCard(cw, ch, win, sr) };
+  ctx.drawImage(KCARD.c, x0 - KCARD.pad, y0 - KCARD.pad, cw + KCARD.pad * 2, ch + KCARD.pad * 2);
+  const INKR = '#5a1e0c', halo = 'rgba(255,244,220,.7)';
+  txt(win ? 'Bo Kaata!' : 'Patang kat gayi', cx, y0 + 66, portrait ? 34 : 40, win ? '#b0204a' : '#4a2a6a', 'center', '800', SERIF, halo);
+  txt(win ? `Round ${S2.n} won: ${S2.name}` : `Your kites were cut in round ${S2.n}`, cx, y0 + 104, 16, INKR, 'center', '700', SANS, halo);
   for (let k = 0; k < 3; k++) {
-    const got = R.stars > k, u = Math.max(0, Math.min(1, (a - 0.45 - k * 0.28) / 0.3)), sc = got ? (u > 0 ? 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2) : 0) : 1, sx = cx - 60 + k * 60, sy = y0 + 166;
-    ctx.save(); ctx.translate(sx, sy); ctx.scale(Math.max(0.01, sc), Math.max(0.01, sc));
-    if (got) starShape(0, 0, 23, true); else { ctx.beginPath(); for (let i = 0; i < 10; i++) { const an = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 10 : 23; ctx.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } ctx.closePath(); ctx.fillStyle = 'rgba(122,70,30,.18)'; ctx.fill(); ctx.strokeStyle = 'rgba(122,42,16,.5)'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]); }
+    const got = R.stars > k, u = Math.max(0, Math.min(1, (a - 0.45 - k * 0.28) / 0.3)), sc = got ? (u > 0 ? 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2) : 0) : 1, sx = cx - 64 + k * 64, sy = y0 + 158;
+    ctx.save(); ctx.translate(sx, sy);
+    if (got && u > 0) { // glow, then sparkles turning round it
+      const gl = ctx.createRadialGradient(0, 0, 4, 0, 0, 44); gl.addColorStop(0, `rgba(255,214,110,${0.55 * u})`); gl.addColorStop(1, 'rgba(255,190,80,0)');
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, 0, 44, 0, 7); ctx.fill();
+      if (!RM) for (let i = 0; i < 4; i++) {
+        const an = a * 1.4 + i * Math.PI / 2 + k, rr = 32 + Math.sin(a * 3 + i) * 4, px = Math.cos(an) * rr, py = Math.sin(an) * rr, z = 3 + Math.sin(a * 5 + i * 2) * 1.5;
+        ctx.strokeStyle = `rgba(255,236,170,${0.85 * u})`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(px - z, py); ctx.lineTo(px + z, py); ctx.moveTo(px, py - z); ctx.lineTo(px, py + z); ctx.stroke();
+      }
+    }
+    ctx.scale(Math.max(0.01, sc), Math.max(0.01, sc));
+    if (got) starShape(0, 0, 24, true); else { ctx.beginPath(); for (let i = 0; i < 10; i++) { const an = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 10 : 24; ctx.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } ctx.closePath(); ctx.fillStyle = 'rgba(122,70,30,.18)'; ctx.fill(); ctx.strokeStyle = 'rgba(122,42,16,.5)'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]); }
     ctx.restore();
   }
-  txt(`cut ${R.cuts}   ·   loot ${R.loot}   ·   kites lost ${R.lost}`, cx, y0 + 214, 16, INKR, 'center', '800', SANS, halo);
-  txt('stars: win the round · lose no kite · loot one', cx, y0 + 238, 13, 'rgba(90,30,12,.75)', 'center', '600', SANS, 'rgba(0,0,0,0)');
-  const bx = cx - 130, by = y0 + 262;
+  txt(`cut ${R.cuts}   ·   loot ${R.loot}   ·   kites lost ${R.lost}`, cx, y0 + 210, 16, INKR, 'center', '800', SANS, halo);
+  txt('stars: win the round · lose no kite · loot one', cx, y0 + 234, 13, 'rgba(90,30,12,.75)', 'center', '600', SANS, 'rgba(0,0,0,0)');
+  const bx = cx - 130, by = y0 + 258;
   if (win) button('next', bx, by, 260, 54, `Round ${S2.n + 1}`, true, { size: 22 }); else button('retry', bx, by, 260, 54, 'Try again', true);
   button(win ? 'retry' : 'map', bx, by + 64, 125, 44, win ? 'Again' : 'Rounds', false, { size: 17 });
   button(win ? 'map' : 'back', bx + 135, by + 64, 125, 44, win ? 'Rounds' : 'Title', false, { size: 17 });
   ctx.restore();
+  if (win && !RM) for (let i = 0; i < 26; i++) { // marigold petals drifting down over everything
+    const sp = 34 + hrand(i * 5 + 2) * 40, x = hrand(i * 5) * W + Math.sin(a * 1.3 + i) * 18, y = ((a * sp + hrand(i * 5 + 1) * (H + 40)) % (H + 40)) - 20;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a * (1 + hrand(i) * 2) + i); ctx.globalAlpha = 0.9;
+    ctx.fillStyle = i % 3 ? '#f39a1e' : '#ffc23a'; ctx.beginPath(); ctx.ellipse(0, 0, 5, 2.6, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(150,60,10,.5)'; ctx.lineWidth = 0.8; ctx.stroke(); ctx.restore();
+  }
+}
+function drawResultFigures(fx, fy, fs, a, win) { // Pappu and Munni on a bit of parapet, with the kite (or what is left of it)
+  const pxx = fx + 18 * fs, hx = win ? 8 : 16, hy = win ? -114 : -58;
+  const handX = pxx + hx * fs, handY = fy + hy * fs;
+  // the kite: flying high on a win; on a loss drifting away with its string broken
+  if (win) {
+    const kx = fx + 60 * fs + Math.sin(a * 0.9) * 10, ky = Math.max(60, fy - 190 * fs + Math.sin(a * 1.3) * 6);
+    ctx.strokeStyle = 'rgba(250,240,230,.9)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(handX, handY); ctx.quadraticCurveTo((handX + kx) / 2 + 14, (handY + ky) / 2 + 12, kx, ky + 14); ctx.stroke();
+    drawKite(ctx, kx, ky, Math.sin(a * 2) * 0.25, 0, a, 1.1);
+  } else {
+    const d = Math.min(a, 8), kx = fx + 50 * fs - d * 12, ky = Math.max(40, fy - 170 * fs - d * 14);
+    ctx.save(); ctx.globalAlpha = Math.max(0.25, 1 - d * 0.1);
+    ctx.strokeStyle = 'rgba(240,230,230,.75)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(kx, ky + 14);
+    for (let i = 1; i <= 8; i++) ctx.lineTo(kx - i * 3 + Math.sin(a * 3 + i) * 4, ky + 14 + i * 9);
+    ctx.stroke(); drawKite(ctx, kx, ky, 0.6 + Math.sin(a * 1.6) * 0.5, 0, a, 0.9); ctx.restore();
+    ctx.strokeStyle = 'rgba(240,230,230,.8)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(handX, handY); // the cut end, hanging limp
+    ctx.quadraticCurveTo(handX + 16, handY + 10, handX + 12 + Math.sin(a * 2) * 3, handY + 34); ctx.stroke();
+  }
+  // a bit of parapet to stand on
+  const pw = 120 * fs, ph = 14 * fs; ctx.save(); ctx.beginPath(); ctx.rect(fx - pw / 2, fy, pw, ph);
+  ctx.fillStyle = win ? '#d8a878' : '#9a8a9a'; ctx.fill(); ctx.strokeStyle = INKC; ctx.lineWidth = 2; ctx.stroke();
+  ctx.globalAlpha = 0.35; ctx.fillStyle = ctx.createPattern(GRAIN, 'repeat'); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.translate(fx - 30 * fs, fy + 2); ctx.scale(fs, fs); painted(ctx, 9, fit.r * fs, 0, 0, 60, 80, g => drawMunni(g, a, win ? a * 4 : 0)); ctx.restore();
+  ctx.save(); ctx.translate(pxx, fy + 2); ctx.scale(fs, fs);
+  if (win) ctx.translate(0, -Math.abs(Math.sin(a * 4)) * 4); // a little hop
+  painted(ctx, 8, fit.r * fs, 0, 0, 80, 140, g => drawPappu(g, a, !win, hx, hy)); ctx.restore();
 }
 
 // ---- Figures: every figure with its name, for the outline check -------------------------------------------
