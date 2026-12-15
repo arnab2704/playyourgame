@@ -31,11 +31,10 @@ function starShape(x, y, r, filled) {
   ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } ctx.closePath();
   ctx.fillStyle = filled ? '#ffd23a' : 'rgba(255,255,255,.14)'; ctx.fill(); ctx.strokeStyle = filled ? '#8a5a10' : 'rgba(255,255,255,.4)'; ctx.lineWidth = 1.5; ctx.stroke();
 }
-let paperPat = null;
-function paperOverlay() {
+function paperOverlay() { // the frame's paper and warm vignette (paint.js); low detail leaves it out
   if (LITE || !(tune.paper_grain > 0)) return;
-  paperPat = paperPat || ctx.createPattern(PAPER, 'repeat');
-  ctx.globalAlpha = tune.paper_grain; ctx.fillStyle = paperPat; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+  const night = scene !== 'title' && scene !== 'map' && state && state.L && state.L.night; // grain over the dark reads as static: lighter at night
+  ctx.globalAlpha = Math.min(1, tune.paper_grain * 2) * (night ? 0.45 : 1); ctx.drawImage(framePaper(Math.round(W), Math.round(H)), 0, 0, W, H); ctx.globalAlpha = 1;
 }
 function vignette(a = 0.35) { const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(20,8,10,${a})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
 
@@ -135,6 +134,7 @@ function drawTouch(S) {
 function drawTitle(t) {
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#f6b36b'); g.addColorStop(0.5, '#f8d79a'); g.addColorStop(0.52, '#8fb85a'); g.addColorStop(1, '#5d8a36');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.drawImage(washLayer('title', Math.round(W), Math.round(H), ['#fff2d0', '#c8703a', '#3f7a3a', '#e8a060'], 303, 0.11), 0, 0, W, H);
   const k = Math.min(W, H) / 720, gy = H * 0.52;
   ctx.fillStyle = 'rgba(255,240,200,.8)'; ctx.beginPath(); ctx.arc(W * 0.78, H * 0.2, 46 * k, 0, 7); ctx.fill();
   ctx.save(); ctx.translate(W / 2, gy + 190 * k); ctx.scale(k * 1.5, k * 1.5);
@@ -165,6 +165,7 @@ function mapNodes() {
 }
 function drawMap(t, sel) {
   ctx.fillStyle = '#e9d6a8'; ctx.fillRect(0, 0, W, H);
+  ctx.drawImage(washLayer('map', Math.round(W), Math.round(H), ['#fff6e0', '#b5822a', '#c8a070', '#8fb85a'], 404, 0.22), 0, 0, W, H);
   const prog = loadProgress(), open = unlocked(), nodes = mapNodes();
   // the Yamuna winding behind the places
   ctx.strokeStyle = '#3a6f9a'; ctx.lineWidth = 46; ctx.lineCap = 'round'; ctx.beginPath();

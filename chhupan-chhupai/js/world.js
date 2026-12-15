@@ -158,14 +158,11 @@ function paintGround(lv) {
   const g = c.getContext('2d'); g.scale(GS, GS); g.lineCap = 'round';
   const L = lv.L, base = L.ground; let n = 0; const r = () => hrand(lv.i * 10007 + n++);
   g.fillStyle = base; g.fillRect(0, 0, lv.w, lv.h);
-  for (let k = 0; k < 60; k++) { // soft mottling washes
-    const x = r() * lv.w, y = r() * lv.h, rr = 80 + r() * 240, gr = g.createRadialGradient(x, y, 0, x, y, rr);
-    gr.addColorStop(0, rgba(k % 3 ? '#2f5a20' : '#fff2b0', 0.12)); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2);
-  }
+  // watercolour washes: blooms of the ground's own colour, lighter and darker, each with a pigment rim
+  washBlooms(g, lv.w, lv.h, LITE ? 30 : 60, [shade(base, -0.28), shade(base, 0.3), '#fff2b0', shade(base, -0.15)].map(hexOf), lv.i * 131 + 7, 0.2, 0.12);
   // earth paths from the base out to the hiding places
   const path = (x0, y0, x1, y1, wd) => { const mx = (x0 + x1) / 2 + (r() - 0.5) * 200, my = (y0 + y1) / 2 + (r() - 0.5) * 200;
-    g.strokeStyle = '#b99662'; g.lineWidth = wd + 8; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, x1, y1); g.stroke();
-    g.strokeStyle = '#d6b882'; g.lineWidth = wd; g.stroke(); };
+    washStroke(g, (o) => { g.beginPath(); g.moveTo(x0 + o, y0); g.quadraticCurveTo(mx + o * 3, my - o * 2, x1, y1 + o); }, '#d6b882', wd + 4, x0 + y1); };
   const town = !!L.houses;
   lv.spots.forEach((s, k) => { if (k % (town ? 1 : 2) === 0) path(lv.base.x, lv.base.y, s.x, s.y + 10, town ? 54 : 30); });
   // grass tufts and little flowers
@@ -186,6 +183,7 @@ function paintGround(lv) {
     const y0 = lv.waterTop;
     g.fillStyle = '#d8c08a'; g.fillRect(0, y0 - 30, lv.w, 40);
     const gr = g.createLinearGradient(0, y0, 0, lv.h); gr.addColorStop(0, '#2b4f8f'); gr.addColorStop(1, '#1b2f66'); g.fillStyle = gr; g.fillRect(0, y0, lv.w, lv.h - y0);
+    g.save(); g.beginPath(); g.rect(0, y0, lv.w, lv.h - y0); g.clip(); g.translate(0, y0); washBlooms(g, lv.w, lv.h - y0, 18, ['#6f9ad0', '#142456', '#9fc0e8'], 517, 0.25, 0.14); g.restore();
     g.strokeStyle = '#2b1810'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, y0); for (let x = 0; x <= lv.w; x += 40) g.lineTo(x, y0 + Math.sin(x * 0.02) * 4); g.stroke();
     g.strokeStyle = 'rgba(190,220,255,.5)'; g.lineWidth = 2;
     for (let k = 0; k < 60; k++) { const x = r() * lv.w, y = y0 + 30 + r() * (lv.h - y0 - 40); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 14, y - 6, x + 28, y); g.quadraticCurveTo(x + 42, y + 6, x + 56, y); g.stroke(); }
@@ -199,12 +197,15 @@ function paintGround(lv) {
   const b = lv.base;
   g.fillStyle = '#e8d3a2'; g.beginPath(); g.ellipse(b.x, b.y, 96, 52, 0, 0, 7); g.fill();
   rangoli(g, b.x, b.y, 40, 7, 0.55);
+  // grain over the whole cloth, so the paint sits on paper
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 0.5; g.fillStyle = g.createPattern(GRAIN, 'repeat'); g.fillRect(0, 0, c.width, c.height); g.restore();
   // painted border, like a pichwai cloth's
   g.strokeStyle = '#7a2a1a'; g.lineWidth = 18; g.strokeRect(9, 9, lv.w - 18, lv.h - 18);
   g.strokeStyle = GOLDC; g.lineWidth = 4; g.strokeRect(22, 22, lv.w - 44, lv.h - 44);
   for (let x = 40; x < lv.w - 30; x += 60) { lotus(g, x, 18, 0.8, '#f6c13a'); lotus(g, x, lv.h - 6, 0.8, '#f6c13a'); }
   return c;
 }
+function hexOf(c) { if (c[0] === '#') return c; const m = c.match(/\d+/g).map(Number); return '#' + m.slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join(''); }
 function rangoli(g, x, y, r, v, sy = 0.55) {
   g.save(); g.translate(x, y); g.scale(1, sy);
   const cols = ['#e0302a', '#f6c13a', '#ffffff', '#2f9e4b', '#7b3fb0'];

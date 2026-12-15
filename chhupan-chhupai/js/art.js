@@ -26,7 +26,7 @@ function stamp(key, w, h, fn) { // anchor: bottom centre, 6 units above the canv
   let s = STAMPS.get(key); if (s) return s;
   const c = document.createElement('canvas'); c.width = Math.ceil(w * SR); c.height = Math.ceil(h * SR);
   const g = c.getContext('2d'); g.scale(SR, SR); g.translate(w / 2, h - 6); g.lineJoin = 'round'; g.lineCap = 'round';
-  fn(g, w, h); s = { c, w, h }; STAMPS.set(key, s); return s;
+  fn(g, w, h); washOver(g, c.width, c.height); s = { c, w, h }; STAMPS.set(key, s); return s; // painted once, then washed (paint.js)
 }
 function putStamp(g, s, x, y, skew = 0, alpha = 1) {
   g.save(); g.translate(x, y); if (skew) g.transform(1, 0, skew, 1, 0, 0); if (alpha < 1) g.globalAlpha = alpha;
@@ -374,13 +374,3 @@ function footprint(g, x, y, a, alpha, left) {
   g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2); g.globalAlpha = alpha; g.fillStyle = '#7a5a3a';
   const o = left ? -3 : 3; g.beginPath(); g.ellipse(o, 0, 2.4, 4, 0, 0, 7); g.fill(); g.beginPath(); g.arc(o, -5.6, 1.6, 0, 7); g.fill(); g.restore();
 }
-
-// ---- Paper grain, painted once ---------------------------------------------------------------
-const PAPER = (() => {
-  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
-  const im = g.createImageData(256, 256);
-  for (let i = 0; i < 256 * 256; i++) { const v = hrand(i * 7 + 3), w = hrand(i * 13 + 5); const lum = v > 0.5 ? 255 : 40; im.data[i * 4] = lum; im.data[i * 4 + 1] = lum * 0.95; im.data[i * 4 + 2] = lum * 0.85; im.data[i * 4 + 3] = w * 26; }
-  g.putImageData(im, 0, 0);
-  for (let i = 0; i < 14; i++) { const x = hrand(i * 3) * 256, y = hrand(i * 5) * 256, r = 20 + hrand(i * 7) * 50; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${i % 2 ? '255,240,210' : '60,30,20'},.08)`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }
-  return c;
-})();

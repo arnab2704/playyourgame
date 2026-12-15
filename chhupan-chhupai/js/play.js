@@ -38,6 +38,7 @@ function startLevel(i) {
     say(i === 2 ? 'Hide! Walk to a bush or haystack and press Space' : 'Krishna is counting. Hide!', 'hidecount', 5);
   } else say(i === 0 ? 'Krishna counts... then follow the footprints, or listen for the payal' : 'Ek, do, teen... the sakhis are hiding!', 'count', 4);
   S.cam.x = S.p.x; S.cam.y = S.p.y;
+  motesReset(L.light, i === 4); // looks only: paint.js has its own random
   events.push({ type: 'level', i, mode: S.mode });
 }
 function trailPrints(S, b, s) { // footprints from the base to a hiding place, fading as the search goes on
@@ -308,6 +309,7 @@ function updateCommon(dt) {
     const dx = c.tx - c.x, dy = c.ty - c.y, d = Math.hypot(dx, dy);
     c.walk = d > 6; if (c.walk) { const m = 34 * dt; moveBody(lv, c, dx / d * m, dy / d * m, 24); c.face = dx >= 0 ? 1 : -1; } }
   for (const sk of S.sakhis) if (sk.popT > 0) sk.popT -= dt;
+  motesStep(dt);
   // the camera follows the player
   const p = S.p; S.cam.x += (p.x - S.cam.x) * Math.min(1, dt * 6); S.cam.y += (p.y - 30 - S.cam.y) * Math.min(1, dt * 6);
   if (S.phase === 'end') { S.endT -= dt; if (S.endT <= 0 && scene === 'play') finishLevel(); }

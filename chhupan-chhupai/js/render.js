@@ -16,8 +16,15 @@ function toScreen(v, x, y) { return { x: (x - v.x0) * v.z, y: (y - v.y0) * v.z }
 
 function drawWorld(S) {
   const v = camView(S), lv = S.lv, t = S.t, p = S.p;
+  PK = v.z * (fit.r || 1); slot = 0;
   ctx.save(); ctx.scale(v.z, v.z); ctx.translate(-v.x0, -v.y0);
   ctx.drawImage(S.ground, 0, 0, lv.w, lv.h);
+  if (!lv.L.night && !LITE) { // slow cloud shadows drifting over the painted ground
+    const tt = RM ? 0 : t;
+    for (let k = 0; k < 4; k++) { const span = lv.w + 900, x = ((hrand(k + 40) * span + tt * (9 + k * 3)) % span) - 450, y = hrand(k + 60) * lv.h, rx = 300 + hrand(k + 70) * 260;
+      const gr = ctx.createRadialGradient(x, y, 0, x, y, rx); gr.addColorStop(0, 'rgba(40,50,70,.09)'); gr.addColorStop(0.8, 'rgba(40,50,70,.05)'); gr.addColorStop(1, 'rgba(40,50,70,0)');
+      ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.55); ctx.translate(-x, -y); ctx.fillStyle = gr; ctx.fillRect(x - rx, y - rx, rx * 2, rx * 2); ctx.restore(); }
+  }
   if (lv.L.water) { // moving glints on the Yamuna
     ctx.strokeStyle = 'rgba(220,235,255,.35)'; ctx.lineWidth = 2;
     for (let k = 0; k < 24; k++) { const x = (hrand(k) * lv.w + (RM ? 0 : t * (10 + hrand(k + 9) * 16))) % lv.w, y = lv.waterTop + 40 + hrand(k + 3) * (lv.h - lv.waterTop - 60);
@@ -61,7 +68,9 @@ function drawWorld(S) {
   if (S.mode === 'hide' && S.k && S.susp > 0.02) drawSuspicion(S.k.x, S.k.y - 100, S.susp);
   ctx.restore();
   drawLight(S, v);
+  motesDraw(ctx, W, H);
 }
+let PK = 1, slot = 0; // device pixels per world unit, and the next painted-figure canvas
 
 function drawThing(S, th) {
   const P = PROPS[th.kind]; if (!P) return;
@@ -97,7 +106,7 @@ function drawThing(S, th) {
 function drawSakhi(S, sk) {
   const moving = sk.st === 'dash' || sk.st === 'move' || sk.st === 'home' || sk.st === 'homeSafe' || sk.st === 'go';
   const pose = sk.popT > 0 ? 'giggle' : moving ? (sk.st === 'home' || sk.st === 'homeSafe' ? 'walk' : 'run') : (sk.st === 'sit' || sk.st === 'sitSafe') ? 'sit' : 'stand';
-  drawPerson(ctx, sk.id, sk.x, sk.y, S.t, { pose, face: sk.face, phase: sk.ph });
+  paintedPerson(ctx, slot++, sk.id, sk.x, sk.y, S.t, { pose, face: sk.face, phase: sk.ph }, PK);
   if (sk.st === 'sitSafe' || sk.st === 'homeSafe') { ctx.font = '800 13px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffb0b0'; ctx.strokeStyle = INKC; ctx.lineWidth = 3; ctx.strokeText('Dhappa', sk.x, sk.y + 26); ctx.fillText('Dhappa', sk.x, sk.y + 26); }
   if (sk.st === 'dash' && S.mode === 'seek') { ctx.strokeStyle = 'rgba(255,120,120,.9)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(sk.x, sk.y - 90, 7, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(sk.x, sk.y - 100); ctx.lineTo(sk.x, sk.y - 112); ctx.stroke(); }
 }
@@ -106,7 +115,7 @@ function drawPlayer(S) {
   let pose = p.moving ? (p.run ? 'run' : 'walk') : 'stand';
   if (S.mode === 'seek') { if (S.phase === 'count') pose = 'cover'; else if (p.act > 0) pose = 'peek'; else if (p.flute > 0) pose = 'flute'; }
   if (S.phase === 'end' && S.result && S.result.win) pose = 'giggle';
-  drawPerson(ctx, p.id, p.x, p.y, S.t, { pose, face: p.face, phase: p.ph });
+  paintedPerson(ctx, slot++, p.id, p.x, p.y, S.t, { pose, face: p.face, phase: p.ph }, PK);
   // a soft marker so the player is easy to find
   ctx.strokeStyle = 'rgba(255,240,200,.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(p.x, p.y, 20, 8, 0, 0, 7); ctx.stroke();
 }
@@ -114,7 +123,7 @@ function drawKrishnaAI(S) {
   const K = S.k, moving = K.st === 'go' || K.st === 'noise' || K.st === 'seen' || K.st === 'guard';
   let pose = S.phase === 'count' ? 'cover' : moving ? (K.st === 'seen' ? 'run' : 'walk') : K.st === 'peek' ? 'peek' : 'stand';
   if (S.phase === 'end' && S.result && !S.result.win) pose = 'giggle';
-  drawPerson(ctx, 'krishna', K.x, K.y, S.t, { pose, face: K.face || 1, phase: K.ph });
+  paintedPerson(ctx, slot++, 'krishna', K.x, K.y, S.t, { pose, face: K.face || 1, phase: K.ph }, PK);
 }
 function drawGaze(S) {
   const K = S.k, lv = S.lv, L = S.L;
@@ -150,7 +159,10 @@ function drawLight(S, v) {
   if (L.light === 'gold') warm = 0.08 + f * 0.2;
   if (L.light === 'dusk') { warm = 0.14 + f * 0.24; tint = f > 0.6 ? '230,110,120' : '255,140,90'; }
   if (warm > 0) { ctx.fillStyle = `rgba(${tint},${warm})`; ctx.fillRect(0, 0, W, H); }
-  if (!L.night) return;
+  if (!L.night) { // light falls from the sun's side: warm upper left, a cool shade lower right
+    const lg = ctx.createLinearGradient(0, 0, W, H); lg.addColorStop(0, 'rgba(255,226,170,.14)'); lg.addColorStop(0.5, 'rgba(255,226,170,0)'); lg.addColorStop(1, 'rgba(50,30,80,.1)');
+    ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H); return;
+  }
   if (!lightC) lightC = document.createElement('canvas');
   const sc = LITE ? 0.35 : 0.5; const cw = Math.ceil(W * sc), ch = Math.ceil(H * sc);
   if (lightC.width !== cw || lightC.height !== ch) { lightC.width = cw; lightC.height = ch; }
