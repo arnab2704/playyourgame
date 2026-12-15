@@ -167,12 +167,12 @@ function reset() { // a fresh first place (the checks start here)
 const scenes = {
   figures: { update(dt) { state.tf = (state.tf || 0) + dt; }, draw() { ui = []; drawFigures(state.tf || 0); } },
   title: {
-    update(dt) { state.tt = (state.tt || 0) + dt; if (pressed('Enter') || pressed('Space')) { scene = 'map'; mapSel = SAVE.unlocked(); } },
+    update(dt) { state.tt = (state.tt || 0) + dt; motesStep(dt); if (pressed('Enter') || pressed('Space')) { scene = 'map'; mapSel = SAVE.unlocked(); } },
     draw() { ui = []; drawTitle(state.tt || 0); },
   },
   map: {
     update(dt) {
-      state.tt = (state.tt || 0) + dt;
+      state.tt = (state.tt || 0) + dt; motesStep(dt);
       if (pressed('ArrowRight') || pressed('ArrowDown') || pressed('KeyD')) mapSel = Math.min(LEVELS.length - 1, mapSel + 1);
       if (pressed('ArrowLeft') || pressed('ArrowUp') || pressed('KeyA')) mapSel = Math.max(0, mapSel - 1);
       if ((pressed('Enter') || pressed('Space')) && mapSel <= SAVE.unlocked()) { startLevel(mapSel); scene = 'play'; }

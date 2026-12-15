@@ -37,7 +37,7 @@ function startLevel(i) {
   for (const g of S.guards) g.face = Math.sign(S.p.x - g.x) || -1;
   state = S;
   centerCam(S, true);
-  motesReset(['drip', 'mote', 'spark', 'mote'], 14);
+  motesReset(['drip', 'mote', 'spark', 'mote'], 14); motesFor = '';
   return S;
 }
 function newVeera(x, y) { return { x, y, vx: 0, vy: 0, face: 1, st: 'stand', t: 0, hp: Math.min(tune.max_health, tune.health), maxhp: Math.min(tune.max_health, tune.health), peak: y, parryT: 0, struck: false, ledge: null, rope: null, anim: 0, inv: 0, crouch: false, sword: 0 }; }

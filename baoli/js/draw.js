@@ -147,32 +147,111 @@ function arrowGlyph(x, y, dir, on) { // drawn: -1 left, 1 right, 0 up, 2 down
   ctx.beginPath(); ctx.moveTo(-10, -15); ctx.lineTo(13, 0); ctx.lineTo(-10, 15); ctx.closePath(); ctx.fillStyle = on ? GOLD : CREAM; ctx.fill(); ctx.restore();
 }
 
-// ---- Title: looking down into a stepwell's zigzag stairs -------------------------------------------------------------
-function drawStepwell(t, x0, y0, w, h) {
-  const g = ctx;
-  const sky = g.createLinearGradient(0, y0, 0, y0 + h); sky.addColorStop(0, '#f6c88a'); sky.addColorStop(1, '#3a2418'); g.fillStyle = sky; g.fillRect(x0, y0, w, h);
-  const cx = x0 + w / 2, levels = 9;
-  for (let i = 0; i < levels; i++) { // each terrace narrower and darker going down
-    const f = i / levels, tw = w * (1 - f * 0.8), y = y0 + h * 0.18 + f * h * 0.78, hh = h * 0.78 / levels;
-    g.fillStyle = shade('#c9a46a', -f * 0.6); g.fillRect(cx - tw / 2, y, tw, hh);
-    g.strokeStyle = 'rgba(40,20,10,.6)'; g.lineWidth = 1.5; g.strokeRect(cx - tw / 2, y, tw, hh);
-    const n = Math.max(3, Math.floor(tw / 44)); g.fillStyle = shade('#a8844e', -f * 0.6);
-    for (let j = 0; j < n; j++) { const sx = cx - tw / 2 + (j + 0.5) * tw / n; g.beginPath(); g.moveTo(sx - tw / n / 2 + 2, y + hh); g.lineTo(sx, y + 3); g.lineTo(sx + tw / n / 2 - 2, y + hh); g.closePath(); g.fill(); g.stroke(); }
+// ---- Title: looking down into a stepwell's zigzag stairs, painted once into a stamp ------------------------------------
+let motesFor = '';
+const WELL_N = 9, WELL_TOP = 0.2, WELL_BOT = 0.93;
+function wellLevel(i, w, h) { // terrace i: its top y, height and width at the top
+  const f = i / WELL_N, y = h * WELL_TOP + h * (WELL_BOT - WELL_TOP) * (1 - Math.pow(1 - f, 1.25));
+  const y2 = h * WELL_TOP + h * (WELL_BOT - WELL_TOP) * (1 - Math.pow(1 - (i + 1) / WELL_N, 1.25));
+  return { f, y, hh: y2 - y, tw: w * (1.04 - f * 0.86), bw: w * (1.04 - (i + 1) / WELL_N * 0.86) };
+}
+function chhatri(g, x, y, s, c) { // a small domed pavilion on the rim
+  g.beginPath(); g.rect(x - 14 * s, y - 4 * s, 28 * s, 4 * s); fillInk(g, shade(c, -0.1), 1.6);
+  for (const dx of [-11, 0, 11]) { g.beginPath(); g.rect(x + dx * s - 1.6 * s, y - 22 * s, 3.2 * s, 18 * s); fillInk(g, c, 1.2); }
+  g.beginPath(); g.rect(x - 16 * s, y - 26 * s, 32 * s, 4 * s); fillInk(g, shade(c, 0.08), 1.6);
+  g.beginPath(); g.moveTo(x - 12 * s, y - 26 * s); g.quadraticCurveTo(x - 12 * s, y - 42 * s, x, y - 46 * s); g.quadraticCurveTo(x + 12 * s, y - 42 * s, x + 12 * s, y - 26 * s); g.closePath(); fillInk(g, shade(c, 0.12), 1.6);
+  g.beginPath(); g.moveTo(x, y - 46 * s); g.lineTo(x, y - 52 * s); ink(g, 1.4);
+}
+function paintWell(g, w, h) {
+  const sky = g.createLinearGradient(0, 0, 0, h * WELL_TOP); sky.addColorStop(0, '#f3b27a'); sky.addColorStop(0.6, '#f8d49a'); sky.addColorStop(1, '#f2dcae');
+  g.fillStyle = sky; g.fillRect(0, 0, w, h * WELL_TOP + 2);
+  // the fort beyond the rim, faint in the haze
+  g.fillStyle = 'rgba(150,96,80,.35)'; g.beginPath(); g.moveTo(0, h * 0.15);
+  for (let x = 0; x <= w; x += 36) { const b = hrand(x * 0.37 + 5) > 0.55 ? 22 : 8; g.lineTo(x, h * 0.15 - b - hrand(x + 1) * 10); g.lineTo(x + 36, h * 0.15 - b - hrand(x + 1) * 10); }
+  g.lineTo(w, h * 0.2); g.lineTo(0, h * 0.2); g.closePath(); g.fill();
+  // the well's back, darkening as it falls
+  const deep = g.createLinearGradient(0, h * WELL_TOP, 0, h); deep.addColorStop(0, '#b78a58'); deep.addColorStop(1, '#2a1a14');
+  g.fillStyle = deep; g.fillRect(0, h * WELL_TOP, w, h);
+  const cx = w / 2;
+  for (let i = 0; i < WELL_N; i++) {
+    const L = wellLevel(i, w, h), dk = -L.f * 0.8 + 0.04, x0 = cx - L.tw / 2, x1 = cx + L.tw / 2, b0 = cx - L.bw / 2, b1 = cx + L.bw / 2, y = L.y, yb = y + L.hh;
+    // the terrace: a ledge of light on top, then the riser wall stepping in
+    g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.lineTo(b1, yb); g.lineTo(b0, yb); g.closePath(); fillInk(g, shade(STONE, dk - 0.05), 1.6);
+    g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.lineTo(x1 - L.hh * 0.25, y + L.hh * 0.16); g.lineTo(x0 + L.hh * 0.25, y + L.hh * 0.16); g.closePath(); fillInk(g, shade(STONE, dk + 0.14), 1.2);
+    // the zigzag stairs: stepped pyramids, lit on the left, in shadow on the right
+    const n = Math.max(3, Math.floor(L.bw / 70)), sw = L.bw / n, base = yb, top = y + L.hh * 0.22, steps = 4;
+    for (let j = 0; j < n; j++) {
+      const sx = b0 + (j + 0.5) * sw, half = sw * 0.46, sh = (base - top) / steps;
+      for (const side of [-1, 1]) {
+        g.beginPath(); g.moveTo(sx, base);
+        for (let s = 0; s < steps; s++) { const xa = sx + side * half * (1 - s / steps), ya = base - s * sh; g.lineTo(xa, ya); g.lineTo(xa, ya - sh); g.lineTo(sx + side * half * (1 - (s + 1) / steps), ya - sh); }
+        g.lineTo(sx, top); g.closePath(); fillInk(g, shade(STONE, dk + (side < 0 ? 0.08 : -0.2)), 1.1);
+      }
+      // a dark arched niche between the stairs, on the even storeys
+      if (i % 2 === 0 && j < n - 1 && L.hh > 26) {
+        const nx = sx + sw / 2, nw = Math.min(sw * 0.16, 18), ny = base - L.hh * 0.12, nt = top + L.hh * 0.18;
+        g.beginPath(); g.moveTo(nx - nw, ny); g.lineTo(nx - nw, nt + nw); g.quadraticCurveTo(nx - nw, nt, nx, nt - nw * 0.4); g.quadraticCurveTo(nx + nw, nt, nx + nw, nt + nw); g.lineTo(nx + nw, ny); g.closePath(); fillInk(g, shade('#3a2418', dk * 0.5), 1);
+      }
+    }
+    // stone courses along the riser
+    g.strokeStyle = rgba(INKC, 0.18); g.lineWidth = 0.8;
+    for (let c = 1; c < 3; c++) { const yy = y + L.hh * (0.2 + c * 0.26); g.beginPath(); g.moveTo(x0 + (b0 - x0) * c * 0.33, yy); g.lineTo(x1 - (x1 - b1) * c * 0.33, yy); g.stroke(); }
   }
-  const wy = y0 + h * 0.96; g.fillStyle = '#1e4a5a'; g.fillRect(cx - w * 0.1, wy - h * 0.06, w * 0.2, h * 0.06);
-  g.fillStyle = 'rgba(160,210,230,.5)'; g.beginPath(); g.ellipse(cx + Math.sin(t) * 10, wy - h * 0.03, w * 0.05, 3, 0, 0, 7); g.fill();
+  // the water at the bottom
+  const wy = h * WELL_BOT, ww = w * (1.04 - 0.86) / 2;
+  const wat = g.createLinearGradient(0, wy, 0, h); wat.addColorStop(0, '#2f6a72'); wat.addColorStop(1, '#10282e');
+  g.beginPath(); g.rect(cx - ww, wy, ww * 2, h - wy); g.fillStyle = wat; g.fill(); ink(g, 1.4);
+  // the rim and its pavilions
+  g.beginPath(); g.rect(-4, h * WELL_TOP - 8, w + 8, 10); fillInk(g, shade(STONE, 0.18), 1.8);
+  const ps = Math.min(w, h) / 720 * 1.3;
+  for (const fx of [0.08, 0.3, 0.7, 0.92]) chhatri(g, w * fx, h * WELL_TOP - 8, ps * (fx === 0.3 || fx === 0.7 ? 0.8 : 1), '#d8b07a');
+  // depth: the far terraces sink into shade; the washes bloom only on the paint
+  g.globalCompositeOperation = 'source-atop';
+  const dg = g.createLinearGradient(0, h * 0.4, 0, h); dg.addColorStop(0, 'rgba(30,14,16,0)'); dg.addColorStop(1, 'rgba(24,10,14,.55)'); g.fillStyle = dg; g.fillRect(0, 0, w, h);
+  washBlooms(g, w, h, 16, ['#e8a04a', '#5a2a40', '#f6c88a', '#2f5a5a'], 41, 0.14, 0.24);
+  g.globalAlpha = 0.3; g.fillStyle = g.createPattern(GRAIN, 'repeat'); g.fillRect(0, 0, w, h); g.globalAlpha = 1;
+  g.globalCompositeOperation = 'source-over';
+}
+function drawStepwell(t, x0, y0, w, h) {
+  const g = ctx, Wr = Math.round(w), Hr = Math.round(h);
+  const s = stamp('well:' + Wr + 'x' + Hr, Wr, Hr, paintWell, 0); g.drawImage(s.c, x0, y0, w, h);
+  if (motesFor !== 'well') { motesReset(['dust', 'mote', 'spark', 'bird'], 16); motesFor = 'well'; }
+  const cx = x0 + w / 2;
+  // a shaft of daylight falling into the well
+  g.save(); g.globalCompositeOperation = 'lighter';
+  const sx = cx - w * 0.18 + Math.sin(t * 0.2) * w * 0.01, sh = g.createLinearGradient(0, y0 + h * 0.1, 0, y0 + h);
+  sh.addColorStop(0, 'rgba(255,220,150,.16)'); sh.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = sh;
+  g.beginPath(); g.moveTo(sx - w * 0.1, y0 + h * 0.1); g.lineTo(sx + w * 0.08, y0 + h * 0.1); g.lineTo(sx + w * 0.26, y0 + h); g.lineTo(sx + w * 0.02, y0 + h); g.closePath(); g.fill();
+  // torches on the terraces, each with a warm glow
+  for (const [fx, lv] of [[0.2, 2], [0.8, 2], [0.32, 5], [0.68, 5]]) {
+    const L = wellLevel(lv, w, h), tx = cx + (fx - 0.5) * L.tw, ty = y0 + L.y + L.hh * 0.45, r = 60 + Math.sin(t * 7 + fx * 9) * 5;
+    const gl = g.createRadialGradient(tx, ty, 0, tx, ty, r); gl.addColorStop(0, 'rgba(255,170,70,.35)'); gl.addColorStop(1, 'rgba(255,140,40,0)'); g.fillStyle = gl; g.fillRect(tx - r, ty - r, r * 2, r * 2);
+  }
+  g.restore();
+  for (const [fx, lv] of [[0.2, 2], [0.8, 2], [0.32, 5], [0.68, 5]]) { const L = wellLevel(lv, w, h); drawTorch(g, cx + (fx - 0.5) * L.tw, y0 + L.y + L.hh * 0.45, t + fx * 3); }
+  // the water's ripples
+  const wy = y0 + h * WELL_BOT, ww = w * 0.09;
+  g.strokeStyle = 'rgba(170,220,225,.5)'; g.lineWidth = 1.5;
+  for (let i = 0; i < 3; i++) { const ph = (t * 0.5 + i / 3) % 1; g.globalAlpha = 1 - ph; g.beginPath(); g.ellipse(cx + Math.sin(i * 2.1) * ww * 0.3, wy + (h - (wy - y0)) * 0.45, ww * (0.2 + ph * 0.7), 2 + ph * 4, 0, 0, 7); g.stroke(); }
+  g.globalAlpha = 1;
+  motesDraw(g, W, H);
 }
 function drawTitle(t) {
   drawStepwell(t, 0, 0, W, H);
-  ctx.drawImage(washLayer('title', Math.round(W), Math.round(H), ['#3a2418', '#f6c88a', '#5a2a40'], 5, 0.16), 0, 0, W, H);
+  ctx.drawImage(washLayer('title', Math.round(W), Math.round(H), ['#3a2418', '#f6c88a', '#5a2a40'], 5, 0.07), 0, 0, W, H);
+  paperOverlay(false);
   const portrait = H > W, ty = portrait ? H * 0.13 : H * 0.17;
   glass(W / 2 - 260, ty - 66, 520, 150, 24, 0.5);
   txt('Baoli', W / 2, ty, portrait ? 88 : 100, GOLD, 'center', '800', SERIF, 'rgba(40,10,10,.8)');
   txt('Climb out of the stepwell fort', W / 2, ty + 62, 22, CREAM, 'center', '700', SANS, 'rgba(40,10,10,.7)');
-  // Veera at the top of the stair, talwar drawn, a sipahi coming
+  // Veera on a terrace, talwar drawn, a sipahi coming; both painted as in play
   const gy = portrait ? H * 0.62 : H * 0.72, sc = portrait ? 2.2 : 2;
-  ctx.save(); ctx.translate(W * 0.38, gy); ctx.scale(sc, sc); drawFighter(ctx, 'veera', 'duel', t, 0, 1); ctx.restore();
-  ctx.save(); ctx.translate(W * 0.62, gy); ctx.scale(-sc, sc); drawFighter(ctx, 'sipahi', Math.sin(t) > 0.6 ? 'wind' : 'duel', t * 1.1, 0, 1); ctx.restore();
+  for (const [x, f, who, pose, tt, slot] of [[W * 0.38, 1, 'veera', 'duel', t, 0], [W * 0.62, -1, 'sipahi', Math.sin(t) > 0.6 ? 'wind' : 'duel', t * 1.1, 1]]) {
+    ctx.save(); ctx.fillStyle = 'rgba(20,10,10,.3)'; ctx.beginPath(); ctx.ellipse(x, gy + 2, 34 * sc, 6 * sc, 0, 0, 7); ctx.fill();
+    ctx.translate(x, gy); ctx.scale(sc, sc);
+    painted(ctx, slot, sc * fit.r, 0, 0, 160, 150, gg => { gg.scale(f, 1); drawFighter(gg, who, pose, tt, 0, 1); });
+    ctx.restore();
+  }
   button('play', W / 2 - 120, portrait ? H * 0.78 : H * 0.8, 240, 64, 'Play', true, { size: 28 });
   const tip = touchMode ? 'Arrows run and climb · Up jumps and grabs · Strike and Parry to duel' : 'Arrows run · Up jumps and climbs · Shift careful step · X strike · Z parry · P pause · M mute';
   ctx.font = `600 15px ${SANS}`; const tw = ctx.measureText(tip).width + 30; glass(W / 2 - tw / 2, (portrait ? H * 0.78 : H * 0.8) + 76, tw, 32, 12, 0.6);
@@ -183,7 +262,7 @@ function drawTitle(t) {
 function drawMap(t, sel) {
   drawStepwell(t * 0.3, 0, 0, W, H);
   ctx.fillStyle = 'rgba(20,10,16,.45)'; ctx.fillRect(0, 0, W, H);
-  ctx.drawImage(washLayer('map', Math.round(W), Math.round(H), ['#3a2418', '#f6c88a', '#5a2a40'], 9, 0.2), 0, 0, W, H);
+  ctx.drawImage(washLayer('map', Math.round(W), Math.round(H), ['#3a2418', '#f6c88a', '#5a2a40'], 9, 0.07), 0, 0, W, H); paperOverlay(true);
   txt('The baoli, storey by storey', W / 2, 50, 32, GOLD, 'center', '800', SERIF, 'rgba(40,10,10,.8)');
   const sv = SAVE.load(), un = SAVE.unlocked(), n = LEVELS.length, bw = Math.min(520, W - 60), bh = Math.min(70, (H - 260) / n - 10), x = W / 2 - bw / 2;
   LEVELS.forEach((L, i) => {
