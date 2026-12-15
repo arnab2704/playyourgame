@@ -153,37 +153,118 @@ function drawTitle(t) {
   txt(touchMode ? 'Drag to move · Dhoondo searches · Chhupo hides' : 'Arrows/WASD move · Shift runs · Space searches or hides · F flute · P pause · M mute', W / 2, H - 56, Math.min(15, W * 0.024), '#fff4d6', 'center', '600');
 }
 
-// ---- The map of places ----------------------------------------------------------------------------------
+// ---- The map of places: a hand-painted map of Vrindavan, painted once per screen size ----------------------
 function mapNodes() {
   const portrait = H > W, n = LEVELS.length, out = [];
   for (let i = 0; i < n; i++) {
     const u = i / (n - 1);
-    if (portrait) out.push({ x: W / 2 + Math.sin(u * 7) * W * 0.28, y: 190 + u * (H - 340) });
+    if (portrait) out.push({ x: W / 2 + Math.sin(u * 7) * W * 0.28, y: 160 + u * (H - 400) });
     else out.push({ x: 110 + u * (W - 220), y: H * 0.5 + Math.sin(u * 7) * H * 0.2 });
   }
   return out;
 }
+const MAP_LIGHT = { day: ['#9cc8e8', '#e8f0d0'], gold: ['#f0b070', '#f8e0a8'], dusk: ['#8a5a8a', '#f0a070'], night: ['#1a2448', '#3a3a6a'], moon: ['#2a3a6a', '#7a7aa8'] };
+let VMAP = null;
+function segD(px, py, a, b) { const dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy || 1, u = Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / l)); return Math.hypot(px - a.x - u * dx, py - a.y - u * dy); }
+function paintVMap(w, h) {
+  const sr = LITE ? 1 : Math.min(2, fit.r || 1.5), c = mkCanvas(w * sr, h * sr), g = c.getContext('2d'); g.scale(sr, sr); g.lineJoin = 'round'; g.lineCap = 'round';
+  const N = mapNodes(), portrait = h > w;
+  const river = N.map(p => ({ x: p.x + (portrait ? -60 : 0), y: p.y + (portrait ? 0 : 60) }));
+  const free = (x, y, pad) => {
+    if (y < 82 || x < 8 || x > w - 8 || y > h - 8) return false;
+    if (Math.abs(x - w / 2) < Math.min(360, w - 40) / 2 + 10 && y > h - 160) return false;
+    if (x < 120 && y > h - 80) return false;
+    for (const p of N) if (Math.hypot(x - p.x, y - p.y + 6) < 70 + pad) return false;
+    for (let i = 1; i < N.length; i++) { if (segD(x, y, N[i - 1], N[i]) < 18 + pad) return false; if (segD(x, y, river[i - 1], river[i]) < 30 + pad) return false; }
+    return true;
+  };
+  // the paper and the grass of Braj
+  g.fillStyle = '#efdcae'; g.fillRect(0, 0, w, h);
+  washBlooms(g, w, h, 12, ['#a8c870', '#d8c080', '#8fb85a', '#f0d8a0'], 417, 0.12, 0.3);
+  for (let i = 0; i < 260; i++) { const x = hrand(i * 3 + 9) * w, y = hrand(i * 3 + 10) * h; g.strokeStyle = rgba('#6a9a3a', 0.25 + hrand(i) * 0.2); g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 2, y - 5); g.moveTo(x + 2, y); g.lineTo(x + 3, y - 5); g.stroke(); }
+  // Govardhan, the hill, behind its place: grassy slopes, rocks and trees
+  const G = N[5], gx = G.x + (portrait ? (G.x < w / 2 ? 120 : -120) : 0), gy = G.y - (portrait ? 10 : 66);
+  if (gy > 120) {
+    const hp = () => { g.beginPath(); g.moveTo(gx - 130, gy + 20); g.bezierCurveTo(gx - 100, gy - 50, gx - 50, gy - 78, gx, gy - 80); g.bezierCurveTo(gx + 50, gy - 82, gx + 100, gy - 46, gx + 130, gy + 20); g.closePath(); };
+    hp(); const hg = g.createLinearGradient(0, gy - 80, 0, gy + 20); hg.addColorStop(0, '#9ab860'); hg.addColorStop(1, '#6a8a3a'); g.fillStyle = hg; g.fill(); g.strokeStyle = INKC; g.lineWidth = 2.2; g.stroke();
+    g.save(); hp(); g.clip(); g.fillStyle = 'rgba(150,120,70,.35)'; for (let i = 0; i < 5; i++) { g.beginPath(); g.ellipse(gx - 80 + i * 40, gy - 10 - Math.sin(i / 4 * Math.PI) * 40, 26, 10, 0.2, 0, 7); g.fill(); } g.restore();
+    g.beginPath(); g.moveTo(gx - 80, gy - 30); g.quadraticCurveTo(gx - 30, gy - 70, gx + 30, gy - 62); g.strokeStyle = 'rgba(255,250,210,.4)'; g.lineWidth = 6; g.stroke();
+    for (let i = 0; i < 4; i++) { g.save(); g.translate(gx - 70 + i * 46, gy - 2 - Math.sin(i / 3 * Math.PI) * 40); g.scale(0.16, 0.16); putStamp(g, stamp('rock:' + (i % 3), PROPS.rock.w, PROPS.rock.h, g2 => PROPS.rock.paint(g2, i % 3)), 0, 0); g.restore(); }
+    for (const [dx, dy] of [[-40, -58], [10, -70], [56, -50]]) { g.save(); g.translate(gx + dx, gy + dy); g.scale(0.17, 0.17); putStamp(g, stamp('kadamba:0', PROPS.kadamba.w, PROPS.kadamba.h, g2 => PROPS.kadamba.paint(g2, 0)), 0, 0); g.restore(); }
+  }
+  // the Yamuna: ink banks, blue water, sand on its edges, ripples
+  const rpath = () => { g.beginPath(); g.moveTo(river[0].x, river[0].y); for (let i = 1; i < river.length; i++) { const a = river[i - 1], b = river[i]; g.quadraticCurveTo(a.x + (b.x - a.x) * 0.5 + (portrait ? 30 : 0), a.y + (b.y - a.y) * 0.5 + (portrait ? 0 : 30) * (i % 2 ? 1 : -1), b.x, b.y); } };
+  rpath(); g.strokeStyle = '#e6cf98'; g.lineWidth = 64; g.stroke();
+  rpath(); g.strokeStyle = rgba(INKC, 0.55); g.lineWidth = 50; g.stroke();
+  rpath(); g.strokeStyle = '#3a6f9a'; g.lineWidth = 46; g.stroke();
+  rpath(); g.strokeStyle = '#5a8fb8'; g.lineWidth = 26; g.stroke();
+  rpath(); g.strokeStyle = 'rgba(220,240,255,.55)'; g.lineWidth = 3; g.setLineDash([16, 26]); g.stroke(); g.setLineDash([]);
+  for (let i = 0; i < 16; i++) { const k = Math.floor(hrand(i * 7 + 2) * (river.length - 1)), u = hrand(i * 7 + 3), a = river[k], b = river[k + 1], x = a.x + (b.x - a.x) * u, y = a.y + (b.y - a.y) * u; lotus(g, x + (hrand(i) - 0.5) * 20, y + (hrand(i + 1) - 0.5) * 16, 0.9, i % 2 ? '#f27aa0' : '#f6c13a'); }
+  // the road between the places: a dirt path of footprints
+  const road = () => { g.beginPath(); N.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); };
+  road(); g.strokeStyle = rgba(INKC, 0.45); g.lineWidth = 15; g.stroke(); road(); g.strokeStyle = '#dcb67a'; g.lineWidth = 11; g.stroke();
+  road(); g.strokeStyle = '#b5562a'; g.lineWidth = 4; g.setLineDash([2, 14]); g.stroke(); g.setLineDash([]);
+  // groves, cows, huts and haystacks, each painted as in play, drawn small
+  const put = (key, P, v, x, y, s) => { g.save(); g.translate(x, y); g.scale(s, s); putStamp(g, stamp(key, P.w, P.h, g2 => P.paint(g2, v)), 0, 0); g.restore(); };
+  const near = (i, x, y) => Math.hypot(x - N[i].x, y - N[i].y);
+  const items = [];
+  for (let i = 0; i < 900 && items.length < (portrait ? 46 : 60); i++) {
+    const x = hrand(i * 5 + 701) * w, y = hrand(i * 5 + 702) * h; if (!free(x, y, 14)) continue;
+    if (items.some(o => Math.hypot(o.x - x, o.y - y) < 34)) continue;
+    let kind = 'kadamba';
+    if (near(3, x, y) < 190 && hrand(i) < 0.7) kind = hrand(i + 1) < 0.6 ? 'house' : 'haystack';
+    else if (near(2, x, y) < 170 && hrand(i) < 0.6) kind = hrand(i + 1) < 0.5 ? 'cow' : 'haystack';
+    else if (near(4, x, y) < 170 && hrand(i) < 0.6) kind = hrand(i + 1) < 0.5 ? 'mango' : 'bush';
+    else if (near(7, x, y) < 160 && hrand(i) < 0.5) kind = 'chhatri';
+    else { const r = hrand(i + 2); kind = r < 0.5 ? 'kadamba' : r < 0.7 ? 'mango' : r < 0.85 ? 'bush' : r < 0.93 ? 'cow' : 'rock'; }
+    items.push({ x, y, kind, v: Math.floor(hrand(i + 3) * 3) });
+  }
+  items.sort((a, b) => a.y - b.y);
+  for (const o of items) {
+    if (o.kind === 'cow') { g.save(); g.translate(o.x, o.y); g.scale(0.34, 0.34); drawCow(g, 0, 0, 0, hrand(o.x) < 0.5 ? 1 : -1, o.v); g.restore(); continue; }
+    const P = PROPS[o.kind], s = o.kind === 'house' ? 0.22 : o.kind === 'chhatri' ? 0.26 : o.kind === 'kadamba' || o.kind === 'mango' ? 0.2 : 0.3;
+    put(o.kind + ':' + (o.kind === 'house' || o.kind === 'chhatri' || o.kind === 'cart' || o.kind === 'boat' ? 0 : o.v), P, o.v, o.x, o.y, s);
+  }
+  // a compass rose, then the burnt paper edge and grain
+  const cx = portrait ? w - 52 : w - 60, cy = portrait ? 112 : 112;
+  g.beginPath(); g.arc(cx, cy, 28, 0, 7); g.fillStyle = 'rgba(255,246,224,.65)'; g.fill(); g.strokeStyle = INKC; g.lineWidth = 1.4; g.stroke();
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 - Math.PI / 2; g.beginPath(); g.moveTo(cx + Math.cos(a) * 24, cy + Math.sin(a) * 24); g.lineTo(cx + Math.cos(a + 0.5) * 7, cy + Math.sin(a + 0.5) * 7); g.lineTo(cx + Math.cos(a - 0.5) * 7, cy + Math.sin(a - 0.5) * 7); g.closePath(); g.fillStyle = i === 0 ? '#d8264f' : '#c8a050'; g.fill(); g.stroke(); }
+  g.fillStyle = INKC; g.font = `800 12px ${SERIF}`; g.textAlign = 'center'; g.fillText('N', cx, cy - 31);
+  const v = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.4, w / 2, h / 2, Math.max(w, h) * 0.72); v.addColorStop(0, 'rgba(120,70,30,0)'); v.addColorStop(1, 'rgba(110,60,24,.42)'); g.fillStyle = v; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(90,50,20,.5)'; g.lineWidth = 3; g.beginPath(); for (let x = 0; x <= w; x += 12) g.lineTo(x, 4 + hrand(x) * 3); for (let y = 0; y <= h; y += 12) g.lineTo(w - 4 - hrand(y + 9) * 3, y); for (let x = w; x >= 0; x -= 12) g.lineTo(x, h - 4 - hrand(x + 5) * 3); for (let y = h; y >= 0; y -= 12) g.lineTo(4 + hrand(y + 7) * 3, y); g.closePath(); g.stroke();
+  g.globalAlpha = 0.3; g.fillStyle = g.createPattern(GRAIN, 'repeat'); g.setTransform(1, 0, 0, 1, 0, 0); g.fillRect(0, 0, c.width, c.height); g.globalAlpha = 1;
+  return { c, w, h };
+}
 function drawMap(t, sel) {
-  ctx.fillStyle = '#e9d6a8'; ctx.fillRect(0, 0, W, H);
-  ctx.drawImage(washLayer('map', Math.round(W), Math.round(H), ['#fff6e0', '#b5822a', '#c8a070', '#8fb85a'], 404, 0.22), 0, 0, W, H);
+  const Wr = Math.round(W), Hr = Math.round(H);
+  if (!VMAP || VMAP.w !== Wr || VMAP.h !== Hr) VMAP = paintVMap(Wr, Hr);
+  ctx.drawImage(VMAP.c, 0, 0, W, H);
+  if (state.mapMotes !== true) { motesReset('day', true); state.mapMotes = true; }
   const prog = loadProgress(), open = unlocked(), nodes = mapNodes();
-  // the Yamuna winding behind the places
-  ctx.strokeStyle = '#3a6f9a'; ctx.lineWidth = 46; ctx.lineCap = 'round'; ctx.beginPath();
-  nodes.forEach((p, i) => { const ox = H > W ? -60 : 0, oy = H > W ? 0 : 60; i ? ctx.lineTo(p.x + ox, p.y + oy) : ctx.moveTo(p.x + ox, p.y + oy); }); ctx.stroke();
-  ctx.strokeStyle = 'rgba(200,225,255,.5)'; ctx.lineWidth = 3; ctx.stroke();
-  ctx.strokeStyle = '#b5562a'; ctx.lineWidth = 6; ctx.setLineDash([2, 14]); ctx.beginPath(); nodes.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke(); ctx.setLineDash([]);
-  for (let i = 0; i < 18; i++) lotus(ctx, hrand(i) * W, hrand(i + 50) * H, 1.4, i % 2 ? '#f27aa0' : '#f6c13a');
   nodes.forEach((p, i) => {
-    const L = LEVELS[i], locked = i > open, r = 34;
+    const L = LEVELS[i], locked = i > open, r = 34, sky = MAP_LIGHT[L.light] || MAP_LIGHT.day;
     ui.push({ id: 'lv' + i, x: p.x - r, y: p.y - r, w: r * 2, h: r * 2 + 40 });
-    ctx.beginPath(); ctx.arc(p.x, p.y, r + 6, 0, 7); ctx.fillStyle = i === sel ? GOLD : '#7a2a1a'; ctx.fill();
-    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fillStyle = locked ? '#8a7a6a' : L.mode === 'seek' ? '#3f6fc4' : '#d8264f'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INKC; ctx.stroke();
-    ctx.save(); ctx.beginPath(); ctx.arc(p.x, p.y, r - 3, 0, 7); ctx.clip(); if (!locked) drawPerson(ctx, L.mode === 'seek' ? 'krishna' : 'radha', p.x, p.y + 62, t, { scale: 0.95, noShadow: true }); ctx.restore();
+    if (i === sel) { const gl = ctx.createRadialGradient(p.x, p.y, r * 0.8, p.x, p.y, r * 1.9 + Math.sin(t * 4) * 4); gl.addColorStop(0, 'rgba(255,214,107,.75)'); gl.addColorStop(1, 'rgba(255,214,107,0)'); ctx.fillStyle = gl; ctx.fillRect(p.x - r * 2.2, p.y - r * 2.2, r * 4.4, r * 4.4); }
+    // a miniature of the place: its light, its grass, and who plays it
+    ctx.save(); ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.clip();
+    const sg = ctx.createLinearGradient(0, p.y - r, 0, p.y + r); sg.addColorStop(0, sky[0]); sg.addColorStop(0.62, sky[1]); sg.addColorStop(0.63, L.light === 'night' || L.light === 'moon' ? '#3a5a3a' : '#8fb85a'); sg.addColorStop(1, L.light === 'night' || L.light === 'moon' ? '#2a4a2a' : '#5d8a36'); ctx.fillStyle = sg; ctx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
+    if (L.water) { ctx.fillStyle = '#3a6f9a'; ctx.fillRect(p.x - r, p.y + r * 0.45, r * 2, r); }
+    if (!locked) drawPerson(ctx, L.mode === 'seek' ? 'krishna' : 'radha', p.x, p.y + 62, t, { scale: 0.95, noShadow: true });
+    if (locked) { ctx.fillStyle = 'rgba(40,20,20,.55)'; ctx.fillRect(p.x - r, p.y - r, r * 2, r * 2); }
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(p.x, p.y, r + 3, 0, 7); ctx.strokeStyle = INKC; ctx.lineWidth = 9; ctx.stroke(); ctx.strokeStyle = i === sel ? GOLD : L.mode === 'seek' ? '#c8a050' : '#e08aa0'; ctx.lineWidth = 5; ctx.stroke();
     if (locked) { ctx.strokeStyle = CREAM; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(p.x, p.y - 6, 9, Math.PI, 0); ctx.stroke(); ctx.fillStyle = CREAM; ctx.fillRect(p.x - 12, p.y - 6, 24, 18); }
-    txt(`${i + 1}. ${L.name}`, p.x, p.y + r + 18, 15, locked ? '#6a5a4a' : '#3a1a0a', 'center', '800', SERIF, 'rgba(255,246,222,.9)');
+    const name = `${i + 1}. ${L.name}`; ctx.font = `800 14px ${SERIF}`; const lw = ctx.measureText(name).width + 18;
+    rrect(p.x - lw / 2, p.y + r + 8, lw, 22, 8); ctx.fillStyle = locked ? 'rgba(230,220,200,.85)' : 'rgba(255,246,224,.92)'; ctx.fill(); ctx.strokeStyle = rgba(INKC, 0.5); ctx.lineWidth = 1.2; ctx.stroke();
+    txt(name, p.x, p.y + r + 19, 14, locked ? '#6a5a4a' : '#3a1a0a', 'center', '800', SERIF, 'rgba(0,0,0,0)');
     for (let s = 0; s < 3; s++) starShape(p.x - 22 + s * 22, p.y - r - 14, 8, (prog.stars[i] || 0) > s);
   });
-  vignette(0.25); paperOverlay();
+  // Krishna waits by the chosen place, playing his flute
+  const sp = nodes[sel], kx = sp.x + (sp.x > W - 120 ? -64 : 64), ky = sp.y + 34, ks = 0.9;
+  ctx.save(); ctx.translate(kx, ky); ctx.scale(ks, ks); paintedPerson(ctx, 9, 'krishna', 0, 0, t, { pose: 'flute', face: kx > sp.x ? -1 : 1 }, ks * (fit.r || 1)); ctx.restore();
+  if (!RM) for (let i = 0; i < 3; i++) { const ph = (t * 0.5 + i / 3) % 1; ctx.globalAlpha = 1 - ph; noteGlyph(ctx, kx + ph * 30, ky - 100 - ph * 40, 1.1, '#b5562a'); ctx.globalAlpha = 1; }
+  motesDraw(ctx, W, H);
+  paperOverlay();
   glass(14, 14, Math.min(W - 28, 520), 56, 16);
   txt('Vrindavan: pick a place', 32, 42, 22, GOLD, 'left', '800', SERIF);
   const L = LEVELS[sel], bw = Math.min(360, W - 40);
