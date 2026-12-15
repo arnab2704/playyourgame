@@ -93,7 +93,7 @@ function drawWorld(S, still) { // still: the results card is up, so your flyers 
   for (const f of S.fx) { ctx.globalAlpha = 1 - f.t / f.life; ctx.fillStyle = f.c; if (f.paper) { ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.t * 9); ctx.fillRect(-4, -2, 8, 4); ctx.restore(); } else { ctx.beginPath(); ctx.arc(f.x, f.y, 2, 0, 7); ctx.fill(); } }
   ctx.globalAlpha = 1;
   for (const e of S.rivals) if (e.pech) drawPechMeter(e, t);
-  for (const s of S.shouts) { const a = Math.min(1, (1.6 - s.t) * 2), sz = s.s === 'Bo Kaata!' ? 40 : 24; ctx.globalAlpha = a; txt(s.s, s.x, s.y - s.t * 30, sz * (s.t < 0.15 ? 0.6 + s.t / 0.15 * 0.4 : 1), s.c, 'center', '800', SERIF, 'rgba(40,10,10,.8)'); ctx.globalAlpha = 1; }
+  for (const s of S.shouts) { const a = Math.min(1, (1.6 - s.t) * 2), sz = s.s === 'Vo.. Kaatta!' ? 40 : 24; ctx.globalAlpha = a; txt(s.s, s.x, s.y - s.t * 30, sz * (s.t < 0.15 ? 0.6 + s.t / 0.15 * 0.4 : 1), s.c, 'center', '800', SERIF, 'rgba(40,10,10,.8)'); ctx.globalAlpha = 1; }
   motesDraw(ctx, W, H);
 }
 function drawPechMeter(e, t) {
@@ -165,7 +165,7 @@ function drawTitle(t) {
   paperOverlay(false);
   const ty = portrait ? H * 0.13 : H * 0.17, gw = Math.min(W - 40, portrait ? 480 : 600);
   glass(W / 2 - gw / 2, ty - 70, gw, portrait ? 156 : 164, 24, 0.42);
-  txt('Bo Kaata!', W / 2, ty, portrait ? 84 : 96, GOLD, 'center', '800', SERIF, 'rgba(60,20,10,.7)');
+  txt('Vo.. Kaatta!', W / 2, ty, portrait ? 84 : 96, GOLD, 'center', '800', SERIF, 'rgba(60,20,10,.7)');
   txt('Kite fights on the rooftops, round after round', W / 2, ty + (portrait ? 60 : 66), portrait ? 18 : 22, CREAM, 'center', '700', SANS, 'rgba(60,20,10,.6)');
   const by = portrait ? H * 0.62 : H * 0.6;
   button('play', W / 2 - 120, by, 240, 64, 'Udao!', true, { size: 28, sub: 'fly' });
@@ -175,32 +175,85 @@ function drawTitle(t) {
 }
 
 // ---- The round board: pick a round; there is always another -----------------------------------------------
+// ---- Map: a painted card in kite bamboo, with a peek at the round's sky and a string of round kites ---------
+let KMAP = null;
+const KWIN = {};
+function roundWindow(R, w, h, sr) { // the round's place and time of day, painted small
+  const key = `${R.place.id}|${R.tod}|${w}|${h}|${sr}`; if (KWIN[key]) return KWIN[key];
+  const c = mkCanvas(w * sr, h * sr), g = c.getContext('2d'), T = TODS[R.tod]; g.scale(sr, sr);
+  g.fillStyle = skyGrad(g, R.tod, h); g.fillRect(0, 0, w, h);
+  const sx = w * T.sun[0], sy = h * 0.32;
+  if (T.night) {
+    for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(255,250,230,${0.4 + hrand(i) * 0.4})`; g.fillRect(hrand(i * 3) * w, hrand(i * 3 + 1) * h * 0.6, 1.5, 1.5); }
+    g.beginPath(); g.arc(sx, sy, 11, 0, 7); g.fillStyle = '#f4f0d8'; g.fill(); g.beginPath(); g.arc(sx + 4, sy - 2, 9.5, 0, 7); g.fillStyle = T.sky[0]; g.fill();
+  } else {
+    const gl = g.createRadialGradient(sx, sy, 6, sx, sy, 40); gl.addColorStop(0, 'rgba(255,240,190,.7)'); gl.addColorStop(1, 'rgba(255,220,150,0)'); g.fillStyle = gl; g.fillRect(sx - 40, sy - 40, 80, 80);
+    g.beginPath(); g.arc(sx, sy, 11, 0, 7); g.fillStyle = R.tod === 'sandhya' ? '#f08050' : '#ffd060'; g.fill();
+  }
+  const far = farCity(R.place.id, R.tod, Math.round(w * 2), 200); g.drawImage(far.c, 0, h - 62, w, 62);
+  washBlooms(g, w, h, 4, ['#f6d27a', '#e8336a'], 5, 0.08, 0.3);
+  g.globalAlpha = 0.35; g.fillStyle = g.createPattern(GRAIN, 'repeat'); g.fillRect(0, 0, w, h); g.globalAlpha = 1;
+  return (KWIN[key] = c);
+}
 function drawMap(t, sel) {
   const R = roundInfo(sel), lay = layout(), portrait = H > W, sv = SAVE.load(), un = SAVE.unlocked();
   drawSky(R, t * 0.5); drawCity(R);
   if (motesFor !== 'map') { motesReset(['bird', 'mote', 'petal'], 10); motesFor = 'map'; }
-  for (let i = 0; i < 6; i++) { const x = hrand(i * 9 + sel) * W, y = 70 + hrand(i * 9 + 1) * lay.roofY * 0.5 + Math.sin(t + i) * 8; if (Math.abs(x - W / 2) < Math.min(W - 40, 520) / 2 + 30 && y > H * 0.18) continue; ctx.globalAlpha = 0.6; drawKite(ctx, x, y, Math.sin(t * 1.2 + i) * 0.4, i + 1, t + i, 0.5); ctx.globalAlpha = 1; }
   motesDraw(ctx, W, H); paperOverlay(false);
-  ctx.fillStyle = 'rgba(20,10,16,.25)'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(20,10,16,.22)'; ctx.fillRect(0, 0, W, H);
   txt('Which round today?', W / 2, 50, portrait ? 26 : 32, GOLD, 'center', '800', SERIF, 'rgba(60,20,10,.7)');
-  const cw = Math.min(W - 40, 520), ch = 300, cx = W / 2 - cw / 2, cy = portrait ? H * 0.22 : H / 2 - ch / 2 - 10;
-  glass(cx, cy, cw, ch, 24, 0.6);
-  txt(`Round ${R.n}`, W / 2, cy + 46, 40, GOLD, 'center', '800', SERIF);
-  txt(`${R.name}  ·  ${R.sub}`, W / 2, cy + 86, 16, CREAM, 'center', '700');
-  for (let k = 0; k < 3; k++) starShape(W / 2 - 36 + k * 36, cy + 124, 14, (sv.stars[sel] || 0) > k);
-  txt(`cut ${R.target} kites  ·  up to ${R.rivals} rival${R.rivals > 1 ? 's' : ''} at once  ·  wind ${Math.round(R.wind)}${R.pigeons ? '  ·  pigeons' : ''}`, W / 2, cy + 160, 14, DIM, 'center', '600');
-  txt(`best: round ${sv.best || 0}   ·   rounds won: ${sv.stars.filter(s => s > 0).length}`, W / 2, cy + 186, 14, DIM, 'center', '600');
-  // arrows to step through the rounds, drawn
-  for (const [id, x, dir, ok] of [['rprev', cx + 30, -1, sel > 0], ['rnext', cx + cw - 30, 1, sel < un]]) {
-    ui.push({ id, x: x - 26, y: cy + 20, w: 52, h: 52 }); ctx.globalAlpha = ok ? 1 : 0.3;
-    ctx.beginPath(); ctx.arc(x, cy + 46, 22, 0, 7); ctx.fillStyle = 'rgba(255,246,224,.12)'; ctx.fill();
-    ctx.beginPath(); ctx.moveTo(x + dir * 9, cy + 46); ctx.lineTo(x - dir * 6, cy + 35); ctx.lineTo(x - dir * 6, cy + 57); ctx.closePath(); ctx.fillStyle = CREAM; ctx.fill(); ctx.globalAlpha = 1;
+  const cw = Math.min(W - 40, 540), ch = 420;
+  let x0, y0, figs = null; const fs = portrait ? 1.3 : 1.5;
+  if (portrait) {
+    x0 = W / 2 - cw / 2; y0 = Math.max(250, Math.min(H - ch - 70, H / 2 - ch / 2 + 120));
+    if (y0 >= 280) figs = { x: W / 2, y: y0 - 8 };
+  } else if (W >= cw + 330) {
+    const gx = (W - (cw + 230)) / 2; x0 = gx + 230; y0 = Math.max(80, H / 2 - ch / 2 + 20);
+    figs = { x: gx + 100, y: y0 + ch - 10 };
+  } else { x0 = W / 2 - cw / 2; y0 = Math.max(80, H / 2 - ch / 2 + 20); }
+  const cx = x0 + cw / 2, INKR = '#5a1e0c', halo = 'rgba(255,244,220,.7)';
+  if (figs) drawResultFigures(figs.x, figs.y, fs, t, true, true);
+  const sr = Math.min(2, fit.r || 1), key = `${cw}|${ch}|${sr}`;
+  if (!KMAP || KMAP.key !== key) KMAP = { key, ...paintCard(cw, ch, true, sr) };
+  ctx.drawImage(KMAP.c, x0 - KMAP.pad, y0 - KMAP.pad, cw + KMAP.pad * 2, ch + KMAP.pad * 2);
+  txt(`Round ${R.n}`, cx, y0 + 52, 38, '#b0204a', 'center', '800', SERIF, halo);
+  txt(`${R.name}  ·  ${R.sub}`, cx, y0 + 84, 16, INKR, 'center', '700', SANS, halo);
+  // a window onto the round's sky, with its stars on a paper tag
+  const wx = x0 + 30, wy = y0 + 100, ww = cw - 60, wh = 88;
+  ctx.save(); rrect(wx, wy, ww, wh, 10); ctx.clip(); ctx.drawImage(roundWindow(R, ww, wh, sr), wx, wy, ww, wh);
+  for (let i = 0; i < 3; i++) { const kx = wx + ww * (0.18 + i * 0.3) + Math.sin(t * 0.8 + i) * 8, ky = wy + 26 + Math.sin(t * 1.1 + i * 2) * 5; drawKite(ctx, kx, ky, Math.sin(t + i) * 0.3, (sel + i) % KSTYLES.length, t + i, 0.42); }
+  ctx.restore(); rrect(wx, wy, ww, wh, 10); ctx.strokeStyle = INKC; ctx.lineWidth = 2; ctx.stroke();
+  const tw = 104, tx = wx + ww - tw - 8, ty = wy + wh - 30; rrect(tx, ty, tw, 24, 8); ctx.fillStyle = 'rgba(252,239,207,.92)'; ctx.fill(); ctx.strokeStyle = rgba(INKC, 0.6); ctx.lineWidth = 1.2; ctx.stroke();
+  for (let k = 0; k < 3; k++) starShape(tx + 22 + k * 30, ty + 12, 9, (sv.stars[sel] || 0) > k);
+  // a string of round kites, the chosen one swinging in the middle
+  const nk = cw < 460 ? 1 : 2, by = y0 + 212, bx0 = x0 + 84, bx1 = x0 + cw - 100, sp = (bx1 - bx0) / (nk * 2), sag = 18;
+  const sy = x => by + sag * (1 - Math.pow((x - (bx0 + bx1) / 2) / ((bx1 - bx0) / 2), 2));
+  ctx.strokeStyle = '#d0205a'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(bx0 - 20, by - 4); ctx.quadraticCurveTo((bx0 + bx1) / 2, by + sag * 2, bx1 + 20, by - 4); ctx.stroke();
+  for (let j = -nk; j <= nk; j++) {
+    const i = sel + j; if (i < 0) continue;
+    const x = bx0 + (j + nk) * sp, y = sy(x), me = j === 0, locked = i > un, s = me ? 0.82 : 0.56;
+    ctx.save(); ctx.globalAlpha = locked ? 0.35 : me ? 1 : 0.85;
+    ctx.strokeStyle = 'rgba(90,30,12,.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 8); ctx.stroke();
+    drawKite(ctx, x, y + 8 + 30 * s, me ? Math.sin(t * 1.6) * 0.18 : Math.sin(t + i) * 0.08, i % KSTYLES.length, t + i, s);
+    ctx.restore();
+    const got = sv.stars[i] || 0, nx = x + 26 * s + 13, ny = y + 8 + 30 * s, nr = me ? 12 : 10; // the round number on a paper tag
+    ctx.globalAlpha = locked ? 0.5 : 1; ctx.beginPath(); ctx.arc(nx, ny, nr, 0, 7); ctx.fillStyle = me ? '#b0204a' : '#fcefcf'; ctx.fill(); ctx.strokeStyle = INKC; ctx.lineWidth = 1.4; ctx.stroke();
+    txt(`${i + 1}`, nx, ny + 1, me ? 14 : 12, me ? '#fff4dc' : INKR, 'center', '800', SANS, 'rgba(0,0,0,0)'); ctx.globalAlpha = 1;
+    if (!locked && got > 0) for (let k = 0; k < got; k++) { ctx.fillStyle = '#e0a020'; ctx.beginPath(); ctx.arc(nx - (got - 1) * 4 + k * 8, ny + nr + 6, 2.6, 0, 7); ctx.fill(); }
   }
+  // arrows to step through the rounds, painted on the paper
+  for (const [id, x, dir, ok] of [['rprev', x0 + 30, -1, sel > 0], ['rnext', x0 + cw - 30, 1, sel < un]]) {
+    const yy = by + 34; ui.push({ id, x: x - 26, y: yy - 26, w: 52, h: 52 }); ctx.globalAlpha = ok ? 1 : 0.3;
+    ctx.beginPath(); ctx.arc(x, yy, 19, 0, 7); ctx.fillStyle = 'rgba(232,51,106,.85)'; ctx.fill(); ctx.strokeStyle = INKC; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + dir * 8, yy); ctx.lineTo(x - dir * 5, yy - 9); ctx.lineTo(x - dir * 5, yy + 9); ctx.closePath(); ctx.fillStyle = '#fff4dc'; ctx.fill(); ctx.globalAlpha = 1;
+  }
+  txt(`cut ${R.target} kites  ·  up to ${R.rivals} rival${R.rivals > 1 ? 's' : ''} at once  ·  wind ${Math.round(R.wind)}${R.pigeons ? '  ·  pigeons' : ''}`, cx, y0 + 312, portrait ? 13 : 14, INKR, 'center', '700', SANS, halo);
+  txt(`best: round ${sv.best || 0}   ·   rounds won: ${sv.stars.filter(s => s > 0).length}`, cx, y0 + 332, 13, 'rgba(90,30,12,.75)', 'center', '600', SANS, 'rgba(0,0,0,0)');
   const open = sel <= un;
-  button('go', W / 2 - 120, cy + 212, 240, 60, open ? 'Udao!' : 'Locked', open, { size: 26, disabled: !open });
-  if (un > 0 && sel !== un) button('latest', W / 2 - 120, cy + ch + 16, 240, 44, `Go to round ${un + 1}`, false, { size: 17 });
+  button('go', cx - 120, y0 + 348, 240, 54, open ? 'Udao!' : 'Locked', open, { size: 26, disabled: !open });
+  if (un > 0 && sel !== un) button('latest', cx - 120, y0 + ch + 14, 240, 44, `Go to round ${un + 1}`, false, { size: 17 });
   button('back', 16, 16, 90, 40, 'Back', false, { size: 16 });
-  if (!portrait) { const s = 'Left / Right pick a round, Enter flies'; ctx.font = `700 14px ${SANS}`; const tw = ctx.measureText(s).width + 24; glass(W - 16 - tw, H - 44, tw, 30, 10, 0.55); txt(s, W - 28, H - 29, 14, CREAM, 'right', '700'); }
+  if (!portrait) { const s = 'Left / Right pick a round, Enter flies'; ctx.font = `700 14px ${SANS}`; const tw2 = ctx.measureText(s).width + 24; glass(W - 16 - tw2, H - 44, tw2, 30, 10, 0.55); txt(s, W - 28, H - 29, 14, CREAM, 'right', '700'); }
 }
 
 // ---- Pause and results --------------------------------------------------------------------------------------
@@ -295,7 +348,7 @@ function drawResults(S) {
   if (!KCARD || KCARD.key !== key) KCARD = { key, ...paintCard(cw, ch, win, sr) };
   ctx.drawImage(KCARD.c, x0 - KCARD.pad, y0 - KCARD.pad, cw + KCARD.pad * 2, ch + KCARD.pad * 2);
   const INKR = '#5a1e0c', halo = 'rgba(255,244,220,.7)';
-  txt(win ? 'Bo Kaata!' : 'Patang kat gayi', cx, y0 + 66, portrait ? 34 : 40, win ? '#b0204a' : '#4a2a6a', 'center', '800', SERIF, halo);
+  txt(win ? 'Vo.. Kaatta!' : 'Patang kat gayi', cx, y0 + 66, portrait ? 34 : 40, win ? '#b0204a' : '#4a2a6a', 'center', '800', SERIF, halo);
   txt(win ? `Round ${S2.n} won: ${S2.name}` : `Your kites were cut in round ${S2.n}`, cx, y0 + 104, 16, INKR, 'center', '700', SANS, halo);
   for (let k = 0; k < 3; k++) {
     const got = R.stars > k, u = Math.max(0, Math.min(1, (a - 0.45 - k * 0.28) / 0.3)), sc = got ? (u > 0 ? 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2) : 0) : 1, sx = cx - 64 + k * 64, sy = y0 + 158;
@@ -326,8 +379,8 @@ function drawResults(S) {
     ctx.strokeStyle = 'rgba(150,60,10,.5)'; ctx.lineWidth = 0.8; ctx.stroke(); ctx.restore();
   }
 }
-function drawResultFigures(fx, fy, fs, a, win) { // Pappu and Munni on a bit of parapet, with the kite (or what is left of it)
-  const pxx = fx + 18 * fs, hx = win ? 8 : 16, hy = win ? -114 : -58;
+function drawResultFigures(fx, fy, fs, a, win, calm) { // calm: just flying, for the map // Pappu and Munni on a bit of parapet, with the kite (or what is left of it)
+  const pxx = fx + 18 * fs, hx = calm ? 22 : win ? 8 : 16, hy = calm ? -76 : win ? -114 : -58;
   const handX = pxx + hx * fs, handY = fy + hy * fs;
   // the kite: flying high on a win; on a loss drifting away with its string broken
   if (win) {
@@ -347,16 +400,16 @@ function drawResultFigures(fx, fy, fs, a, win) { // Pappu and Munni on a bit of 
   const pw = 120 * fs, ph = 14 * fs; ctx.save(); ctx.beginPath(); ctx.rect(fx - pw / 2, fy, pw, ph);
   ctx.fillStyle = win ? '#d8a878' : '#9a8a9a'; ctx.fill(); ctx.strokeStyle = INKC; ctx.lineWidth = 2; ctx.stroke();
   ctx.globalAlpha = 0.35; ctx.fillStyle = ctx.createPattern(GRAIN, 'repeat'); ctx.fill(); ctx.restore();
-  ctx.save(); ctx.translate(fx - 30 * fs, fy + 2); ctx.scale(fs, fs); painted(ctx, 9, fit.r * fs, 0, 0, 60, 80, g => drawMunni(g, a, win ? a * 4 : 0)); ctx.restore();
+  ctx.save(); ctx.translate(fx - 30 * fs, fy + 2); ctx.scale(fs, fs); painted(ctx, 9, fit.r * fs, 0, 0, 60, 80, g => drawMunni(g, a, calm ? a * 1.5 : win ? a * 4 : 0)); ctx.restore();
   ctx.save(); ctx.translate(pxx, fy + 2); ctx.scale(fs, fs);
-  if (win) ctx.translate(0, -Math.abs(Math.sin(a * 4)) * 4); // a little hop
+  if (win && !calm) ctx.translate(0, -Math.abs(Math.sin(a * 4)) * 4); // a little hop
   painted(ctx, 8, fit.r * fs, 0, 0, 80, 140, g => drawPappu(g, a, !win, hx, hy)); ctx.restore();
 }
 
 // ---- Figures: every figure with its name, for the outline check -------------------------------------------
 function drawFigures(t) {
   ctx.fillStyle = '#f0e0c0'; ctx.fillRect(0, 0, W, H); ui = [];
-  txt('Bo Kaata: figures', W / 2, 40, 28, '#3a2010', 'center', '800', SERIF, 'rgba(255,246,224,.8)');
+  txt('Vo.. Kaatta: figures', W / 2, 40, 28, '#3a2010', 'center', '800', SERIF, 'rgba(255,246,224,.8)');
   for (let i = 0; i < KSTYLES.length; i++) { const x = 90 + (i % 5) * 150, y = 150 + Math.floor(i / 5) * 160; drawKite(ctx, x, y, 0, i, t, 1.2); txt(`patang ${i + 1}`, x, y + 78, 13, '#3a2010', 'center', '700', SANS, 'rgba(255,246,224,.8)'); }
   const fx = 880;
   ctx.save(); ctx.translate(fx, 300); ctx.scale(1.4, 1.4); drawPappu(ctx, t, false, 22, -76); ctx.restore(); txt('Pappu', fx, 330, 14, '#3a2010', 'center', '700', SANS, 'rgba(255,246,224,.8)');

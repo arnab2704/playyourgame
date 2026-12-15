@@ -180,7 +180,7 @@ function pechStep(S, e, dt) {
 function cutRival(S, e) {
   e.state = 'gone'; e.pech = false; S.cuts++; S.score += 100 * S.R.n;
   S.loose.push({ x: e.x, y: e.y, vx: e.vx * 0.3, vy: -30, nose: e.nose, st: e.st, t: 0, mine: false, landed: false, loot: true });
-  S.shouts.push({ s: 'Bo Kaata!', x: e.px || e.x, y: (e.py || e.y) - 30, t: 0, c: GOLD });
+  S.shouts.push({ s: 'Vo.. Kaatta!', x: e.px || e.x, y: (e.py || e.y) - 30, t: 0, c: GOLD });
   for (let i = 0; i < 22; i++) S.fx.push({ x: e.x, y: e.y, vx: (vr() - 0.5) * 260, vy: (vr() - 0.8) * 220, t: 0, life: 0.7 + vr() * 0.5, c: KSTYLES[e.st % KSTYLES.length][i % 2], paper: true });
   events.push({ t: 'cut', id: e.id, round: S.R.n }); kaataS();
   if (S.cuts >= S.R.target) { S.phase = 'win'; S.phaseT = 0; }
