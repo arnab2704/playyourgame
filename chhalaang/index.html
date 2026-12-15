@@ -156,7 +156,7 @@ function reset() { // a fresh first place (the checks start here)
 const scenes = {
   figures: { update(dt) { state.tf = (state.tf || 0) + dt; }, draw() { ui = []; drawFigures(state.tf || 0); } },
   title: {
-    update(dt) { state.tt = (state.tt || 0) + dt; if (pressed('Enter') || pressed('Space')) { scene = 'map'; mapSel = SAVE.unlocked(); } },
+    update(dt) { state.tt = (state.tt || 0) + dt; motesStep(dt); if (pressed('Enter') || pressed('Space')) { scene = 'map'; mapSel = SAVE.unlocked(); } },
     draw() { ui = []; drawTitle(state.tt || 0); },
   },
   map: {

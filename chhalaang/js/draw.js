@@ -136,28 +136,75 @@ function arrowGlyph(x, y, dir, on) { // drawn, not a font symbol
   ctx.beginPath(); ctx.moveTo(-10, -16); ctx.lineTo(14, 0); ctx.lineTo(-10, 16); ctx.closePath(); ctx.fillStyle = on ? GOLD : CREAM; ctx.fill(); ctx.restore();
 }
 
-// ---- Title ---------------------------------------------------------------------------------------------------
+// ---- Title: Chhotu leaping across a painted village lane -------------------------------------------------------------
+let motesFor = '';
+function paintCloud(g, w, h) { // a soft cumulus: puffs inked as one outline, warm shade along the belly
+  const puffs = [[0.2, 0.68, 0.24], [0.36, 0.5, 0.36], [0.56, 0.42, 0.4], [0.74, 0.58, 0.3], [0.86, 0.72, 0.18], [0.5, 0.72, 0.24]];
+  const path = () => { g.beginPath(); for (const [x, y, r] of puffs) { g.moveTo(x * w + r * h, y * h); g.arc(x * w, y * h, r * h, 0, 7); } };
+  path(); g.strokeStyle = rgba(INKC, 0.4); g.lineWidth = 3.2; g.stroke();
+  path(); g.fillStyle = '#fff4e0'; g.fill();
+  g.save(); path(); g.clip(); const b = g.createLinearGradient(0, h * 0.45, 0, h); b.addColorStop(0, 'rgba(240,170,120,0)'); b.addColorStop(1, 'rgba(232,150,110,.55)'); g.fillStyle = b; g.fillRect(0, 0, w, h); g.restore();
+}
+function paintBank(g, w, h) { // the lane's bank, tileable left to right: grass, a dirt lane, then earth
+  const e = g.createLinearGradient(0, 0, 0, h); e.addColorStop(0, '#b0743e'); e.addColorStop(1, '#6a3e22'); g.fillStyle = e; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#d9a866'; g.fillRect(0, 22, w, 34); g.fillStyle = 'rgba(120,70,30,.25)'; for (let i = 0; i < 6; i++) g.fillRect(0, 26 + i * 5 + hrand(i) * 2, w, 1);
+  g.strokeStyle = rgba(INKC, 0.5); g.lineWidth = 1.4; g.beginPath(); g.moveTo(0, 56); g.lineTo(w, 56); g.stroke();
+  g.beginPath(); g.moveTo(0, 0); for (let x = 0; x <= w; x += 16) g.lineTo(x, 22 + Math.sin(x / w * Math.PI * 8) * 3); g.lineTo(w, 0); g.closePath(); g.fillStyle = '#6aa84f'; g.fill();
+  g.beginPath(); for (let x = 0; x <= w; x += 16) g.lineTo(x, 22 + Math.sin(x / w * Math.PI * 8) * 3); ink(g, 1.6);
+  for (let i = 0; i < 40; i++) { // tufts and marigolds along the verge
+    const x = 10 + hrand(i * 7 + 1) * (w - 20), y = 8 + hrand(i * 7 + 2) * 12;
+    g.strokeStyle = shade('#4f8a3a', hrand(i) * 0.2 - 0.1); g.lineWidth = 1.6; g.beginPath(); for (const d of [-4, 0, 4]) { g.moveTo(x, y + 6); g.lineTo(x + d, y - 4); } g.stroke();
+    if (i % 5 === 0) { g.beginPath(); g.arc(x, y - 4, 3.2, 0, 7); fillInk(g, i % 10 ? '#f6a21a' : '#e8336a', 1); }
+  }
+  for (let s = 0; s < 3; s++) { const y0 = 90 + s * (h - 90) / 3 + hrand(s + 70) * 20; g.beginPath(); g.moveTo(0, y0); for (let x = 0; x <= w; x += 32) g.lineTo(x, y0 + Math.sin(x / w * Math.PI * 4 + s) * 6); g.strokeStyle = 'rgba(60,30,14,.35)'; g.lineWidth = 2; g.stroke(); }
+  for (let i = 0; i < 9; i++) { const x = 30 + hrand(i * 11 + 200) * (w - 60), y = 90 + hrand(i * 11 + 201) * (h - 110), r = 9 + hrand(i * 11 + 202) * 12; g.beginPath(); g.ellipse(x, y, r * 1.4, r, hrand(i) - 0.5, 0, 7); fillInk(g, shade('#9a7a5a', hrand(i + 9) * 0.2 - 0.1), 1.4); g.beginPath(); g.ellipse(x - r * 0.4, y - r * 0.35, r * 0.5, r * 0.22, -0.3, 0, 7); g.fillStyle = 'rgba(255,240,210,.35)'; g.fill(); }
+  for (let i = 0; i < 5; i++) { const x = 40 + hrand(i * 13 + 300) * (w - 80); g.beginPath(); g.moveTo(x, 58); g.quadraticCurveTo(x + 14, 80, x + 4 + hrand(i) * 20, 96 + hrand(i + 1) * 30); g.strokeStyle = 'rgba(70,40,20,.5)'; g.lineWidth = 1.4; g.stroke(); }
+  for (let i = 0; i < 70; i++) { const x = 6 + hrand(i * 5 + 40) * (w - 12), y = 64 + hrand(i * 5 + 41) * (h - 70), r = 1.5 + hrand(i * 5 + 42) * 3.5; g.beginPath(); g.ellipse(x, y, r * 1.3, r, 0, 0, 7); g.fillStyle = shade('#8a5a32', hrand(i) * 0.4 - 0.2); g.fill(); }
+  for (let i = 0; i < 14; i++) { const x = 8 + hrand(i * 3 + 90) * (w - 16), y = 30 + hrand(i * 3 + 91) * 22; g.beginPath(); g.ellipse(x, y, 4, 2.5, 0, 0, 7); fillInk(g, '#c49460', 0.8); }
+  g.globalCompositeOperation = 'source-atop'; washBlooms(g, w, h, 8, ['#e8a04a', '#5a2a1a', '#fff0c8'], 23, 0.1, 0.3);
+  g.globalAlpha = 0.3; g.fillStyle = g.createPattern(GRAIN, 'repeat'); g.fillRect(0, 0, w, h); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+}
 function drawTitle(t) {
   ctx.fillStyle = skyGrad(ctx, 'gold', 0, H); ctx.fillRect(0, 0, W, H);
-  const far = farLayer('gold'), mid = midLayer('village', 'gold'), k = Math.max(W / 1600, H / 720) * 0.9, gy = H * 0.72;
+  if (motesFor !== 'title') { motesReset(['petal', 'leaf', 'bird', 'petal', 'mote'], 18); motesFor = 'title'; }
+  const k = Math.max(W / 1600, H / 720) * 0.9, gy = H * 0.72, portrait = H > W;
+  // the sun low in the sky, slow rays turning, then clouds drifting across
+  const sx = W * (portrait ? 0.74 : 0.2), sy = H * (portrait ? 0.38 : 0.34), sr = 54 * Math.min(k, 1) * (portrait ? 0.7 : 1);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(sx, sy); ctx.rotate(t * 0.03);
+  for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); const gr = ctx.createLinearGradient(0, 0, sr * 6, 0); gr.addColorStop(0, 'rgba(255,230,160,.18)'); gr.addColorStop(1, 'rgba(255,230,160,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(sr * 6, -sr * 0.5); ctx.lineTo(sr * 6, sr * 0.5); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  const glow = ctx.createRadialGradient(sx, sy, sr * 0.6, sx, sy, sr * 3); glow.addColorStop(0, 'rgba(255,236,170,.55)'); glow.addColorStop(1, 'rgba(255,200,120,0)'); ctx.fillStyle = glow; ctx.fillRect(sx - sr * 3, sy - sr * 3, sr * 6, sr * 6);
+  const disc = ctx.createRadialGradient(sx - sr * 0.3, sy - sr * 0.3, sr * 0.1, sx, sy, sr); disc.addColorStop(0, '#fff6c8'); disc.addColorStop(0.7, '#ffcf5a'); disc.addColorStop(1, '#f6a530');
+  ctx.beginPath(); ctx.arc(sx, sy, sr, 0, 7); ctx.fillStyle = disc; ctx.fill(); ctx.strokeStyle = rgba(INKC, 0.45); ctx.lineWidth = 2; ctx.stroke();
+  const cl = stamp('tcloud', 260, 110, paintCloud, 0);
+  for (const [i, y, s, v] of [[0, 0.1, 1, 9], [1, 0.26, 0.7, 6], [2, 0.16, 0.85, 7.5]]) { const cw = cl.w * s * k * 1.2, span = W + cw * 2, x = ((i * 0.37 * span + t * v * k) % span) - cw; ctx.globalAlpha = 0.9; ctx.drawImage(cl.c, x, H * y, cw, cl.h * s * k * 1.2); }
+  ctx.globalAlpha = 1;
+  const far = farLayer('gold'), mid = midLayer('village', 'gold');
   ctx.drawImage(far.c, -((t * 6) % (far.w * k)), gy - 330 * k, far.w * k, far.h * k); ctx.drawImage(far.c, far.w * k - ((t * 6) % (far.w * k)), gy - 330 * k, far.w * k, far.h * k);
   ctx.drawImage(mid.c, -((t * 14) % (mid.w * k)), gy - mid.h * k, mid.w * k, mid.h * k); ctx.drawImage(mid.c, mid.w * k - ((t * 14) % (mid.w * k)), gy - mid.h * k, mid.w * k, mid.h * k);
-  const ts = tileStamp('village', 'top', 1), fs = tileStamp('village', 'fill', 2), tk = 1.2 * T;
-  for (let x = -((t * 120) % tk); x < W; x += tk) { ctx.drawImage(ts.c, x, gy, tk, tk); for (let y = gy + tk; y < H; y += tk) ctx.drawImage(fs.c, x, y, tk, tk); }
-  // Chhotu leaps with his kite, a monkey chasing below
-  const jx = W * 0.7, jy = gy - 40 - Math.abs(Math.sin(t * 1.8)) * 50;
-  ctx.save(); ctx.translate(jx, jy); ctx.scale(1.8, 1.8); drawKite(ctx, -40, -100, 1.2, Math.sin(t * 3) * 0.15); ctx.strokeStyle = 'rgba(40,20,10,.7)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(6, -60); ctx.quadraticCurveTo(-20, -60, -40, -82); ctx.stroke(); drawChhotu(ctx, { t, pose: 'glide', face: 1 }); ctx.restore();
-  ctx.save(); ctx.translate(W * 0.42, gy); ctx.scale(1.8, 1.8); drawMonkey(ctx, t, 1, 'walk'); ctx.restore();
-  ctx.drawImage(washLayer('title', Math.round(W), Math.round(H), ['#f6b84a', '#e8336a', '#6aa84f'], 5, 0.11), 0, 0, W, H);
-  const portrait = H > W, ty = portrait ? H * 0.16 : H * 0.2;
+  // the lane, scrolling under the runners
+  const bh = Math.ceil(H - gy + 20), bank = stamp('tbank:' + bh, 640, bh, paintBank, 0), bw = 640, off = (t * 120) % bw;
+  for (let x = -off; x < W; x += bw) ctx.drawImage(bank.c, Math.floor(x), gy - 6, bw + 1, bh);
+  // Chhotu leaps with his kite, a monkey chasing below; both painted as in play
+  const jx = W * (portrait ? 0.66 : 0.7), hop = Math.abs(Math.sin(t * 1.8)), jy = gy - 40 - hop * 50, sc = 1.8, mx = W * (portrait ? 0.3 : 0.42);
+  for (const [x, r] of [[jx, 26 * (1 - hop * 0.45)], [mx, 30]]) { ctx.fillStyle = 'rgba(60,30,10,.25)'; ctx.beginPath(); ctx.ellipse(x, gy + 8, r * sc, 5 * sc, 0, 0, 7); ctx.fill(); }
+  ctx.save(); ctx.translate(mx, gy + 4); ctx.scale(sc, sc); painted(ctx, 1, sc * fit.r, 0, 0, 110, 90, g => drawMonkey(g, t, 1, 'walk')); ctx.restore();
+  ctx.save(); ctx.translate(jx, jy); ctx.scale(sc, sc);
+  painted(ctx, 0, sc * fit.r, 0, 0, 230, 250, g => { drawKite(g, -40, -100, 1.2, Math.sin(t * 3) * 0.15); g.strokeStyle = 'rgba(40,20,10,.7)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(6, -60); g.quadraticCurveTo(-20, -60, -40, -82); g.stroke(); drawChhotu(g, { t, pose: 'glide', face: 1 }); });
+  ctx.restore();
+  motesDraw(ctx, W, H);
+  ctx.drawImage(washLayer('title', Math.round(W), Math.round(H), ['#f6b84a', '#e8336a', '#6aa84f'], 5, 0.05), 0, 0, W, H);
+  paperOverlay(false);
+  const ty = portrait ? H * 0.16 : H * 0.2, gwid = Math.min(W - 40, portrait ? 480 : 620);
+  glass(W / 2 - gwid / 2, ty - 74, gwid, portrait ? 160 : 170, 24, 0.42);
   txt('Chhalaang', W / 2, ty, portrait ? 84 : 96, GOLD, 'center', '800', SERIF, 'rgba(60,20,10,.7)');
   txt("Chhotu's big leap across the village", W / 2, ty + (portrait ? 62 : 70), 22, CREAM, 'center', '700', SANS, 'rgba(60,20,10,.6)');
-  button('play', W / 2 - 120, portrait ? H * 0.82 : H * 0.8, 240, 64, 'Play', true, { size: 28 });
+  const by = portrait ? H * 0.82 : H * 0.8;
+  button('play', W / 2 - 120, by, 240, 64, 'Play', true, { size: 28 });
   const tip = touchMode ? 'Arrows run · Jump leaps · bop creatures on the head' : 'Arrows / A D run · Space jump · Shift runs faster · X shoots · P pause · M mute';
-  txt(tip, W / 2, (portrait ? H * 0.82 : H * 0.8) + 92, 16, CREAM, 'center', '600', SANS, 'rgba(40,20,10,.65)');
+  ctx.font = `600 16px ${SANS}`; const tw = Math.min(W - 20, ctx.measureText(tip).width + 30); glass(W / 2 - tw / 2, by + 75, tw, 34, 12, 0.6);
+  txt(tip, W / 2, by + 92, 16, CREAM, 'center', '600', SANS, 'rgba(40,20,10,.65)');
 }
-
-// ---- The map of places ---------------------------------------------------------------------------------------------
 function mapNodes() {
   const portrait = H > W, n = LEVELS.length;
   return LEVELS.map((L, i) => portrait ? { x: W / 2 + Math.sin(i * 1.3) * W * 0.28, y: 170 + i * (H - 330) / (n - 1) } : { x: 110 + i * (W - 220) / (n - 1), y: H * 0.5 + Math.sin(i * 1.4) * 120 });

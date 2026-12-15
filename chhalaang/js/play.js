@@ -28,7 +28,7 @@ function startLevel(i) {
   S.p = newChhotu(S.check.x, S.check.y);
   S.cam.x = Math.max(0, S.p.x - 300);
   state = S;
-  motesReset(MOTE_KINDS[S.L.sky] || MOTE_KINDS.day, 16);
+  motesReset(MOTE_KINDS[S.L.sky] || MOTE_KINDS.day, 16); motesFor = '';
   return S;
 }
 const MOTE_KINDS = { day: ['leaf', 'bird', 'leaf', 'mote'], gold: ['dust', 'bird', 'leaf', 'petal'], dusk: ['dust', 'bird', 'mote'], night: ['firefly', 'spark', 'firefly'] };
