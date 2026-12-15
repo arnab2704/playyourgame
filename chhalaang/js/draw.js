@@ -209,30 +209,97 @@ function mapNodes() {
   const portrait = H > W, n = LEVELS.length;
   return LEVELS.map((L, i) => portrait ? { x: W / 2 + Math.sin(i * 1.3) * W * 0.28, y: 170 + i * (H - 330) / (n - 1) } : { x: 110 + i * (W - 220) / (n - 1), y: H * 0.5 + Math.sin(i * 1.4) * 120 });
 }
+// ---- The map: a hand-painted map of Chhotu's countryside, painted once per screen size ----------------------------
+function segDist(px, py, a, b) { const dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy, u = Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / l)); return Math.hypot(px - a.x - u * dx, py - a.y - u * dy); }
+function paintMap(g, w, h) {
+  const N = mapNodes(), portrait = h > w;
+  const free = (x, y, pad) => { // keep the painting clear of the stops, the road, the heading and the panel
+    if (y < 96 || x < 8 || x > w - 8 || y > h - 8) return false;
+    if (Math.abs(x - w / 2) < 236 && y > h - 128) return false;
+    for (const p of N) if (Math.hypot(x - p.x, y - p.y) < 74 + pad) return false;
+    for (let i = 1; i < N.length; i++) if (segDist(x, y, N[i - 1], N[i]) < 22 + pad) return false;
+    return true;
+  };
+  g.fillStyle = '#f0dcb0'; g.fillRect(0, 0, w, h);
+  washBlooms(g, w, h, 10, ['#9cc46a', '#e8c24a', '#d8a868', '#7ab0b8'], 17, 0.09, 0.3);
+  // fields: mustard and green patches with furrows
+  for (let i = 0, made = 0; i < 160 && made < (portrait ? 12 : 16); i++) {
+    const x = hrand(i * 7 + 3) * w, y = hrand(i * 7 + 4) * h, fw = 60 + hrand(i * 7 + 5) * 70, fh = 34 + hrand(i * 7 + 6) * 30, rot = (hrand(i * 7 + 7) - 0.5) * 0.5;
+    if (!free(x, y, Math.max(fw, fh) * 0.55)) continue; made++;
+    const c = ['#e8c24a', '#9cc46a', '#b8cf6a', '#d9b26a'][made % 4];
+    g.save(); g.translate(x, y); g.rotate(rot); g.beginPath(); g.rect(-fw / 2, -fh / 2, fw, fh); g.fillStyle = rgba(c, 0.7); g.fill(); g.strokeStyle = rgba(INKC, 0.35); g.lineWidth = 1.2; g.stroke();
+    g.strokeStyle = rgba(shade(c, -0.3), 0.5); g.lineWidth = 1; for (let f = -fh / 2 + 6; f < fh / 2; f += 6) { g.beginPath(); g.moveTo(-fw / 2 + 3, f); g.lineTo(fw / 2 - 3, f); g.stroke(); }
+    g.restore();
+  }
+  // the river, winding past Ganga Ghat
+  const G = N[3], rv = portrait ? [[-20, G.y - 150], [G.x - 90, G.y - 60], [G.x + 90, G.y + 40], [w + 20, G.y + 140]] : [[G.x + 70, -20], [G.x + 110, G.y - 80], [G.x - 10, G.y + 140], [G.x + 30, h + 20]];
+  const river = () => { g.beginPath(); g.moveTo(rv[0][0], rv[0][1]); g.bezierCurveTo(rv[1][0], rv[1][1], rv[2][0], rv[2][1], rv[3][0], rv[3][1]); };
+  river(); g.strokeStyle = rgba(INKC, 0.6); g.lineWidth = 30; g.stroke(); river(); g.strokeStyle = '#7fb2c4'; g.lineWidth = 26; g.stroke(); river(); g.strokeStyle = 'rgba(230,248,250,.45)'; g.lineWidth = 6; g.setLineDash([18, 22]); g.stroke(); g.setLineDash([]);
+  // hills behind Pahadi Raasta
+  const P = N[5];
+  for (const [dx, s, c] of [[-70, 0.8, '#b08a7a'], [40, 1, '#9a7a72'], [-10, 1.2, '#a8867a']]) {
+    const bx = P.x + dx, by = P.y - 58, hw = 52 * s, hh = 54 * s; if (by - hh < 92) continue;
+    g.beginPath(); g.moveTo(bx - hw, by); g.quadraticCurveTo(bx - hw * 0.3, by - hh * 1.1, bx, by - hh); g.quadraticCurveTo(bx + hw * 0.4, by - hh * 1.05, bx + hw, by); g.closePath(); fillInk(g, c, 1.6);
+    g.beginPath(); g.moveTo(bx - hw * 0.25, by - hh * 0.85); g.lineTo(bx, by - hh); g.lineTo(bx + hw * 0.2, by - hh * 0.88); g.strokeStyle = 'rgba(255,246,230,.7)'; g.lineWidth = 3; g.stroke();
+  }
+  // the road between the stops: a dirt track with footprints
+  const road = () => { g.beginPath(); N.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); };
+  g.lineJoin = 'round'; road(); g.strokeStyle = rgba(INKC, 0.55); g.lineWidth = 17; g.stroke(); road(); g.strokeStyle = '#dcb47a'; g.lineWidth = 13; g.stroke();
+  road(); g.strokeStyle = 'rgba(110,70,40,.55)'; g.lineWidth = 3; g.setLineDash([4, 12]); g.stroke(); g.setLineDash([]);
+  // trees and huts dotted over the land
+  for (let i = 0, made = 0; i < 400 && made < (portrait ? 34 : 46); i++) {
+    const x = hrand(i * 5 + 501) * w, y = hrand(i * 5 + 502) * h; if (!free(x, y, 12)) continue; made++;
+    if (made % 6 === 0) { g.beginPath(); g.rect(x - 9, y - 10, 18, 12); fillInk(g, '#e8d6b8', 1.2); g.beginPath(); g.moveTo(x - 12, y - 9); g.lineTo(x, y - 20); g.lineTo(x + 12, y - 9); g.closePath(); fillInk(g, '#c8a050', 1.2); continue; }
+    g.fillStyle = 'rgba(60,40,20,.2)'; g.beginPath(); g.ellipse(x + 3, y + 2, 9, 3, 0, 0, 7); g.fill();
+    g.strokeStyle = '#6a4a2a'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(x, y + 2); g.lineTo(x, y - 8); g.stroke();
+    const r = 8 + hrand(i) * 4; g.beginPath(); g.arc(x - r * 0.4, y - 10, r * 0.75, 0, 7); g.arc(x + r * 0.4, y - 11, r * 0.75, 0, 7); g.arc(x, y - 15, r * 0.8, 0, 7); fillInk(g, shade('#6aa84f', hrand(i + 3) * 0.24 - 0.12), 1.1);
+  }
+  // a compass rose in a free corner
+  const cx = portrait ? w - 56 : 64, cy = portrait ? 132 : h - 70;
+  g.beginPath(); g.arc(cx, cy, 30, 0, 7); g.fillStyle = 'rgba(255,246,224,.6)'; g.fill(); ink(g, 1.4);
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 - Math.PI / 2; g.beginPath(); g.moveTo(cx + Math.cos(a) * 26, cy + Math.sin(a) * 26); g.lineTo(cx + Math.cos(a + 0.5) * 7, cy + Math.sin(a + 0.5) * 7); g.lineTo(cx + Math.cos(a - 0.5) * 7, cy + Math.sin(a - 0.5) * 7); g.closePath(); fillInk(g, i === 0 ? '#c84a2a' : '#c8a050', 1); }
+  g.fillStyle = INKC; g.font = `800 12px ${SERIF}`; g.textAlign = 'center'; g.fillText('N', cx, cy - 33);
+  // burnt paper edge and grain
+  const v = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.4, w / 2, h / 2, Math.max(w, h) * 0.72); v.addColorStop(0, 'rgba(120,70,30,0)'); v.addColorStop(1, 'rgba(110,60,24,.45)'); g.fillStyle = v; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(90,50,20,.5)'; g.lineWidth = 3; g.beginPath(); for (let x = 0; x <= w; x += 12) g.lineTo(x, 4 + hrand(x) * 3); for (let y = 0; y <= h; y += 12) g.lineTo(w - 4 - hrand(y + 9) * 3, y); for (let x = w; x >= 0; x -= 12) g.lineTo(x, h - 4 - hrand(x + 5) * 3); for (let y = h; y >= 0; y -= 12) g.lineTo(4 + hrand(y + 7) * 3, y); g.closePath(); g.stroke();
+  g.globalAlpha = 0.3; g.fillStyle = g.createPattern(GRAIN, 'repeat'); g.fillRect(0, 0, w, h); g.globalAlpha = 1;
+}
 function drawMap(t, sel) {
-  ctx.fillStyle = '#e8d2a8'; ctx.fillRect(0, 0, W, H);
-  ctx.drawImage(washLayer('map', Math.round(W), Math.round(H), ['#c8925a', '#6aa84f', '#3a7a9a', '#fff6e0'], 9, 0.22), 0, 0, W, H);
+  const Wr = Math.round(W), Hr = Math.round(H), portrait = H > W;
+  ctx.drawImage(stamp('cmap:' + Wr + 'x' + Hr, Wr, Hr, paintMap, 0).c, 0, 0, W, H);
+  if (motesFor !== 'map') { motesReset(['petal', 'bird', 'leaf', 'bird'], 12); motesFor = 'map'; }
   const N = mapNodes(), sv = SAVE.load(), un = SAVE.unlocked();
-  ctx.setLineDash([10, 10]); ctx.strokeStyle = 'rgba(90,50,30,.6)'; ctx.lineWidth = 4; ctx.beginPath(); N.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.stroke(); ctx.setLineDash([]);
-  txt('Where will Chhotu leap today?', W / 2, 56, 34, GOLD, 'center', '800', SERIF, 'rgba(60,20,10,.7)');
+  const hx = portrait ? 116 : W / 2 - 250, hw = portrait ? W - 132 : 500;
+  glass(hx, 22, hw, portrait ? 44 : 62, 16, 0.45);
+  txt('Where will Chhotu leap today?', hx + hw / 2, portrait ? 44 : 56, portrait ? Math.min(20, hw / 15) : 32, GOLD, 'center', '800', SERIF, 'rgba(60,20,10,.7)');
   N.forEach((p, i) => {
     const L = LEVELS[i], open = i <= un, r = 38;
     ui.push({ id: 'lv' + i, x: p.x - r, y: p.y - r, w: r * 2, h: r * 2 });
-    ctx.beginPath(); ctx.arc(p.x, p.y, r + (i === sel ? 6 + Math.sin(t * 4) * 2 : 0), 0, 7); ctx.fillStyle = i === sel ? 'rgba(255,214,107,.5)' : 'rgba(0,0,0,0)'; ctx.fill();
-    const s = tileStamp(L.theme, 'top', 1);
-    ctx.save(); ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.clip(); ctx.fillStyle = skyGrad(ctx, L.sky, p.y - r, r * 2); ctx.fillRect(p.x - r, p.y - r, r * 2, r * 2); ctx.drawImage(s.c, p.x - r, p.y + 4, r * 2, r); ctx.restore();
-    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.strokeStyle = INKC; ctx.lineWidth = 3; ctx.stroke();
+    if (i === sel) { const gl = ctx.createRadialGradient(p.x, p.y, r * 0.8, p.x, p.y, r * 1.8 + Math.sin(t * 4) * 4); gl.addColorStop(0, 'rgba(255,214,107,.7)'); gl.addColorStop(1, 'rgba(255,214,107,0)'); ctx.fillStyle = gl; ctx.fillRect(p.x - r * 2, p.y - r * 2, r * 4, r * 4); }
+    // a miniature of the place: its sky, its backdrop, its ground
+    const mid = midLayer(L.theme, L.sky), s = tileStamp(L.theme, 'top', 1), dw = r * 2.6, dh = dw * mid.h / 520;
+    ctx.save(); ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.clip(); ctx.fillStyle = skyGrad(ctx, L.sky, p.y - r, r * 2); ctx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
+    ctx.drawImage(mid.c, (hrand(i * 3) * (mid.w - 520)) * mid.c.width / mid.w, 0, 520 * mid.c.width / mid.w, mid.c.height, p.x - dw / 2, p.y + r * 0.42 - dh, dw, dh);
+    ctx.drawImage(s.c, p.x - r, p.y + r * 0.38, r * 2, r); ctx.restore();
+    ctx.beginPath(); ctx.arc(p.x, p.y, r + 3, 0, 7); ctx.strokeStyle = INKC; ctx.lineWidth = 9; ctx.stroke(); ctx.strokeStyle = i === sel ? GOLD : '#c8a050'; ctx.lineWidth = 5; ctx.stroke();
     if (!open) { ctx.fillStyle = 'rgba(40,20,20,.55)'; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill(); txt('locked', p.x, p.y, 13, DIM); }
-    else txt(String(i + 1), p.x, p.y - 8, 26, '#fff', 'center', '800', SERIF);
-    for (let k = 0; k < 3; k++) starShape(p.x - 18 + k * 18, p.y + r + 14, 8, (sv.stars[i] || 0) > k);
-    txt(L.name, p.x, p.y - r - 16, 15, '#3a2010', 'center', '800', SANS, 'rgba(255,246,224,.8)');
+    else txt(String(i + 1), p.x, p.y - 10, 26, '#fff', 'center', '800', SERIF, 'rgba(40,20,10,.8)');
+    for (let k = 0; k < 3; k++) starShape(p.x - 18 + k * 18, p.y + r + 16, 8, (sv.stars[i] || 0) > k);
+    ctx.font = `800 14px ${SANS}`; const lw = ctx.measureText(L.name).width + 18; rrect(p.x - lw / 2, p.y - r - 32, lw, 22, 8); ctx.fillStyle = 'rgba(255,246,224,.9)'; ctx.fill(); ctx.strokeStyle = rgba(INKC, 0.5); ctx.lineWidth = 1.2; ctx.stroke();
+    txt(L.name, p.x, p.y - r - 21, 14, '#3a2010', 'center', '800', SANS);
   });
-  const L = LEVELS[sel], open = sel <= un, portrait = H > W;
+  // Chhotu waits by the chosen stop, bouncing on his toes
+  const sp = N[sel], hop = Math.abs(Math.sin(t * 4)) * 6, cs = 0.62;
+  ctx.fillStyle = 'rgba(60,30,10,.25)'; ctx.beginPath(); ctx.ellipse(sp.x + 60, sp.y + 34, 14, 4, 0, 0, 7); ctx.fill();
+  ctx.save(); ctx.translate(sp.x + 60, sp.y + 32 - hop); ctx.scale(cs, cs); painted(ctx, 0, cs * fit.r, 0, 0, 90, 110, g => drawChhotu(g, { t, pose: hop > 3 ? 'jump' : 'idle', face: -1 })); ctx.restore();
+  motesDraw(ctx, W, H);
+  paperOverlay(false);
+  const L = LEVELS[sel], open = sel <= un;
   glass(W / 2 - 220, H - 112, 440, 96, 18);
   txt(`${sel + 1}. ${L.name}`, W / 2, H - 92, 22, GOLD, 'center', '800', SERIF); txt(L.sub, W / 2, H - 68, 15, DIM, 'center', '600');
   button('go', W / 2 - 80, H - 54, 160, 34, open ? 'Leap in' : 'Locked', open, { size: 17, disabled: !open });
   button('back', 16, 16, 90, 40, 'Back', false, { size: 16 });
-  if (!portrait) txt('Arrows pick a place, Enter plays', W - 20, H - 20, 14, '#5a3a1a', 'right', '700', SANS, 'rgba(255,246,224,.7)');
+  if (!portrait) { ctx.font = `700 14px ${SANS}`; const tw = ctx.measureText('Arrows pick a place, Enter plays').width + 24; glass(W - 16 - tw, H - 44, tw, 30, 10, 0.55); txt('Arrows pick a place, Enter plays', W - 28, H - 29, 14, CREAM, 'right', '700'); }
 }
 
 function drawPaused() {
