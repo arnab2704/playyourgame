@@ -18,7 +18,7 @@ const PNT = window.PAINT;
 
 // ---------------- input ----------------
 const held = new Set(), pressed = new Set(), taps = new Set();
-const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'horn', KeyH: 'horn', ShiftLeft: 'boost', ShiftRight: 'boost', KeyB: 'boost', Enter: 'enter', KeyP: 'pause', Escape: 'pause', KeyM: 'mute', KeyR: 'restart', KeyZ: 'zoomin', KeyX: 'zoomout', KeyL: 'detail', KeyF: 'mode', KeyQ: 'prevS', KeyE: 'nextS' };
+const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'horn', KeyH: 'horn', ShiftLeft: 'boost', ShiftRight: 'boost', KeyB: 'boost', Enter: 'enter', KeyP: 'pause', Escape: 'pause', KeyM: 'mute', KeyR: 'restart', KeyZ: 'zoomin', KeyX: 'zoomout', KeyL: 'detail', KeyF: 'mode', KeyQ: 'prevS', KeyE: 'nextS', KeyG: 'shop' };
 addEventListener('keydown', e => { const k = KEYS[e.code]; if (!k || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); if (!e.repeat) pressed.add(k); held.add(k); audioInit(); });
 addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) held.delete(k); });
 addEventListener('blur', () => held.clear());
@@ -178,8 +178,8 @@ function setColours() {
 
 // ---------------- the race ----------------
 let state = null, scene = 'menu', sel = 0, mode = 0, freeS = 2, pauseSel = 0, careerLvl = null, raceArgs = null;
-const SAVE_KEY = 'scootersafar.v1', save = { stars: [], best: {}, cash: 0 };
-try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && Array.isArray(s.stars)) { save.stars = s.stars.slice(0, PLACES.length); save.best = s.best || {}; save.cash = Math.max(0, Number(s.cash) || 0); } } catch (e) { /* no storage: progress lasts this visit */ }
+const SAVE_KEY = 'scootersafar.v1', save = { stars: [], best: {}, cash: 0, own: [], paint: 'orange', hat: 'sunny' };
+try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && Array.isArray(s.stars)) { save.stars = s.stars.slice(0, PLACES.length); save.best = s.best || {}; save.cash = Math.max(0, Number(s.cash) || 0); if (Array.isArray(s.own)) save.own = s.own.map(String); save.paint = s.paint || 'orange'; save.hat = s.hat || 'sunny'; } } catch (e) { /* no storage: progress lasts this visit */ }
 const writeSave = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* ignore */ } };
 const unlocked = () => { let n = 0; while (n < PLACES.length - 1 && save.stars[n] > 0) n++; return n; }; // index of the furthest open stop
 sel = unlocked();
@@ -187,6 +187,43 @@ const ZOOMS = ['Close', 'Normal', 'Far', 'High'];
 let zoomIdx = clamp(Math.round(tune.camera_zoom), 0, 3), zoomCur = zoomIdx;
 const camDist = () => 1 + (zoomCur - 1) * tune.cam_dist_step, camHeight = () => Math.max(0.8, 1 + (zoomCur - 1) * tune.cam_height_step);
 const HERO = { color: '#e8552e', top: '#fbeed2', shirt: '#2f8f9a', helmet: '#f2b81e', scarf: '#e0457a', bag: '#8a4a2a', load: 'bag', plate: 'SS 01', leg: '#3a4a6a', k: 1 };
+// ---------------- the Dukaan: scooter paints and helmets for your savings. Looks only: nothing here rides faster ----------------
+const SHOP = [
+  [{ id: 'orange', name: 'Santra', color: '#e8552e', top: '#fbeed2' }, { id: 'mint', name: 'Pudina', color: '#4ab89a', top: '#f6f2e0' }, { id: 'sky', name: 'Aasmani', color: '#4a9ad8', top: '#fdf4e0' }, { id: 'rani', name: 'Rani pink', color: '#d8307a', top: '#ffe0a0' },
+    { id: 'haldi', name: 'Haldi', color: '#f0b41e', top: '#6a3a2a' }, { id: 'jamun', name: 'Jamun', color: '#6a3a9a', top: '#f2c8dc' }, { id: 'raat', name: 'Kaali raat', color: '#2c3040', top: '#e8b84a' }, { id: 'sona', name: 'Sona', color: '#d8a02a', top: '#fff2c0' }],
+  [{ id: 'sunny', name: 'Sunny', helmet: '#f2b81e' }, { id: 'tarbooz', name: 'Tarbooz', helmet: '#4aa04a', hat: 'tarbooz' }, { id: 'phool', name: 'Phool', helmet: '#e0568a', hat: 'phool' }, { id: 'zebra', name: 'Zebra', helmet: '#f6f2ea', hat: 'zebra' },
+    { id: 'taare', name: 'Taare', helmet: '#26346a', hat: 'taare' }, { id: 'aag', name: 'Aag', helmet: '#2a2630', hat: 'aag' }, { id: 'rangoli', name: 'Rangoli', helmet: '#7a2a6a', hat: 'rangoli' }, { id: 'taj', name: 'Maharaja', helmet: '#e8b434', hat: 'taj' }],
+];
+let shopTab = 0, shopSel = [0, 0], shopFx = 0;
+const priceOf = (tab, i) => i ? Math.round((tab ? tune.helmet_price : tune.paint_price) * (1 + (i - 1) * tune.price_step) / 50) * 50 : 0, owns = (tab, i) => i === 0 || save.own.includes((tab ? 'h:' : 'p:') + SHOP[tab][i].id);
+const wornAt = tab => Math.max(0, SHOP[tab].findIndex((q, i) => q.id === (tab ? save.hat : save.paint) && owns(tab, i)));
+function applyLook() { const p = SHOP[0][wornAt(0)], h = SHOP[1][wornAt(1)]; Object.assign(HERO, { color: p.color, top: p.top, helmet: h.helmet, hat: h.hat || null }); for (const k in thumbs) delete thumbs[k]; }
+const canBuyAny = () => SHOP.some((L, t) => L.some((q, i) => !owns(t, i) && priceOf(t, i) <= save.cash));
+function openShop() { scene = 'shop'; shopSel = [wornAt(0), wornAt(1)]; sfx.click(); }
+function shopAct() { // the one button: buy it, or put it on
+  const t = shopTab, i = shopSel[t], q = SHOP[t][i], price = priceOf(t, i); if (!owns(t, i)) { if (save.cash < price) { sfx.lose(); return; } save.cash -= price; save.own.push((t ? 'h:' : 'p:') + q.id); sfx.win(); shopFx = 1; } else sfx.drink();
+  save[t ? 'hat' : 'paint'] = q.id; applyLook(); writeSave();
+}
+function updateShop(dt) {
+  shopFx = Math.max(0, shopFx - dt); const t = shopTab, i = shopSel[t]; if (pressed.has('pause') || pressed.has('shop')) { scene = 'menu'; sfx.click(); return; } if (pressed.has('mode') || pressed.has('prevS') || pressed.has('nextS')) { shopTab = 1 - t; sfx.click(); return; }
+  const d = pressed.has('left') ? -1 : pressed.has('right') ? 1 : pressed.has('up') ? -4 : pressed.has('down') ? 4 : 0; if (d) { shopSel[t] = (i + d + 8) % 8; sfx.click(); } if (pressed.has('enter') || pressed.has('horn')) shopAct();
+}
+function drawShop() {
+  drawMenu.back(); const t = shopTab, i = shopSel[t], q = SHOP[t][i], tm = performance.now() / 1000; c.fillStyle = 'rgba(18,14,28,0.35)'; c.fillRect(0, 0, W, H);
+  txt('DUKAAN', W / 2, PORT ? 62 : 36, PORT ? 46 : 40, CREAM, 'center', 900); txt('Savings ' + rupees(save.cash), W - 24, PORT ? 22 : 36, 18, GOLD, 'right', 800);
+  ['Scooters', 'Helmets'].forEach((l, k) => { const w = 130, x = W / 2 - w - 6 + k * (w + 12), y = PORT ? 94 : 64, on = t === k; if (on) { c.fillStyle = GOLD; rr(x, y, w, 32, 16); c.fill(); } else panel(x, y, w, 32, 0.6, 16); txt(l, x + w / 2, y + 17, 16, on ? INK : CREAM, 'center', 800); zone(x, y - 6, w, 44, () => { shopTab = k; sfx.click(); }); });
+  // what you would look like
+  const lx = PORT ? 18 : 24, ly = PORT ? 140 : 110, lw = PORT ? W - 36 : 280, lh = PORT ? 300 : H - ly - 58; panel(lx, ly, lw, lh, 0.66, 16); const p = SHOP[0][t ? wornAt(0) : i], h = SHOP[1][t ? i : wornAt(1)], me = Object.assign({}, HERO, { color: p.color, top: p.top, helmet: h.helmet, hat: h.hat || null, season: 'garmi', lean: PNT.RM ? 0 : Math.sin(tm * 1.6) * 0.04, spin: tm }), cx = lx + (PORT ? 130 : lw / 2), fy = ly + (PORT ? lh - 30 : lh - 106), z = PORT ? 118 : 112;
+  { const a = c.createRadialGradient(cx, fy - 110, 10, cx, fy - 110, 150); a.addColorStop(0, 'rgba(255,226,150,' + (0.3 + shopFx * 0.5) + ')'); a.addColorStop(1, 'rgba(255,226,150,0)'); c.fillStyle = a; c.fillRect(Math.max(lx, cx - 150), ly + 4, Math.min(300, lw), lh - 8); } c.lineWidth = 1; PNT.scooty(c, cx, fy, z, me, tm);
+  const own = owns(t, i), worn = own && wornAt(t) === i, price = priceOf(t, i), short = price - save.cash, bx = PORT ? lx + 270 : lx + 16, bw = PORT ? lw - 288 : lw - 32, by = ly + (PORT ? 190 : lh - 60); txt(q.name, PORT ? bx + bw / 2 : cx, PORT ? ly + 90 : by - 20, 22, GOLD, 'center', 900); if (PORT) txt(t ? 'Helmet' : 'Scooter paint', bx + bw / 2, ly + 120, 15, SOFT, 'center', 600);
+  if (worn) { panel(bx, by, bw, 46, 0.5, 14); txt('You have this on', bx + bw / 2, by + 24, 16, LIME, 'center', 800); } else if (!own && short > 0) { panel(bx, by, bw, 46, 0.5, 14); txt(rupees(short) + ' more to buy', bx + bw / 2, by + 24, 16, SOFT, 'center', 800); } else button(bx, by, bw, 46, own ? 'Put it on' : 'Buy ' + rupees(price), shopAct, GOLD, INK, 19);
+  // the shelf
+  const gx = PORT ? 18 : lx + lw + 14, gy = PORT ? ly + lh + 14 : ly, gw = W - gx - (PORT ? 18 : 24), gp = 10, cw = (gw - gp * 3) / 4, ch = PORT ? 136 : (lh - gp) / 2;
+  SHOP[t].forEach((o, k) => { const x = gx + (k % 4) * (cw + gp), y = gy + Math.floor(k / 4) * (ch + gp), on = k === i, mine = owns(t, k), w0 = wornAt(t) === k, pr = priceOf(t, k); c.fillStyle = mine ? '#fbf3e0' : '#eee2cc'; rr(x, y, cw, ch, 9); c.fill(); if (on) { c.strokeStyle = GOLD; c.lineWidth = 5; c.stroke(); }
+    const mx = x + cw / 2; c.save(); rr(x, y, cw, ch, 9); c.clip(); if (t) { const u = Math.min(cw, ch - 50) / 56; c.translate(mx, y + (ch - 46) / 2 + 6 + 170 * u); PNT.helmet(c, u, o, HERO.top); } else { const u = Math.min(cw * 0.8, (ch - 52) / 0.82); c.beginPath(); c.rect(x, y + 4, cw, ch - 48); c.clip(); PNT.scooty(c, mx, y + ch - 50, u, Object.assign({}, HERO, { color: o.color, top: o.top, season: 'garmi' }), 0); } c.restore();
+    txt(o.name, mx, y + ch - 33, 15, INK, 'center', 800); txt(w0 ? 'On' : mine ? 'Yours' : rupees(pr), mx, y + ch - 14, 14, w0 ? '#2a7a3a' : mine ? '#6a5a4a' : pr <= save.cash ? '#b0441e' : '#8a7a6a', 'center', 800); zone(x, y, cw, ch, () => { shopSel[t] = k; sfx.click(); }); });
+  if (PORT || touchMode) button(W - 146, H - 50, 122, 38, 'Back', () => { scene = 'menu'; sfx.click(); }, null, CREAM, 16); else { button(W - 146, H - 50, 122, 38, 'Back', () => { scene = 'menu'; sfx.click(); }, null, CREAM, 16); txt('Arrows choose · Enter buys or puts on · F scooters or helmets · Esc back', 24, H - 30, 14, SOFT, 'left', 600); }
+}
 const RIDERS = [
   { name: 'Bittu', color: '#3a8a5a', top: '#f6ecd6', shirt: '#e8c24a', helmet: '#3a5ac8', load: 'tiffin', plate: 'BT 07', scarf: '#e8622a', rivalCoat: '#4a8ac8' },
   { name: 'Zoya', color: '#d6409a', top: '#fbe0ec', shirt: '#7a4ab0', helmet: '#f6ecd6', load: 'guitar', plate: 'ZY 21', scarf: '#f2c20d', rivalCoat: '#9a5ac0' },
@@ -219,8 +256,8 @@ function say(m, t = 1.8) { state.msg = m; state.msgT = t; }
 
 function update(dt) {
   if (pressed.has('mute')) muted = !muted; if (pressed.has('detail')) setLite(!LITE); if (pressed.has('zoomin') || pressed.has('zoomout')) setZoom(zoomIdx + (pressed.has('zoomout') ? 1 : -1));
-  zoomCur += (zoomIdx - zoomCur) * Math.min(1, dt * 6); musicSet(scene === 'menu' || scene === 'race'); weatherSet();
-  if (scene === 'menu') updateMenu();
+  zoomCur += (zoomIdx - zoomCur) * Math.min(1, dt * 6); musicSet(scene === 'menu' || scene === 'shop' || scene === 'race'); weatherSet();
+  if (scene === 'menu') updateMenu(); else if (scene === 'shop') updateShop(dt);
   else if (scene === 'pause') { if (pressed.has('up')) { pauseSel = (pauseSel + 2) % 3; sfx.click(); } if (pressed.has('down')) { pauseSel = (pauseSel + 1) % 3; sfx.click(); } if (pressed.has('pause')) scene = 'race'; else if (pressed.has('restart')) restartRace(); else if (pressed.has('enter') || pressed.has('horn')) pauseAction(pauseSel); }
   else if (scene === 'results') { state.anim += dt; if (pressed.has('enter')) { if (state.nextLvl != null) startStop(state.nextLvl); else restartRace(); } else if (pressed.has('restart')) restartRace(); else if (pressed.has('pause')) toMenu(); }
   else if (scene === 'race') { if (pressed.has('restart')) restartRace(); else if (pressed.has('pause')) pauseRace(); else updateRace(dt); }
@@ -236,6 +273,7 @@ function setMode(m) { if (mode !== m) { mode = m; sfx.click(); if (m === 1) free
 function updateMenu() {
   const n = PLACES.length, d = pressed.has('left') ? -1 : pressed.has('right') ? 1 : pressed.has('up') ? -cols() : pressed.has('down') ? cols() : 0;
   if (d) { const k = cols(), row = Math.floor(sel / k), col = row % 2 ? k - 1 - sel % k : sel % k, rows = n / k; let r = row, q = col; if (Math.abs(d) > 1) r = (row + Math.sign(d) + rows) % rows; else { q += d; if (q < 0 || q >= k) { sel = (sel + (row % 2 ? -d : d) + n) % n; q = -1; } } if (q >= 0) sel = r * k + (r % 2 ? k - 1 - q : q); sfx.click(); } // the stops wind back and forth, so move by what is on screen
+  if (pressed.has('shop')) { openShop(); return; }
   if (pressed.has('mode')) setMode(1 - mode);
   const q = pressed.has('prevS') ? -1 : pressed.has('nextS') ? 1 : 0; if (q) { if (mode === 0) setMode(1); freeS = (freeS + q + 5) % 5; sfx.click(); }
   if (pressed.has('enter') || pressed.has('horn')) ride();
@@ -488,13 +526,16 @@ function thumb(key) { // one new painting a frame at most, so the menu never fre
 }
 function cardRects() { const n = cols(), gap = PORT ? 12 : 12, mx = PORT ? 18 : 24, w = Math.min(PORT ? 170 : 186, (W - mx * 2 - gap * (n - 1)) / n), x0 = W / 2 - (w * n + gap * (n - 1)) / 2, h = PORT ? Math.min(136, (H - 470) / 4) : 112, y0 = PORT ? 138 : 122; return PLACES.map((p, i) => { const row = Math.floor(i / n), col = row % 2 ? n - 1 - i % n : i % n; return { x: x0 + col * (w + gap), y: y0 + row * (h + (PORT ? 12 : 12)), w, h }; }); }
 const keyFor = i => PLACES[i].id + ':' + (mode === 0 ? PLACES[i].home : SEASON_IDS[freeS]);
-function drawMenu() {
-  const t = performance.now() / 1000, m = PNT.RM ? 0 : t, hy = PORT ? H * 0.5 : H * 0.62, bg = 'darjeeling:basant', L = PNT.look(bg); thumb.busy = false;
+drawMenu.back = () => {
+  const hy = PORT ? H * 0.5 : H * 0.62, bg = 'darjeeling:basant', L = PNT.look(bg); thumb.busy = false;
   if (!drawMenu.bg || drawMenu.bg.width !== Math.round(W)) { const b = drawMenu.bg = document.createElement('canvas'); b.width = Math.round(W); b.height = Math.round(H); const g = b.getContext('2d'); g.fillStyle = L.sky[3]; g.fillRect(0, 0, W, H); PNT.backdrop(g, bg, W, H, hy, [0.1, 0.2, 0.3], 0, false); const q = g.createLinearGradient(0, hy + 10, 0, H); q.addColorStop(0, '#86b366'); q.addColorStop(1, '#4c7b43'); g.fillStyle = q; g.fillRect(0, hy + 8, W, H); const d = g.createLinearGradient(0, 0, 0, H); d.addColorStop(0, 'rgba(18,14,28,0.16)'); d.addColorStop(0.3, 'rgba(18,14,28,0.28)'); d.addColorStop(1, 'rgba(18,14,28,0.56)'); g.fillStyle = d; g.fillRect(0, 0, W, H); g.globalAlpha = tune.paint_grain; g.drawImage(PNT.paper(Math.round(W), Math.round(H)), 0, 0); thumb.busy = true; }
   c.drawImage(drawMenu.bg, 0, 0, W, H);
+};
+function drawMenu() {
+  drawMenu.back(); const t = performance.now() / 1000, m = PNT.RM ? 0 : t;
   c.save(); c.shadowColor = 'rgba(30,18,30,0.6)'; c.shadowBlur = 12; c.shadowOffsetY = 3; txt('SCOOTER SAFAR', W / 2, PORT ? 62 : 40, PORT ? 50 : 46, CREAM, 'center', 900); c.restore();
   ['Safar', 'Free ride'].forEach((l, i) => { const w = 130, x = W / 2 - w - 6 + i * (w + 12), y = PORT ? 94 : 72, on = mode === i; if (on) { c.fillStyle = GOLD; rr(x, y, w, 32, 16); c.fill(); } else panel(x, y, w, 32, 0.55, 16); txt(l, x + w / 2, y + 17, 16, on ? INK : CREAM, 'center', 800); zone(x, y - 6, w, 44, () => setMode(i)); });
-  txt('Savings ' + rupees(save.cash), W - 24, PORT ? 22 : 40, 16, GOLD, 'right', 800);
+  { const w = 168, x = PORT ? W / 2 - w / 2 : W - w - 20, y = PORT ? H - 82 : 18, hot = canBuyAny(); button(x, y, w, 40, '', openShop, hot ? GOLD : null, CREAM, 16); txt('Dukaan  ' + rupees(save.cash), x + w / 2, y + 21, 16, hot ? INK : GOLD, 'center', 900); }
   const R = cardRects(), un = unlocked();
   // the road that joins the stops
   c.lineJoin = 'round'; for (const [w, col, dash] of [[15, 'rgba(60,44,50,0.85)', []], [2, '#f2e2b8', [9, 8]]]) { c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash); c.beginPath(); R.forEach((r, i) => { const x = r.x + r.w / 2, y = r.y + r.h / 2; i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); } c.setLineDash([]);
@@ -515,7 +556,7 @@ function drawMenu() {
   if (mode === 1) { const n = 5, cw = PORT ? (W - 36 - 24) / 5 : 108, X = W / 2 - (cw * n + 6 * 4) / 2, Y = y + ph + 10; SEASON_IDS.forEach((id, i) => { const on = i === freeS; if (on) { c.fillStyle = LIME; rr(X + i * (cw + 6), Y, cw, 34, 10); c.fill(); } else panel(X + i * (cw + 6), Y, cw, 34, 0.6, 10); txt(SEASONS[id].name, X + i * (cw + 6) + cw / 2, Y + 18, 15, on ? INK : CREAM, 'center', 800); zone(X + i * (cw + 6), Y - 4, cw, 42, () => { freeS = i; sfx.click(); }); }); }
   else txt('Finish in the top 3 to open the next stop', W / 2, y + ph + 22, 15, CREAM, 'center', 700);
   const fy = H - 22; if (touchMode) { button(TURN ? 92 : 14, H - 48, 124, 36, muted ? 'Sound: off' : 'Sound: on', () => { muted = !muted; }, null, CREAM, 14); button(W - 138, H - 48, 124, 36, 'Detail: ' + (LITE ? 'low' : 'high'), () => setLite(!LITE), null, CREAM, 14); }
-  else if (PORT) { txt('Arrows pick · Enter rides · F free ride · Q/E season', W / 2, fy, 14, SOFT, 'center', 600); } else txt('Arrows pick a stop · Enter rides · F free ride · Q/E season · Race: Up gas, Down brake, Left/Right steer, Space horn, Shift Josh', W / 2, fy, 14, SOFT, 'center', 600);
+  else if (PORT) { txt('Arrows pick · Enter rides · F free ride · Q/E season · G Dukaan', W / 2, fy, 14, SOFT, 'center', 600); } else txt('Arrows pick a stop · Enter rides · F free ride · Q/E season · G Dukaan · Race: arrows ride, Space horn, Shift Josh', W / 2, fy, 14, SOFT, 'center', 600);
 }
 function lock(x, y, r) { c.strokeStyle = CREAM; c.lineWidth = r * 0.3; c.beginPath(); c.arc(x, y - r * 0.35, r * 0.55, Math.PI, 0); c.lineTo(x + r * 0.55, y); c.moveTo(x - r * 0.55, y - r * 0.35); c.lineTo(x - r * 0.55, y); c.stroke(); c.fillStyle = CREAM; rr(x - r * 0.85, y - r * 0.1, r * 1.7, r * 1.25, r * 0.25); c.fill(); c.fillStyle = INK; c.beginPath(); c.arc(x, y + r * 0.4, r * 0.2, 0, 7); c.fill(); }
 function drawResults() {
@@ -536,7 +577,7 @@ function drawFigures() {
   for (const k of ['auto', 'bus', 'taxi', 'car', 'jeep', 'truck', 'scooter', 'bike', 'cycle', 'rickshaw', 'cart', 'tractor', 'cow', 'camel', 'yak', 'goat', 'ped', 'copbike']) L.push([k, k, { k: 1, pillion: k === 'bike' ? '#e86aa0' : null }]); for (const k of ['chai', 'nariyal', 'nimbu', 'lassi', 'kahwa']) L.push([k, 'drink', { kind: k }]); if (params.get('page') === '2') { L.length = 0; for (const k of Object.keys(PNT.SIZES)) if (PNT.SC[k]) L.push([k, k, { k: 1, color: '#e9a96a', text: k === 'milestone' ? 'SAFAR 12' : 'CHAI EXPRESS' }]); }
   const n = params.get('page') === '2' ? 12 : 10, rows = Math.ceil(L.length / n), cw = W / n, rh = H / rows; L.forEach(([name, k, s], i) => { const x = cw * (i % n + 0.5), y = rh * Math.floor(i / n) + rh - 24, sp = SPR[k], w = Math.min(cw * 0.8, (rh - 40) / sp.ar); sp.draw(x, y, w, s); txt(name, x, y + 14, 12, INK, 'center', 700); });
 }
-function draw() { c.setTransform(RES, 0, 0, RES, 0, 0); zones = []; if (scene === 'menu') drawMenu(); else if (scene === 'race') render(); else if (scene === 'pause') { render(); drawPause(); } else if (scene === 'results') drawResults(); else if (scene === 'figures') drawFigures(); if (TURN && scene === 'menu') turnHint(); }
+function draw() { c.setTransform(RES, 0, 0, RES, 0, 0); zones = []; if (scene === 'menu') drawMenu(); else if (scene === 'shop') drawShop(); else if (scene === 'race') render(); else if (scene === 'pause') { render(); drawPause(); } else if (scene === 'results') drawResults(); else if (scene === 'figures') drawFigures(); if (TURN && scene === 'menu') turnHint(); }
 function turnHint() { // readable while the phone is still upright, gone after a few seconds
   const t = performance.now() / 1000; if (!turnT) turnT = t; const a = clamp(3.6 - (t - turnT), 0, 1); if (a <= 0) return; c.save(); c.globalAlpha = a; c.fillStyle = 'rgba(18,14,28,0.72)'; c.fillRect(0, 0, W, H); c.translate(W / 2, H / 2); c.rotate(-Math.PI / 2); panel(-190, -150, 380, 300, 0.9, 20);
   c.save(); c.translate(0, -44); c.rotate(PNT.RM ? -Math.PI / 2 : -Math.PI / 2 * clamp((t - turnT) % 1.8 / 0.8, 0, 1)); c.fillStyle = CREAM; rr(-30, -52, 60, 104, 10); c.fill(); c.fillStyle = '#3a6a8a'; c.fillRect(-24, -42, 48, 80); c.restore(); txt('Turn your phone sideways', 0, 62, 24, CREAM, 'center', 800); txt('Scooter Safar plays in landscape', 0, 98, 17, SOFT, 'center', 600); c.restore();
@@ -548,7 +589,8 @@ const zone = (x, y, w, h, fn) => zones.push({ x, y, w, h, fn });
 function button(x, y, w, h, label, fn, bg, fg, size) { if (bg) { c.fillStyle = bg; rr(x, y, w, h, 14); c.fill(); } else panel(x, y, w, h, 0.6, 14); txt(label, x + w / 2, y + h / 2 + 1, size, fg, 'center', 900); zone(x - 4, y - 4, w + 8, h + 8, fn); }
 let PADS = {};
 function fit() { // fills the window either way up; the road keeps its shape
-  let iw = Math.max(1, innerWidth), ih = Math.max(1, innerHeight); const was = PORT; TURN = touchMode && ih > iw * 1.05; if (TURN) [iw, ih] = [ih, iw]; // a phone held upright shows the game sideways PORT = ih > iw * 1.05;
+  let iw = Math.max(1, innerWidth), ih = Math.max(1, innerHeight); const was = PORT; TURN = touchMode && ih > iw * 1.05; if (TURN) [iw, ih] = [ih, iw]; // a phone held upright shows the game sideways
+  PORT = ih > iw * 1.05;
   if (PORT) { W = 540; H = clamp(Math.round(540 * ih / iw), 760, 1240); XS = 340; YS = 400; CY = Math.round(H * 0.45); PADS = { left: [72, H - 122, 62], right: [212, H - 122, 62], down: [340, H - 74, 44], up: [462, H - 122, 70], boost: [466, H - 268, 50], horn: [346, H - 190, 42] }; }
   else { H = 540; W = clamp(Math.round(540 * iw / ih), 860, 1260); XS = 480; YS = 270; CY = 262; PADS = { left: [86, H - 88, 64], right: [230, H - 88, 64], down: [W - 218, H - 62, 48], up: [W - 88, H - 104, 72], horn: [W - 190, H - 176, 42], boost: [W - 70, H - 244, 50] }; }
   const z = Math.min(iw / W, ih / H); cv.style.width = W * z + 'px'; cv.style.height = H * z + 'px'; cv.style.transform = 'translate(-50%,-50%)' + (TURN ? ' rotate(90deg)' : ''); RES = LITE ? 1 : Math.min(sharp, Math.max(1, z * (devicePixelRatio || 1))); cv.width = Math.round(W * RES); cv.height = Math.round(H * RES); if (was !== PORT) paintKey = null;
@@ -579,7 +621,7 @@ function drawTouchPads() {
 }
 
 // ---------------- boot ----------------
-const MANUAL = params.get('manual') === '1'; sharp = tune.sharpness; fit();
+const MANUAL = params.get('manual') === '1'; applyLook(); sharp = tune.sharpness; fit();
 const qP = params.get('place'), qS = params.get('season'), qSc = params.get('scene');
 if (qSc === 'figures') scene = 'figures'; else if (qSc === 'play' || qP) { const i = qP in PID ? PID[qP] : 0; sel = i; if (qS && SEASONS[qS]) newRace(PLACES[i].id, qS); else startStop(i); }
 const now = () => (typeof window.GAME_CLOCK === 'function' ? window.GAME_CLOCK() : performance.now());
@@ -594,6 +636,7 @@ function watchSpeed(ms) { // a device that draws slowly first gets a softer pict
 function frame() { const t = now(), w0 = performance.now(); watchSpeed(t - last); let dt = Math.min(0.1, (t - last) / 1000); last = t; const near = Math.round(dt / STEP); if (typeof window.GAME_CLOCK !== 'function' && near > 0 && Math.abs(dt - near * STEP) < 0.0025) { dt = near * STEP; if (acc < 0.004 || acc > STEP - 0.001) acc = 0; } /* a 60 Hz screen gets exactly one step a frame */ acc += dt; while (acc >= STEP - 1e-6) { update(STEP); acc = Math.max(0, acc - STEP); } draw(); workAvg += (performance.now() - w0 - workAvg) * 0.05; if (!MANUAL) requestAnimationFrame(frame); }
 window.game = {
   chase(why = 'Overspeeding') { startChase(why, tune.fine_speed); }, get posts() { return posts; }, SEG, PLAYER_Z, get trackLength() { return trackLength; },
+  shop: openShop, get save() { return save; },
   get scene() { return scene === 'race' ? 'play' : scene; }, get state() { return state; }, get place() { return PL; },
   start(p, s) { newRace(p, s); }, level(i) { startStop(i); }, menu(m, i, f) { scene = 'menu'; mode = m; sel = i; if (f != null) freeS = f; }, placeNow,
   press(k) { const q = KEYS[k] || k; pressed.add(q); held.add(q); taps.add(q); }, hold(k, down = true) { const q = KEYS[k] || k; down ? held.add(q) : held.delete(q); },

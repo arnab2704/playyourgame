@@ -69,6 +69,9 @@ window.CONFIG = {
   prize_3:         { value: 400, min: 0, max: 9000, step: 50 }, // 3rd
   prize_rest:      { value: 100, min: 0, max: 9000, step: 50 }, // 4th and lower
   pass_pay:        { value: 10, min: 0, max: 200, step: 5 }, // rupees for a close pass
+  paint_price:     { value: 800,  min: 0,    max: 9000, step: 50 },   // the cheapest scooter paint, rupees
+  helmet_price:    { value: 600,  min: 0,    max: 9000, step: 50 },   // the cheapest helmet
+  price_step:      { value: 0.6,  min: 0,    max: 3,    step: 0.05 }, // how much dearer each next one is, share of the cheapest
   // horn, slipstream
   horn_range:      { value: 30,   min: 5,    max: 80,  step: 1 },
   horn_cooldown:   { value: 0.8,  min: 0.1,  max: 3,   step: 0.1 },

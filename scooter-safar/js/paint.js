@@ -468,6 +468,22 @@ window.PAINT = (() => {
   // ---- the scooter: seen from behind, rider dressed for the season; each rider carries their own load ----
   // s: color, top (second paint), shirt, helmet, load (tiffin | guitar | parcel | pillion | flowers | bag), lean, hop, season, spin
   const DRESS = { barsaat: { coat: '#f2c83a', hood: 1 }, sard: { muffler: 1 }, garmi: { light: 1 }, sharad: { scarf: 1 }, basant: { scarf: 1 } };
+  // the helmet, centred at (0, -170u); s.hat picks a painted pattern from the shop
+  const HATS = {
+    tarbooz(g, u) { g.strokeStyle = '#1f6a34'; g.lineWidth = 4 * u; for (const k of [-15, -6, 6, 15]) { g.beginPath(); g.moveTo(k * 0.3 * u, -191 * u); g.quadraticCurveTo(k * 1.5 * u, -172 * u, k * u, -148 * u); g.stroke(); } },
+    zebra(g, u) { g.fillStyle = '#26222a'; for (let i = 0; i < 4; i++) for (const m of [-1, 1]) { const y = (-188 + i * 9) * u; g.beginPath(); g.moveTo(m * 23 * u, y); g.quadraticCurveTo(m * 10 * u, y + 1 * u, m * 2 * u, y + 7 * u); g.quadraticCurveTo(m * 12 * u, y + 6 * u, m * 23 * u, y + 5 * u); g.fill(); } },
+    taare(g, u) { g.fillStyle = '#ffe08a'; for (const [x, y, q] of [[0, -172, 8], [-13, -180, 4], [13, -181, 4], [-13, -163, 3.4], [14, -164, 3.4], [2, -186, 2.6]]) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, d = i % 2 ? q * 0.45 : q; g.lineTo((x + Math.cos(a) * d) * u, (y + Math.sin(a) * d) * u); } g.fill(); } },
+    phool(g, u) { for (const [x, y] of [[0, -174], [-14, -167], [14, -168], [-9, -185], [10, -185]]) { g.fillStyle = '#fff6ea'; for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283 - 1.57; g.beginPath(); g.arc((x + Math.cos(a) * 3.6) * u, (y + Math.sin(a) * 3.6) * u, 2.7 * u, 0, 7); g.fill(); } g.fillStyle = '#f2b01e'; g.beginPath(); g.arc(x * u, y * u, 2.3 * u, 0, 7); g.fill(); } },
+    aag(g, u) { for (const [c, k] of [['#e8462a', 1], ['#ffb42e', 0.62]]) { g.fillStyle = c; g.beginPath(); g.moveTo(-23 * u, -150 * u); for (let i = 0; i < 5; i++) { const x = -21 + i * 10.5; g.quadraticCurveTo((x - 1) * u, (-150 - 22 * k) * u, (x + 3) * u, (-150 - (i % 2 ? 26 : 35) * k) * u); g.quadraticCurveTo((x + 8) * u, (-150 - 16 * k) * u, (x + 8) * u, (-150 - 9 * k) * u); } g.lineTo(23 * u, -150 * u); g.fill(); } },
+    rangoli(g, u) { for (const [d, q, n, c] of [[15, 2.6, 12, '#ffe08a'], [9, 3.2, 8, '#ff7aa8'], [0, 4, 1, '#fff6ea']]) { g.fillStyle = c; for (let i = 0; i < n; i++) { const a = i / n * 6.283; g.beginPath(); g.arc(Math.cos(a) * d * u, (-172 + Math.sin(a) * d) * u, q * u, 0, 7); g.fill(); } } },
+    taj(g, u) { g.fillStyle = 'rgba(255,250,220,0.55)'; g.beginPath(); g.ellipse(-8 * u, -178 * u, 7 * u, 10 * u, 0.5, 0, 7); g.fill(); g.strokeStyle = '#8a5a14'; g.lineWidth = 1.6 * u; for (const y of [-166, -160]) { g.beginPath(); g.moveTo(-22 * u, y * u); g.quadraticCurveTo(0, (y + 5) * u, 22 * u, y * u); g.stroke(); } for (const [x, c] of [[-12, '#e03a5a'], [0, '#2f8a5a'], [12, '#2f62c0']]) { g.fillStyle = c; g.beginPath(); g.arc(x * u, (-161 + (x ? 0 : 1.5)) * u, 3 * u, 0, 7); g.fill(); } },
+  };
+  function helmet(g, u, s, two) {
+    g.fillStyle = s.helmet || '#d8452f'; g.beginPath(); g.ellipse(0, -170 * u, 21 * u, 20 * u, 0, 0, 7); g.fill();
+    if (HATS[s.hat]) { g.save(); g.clip(); HATS[s.hat](g, u); g.restore(); g.beginPath(); g.ellipse(0, -170 * u, 21 * u, 20 * u, 0, 0, 7); ink(g, u); }
+    else { ink(g, u); g.fillStyle = s.stripe || two; g.beginPath(); g.moveTo(-5 * u, -190 * u); g.lineTo(5 * u, -190 * u); g.lineTo(5 * u, -151 * u); g.lineTo(-5 * u, -151 * u); g.fill(); }
+    g.fillStyle = '#2a2224'; P(g, -18 * u, -157 * u, 36 * u, 4 * u); g.fillStyle = 'rgba(255,255,255,0.4)'; g.beginPath(); g.ellipse(-10 * u, -179 * u, 5 * u, 4 * u, -0.6, 0, 7); g.fill();
+  }
   function scooty(g, x, yb, w, s, t) {
     const u = w / 100, col = s.color || '#2fa39a', two = s.top || '#f6ecd6', det = w > 26, D = DRESS[s.season] || {}, fl = RM ? 0 : Math.sin(t * 10 + (s.k || 0) * 2), hop = (s.hop || 0) * 60 * u;
     g.save(); g.translate(x, yb);
@@ -498,7 +514,7 @@ window.PAINT = (() => {
     LOADS[s.load] && LOADS[s.load](g, u, s, fl, det, skin);
     // helmet, with a stripe and a shine
     g.fillStyle = skin; P(g, -8 * u, -156 * u, 16 * u, 10 * u);
-    g.fillStyle = s.helmet || '#d8452f'; g.beginPath(); g.ellipse(0, -170 * u, 21 * u, 20 * u, 0, 0, 7); g.fill(); ink(g, u); g.fillStyle = two; g.beginPath(); g.moveTo(-5 * u, -190 * u); g.lineTo(5 * u, -190 * u); g.lineTo(5 * u, -151 * u); g.lineTo(-5 * u, -151 * u); g.fill(); g.fillStyle = '#2a2224'; P(g, -18 * u, -157 * u, 36 * u, 4 * u); g.fillStyle = 'rgba(255,255,255,0.4)'; g.beginPath(); g.ellipse(-10 * u, -179 * u, 5 * u, 4 * u, -0.6, 0, 7); g.fill();
+    helmet(g, u, s, two);
     if (D.muffler || D.scarf) { const c = s.scarf || '#e0457a', L1 = D.muffler ? 1 : 1.35; g.fillStyle = c; rr(g, -19 * u, -155 * u, 38 * u, 9 * u, 4 * u); g.fill(); g.beginPath(); g.moveTo(8 * u, -152 * u); g.quadraticCurveTo((30 + fl * 3) * u * L1, (-150 + fl * 4) * u, (46 + fl * 4) * u * L1, (-138 + fl * 9) * u); g.lineTo((44 + fl * 4) * u * L1, (-128 + fl * 9) * u); g.quadraticCurveTo(26 * u * L1, (-138 + fl * 4) * u, 8 * u, -144 * u); g.fill(); ink(g, u, 0.25); }
     g.restore();
   }
@@ -597,5 +613,5 @@ window.PAINT = (() => {
     for (let i = 0; i < 4; i++) fx.push({ kind: 'spark', x: x + (pr() - 0.5) * 70, y: y - 30 - pr() * 40, vx: 0, vy: -20, r: 5 + pr() * 4, col: '#fff3c4', t: 0, life: 0.7 });
   }
 
-  return { RM, setLite(v) { LITE = !!v; }, fxDraw, weatherDraw, spray, warm, look, back, backdrop, thumb, paper, scenery, decorate, SIZES, SC, tuktuk, scooty, camel, yak, drink, bus, truck, car, jeep, scooter, cycle, bike, copbike, rickshaw, cart, tractor, cow, goat, ped, particlesReset, particlesStep, particlesDraw, dust, overtake, rgba, mix };
+  return { RM, setLite(v) { LITE = !!v; }, fxDraw, weatherDraw, spray, warm, look, back, backdrop, thumb, paper, scenery, decorate, SIZES, SC, tuktuk, helmet, scooty, camel, yak, drink, bus, truck, car, jeep, scooter, cycle, bike, copbike, rickshaw, cart, tractor, cow, goat, ped, particlesReset, particlesStep, particlesDraw, dust, overtake, rgba, mix };
 })();
