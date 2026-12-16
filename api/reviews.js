@@ -14,7 +14,7 @@ import path from 'node:path';
 
 const GAMES = new Set(['mohalla-match', 'striker-saga', 'chhota-chef', 'gudiya-ghar', 'gyaan-yatra', 'jyoti-daud', 'gudiya-ki-shaadi',
   'murga-jhapat', 'kanche', 'gulel', 'lakshya', 'mela-darts', 'ludo-quest', 'drone-rush', 'gully-rumble', 'rangoli-drop',
-  'tuktuk-dash', 'last-light', 'chhupan-chhupai', 'chhalaang', 'baoli', 'bokaata']);
+  'tuktuk-dash', 'last-light', 'chhupan-chhupai', 'chhalaang', 'baoli', 'bokaata', 'scooter-safar']);
 const TAGS = new Set(['fun', 'addictive', 'just-right', 'too-easy', 'too-hard', 'boring']);
 const LEVEL_RE = /^[a-z0-9-]{1,24}$/;
 const BLOB_PATH = 'reviews.json';

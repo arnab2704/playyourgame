@@ -11,6 +11,7 @@
     { slug: 'striker-saga', name: 'Striker Saga', tag: 'Carrom', acc: '#ffb347', m: 'friends classic quick' },
     { slug: 'chhota-chef', name: 'Chhota Chef', tag: 'Cooking', acc: '#ff9f1c', m: 'chill quick' },
     { slug: 'gudiya-ghar', name: 'Gudiya Ghar', tag: 'Dollhouse', acc: '#ff4d8a', m: 'chill' },
+    { slug: 'scooter-safar', name: 'Scooter Safar', tag: 'Racing', acc: '#ff6b4a', m: 'quick' },
     { slug: 'bokaata', name: 'Vo.. Kaatta', tag: 'Kite fighting', acc: '#e8336a', m: 'quick classic' },
     { slug: 'baoli', name: 'Baoli', tag: 'Sword platformer', acc: '#e8a04a', m: '' },
     { slug: 'chhalaang', name: 'Chhalaang', tag: 'Platformer', acc: '#7ad0ff', m: 'quick' },
