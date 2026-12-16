@@ -5,6 +5,34 @@
 // window.game.scene.
 (function () {
   if (window.top !== window || document.getElementById('pyg-nav')) return; // not inside test frames
+  var cs = document.createElement('script'); cs.src = '/count.js'; document.head.appendChild(cs); // anonymous play counts
+  // ---------- no page zoom inside a game ----------
+  // iPhones ignore "user-scalable=no", and a canvas only guards itself: two thumbs with one on the strip beside it read as a
+  // pinch, and the zoomed page then could not be pinched back. Scrolling inside menus still works.
+  (function () {
+    var z = document.createElement('style'), GUARD = 'html,body{touch-action:pan-x pan-y!important;-webkit-text-size-adjust:100%}', free = false; z.textContent = GUARD; document.head.appendChild(z);
+    var hard = { passive: false, capture: true }, lastTap = 0;
+    function stop(e) { if (e.cancelable && !free) e.preventDefault(); }
+    ['gesturestart', 'gesturechange', 'gestureend', 'dblclick'].forEach(function (t) { document.addEventListener(t, stop, hard); });
+    ['touchstart', 'touchmove'].forEach(function (t) { document.addEventListener(t, function (e) { if (e.touches.length > 1) stop(e); }, hard); });
+    document.addEventListener('touchend', function (e) { // quick second taps on the game never become a double-tap zoom
+      var now = Date.now(), el = e.target; if (now - lastTap < 400 && (el === document.body || el === document.documentElement || el.tagName === 'CANVAS')) stop(e); lastTap = now;
+    }, hard);
+    // if a page is zoomed all the same, put it back by itself; then let the game measure the window again
+    var vv = window.visualViewport, meta = document.querySelector('meta[name=viewport]'), want = meta && meta.content, busy = false, t = null;
+    function refit() { dispatchEvent(new Event('resize')); }
+    // still zoomed after that: let the player pinch it back, even on the canvas, then close the gate again
+    function loosen(on) { if (on === free) return; free = on; z.textContent = on ? 'html,body,canvas{touch-action:pinch-zoom!important}' : GUARD; if (!on) refit(); }
+    function reset() {
+      if (!vv || !meta || busy) return; if (vv.scale < 1.02) return loosen(false); if (free) return; busy = true;
+      meta.content = 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
+      setTimeout(function () { scrollTo(0, 0); refit(); }, 80);
+      setTimeout(function () { meta.content = want; busy = false; loosen(vv.scale >= 1.02); }, 400);
+    }
+    if (vv) vv.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(reset, 250); });
+    // phones report the old size for a moment after turning
+    addEventListener('orientationchange', function () { setTimeout(refit, 300); setTimeout(refit, 900); });
+  })();
   // m: the moods used by the home page filters; similar games share them
   var GAMES = [
     { slug: 'mohalla-match', name: 'Mohalla Match', tag: 'Cricket', acc: '#7dff6a', m: 'cricket quick friends' },
@@ -58,7 +86,7 @@
     '#pyg-nav.open .p{display:block}' +
     '#pyg-nav .acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:6px}' +
     '#pyg-nav .acts a,#pyg-nav .acts button{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 6px;border-radius:12px;border:0;background:rgba(255,255,255,.08);color:#fff4e0;font:900 13px/1.1 "Arial Black","Segoe UI Black",system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer}' +
-    '#pyg-nav .lg{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 4px;font:700 14px/1 system-ui,sans-serif;color:#fff4e0}#pyg-nav .lg select{height:40px;padding:0 8px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:#1a1838;color:#fff;font:700 15px/1 system-ui,sans-serif}' +
+    '#pyg-nav .lg{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 4px;font:700 14px/1 system-ui,sans-serif;color:#fff4e0}#pyg-nav .lg select{height:40px;padding:0 8px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:#1a1838;color:#fff;font:700 16px/1 system-ui,sans-serif}' +
     '#pyg-nav .acts a.home{background:#ff9f1c;color:#160c18}#pyg-nav .acts a.home:hover{background:#ffb347}' +
     '#pyg-nav .acts button:hover{background:rgba(255,255,255,.15)}' +
     '#pyg-nav .p>a{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 8px;border-radius:12px;color:#fff4e0;text-decoration:none}' +

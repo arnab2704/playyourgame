@@ -42,7 +42,7 @@ Mohalla Match is built from `d:/codebase/aakhri-over-3d` (`npx next build`, copy
 
 ## Try it locally
 
-`python -m http.server 8000` in this folder, then open http://localhost:8000.
+`node dev.mjs` in this folder (or `python -m http.server 8000`, without ratings and counts), then open http://localhost:8000.
 
 ## Level reviews
 
@@ -58,6 +58,17 @@ Last Light have no hook, so `nav.js` treats their results screen as the end of a
 - Each player's own ratings stay in `localStorage` (`pyg-reviews`), so they are asked about each
   level only once. Ratings made offline wait in `pyg-reviews-pending` and are sent on the next visit.
 - To move to a real database, replace `readDoc()` and `writeDoc()` in `api/reviews.js`.
+
+## Who is playing what
+
+`/admin/` is a private page: who is playing now, visitors, and for each game its visits, rounds, time and drop-off, plus languages, devices, busy hours and ratings.
+
+- `count.js` (home page, and every game through `nav.js`) sends small anonymous messages to `api/play.js`, which adds them to daily totals. `api/admin.js` reads them. `api/_store.js` is the only file that knows the database.
+- **Setup on Vercel:** connect **Upstash for Redis** to the project (it adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`), add `ADMIN_PASSWORD` (12 characters or more) under Environment Variables, then redeploy. Without the database nothing is counted and the games work as before.
+- A round starts when `window.game.scene` becomes `play`, `race`, `ride` or `vs`, and finishes on a results scene or a `pyg:level` event. A new game must use one of these names, and be added to `GAMES` in `api/_store.js`.
+- Days and hours are India time. Visitor numbers are estimates (within about 1%). Preview copies on Vercel keep separate counts.
+- **On your computer:** `node dev.mjs` (real counts from your own play) or `node dev.mjs --demo` (made-up numbers), then open http://localhost:8000/admin/. The local password is near the top of `dev.mjs`.
+- If what is counted changes, change `privacy.html` in the same release.
 
 ## Languages
 

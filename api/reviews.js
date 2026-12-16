@@ -23,7 +23,8 @@ const empty = () => ({ v: 1, updated: null, games: {} });
 
 // ---- storage ---------------------------------------------------------------------------------
 const useBlob = () => !!process.env.BLOB_READ_WRITE_TOKEN;
-async function readDoc() {
+export const hasStore = () => useBlob() || !process.env.VERCEL;
+export async function readDoc() {
   if (useBlob()) {
     const { head } = await import('@vercel/blob');
     let meta;

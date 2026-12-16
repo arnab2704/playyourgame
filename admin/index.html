@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Player numbers · Play Your Game</title>
+<link rel="icon" type="image/svg+xml" href="/img/pyg-mark.svg">
+<style>
+  @font-face { font-family: "Baloo 2"; font-weight: 400 800; src: url(/fonts/baloo2-latin.woff2) format("woff2"); }
+  @font-face { font-family: Manrope; font-weight: 200 800; src: url(/fonts/manrope-latin.woff2) format("woff2"); }
+  :root { color-scheme: dark; --ink: #f9f8ff; --soft: #c3c3d2; --line: #2b2c45; --panel: #121324; --lime: #a9ff45; --cyan: #49e7ff; --pink: #ff7dbb; }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: #080915; color: var(--ink); font: 16px/1.5 Manrope, system-ui, sans-serif; overflow-x: clip; }
+  .w { width: min(1200px, 100% - 32px); margin: auto; }
+  h1, h2, .big { font-family: "Baloo 2", system-ui, sans-serif; font-weight: 800; line-height: 1.1; margin: 0; }
+  h1 { font-size: clamp(28px, 5vw, 38px); } h2 { font-size: 23px; margin-bottom: 12px; }
+  p { margin: 0; } .soft { color: var(--soft); font-size: 14px; }
+  button, input { font: 600 16px/1.2 Manrope, system-ui, sans-serif; min-height: 44px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--panel); color: var(--ink); padding: 0 16px; }
+  button { cursor: pointer; } button.go { background: var(--lime); border-color: var(--lime); color: #0b120a; }
+  button:disabled { opacity: .5; } :focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 0 16px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  #days [aria-pressed=true] { background: var(--ink); color: #080915; }
+  #login { max-width: 420px; margin: 14vh auto 0; display: grid; gap: 14px; }
+  #login input { width: 100%; margin-top: 6px; }
+  #msg:not(:empty) { margin: 8px 0 16px; padding: 12px 16px; border-radius: 10px; background: #3a1230; color: #ffd9ea; }
+  #top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr); gap: 16px; }
+  .now { background: var(--lime); color: #0b120a; border-radius: 16px; padding: 20px; }
+  .now .big { font-size: 76px; line-height: 1; } .now ul { margin: 12px 0 0; padding: 0; list-style: none; max-height: 230px; overflow: auto; }
+  .now li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-top: 1px solid #0b120a33; font-weight: 600; }
+  .box { background: var(--panel); border-radius: 16px; padding: 20px; }
+  .kpi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; } .kpi .big { font-size: clamp(26px, 4vw, 36px); }
+  #chart { display: flex; align-items: flex-end; gap: 2px; height: 170px; border-bottom: 1px solid var(--soft); }
+  #chart div { flex: 1; background: var(--cyan); border-radius: 3px 3px 0 0; min-height: 2px; max-width: 110px; } #chart div:hover { background: var(--lime); }
+  .ends { display: flex; justify-content: space-between; padding-top: 4px; }
+  section { margin-top: 16px; } .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 10px 8px; border-top: 1px solid var(--line); white-space: nowrap; } th:first-child, td:first-child { text-align: left; }
+  thead th { border: 0; padding: 0; } thead button { border: 0; background: none; padding: 0 8px; width: 100%; text-align: inherit; color: var(--soft); font-size: 14px; }
+  thead [aria-sort] button { color: var(--ink); text-decoration: underline; text-underline-offset: 5px; }
+  td a { color: var(--ink); } .bad { color: var(--pink); font-weight: 700; }
+  .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .bar { display: grid; grid-template-columns: 104px minmax(0, 1fr) 46px; gap: 10px; align-items: center; padding: 5px 0; }
+  .bar i { height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; } .bar u { display: block; height: 100%; background: var(--cyan); } .bar b { text-align: right; font-weight: 600; }
+  #hours { display: flex; gap: 2px; align-items: flex-end; height: 130px; border-bottom: 1px solid var(--soft); } #hours div { flex: 1; background: var(--lime); min-height: 1px; border-radius: 2px 2px 0 0; }
+  footer { padding: 24px 0 40px; display: grid; gap: 10px; }
+  label.sw { display: inline-flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer; } label.sw input { width: 22px; height: 22px; min-height: 0; accent-color: var(--lime); }
+  [hidden] { display: none !important; }
+  @media (max-width: 860px) { #top, .three { grid-template-columns: minmax(0, 1fr); } .kpi { grid-template-columns: 1fr 1fr; } td:first-child { white-space: normal; } }
+</style>
+</head>
+<body>
+<form id="login" class="w" hidden>
+  <h1>Player numbers</h1>
+  <label>Admin password<input id="pw" type="password" autocomplete="current-password" required></label>
+  <button class="go">Sign in</button><p id="lmsg" role="alert"></p>
+</form>
+<div id="app" class="w" hidden>
+  <header><h1>Player numbers</h1>
+    <div class="row"><div class="row" id="days" role="group" aria-label="Period"><button data-d="1">Today</button><button data-d="7">7 days</button><button data-d="30">30 days</button><button data-d="90">90 days</button></div><button id="re">Refresh</button><button id="out">Sign out</button></div>
+  </header>
+  <p id="msg" role="alert"></p>
+  <div id="top">
+    <div class="now"><p>Playing now</p><p class="big" id="live">0</p><ul id="livel"></ul></div>
+    <div class="box"><div class="kpi" id="kpi"></div><div id="chart" role="img"></div><div class="ends soft"><span id="c0"></span><span>Visitors each day</span><span id="c1"></span></div></div>
+  </div>
+  <section class="box"><h2>Games</h2><div class="scroll"><table id="games"></table></div><p class="soft" style="margin-top:12px">“Left without playing” is the share of visits that closed the game before starting a round. It turns pink above 30%, once a game has 20 visits.</p></section>
+  <section class="three">
+    <div class="box"><h2>Languages</h2><div id="langs"></div><p class="soft">Share of rounds started</p></div>
+    <div class="box"><h2>Devices</h2><div id="devs"></div><div id="apps" style="margin-top:14px"></div><p class="soft">Share of daily visitors</p></div>
+    <div class="box"><h2>Busy hours</h2><div id="hours" role="img"></div><div class="ends soft"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span><span>11 pm</span></div><p class="soft">Rounds started, India time</p></div>
+  </section>
+  <section class="box"><h2>Ratings since launch</h2><div id="rates"></div></section>
+  <footer class="soft"><p id="stamp"></p><p>A visitor is one browser: the same person on a phone and a laptop counts as two. Visitor numbers are estimates. Offline play and browsers that ask not to be tracked are not counted.</p>
+    <label class="sw"><input type="checkbox" id="me"> <span>Don't count this device (for your own visits)</span></label></footer>
+</div>
+<script>
+{
+  const $ = i => document.getElementById(i), el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; };
+  const NAME = { bokaata: 'BoKaata' }, name = s => NAME[s] || s.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+  const LANG = { en: 'English', hi: 'Hindi', bn: 'Bengali', or: 'Odia', ta: 'Tamil', te: 'Telugu', kn: 'Kannada' }, DEV = { phone: 'Phone', tablet: 'Tablet', computer: 'Computer', app: 'Installed app', web: 'Browser' };
+  const num = n => Number(n).toLocaleString('en-IN'), pct = (a, b) => b ? Math.round(100 * a / b) : 0, date = d => new Date(d + 'T12:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  const time = s => { s = Math.round(s); const m = Math.floor(s / 60); return s < 60 ? s + ' s' : s < 3600 ? m + ' min' + (s % 60 ? ' ' + s % 60 + ' s' : '') : num(Math.floor(m / 60)) + ' h' + (m < 600 ? ' ' + m % 60 + ' min' : ''); };
+  const COLS = [['game', 'Game', g => name(g.game)], ['live', 'Now', g => num(g.live)], ['players', 'Visitors', g => num(g.players)], ['opens', 'Visits', g => num(g.opens)], ['starts', 'Rounds started', g => num(g.starts)],
+    ['fin', 'Finished', g => g.starts ? g.fin + '%' : '–'], ['avg', 'Time per visit', g => g.opens ? time(g.avg) : '–'], ['left', 'Left without playing', g => g.opens ? g.left + '%' : '–']];
+  const WHY = { password: 'Almost ready. Add ADMIN_PASSWORD (12 characters or more) to this project’s environment variables in Vercel, then redeploy.', database: 'Almost ready. Connect Upstash for Redis to this project from Vercel’s Storage page, then redeploy.' };
+  let days = 7, data = null, sort = 'players', dir = -1, timer = 0, turn = 0;
+
+  async function ask(q, body) {
+    const r = await fetch('/api/admin' + q, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+    return { code: r.status, d: await r.json().catch(() => ({})) };
+  }
+  function signIn(text) { clearInterval(timer); $('app').hidden = true; $('login').hidden = false; $('lmsg').textContent = text || ''; $('pw').focus(); }
+  async function load() {
+    const me = ++turn; $('re').disabled = true; for (const b of $('days').children) b.setAttribute('aria-pressed', +b.dataset.d === days);
+    let a; try { a = await ask('?days=' + days); } catch { a = { code: 0, d: {} }; }
+    if (me !== turn) return; $('re').disabled = false;
+    if (a.code === 401) return signIn();
+    if (a.d.error === 'setup') return signIn(WHY[a.d.need]);
+    $('login').hidden = true; $('app').hidden = false;
+    if (a.code !== 200) { $('msg').textContent = 'The numbers did not load. Press Refresh to try again.' + (data ? ' What you see below is from before.' : ''); return; }
+    $('msg').textContent = ''; data = a.d; draw(); clearInterval(timer); timer = setInterval(tick, 60e3);
+  }
+  async function tick() { // only "playing now" renews itself, to spare the database
+    if (document.hidden || !data) return;
+    try { const a = await ask('?live=1'); if (a.code === 401) return signIn(); if (a.code === 200) { data.now = a.d.now; now(); table(); } } catch {}
+  }
+  function now() {
+    $('live').textContent = num(data.now.total);
+    $('livel').replaceChildren(...Object.entries(data.now.games).sort((a, b) => b[1] - a[1]).map(([g, n]) => { const li = el('li'); li.append(el('span', name(g)), el('span', num(n))); return li; }));
+    $('stamp').textContent = 'Updated at ' + new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) + '. “Playing now” renews every minute; press Refresh for the rest.';
+  }
+  function bars(box, o, names) {
+    const all = Object.values(o).reduce((a, b) => a + b, 0);
+    box.replaceChildren(...(all ? Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, n]) => {
+      const r = el('div', null, 'bar'), i = el('i'), u = el('u'); u.style.width = 100 * n / all + '%'; i.append(u); r.append(el('span', names[k] || k), i, el('b', pct(n, all) + '%')); return r;
+    }) : [el('p', 'Nothing counted yet.')]));
+  }
+  function cols(box, l) {
+    const top = Math.max(1, ...l.map(x => x[1]));
+    box.replaceChildren(...l.map(([t, n]) => { const d = el('div'); d.style.height = 100 * n / top + '%'; d.title = t + ': ' + num(n); return d; })); box.setAttribute('aria-label', l.map(([t, n]) => t + ': ' + n).join(', '));
+  }
+  function table() {
+    const rows = data.games.map(g => ({ ...g, live: data.now.games[g.game] || 0, fin: pct(g.finishes, g.starts), avg: g.opens ? g.secs / g.opens : 0, left: pct(g.opens - g.played, g.opens) }));
+    rows.sort((a, b) => dir * (sort === 'game' ? name(a.game).localeCompare(name(b.game)) : a[sort] - b[sort]) || b.opens - a.opens);
+    const head = el('thead'), body = el('tbody'), hr = el('tr'); head.append(hr);
+    COLS.forEach(([k, t], i) => {
+      const th = el('th'), b = el('button', t); th.scope = 'col'; if (k === sort) th.setAttribute('aria-sort', dir < 0 ? 'descending' : 'ascending');
+      b.onclick = () => { dir = sort === k ? -dir : k === 'game' ? 1 : -1; sort = k; table(); $('games').querySelectorAll('thead button')[i].focus(); }; th.append(b); hr.append(th);
+    });
+    rows.forEach(g => {
+      const tr = el('tr'); COLS.forEach(([k, , f]) => { const td = el('td'); if (k === 'game') { const a = el('a', f(g)); a.href = '/' + g.game + '/'; td.append(a); } else td.textContent = f(g); if (k === 'left' && g.opens >= 20 && g.left > 30) td.className = 'bad'; tr.append(td); }); body.append(tr);
+    });
+    $('games').replaceChildren(head, body);
+  }
+  function ratings(R) {
+    if (!R.connected) return el('p', 'Ratings can’t be saved yet. Connect a Blob store to this project from Vercel’s Storage page, then redeploy.');
+    if (!R.list.length) return el('p', 'No one has rated a level yet.');
+    const s = el('div', null, 'scroll'), t = el('table'), hd = el('thead'), hr = el('tr'), b = el('tbody');
+    ['Game and level', 'Stars', 'Ratings', 'Most picked tag'].forEach(x => { const th = el('th', x, 'soft'); th.style.padding = '0 8px 8px'; hr.append(th); }); hd.append(hr);
+    R.list.sort((x, y) => y.n - x.n).slice(0, 100).forEach(r => {
+      const tr = el('tr'), tag = Object.entries(r.tags).sort((x, y) => y[1] - x[1])[0];
+      [name(r.game) + ', ' + (/^\d+$/.test(r.level) ? 'level ' + r.level : r.level.replace(/-/g, ' ')), r.avg.toFixed(1), num(r.n), tag ? tag[0].replace(/-/g, ' ') : '–'].forEach(x => tr.append(el('td', x))); b.append(tr);
+    });
+    t.append(hd, b); s.append(t); return s;
+  }
+  function draw() {
+    now(); table(); const sum = k => data.games.reduce((a, g) => a + g[k], 0);
+    $('kpi').replaceChildren(...[
+      ['Visitors ' + (data.days === 1 ? 'today' : 'in ' + data.days + ' days'), num(data.visitors), num(data.fresh) + ' new, ' + num(data.visitors - data.fresh) + ' returning'],
+      ['Played a round', num(data.players), pct(data.players, data.visitors) + '% of visitors'],
+      ['Rounds started', num(sum('starts')), pct(sum('finishes'), sum('starts')) + '% finished'],
+      ['Time played', time(sum('secs')), sum('opens') ? time(sum('secs') / sum('opens')) + ' per visit' : ''],
+    ].map(([t, n, s]) => { const d = el('div'); d.append(el('p', t, 'soft'), el('p', n, 'big'), el('p', s, 'soft')); return d; }));
+    cols($('chart'), data.byDay.map(d => [date(d.day), d.visitors])); $('c0').textContent = data.days > 1 ? date(data.byDay[0].day) : ''; $('c1').textContent = date(data.byDay.at(-1).day);
+    bars($('langs'), data.langs, LANG); bars($('devs'), data.devices, DEV); if (Object.keys(data.apps).length) bars($('apps'), data.apps, DEV); else $('apps').replaceChildren();
+    cols($('hours'), Array.from({ length: 24 }, (_, i) => [(i % 12 || 12) + (i < 12 ? ' am' : ' pm'), data.hours[String(i).padStart(2, '0')] || 0]));
+    $('rates').replaceChildren(ratings(data.ratings));
+  }
+  $('days').onclick = e => { if (e.target.dataset.d) { days = +e.target.dataset.d; load(); } };
+  $('re').onclick = load;
+  $('out').onclick = async () => { let a = {}; try { a = await ask('', { out: true }); } catch {} if (a.code !== 200) { $('msg').textContent = 'Could not sign out. Check the connection and try again.'; return; } data = null; signIn('You are signed out.'); };
+  $('login').onsubmit = async e => {
+    e.preventDefault(); let a; try { a = await ask('', { password: $('pw').value }); } catch { a = { code: 0, d: {} }; }
+    if (a.code === 200) { $('pw').value = ''; return load(); }
+    $('lmsg').textContent = WHY[a.d.need] || { 401: 'That password is not right.', 429: 'Too many tries. Wait 15 minutes and try again.' }[a.code] || 'Could not sign in. Check the connection and try again.';
+  };
+  try { $('me').checked = localStorage.getItem('pyg-nocount') === '1'; } catch {}
+  $('me').onchange = e => { try { if (e.target.checked) { localStorage.setItem('pyg-nocount', '1'); localStorage.removeItem('pyg-vid'); } else localStorage.removeItem('pyg-nocount'); } catch {} };
+  load();
+}
+</script>
+</body>
+</html>
