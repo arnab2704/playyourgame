@@ -13,7 +13,7 @@ window.CONFIG = {
   camera_follow: { value: 5,    min: 1,    max: 20,  step: 0.5 },  // how tightly the view follows
   stick_reach:   { value: 52,   min: 20,   max: 100, step: 1 },    // thumb travel for a full push
   // sensitivity: what a new player starts on; the player's own settings win
-  sens_steer:    { value: 6,    min: 1,    max: 10,  step: 1 },
+  sens_steer:    { value: 8,    min: 1,    max: 10,  step: 1 },
   sens_pedal:    { value: 6,    min: 1,    max: 10,  step: 1 },
   sens_view:     { value: 6,    min: 1,    max: 10,  step: 1 },
   sens_stick:    { value: 5,    min: 1,    max: 10,  step: 1 },
