@@ -5,7 +5,7 @@
 (function () {
   if (window.PYG) return;
   var LANGS = { en: 'English', hi: 'हिन्दी', bn: 'বাংলা', or: 'ଓଡ଼ିଆ', ta: 'தமிழ்', te: 'తెలుగు', kn: 'ಕನ್ನಡ' };
-  var DONE = ['garma-garam', 'mohalla-match']; // games with a dictionary of their own; filled in by the build
+  var DONE = ['drone-rush', 'garma-garam', 'gulel', 'kanche', 'lakshya', 'ludo-quest', 'mela-darts', 'mohalla-match', 'murga-jhapat', 'rangoli-drop', 'striker-saga']; // games with a dictionary of their own; filled in by the build
   var KEY = 'pyg-lang', lang = 'en', chosen = null;
   try { chosen = localStorage.getItem(KEY); } catch (e) {}
   var asked = /[?&]lang=([a-z]{2})\b/.exec(location.search);
@@ -40,6 +40,7 @@
     var v = look(s); if (v != null) return v;
     for (var i = 0; i < pats.length; i++) {
       var m = pats[i].re.exec(s.trim());
+      if (m && m.slice(1).some(function (p) { return BREAK.test(p); })) continue; // never match across " · "
       if (m) return fill(pats[i].v, m.slice(1).map(function (p) { return LATIN.test(p) && deep < 3 ? whole(p, deep + 1) : p; }));
     }
     return null;

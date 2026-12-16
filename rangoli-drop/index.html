@@ -830,7 +830,7 @@ const scenes = {
       const demo = TITLE_RINGS;
       drawMandala(330, 380, 1, demo, 10, clock.now());
       text('Rangoli', 900, 210, 84, GOLD, 'center', SERIF, 'bold');
-      text('Drop', 900, 296, 84, CREAM, 'center', SERIF, 'italic bold');
+      const logo = () => text('Drop', 900, 296, 84, CREAM, 'center', SERIF, 'italic bold'); if (window.PYG && window.PYG.raw) window.PYG.raw(logo); else logo(); // the name keeps its own letters
       text('Clear rows. Every row blooms into the rangoli.', 900, 362, 20, CREAM);
       text('A row all in one colour is a pure row: triple points.', 900, 392, 20, 'rgba(251,233,207,0.75)');
       button(touchMode ? 'Tap to play' : 'Play  (Enter)', 780, 430, 240, 56, startGame, true);
