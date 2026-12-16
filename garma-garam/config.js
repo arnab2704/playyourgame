@@ -10,6 +10,15 @@ window.CONFIG = {
   coast:         { value: 300,  min: 40,   max: 900, step: 10 },   // slowing with nothing held
   turn_rate:     { value: 6.2,  min: 2,    max: 14,  step: 0.1 },  // radians per second
   grip:          { value: 9,    min: 1,    max: 25,  step: 0.5 },  // how fast a sideways slide dies on a dry road
+  camera_follow: { value: 5,    min: 1,    max: 20,  step: 0.5 },  // how tightly the view follows
+  stick_reach:   { value: 52,   min: 20,   max: 100, step: 1 },    // thumb travel for a full push
+  // sensitivity: what a new player starts on; the player's own settings win
+  sens_steer:    { value: 6,    min: 1,    max: 10,  step: 1 },
+  sens_pedal:    { value: 6,    min: 1,    max: 10,  step: 1 },
+  sens_view:     { value: 6,    min: 1,    max: 10,  step: 1 },
+  sens_stick:    { value: 5,    min: 1,    max: 10,  step: 1 },
+  sens_plain:    { value: 4,    min: 1,    max: 10,  step: 1 },    // the setting at which the values above apply as written
+  sens_double:   { value: 4,    min: 1,    max: 10,  step: 0.5 },  // this many settings higher is twice as sharp
   gentle_speed:  { value: 0.48, min: 0.2,  max: 0.9, step: 0.02 }, // share of top speed while riding gently
   gentle_turn:   { value: 0.62, min: 0.2,  max: 1,   step: 0.02 },
   footpath:      { value: 0.72, min: 0.2,  max: 1,   step: 0.02 }, // speed share on the footpath
