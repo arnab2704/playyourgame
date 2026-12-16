@@ -46,14 +46,36 @@ window.CONFIG = {
   bump_nudge:      { value: 0.1,  min: 0,    max: 0.5, step: 0.01 },  // sideways push when you touch a vehicle, road halves
   bump_slide:      { value: 1.1,  min: 0,    max: 3,   step: 0.1 },   // sideways slide after a touch, road halves per second
   bump_grace:      { value: 0.7,  min: 0,    max: 2,   step: 0.1 },   // s before the same vehicle can be bumped again
-  slow_frame:      { value: 28,   min: 16,   max: 60,  step: 1 },     // ms a frame; slower than this in a race switches to low detail
+  slow_frame:      { value: 21,   min: 16,   max: 60,  step: 1 },     // ms a frame; slower than this in a race softens the picture, then drops to low detail
+  sharpness:       { value: 1.5,  min: 1,    max: 2.5, step: 0.05 },  // most canvas pixels per game pixel
+  // police and money
+  police_posts:    { value: 2, min: 0, max: 5, step: 1 }, // checkposts on each lap
+  police_limit:    { value: 50, min: 20, max: 80, step: 1 }, // km/h past a checkpost
+  police_zone:     { value: 12, min: 4, max: 40, step: 1 }, // segments before the post where the speed gun reads you
+  police_warn:     { value: 80, min: 20, max: 160, step: 5 }, // segments before the post where the limit shows
+  police_start:    { value: 13, min: 4, max: 40, step: 1 }, // segments behind you where the patrol bike starts
+  police_speed:    { value: 1.07, min: 0.7, max: 1.4, step: 0.01 }, // its pace, share of your top speed without Josh
+  police_held:     { value: 0.6, min: 0.2, max: 1, step: 0.05 }, // its pace while stuck, after you squeeze past traffic
+  police_hold:     { value: 1.1, min: 0, max: 4, step: 0.1 }, // s it stays stuck
+  police_catch:    { value: 1.3, min: 0.3, max: 5, step: 0.1 }, // s beside you before you are caught
+  police_lose:     { value: 34, min: 10, max: 80, step: 1 }, // segments ahead that lose it
+  police_time:     { value: 15, min: 5, max: 60, step: 1 }, // s before it gives up
+  police_stop:     { value: 2, min: 0.5, max: 8, step: 0.1 }, // s pulled over
+  police_rest:     { value: 10, min: 0, max: 60, step: 1 }, // s before another chase can start
+  fine_speed:      { value: 200, min: 0, max: 2000, step: 10 }, // rupees for overspeeding
+  fine_knock:      { value: 300, min: 0, max: 2000, step: 10 }, // rupees for knocking someone
+  prize_1:         { value: 1000, min: 0, max: 9000, step: 50 }, // rupees for 1st
+  prize_2:         { value: 600, min: 0, max: 9000, step: 50 }, // 2nd
+  prize_3:         { value: 400, min: 0, max: 9000, step: 50 }, // 3rd
+  prize_rest:      { value: 100, min: 0, max: 9000, step: 50 }, // 4th and lower
+  pass_pay:        { value: 10, min: 0, max: 200, step: 5 }, // rupees for a close pass
   // horn, slipstream
   horn_range:      { value: 30,   min: 5,    max: 80,  step: 1 },
   horn_cooldown:   { value: 0.8,  min: 0.1,  max: 3,   step: 0.1 },
   slip_bonus:      { value: 0.1,  min: 0,    max: 0.5, step: 0.01 },
   // rivals and traffic over the tour
   rival_pace_start:   { value: 0.84, min: 0.5, max: 1.2, step: 0.01 }, // stop 1, share of your top speed
-  rival_pace_end:     { value: 0.98, min: 0.5, max: 1.2, step: 0.01 }, // stop 12
+  rival_pace_end:     { value: 0.94, min: 0.5, max: 1.2, step: 0.01 }, // stop 12
   rival_spread:       { value: 0.1,  min: 0,   max: 0.4, step: 0.01 }, // gap between the slowest and the quickest rider
   traffic_start:      { value: 0.5,  min: 0,   max: 3,   step: 0.05 },
   traffic_end:        { value: 1.0,  min: 0,   max: 3,   step: 0.05 },

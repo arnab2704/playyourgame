@@ -57,7 +57,7 @@ const PLACES = [
     ground: '#5f9a4c', road: '#6c6664', rumble: ['#e8dcc4', '#a8503c'], lane: '#f0e6d0', water: ['#3f7f88', '#478a92'], skyMix: ['#5a8a80', 0.12],
     back: [['sea', { boats: 3 }], ['cliffs', { col: '#b86a48', top: '#4f8a48' }], ['palms', { col: '#4f8a44', thick: 1 }]],
     scenery: ['palm', 'palm', 'keralahouse', 'palm', 'banana', 'palm'], gap: 2, decor: [['banana', 0.2, 1.4, 0.9], ['stall', 0.05, 1.3, 0.1]], seaDecor: [['palm', 0.22, 1.35, 0.2], ['guard', 0.4, 1.12, 0], ['boat', 0.05, 2.8, 1.6]], across: [],
-    traffic: [['auto', 10], ['bus', 7], ['scooter', 9], ['bike', 8], ['car', 7], ['cycle', 4]], peds: [['ped', 14], ['goat', 5]], animals: [['cow', 4]], breakers: 2,
+    traffic: [['auto', 8], ['bus', 4], ['scooter', 7], ['bike', 7], ['car', 5], ['cycle', 3]], peds: [['ped', 9], ['goat', 4]], animals: [['cow', 4]], breakers: 2,
     track: [[40, 40, 40, 0, 0], [25, 35, 25, 4, 18], [25, 30, 25, -5, 14], [30, 30, 30, 3, -20], [40, 50, 40, 0, 0], [25, 30, 25, 5, 16], [25, 35, 25, -4, -28], [40, 50, 40, 0, 0], [25, 35, 25, -4, 0]] },
   { id: 'delhi', name: 'Delhi', area: 'The grand avenue', climate: 'plains', home: 'sard', lanes: 3, roadWidth: 2300, drink: 'chai', root: 0,
     ground: '#8fa868', road: '#66666c', rumble: ['#eeeae0', '#b4483c'], lane: '#f4eede', skyMix: ['#e0b890', 0.12],
