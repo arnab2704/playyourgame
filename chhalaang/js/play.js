@@ -133,7 +133,7 @@ function updateChhotu(S, dt) {
   if (p.y > ROWS * T + 60) { die(S, true); return; }
   // the checkpoint diya and the gate
   for (const e of S.ents) {
-    if (e.kind === 'diya' && !e.lit && p.x > e.x - 10) { e.lit = true; S.check = { x: e.x, y: e.y }; diyaS(); pop(S, e.x, e.y - 80, 'Diya jal gaya!', GOLD); }
+    if (e.kind === 'diya' && !e.lit && p.x > e.x - 10) { e.lit = true; S.check = { x: e.x, y: e.y }; diyaS(); pop(S, e.x, e.y - 80, 'Lamp lit!', GOLD); }
     if (e.kind === 'gate' && p.x > e.x - 40) { S.phase = 'win'; S.phaseT = 0; S.gate = e; p.vx = 0; bellS(); events.push({ t: 'win', level: S.lv.i }); }
   }
 }
@@ -221,19 +221,19 @@ function breakHandi(S, e) {
   burst(S, e.x, e.y + 30, '#b8582a', 12); burst(S, e.x, e.y + 34, '#fff6e8', 8); // pot shards and dahi
   const n = e.holds === 'laddoos' ? 4 : 1;
   for (let k = 0; k < n; k++) S.ents.push({ kind: 'drop', what: e.holds === 'laddoos' ? 'laddoo' : e.holds, x: e.x, y: e.y + 40, vx: (k - (n - 1) / 2) * 90 + (n === 1 ? 60 : 0), vy: -420 - k * 30, w: 24, h: 24, alive: true, t: 0 });
-  pop(S, e.x, e.y + 10, 'Dahi handi!', CREAM);
+  pop(S, e.x, e.y + 10, 'Pot broken!', CREAM);
 }
 function collect(S, e) {
   e.alive = false; const p = S.p, what = e.kind === 'laddoo' ? 'laddoo' : e.what;
   if (what === 'laddoo') { S.laddoos++; laddooS(); sparkle(S, e.x, e.y + 10); return; }
   if (what === 'jalebi') { p.hearts = Math.min(tune.hearts, p.hearts + 1); powerS(); pop(S, e.x, e.y - 30, 'Jalebi! +1', GOLD); return; }
-  p.power = what; powerS(); pop(S, e.x, e.y - 30, what === 'kite' ? 'Patang! Hold jump to glide' : 'Gulel! X to shoot', GOLD);
+  p.power = what; powerS(); pop(S, e.x, e.y - 30, what === 'kite' ? 'Kite! Hold jump to glide' : 'Slingshot! X to shoot', GOLD);
   events.push({ t: 'power', what });
 }
 function hurt(S, dir) {
   const p = S.p; if (p.inv > 0 || S.phase !== 'play') return;
   p.inv = tune.hurt_time; p.vx = (dir || -p.face) * 260; p.vy = -420; p.on = false; S.shake = 0.35;
-  if (p.power) { pop(S, p.x, p.y - 80, p.power === 'kite' ? 'The patang tore!' : 'The gulel snapped!', CREAM); p.power = null; hurtS(); return; }
+  if (p.power) { pop(S, p.x, p.y - 80, p.power === 'kite' ? 'The kite tore!' : 'The slingshot snapped!', CREAM); p.power = null; hurtS(); return; }
   p.hearts--; hurtS();
   if (p.hearts <= 0) die(S, false);
 }

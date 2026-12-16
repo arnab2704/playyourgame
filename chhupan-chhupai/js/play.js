@@ -36,7 +36,7 @@ function startLevel(i) {
   if (S.mode === 'hide') {
     S.k = { x: b.x - 20, y: b.y + 18, ang: Math.PI / 2, st: 'count', path: null, t: 0, plan: [], planI: 0, target: null, ph: 0, lookA: 0, noiseCool: 0, found: [] };
     say(i === 2 ? 'Hide! Walk to a bush or haystack and press Space' : 'Krishna is counting. Hide!', 'hidecount', 5);
-  } else say(i === 0 ? 'Krishna counts... then follow the footprints, or listen for the payal' : 'Ek, do, teen... the sakhis are hiding!', 'count', 4);
+  } else say(i === 0 ? 'Krishna counts... then follow the footprints, or listen for the anklets' : 'One, two, three... the friends are hiding!', 'count', 4);
   S.cam.x = S.p.x; S.cam.y = S.p.y;
   motesReset(L.light, i === 4); // looks only: paint.js has its own random
   events.push({ type: 'level', i, mode: S.mode });
@@ -103,7 +103,7 @@ function seekUpdate(dt) {
     if (n !== S.lastN) { S.lastN = n; if (n > 0) knock(); }
     for (const sk of S.sakhis) if (sk.st === 'go' && walkPath(lv, sk, tune.sakhi_speed, dt)) { sk.st = 'hidden'; sk.x = sk.spot.x; sk.y = sk.spot.y; }
     if (S.countT <= 0) { for (const sk of S.sakhis) if (sk.st === 'go') { sk.st = 'hidden'; sk.x = sk.spot.x; sk.y = sk.spot.y; sk.path = null; }
-      S.phase = 'play'; events.push({ type: 'go' }); say(S.lv.i === 0 ? 'Walk along the footprints. Space searches a hiding place' : 'Search! Gold rings and a jingle mean a payal is near', 'go', 4.5); }
+      S.phase = 'play'; events.push({ type: 'go' }); say(S.lv.i === 0 ? 'Walk along the footprints. Space searches a hiding place' : 'Search! Gold rings and a jingle mean anklets are near', 'go', 4.5); }
     return;
   }
   if (S.phase !== 'play') return;
@@ -123,7 +123,7 @@ function seekUpdate(dt) {
       events.push({ type: 'flute' });
     } else say('The flute is resting: no plays left here', 'noflute', 2.5);
   }
-  if (!S.hintFlags.flutehint && S.t > 28 && S.found < S.sakhis.length && S.flutes > 0) say('Stuck? Press F to play the flute: hidden sakhis giggle', 'flutehint', 4.5);
+  if (!S.hintFlags.flutehint && S.t > 28 && S.found < S.sakhis.length && S.flutes > 0) say('Stuck? Press F to play the flute: hidden friends giggle', 'flutehint', 4.5);
   // the sakhis
   S.thinkT -= dt; const think = S.thinkT <= 0; if (think) S.thinkT = tune.sneak_check;
   const kFar = Math.hypot(p.x - b.x, p.y - b.y);
@@ -149,7 +149,7 @@ function seekUpdate(dt) {
     } else if (sk.st === 'dash' || sk.st === 'move') {
       const arrived = walkPath(lv, sk, tune.sakhi_speed, dt);
       if (Math.hypot(sk.x - p.x, sk.y - 30 - (p.y - 30)) < tune.tag_reach) { foundSakhi(S, sk, true); continue; }
-      if (sk.st === 'dash' && Math.hypot(sk.x - b.x, sk.y - b.y) < tune.base_radius) { S.safe++; dhappa(); pop(sk.x, sk.y - 80, 'Dhappa!', '#ffb0b0'); ring(b.x, b.y, '#ff8fb1', 1, 80); sendToBase(S, sk, 'safe'); events.push({ type: 'safe', id: sk.id }); }
+      if (sk.st === 'dash' && Math.hypot(sk.x - b.x, sk.y - b.y) < tune.base_radius) { S.safe++; dhappa(); pop(sk.x, sk.y - 80, 'Safe!', '#ffb0b0'); ring(b.x, b.y, '#ff8fb1', 1, 80); sendToBase(S, sk, 'safe'); events.push({ type: 'safe', id: sk.id }); }
       else if (sk.st === 'move' && arrived) { sk.st = 'hidden'; sk.x = sk.spot.x; sk.y = sk.spot.y; sk.spot.shake = 1; }
     } else if (sk.st === 'home' || sk.st === 'homeSafe') {
       if (walkPath(lv, sk, tune.walk_speed, dt)) sk.st = sk.st === 'home' ? 'sit' : 'sitSafe';
@@ -165,11 +165,11 @@ function resolveSearch(S, s) {
   s.searched = S.t;
   if (s.who && s.who.st === 'hidden') { foundSakhi(S, s.who, false); return; }
   if (s.decoy && !s.decoyOut) { s.decoyOut = 1; s.decoyT = 0; leaves(s.x, s.y, 8); chirp(0, 1); pop(s.x, s.y - 90, 'Just a ' + s.decoy + '!', '#c8e86a'); events.push({ type: 'decoy' }); return; }
-  leaves(s.x, s.y, 6); pop(s.x, s.y - 80, 'Khaali (empty)', '#e8dcc0', 1.2);
+  leaves(s.x, s.y, 6); pop(s.x, s.y - 80, 'Empty', '#e8dcc0', 1.2);
 }
 function foundSakhi(S, sk, onRun) {
   S.found++; giggle(0, 1); chime(); notes(sk.x, sk.y - 40, 5, '#ffd6e8');
-  pop(sk.x, sk.y - 86, 'Mil gayi, ' + PEOPLE[sk.id].name + '!', '#ffe38f', 2);
+  pop(sk.x, sk.y - 86, 'Found you, ' + PEOPLE[sk.id].name + '!', '#ffe38f', 2);
   if (sk.spot) { sk.spot.shake = 1; leaves(sk.spot.x, sk.spot.y, 6); sk.x = sk.spot.x + 26; sk.y = sk.spot.y + 18; }
   sk.popT = 0.9; sendToBase(S, sk, 'found'); events.push({ type: 'found', id: sk.id, onRun });
 }
@@ -178,8 +178,8 @@ function endSeek(S) {
   S.phase = 'end'; S.endT = 1.4;
   const win = S.found >= S.L.need, all = S.found === S.sakhis.length;
   const stars = win ? 1 + (all ? 1 : 0) + (S.timeLeft > S.timeAll * 0.35 ? 1 : 0) : 0;
-  S.result = { win, stars, title: win ? (all ? 'Sab mil gayi! (Found them all!)' : 'Shabash, Kanha!') : (S.timeLeft <= 0 ? 'Suraj dhal gaya (The sun has set)' : 'They got home first!'),
-    line: `Found ${S.found} of ${S.sakhis.length}` + (S.safe ? ` · ${S.safe} said Dhappa` : '') + ` · needed ${S.L.need}` };
+  S.result = { win, stars, title: win ? (all ? 'Found them all!' : 'Well done, Krishna!') : (S.timeLeft <= 0 ? 'The sun has set' : 'They got home first!'),
+    line: `Found ${S.found} of ${S.sakhis.length}` + (S.safe ? ` · ${S.safe} got home safe` : '') + ` · needed ${S.L.need}` };
   if (win) winTune(); else sadTune();
   events.push({ type: 'end', win, stars });
 }
@@ -198,15 +198,15 @@ function hideUpdate(dt) {
       else say(nearestSpot(S, tune.search_reach) ? 'Someone is already hiding there' : 'Stand next to a bush, haystack or cart, then press Space', 'nospot2', 2.5);
     }
   }
-  if (S.phase === 'play' && !p.hidden && Math.hypot(p.x - b.x, p.y - b.y) < tune.base_radius) { if (S.hidOnce) { winHide(S); return; } say('Dhappa counts only after you have hidden somewhere', 'nohide', 3); }
-  if (S.phase === 'count' && !p.hidden && Math.hypot(p.x - b.x, p.y - b.y) < tune.base_radius && S.countT < tune.hide_count - 2) say('Hide first: Dhappa counts only after he stops counting', 'early', 3);
+  if (S.phase === 'play' && !p.hidden && Math.hypot(p.x - b.x, p.y - b.y) < tune.base_radius) { if (S.hidOnce) { winHide(S); return; } say('The base counts only after you have hidden somewhere', 'nohide', 3); }
+  if (S.phase === 'count' && !p.hidden && Math.hypot(p.x - b.x, p.y - b.y) < tune.base_radius && S.countT < tune.hide_count - 2) say('Hide first: the base counts only after he stops counting', 'early', 3);
   // the other sakhis
   for (const sk of S.sakhis) {
     if (sk.st === 'go') { if (walkPath(lv, sk, tune.sakhi_speed * 0.9, dt)) { sk.st = 'hidden'; sk.x = sk.spot.x; sk.y = sk.spot.y; sk.spot.shake = 1; } }
     else if (sk.st === 'dash') {
       walkPath(lv, sk, tune.sakhi_speed, dt);
-      if (Math.hypot(sk.x - K.x, sk.y - K.y) < tune.tag_reach) { pop(sk.x, sk.y - 86, 'Mil gayi, ' + PEOPLE[sk.id].name + '!', '#ffe38f'); giggle(0, 0.6); sendToBase(S, sk, 'found'); }
-      else if (Math.hypot(sk.x - b.x, sk.y - b.y) < tune.base_radius) { dhappa(); pop(sk.x, sk.y - 80, 'Dhappa!', '#ffb0b0'); sendToBase(S, sk, 'safe'); }
+      if (Math.hypot(sk.x - K.x, sk.y - K.y) < tune.tag_reach) { pop(sk.x, sk.y - 86, 'Found you, ' + PEOPLE[sk.id].name + '!', '#ffe38f'); giggle(0, 0.6); sendToBase(S, sk, 'found'); }
+      else if (Math.hypot(sk.x - b.x, sk.y - b.y) < tune.base_radius) { dhappa(); pop(sk.x, sk.y - 80, 'Safe!', '#ffb0b0'); sendToBase(S, sk, 'safe'); }
     } else if (sk.st === 'home' || sk.st === 'homeSafe') { if (walkPath(lv, sk, tune.walk_speed, dt)) sk.st = sk.st === 'home' ? 'sit' : 'sitSafe'; }
     else if (sk.st === 'hidden' && S.phase === 'play') {
       sk.thinkT = (sk.thinkT || rng() * 2) - dt;
@@ -221,8 +221,8 @@ function hideUpdate(dt) {
   // Krishna
   if (S.phase === 'count') {
     S.countT -= dt; const n = Math.ceil(S.countT); if (n !== S.lastN) { S.lastN = n; if (n > 0) knock(); }
-    if (S.countT <= 0) { S.phase = 'play'; K.st = 'next'; kCall('Aa raha hoon! (Here I come!)'); events.push({ type: 'go' });
-      say(S.lv.i === 2 ? 'The golden cone is his gaze. Slip out when he looks away and touch the base: Dhappa!' : 'Here he comes! Reach the base unseen for Dhappa', 'hidego', 5); }
+    if (S.countT <= 0) { S.phase = 'play'; K.st = 'next'; kCall('Here I come!'); events.push({ type: 'go' });
+      say(S.lv.i === 2 ? 'The golden cone is his gaze. Slip out when he looks away and touch the base to be safe!' : 'Here he comes! Reach the base unseen to be safe', 'hidego', 5); }
     return;
   }
   const sp = tune.k_speed * (L.kspeed || 1);
@@ -239,7 +239,7 @@ function hideUpdate(dt) {
     }
     // hearing: running is loud, walking soft
     const hear = p.run ? tune.k_hear_run : p.moving ? tune.k_hear_walk : 0;
-    if (!seen && d < hear && K.noiseCool <= 0 && K.st !== 'seen') { K.noiseCool = 2; kGo(S, p.x + (rng() - 0.5) * 60, p.y + (rng() - 0.5) * 60, 'noise'); pop(K.x, K.y - 92, 'Kaun hai? (Who is it?)', '#fff4d6', 1.4); }
+    if (!seen && d < hear && K.noiseCool <= 0 && K.st !== 'seen') { K.noiseCool = 2; kGo(S, p.x + (rng() - 0.5) * 60, p.y + (rng() - 0.5) * 60, 'noise'); pop(K.x, K.y - 92, 'Who is it?', '#fff4d6', 1.4); }
   }
   if (!seen) S.susp = Math.max(0, S.susp - tune.suspicion_down * dt);
   S.maxSusp = Math.max(S.maxSusp, S.susp);
@@ -258,7 +258,7 @@ function hideUpdate(dt) {
     K.t -= dt;
     if (K.t <= 0) { const s = K.target; K.target = null;
       if (s.who === 'radha') { caught(S, 'spot'); return; }
-      if (s.who && s.who.st === 'hidden') { const sk = s.who; sk.x = s.x + 24; sk.y = s.y + 16; pop(sk.x, sk.y - 86, 'Mil gayi, ' + PEOPLE[sk.id].name + '!', '#ffe38f'); giggle((sk.x - p.x) / 600, 0.7); leaves(s.x, s.y, 5); sendToBase(S, sk, 'found'); }
+      if (s.who && s.who.st === 'hidden') { const sk = s.who; sk.x = s.x + 24; sk.y = s.y + 16; pop(sk.x, sk.y - 86, 'Found you, ' + PEOPLE[sk.id].name + '!', '#ffe38f'); giggle((sk.x - p.x) / 600, 0.7); leaves(s.x, s.y, 5); sendToBase(S, sk, 'found'); }
       else leaves(s.x, s.y, 3);
       if (rng() < (L.guard || 0) * tune.k_guard && Math.hypot(K.x - b.x, K.y - b.y) > 300) { kGo(S, b.x + (rng() - 0.5) * 160, b.y + 70 + rng() * 60, 'guard'); }
       else K.st = 'next';
@@ -284,16 +284,16 @@ function caught(S, how) {
   S.phase = 'end'; S.endT = 1.6; const p = S.p;
   if (p.hidden) { p.x = p.hidden.x + 26; p.y = p.hidden.y + 16; leaves(p.hidden.x, p.hidden.y, 8); p.hidden.who = null; p.hidden = null; }
   S.k.ang = Math.atan2(p.y - S.k.y, p.x - S.k.x); S.k.face = p.x >= S.k.x ? 1 : -1;
-  pop(S.k.x, S.k.y - 92, 'Mil gayi, Radha!', '#ffe38f', 2.4); giggle(0, 1); sadTune();
-  S.result = { win: false, stars: 0, title: 'Mil gayi, Radha! (Found!)', line: how === 'spot' ? 'He checked your hiding place. Slip out before he gets there' : how === 'tag' ? 'He touched you. Keep a tree or a house between you' : 'His gaze saw you for too long. Move when he looks away' };
+  pop(S.k.x, S.k.y - 92, 'Found you, Radha!', '#ffe38f', 2.4); giggle(0, 1); sadTune();
+  S.result = { win: false, stars: 0, title: 'Found you, Radha!', line: how === 'spot' ? 'He checked your hiding place. Slip out before he gets there' : how === 'tag' ? 'He touched you. Keep a tree or a house between you' : 'His gaze saw you for too long. Move when he looks away' };
   events.push({ type: 'end', win: false });
 }
 function winHide(S) {
   S.phase = 'end'; S.endT = 1.4; dhappa(); winTune();
-  pop(S.p.x, S.p.y - 90, 'Dhappa!', '#ffb0b0', 2.4); ring(S.lv.base.x, S.lv.base.y, '#ff8fb1', 1.2, 90);
+  pop(S.p.x, S.p.y - 90, 'Safe!', '#ffb0b0', 2.4); ring(S.lv.base.x, S.lv.base.y, '#ff8fb1', 1.2, 90);
   const quiet = S.maxSusp < 0.35, quick = S.t < 75 + S.lv.spots.length * 4;
   const stars = 1 + (quiet ? 1 : 0) + (quick ? 1 : 0);
-  S.result = { win: true, stars, title: 'Dhappa! Radha is safe', line: (quiet ? 'He never noticed you' : 'He glimpsed you, but you made it') + (quick ? ' · quick as the wind' : '') };
+  S.result = { win: true, stars, title: 'Safe! Radha wins', line: (quiet ? 'He never noticed you' : 'He glimpsed you, but you made it') + (quick ? ' · quick as the wind' : '') };
   events.push({ type: 'end', win: true, stars });
 }
 

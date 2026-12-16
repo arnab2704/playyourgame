@@ -107,7 +107,7 @@ function drawSakhi(S, sk) {
   const moving = sk.st === 'dash' || sk.st === 'move' || sk.st === 'home' || sk.st === 'homeSafe' || sk.st === 'go';
   const pose = sk.popT > 0 ? 'giggle' : moving ? (sk.st === 'home' || sk.st === 'homeSafe' ? 'walk' : 'run') : (sk.st === 'sit' || sk.st === 'sitSafe') ? 'sit' : 'stand';
   paintedPerson(ctx, slot++, sk.id, sk.x, sk.y, S.t, { pose, face: sk.face, phase: sk.ph }, PK);
-  if (sk.st === 'sitSafe' || sk.st === 'homeSafe') { ctx.font = '800 13px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffb0b0'; ctx.strokeStyle = INKC; ctx.lineWidth = 3; ctx.strokeText('Dhappa', sk.x, sk.y + 26); ctx.fillText('Dhappa', sk.x, sk.y + 26); }
+  if (sk.st === 'sitSafe' || sk.st === 'homeSafe') { ctx.font = '800 13px Georgia, serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffb0b0'; ctx.strokeStyle = INKC; ctx.lineWidth = 3; ctx.strokeText('Safe', sk.x, sk.y + 26); ctx.fillText('Safe', sk.x, sk.y + 26); }
   if (sk.st === 'dash' && S.mode === 'seek') { ctx.strokeStyle = 'rgba(255,120,120,.9)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(sk.x, sk.y - 90, 7, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(sk.x, sk.y - 100); ctx.lineTo(sk.x, sk.y - 112); ctx.stroke(); }
 }
 function drawPlayer(S) {

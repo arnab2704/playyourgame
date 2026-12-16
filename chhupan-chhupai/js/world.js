@@ -7,21 +7,21 @@
 // mode: seek (Krishna is the player) or hide (Radha is). sun: seconds to sunset (seek).
 // sneak: a hider's chance to run for the base each thought. guard: Krishna's chance to go back and guard.
 const LEVELS = [
-  { name: 'Kadamba Van', sub: 'the kadamba grove', mode: 'seek', w: 1700, h: 1300, sakhis: 3, need: 3, sun: 110, sneak: 0, decoys: 0, prints: 1,
+  { name: 'Kadamba Grove', sub: 'under the round yellow flowers', mode: 'seek', w: 1700, h: 1300, sakhis: 3, need: 3, sun: 110, sneak: 0, decoys: 0, prints: 1,
     light: 'day', ground: '#93b95a', props: { bush: 6, haystack: 2 }, trees: { kadamba: 4, mango: 2 }, cows: 2, extra: { tulsi: 1 } },
-  { name: 'Yamuna Ghat', sub: 'the riverbank', mode: 'seek', w: 1900, h: 1450, sakhis: 4, need: 3, sun: 125, sneak: 0.09, decoys: 0, prints: 0.7, water: true,
+  { name: 'Yamuna Riverbank', sub: 'steps down to the water', mode: 'seek', w: 1900, h: 1450, sakhis: 4, need: 3, sun: 125, sneak: 0.09, decoys: 0, prints: 0.7, water: true,
     light: 'day', ground: '#a3b86a', props: { reeds: 5, boat: 3, bush: 4 }, trees: { kadamba: 3, mango: 1 }, cows: 1, extra: {} },
-  { name: 'Gaushala', sub: 'the cowsheds', mode: 'hide', w: 1700, h: 1300, sakhis: 3, kspeed: 1, sight: 1, guard: 0.15, sneak: 0.1,
+  { name: 'The Cowsheds', sub: 'hay, calves and shade', mode: 'hide', w: 1700, h: 1300, sakhis: 3, kspeed: 1, sight: 1, guard: 0.15, sneak: 0.1,
     light: 'day', ground: '#b2b268', props: { haystack: 5, bush: 4, cart: 2 }, trees: { mango: 3, kadamba: 1 }, houses: 2, cows: 6, extra: { tulsi: 1 } },
   { name: "Gokul's Lanes", sub: 'the village', mode: 'seek', w: 2100, h: 1550, sakhis: 5, need: 4, sun: 140, sneak: 0.14, decoys: 2, prints: 0.5,
     light: 'gold', ground: '#c2a774', props: { matkas: 5, cart: 2, bush: 4, haystack: 2 }, trees: { mango: 2, kadamba: 1 }, houses: 6, cows: 2, extra: { tulsi: 2 } },
-  { name: 'Barsana Bagh', sub: "Radha's garden", mode: 'hide', w: 1900, h: 1450, sakhis: 4, kspeed: 1.12, sight: 1.1, cone: 1.1, guard: 0.3, sneak: 0.14,
+  { name: 'Barsana Garden', sub: "Radha's garden", mode: 'hide', w: 1900, h: 1450, sakhis: 4, kspeed: 1.12, sight: 1.1, cone: 1.1, guard: 0.3, sneak: 0.14,
     light: 'gold', ground: '#8fbf62', props: { bush: 9, chhatri: 2 }, trees: { kadamba: 2, mango: 3 }, cows: 0, extra: { jhula: 1, tulsi: 2 } },
   { name: 'Govardhan', sub: 'the hill', mode: 'seek', w: 2300, h: 1700, sakhis: 6, need: 5, sun: 165, sneak: 0.17, decoys: 3, prints: 0.4,
     light: 'dusk', ground: '#a8a466', props: { rock: 7, bush: 5, haystack: 1 }, trees: { kadamba: 2, mango: 2 }, cows: 5, extra: {} },
-  { name: 'Nidhuvan by Night', sub: 'the night grove', mode: 'seek', w: 2000, h: 1500, sakhis: 5, need: 4, sun: 150, sneak: 0.15, decoys: 3, prints: 0.4, night: 0.8,
+  { name: 'Nidhuvan at Night', sub: 'the night grove', mode: 'seek', w: 2000, h: 1500, sakhis: 5, need: 4, sun: 150, sneak: 0.15, decoys: 3, prints: 0.4, night: 0.8,
     light: 'night', ground: '#6f8f52', props: { bush: 10, chhatri: 1 }, trees: { kadamba: 4 }, cows: 0, extra: { lamp: 7, tulsi: 2 } },
-  { name: 'Raas Mandal', sub: 'the moonlit circle', mode: 'hide', w: 2100, h: 1600, sakhis: 5, kspeed: 1.25, sight: 1.2, cone: 1.25, guard: 0.5, sneak: 0.18, night: 0.5,
+  { name: 'The Dance Circle', sub: 'the moonlit circle', mode: 'hide', w: 2100, h: 1600, sakhis: 5, kspeed: 1.25, sight: 1.2, cone: 1.25, guard: 0.5, sneak: 0.18, night: 0.5,
     light: 'moon', ground: '#7f9a5c', props: { bush: 6, chhatri: 3, rock: 2 }, trees: { kadamba: 3 }, cows: 0, extra: { lamp: 6 } },
 ];
 

@@ -4,6 +4,7 @@
 <!-- Date: 2026-12-14 -->
 <html lang="en">
 <head>
+<script src="/lang.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1c2a12">
@@ -170,7 +171,7 @@ function build(parts) { const out = []; for (const p of parts) out.push(...offse
 const mango = (x, y) => [{ type: 'mango', x, y }]; // hangs on a stem; its twig is stem_len above
 const matka = (x, y) => [{ type: 'matka', x, y }];
 const LEVELS = [
-  { name: 'Aam ka Ped', place: 'orchard', pebbles: 8, par: [8, 6, 5], tree: [930, 640],
+  { name: 'Mango Tree', place: 'orchard', pebbles: 8, par: [8, 6, 5], tree: [930, 640],
     targets: () => build([mango(840, 330), mango(915, 290), mango(1000, 335), mango(870, 405), mango(975, 410)]), solids: [], segs: [] },
   { name: 'School Wall', place: 'school', pebbles: 6, par: [6, 4, 3],
     targets: () => build([pyramid(950, 470, 3)]), solids: [{ x: 820, y: 470, w: 260, h: 170, c: '#e8d8b0', brick: true }], segs: [] },
@@ -178,7 +179,7 @@ const LEVELS = [
   { name: 'High Branches', place: 'orchard', pebbles: 10, par: [10, 8, 7], tree: [960, 640],
     targets: () => build([mango(800, 345), mango(890, 255), mango(1045, 215), mango(1120, 195), mango(925, 360), mango(1060, 300)]), solids: [],
     segs: [[960, 430, 790, 300], [960, 420, 1160, 255], [962, 425, 985, 200]] },
-  { name: 'Matka Poles', place: 'village', pebbles: 7, par: [7, 5, 4],
+  { name: 'Clay Pot Poles', place: 'village', pebbles: 7, par: [7, 5, 4],
     targets: () => build([matka(720, 420), matka(860, 320), matka(1010, 390), matka(1160, 250)]),
     solids: [{ x: 714, y: 448, w: 12, h: 192, c: '#c8a060', pole: true }, { x: 854, y: 348, w: 12, h: 292, c: '#c8a060', pole: true }, { x: 1004, y: 418, w: 12, h: 222, c: '#c8a060', pole: true }, { x: 1154, y: 278, w: 12, h: 362, c: '#c8a060', pole: true }], segs: [] },
   { name: 'Mela Balloons', place: 'mela', pebbles: 10, par: [10, 8, 7], need: 7, balloons: 10, solids: [], segs: [], targets: () => [] },
@@ -351,7 +352,7 @@ function label(s, t, c) { if (!SIM) state.labels.push({ s, x: OX + t.x, y: t.y, 
 function knock(t, vx, vy, vr = 0) {
   if (t.state !== 'rest') return;
   t.state = 'fall'; t.vx = vx; t.vy = vy; t.vr = vr || (rng() - 0.5) * 4;
-  if (t.type === 'mango') { if (!SIM) sfx.mango(); label('Aam!', t, '#ffd23f'); for (let i = 0; i < 3; i++) leaf(OX + t.ax, t.ay); }
+  if (t.type === 'mango') { if (!SIM) sfx.mango(); label('Mango!', t, '#ffd23f'); for (let i = 0; i < 3; i++) leaf(OX + t.ax, t.ay); }
   else if (t.type === 'can') { if (!SIM) sfx.clang(); label('Clang!', t, '#fff'); }
   else if (t.type === 'matka') { // shatters into shards and a splash of water
     if (!SIM) sfx.smash(); label('Smash!', t, '#ffb36b'); t.state = 'gone'; state.shake = Math.min(1, state.shake + 0.4);
@@ -812,5 +813,6 @@ last = clock.now();
 if (params.get('manual') === '1') drawFrame();
 else { requestAnimationFrame(frame); setInterval(timer, 50); }
 </script>
-<script src="/nav.js" defer></script></body>
+<script src="/nav.js" defer></script>
+</body>
 </html>

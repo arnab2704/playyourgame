@@ -103,11 +103,11 @@ function drawPigeon(g, t, face) { // a grey kabootar, wings beating
 
 // ---- Skies, cities and rooftops ------------------------------------------------------------------------------
 const TODS = { // time of day: sky top, middle, horizon; haze; light on the roofs
-  subah:   { sky: ['#9cc8e8', '#f6d6b0', '#f8c89a'], haze: '#f6d6c0', lit: 0, sun: [0.18, 0.34], name: 'Subah' },
-  dopahar: { sky: ['#5aa8e0', '#a8d6f0', '#e6f2f2'], haze: '#d6ecf2', lit: 0.05, sun: [0.7, 0.14], name: 'Dopahar' },
-  sunehri: { sky: ['#f0a860', '#f8cc88', '#f8e0b0'], haze: '#f8d6a8', lit: 0, sun: [0.78, 0.3], name: 'Sunehri shaam' },
-  sandhya: { sky: ['#4a3a7a', '#c86a7a', '#f6a060'], haze: '#d88a80', lit: -0.2, sun: [0.86, 0.5], name: 'Sandhya' },
-  raat:    { sky: ['#0c1430', '#1e2a58', '#3a3a6a'], haze: '#2a2a50', lit: -0.55, sun: [0.56, 0.14], name: 'Raat', night: true },
+  subah:   { sky: ['#9cc8e8', '#f6d6b0', '#f8c89a'], haze: '#f6d6c0', lit: 0, sun: [0.18, 0.34], name: 'Morning' },
+  dopahar: { sky: ['#5aa8e0', '#a8d6f0', '#e6f2f2'], haze: '#d6ecf2', lit: 0.05, sun: [0.7, 0.14], name: 'Noon' },
+  sunehri: { sky: ['#f0a860', '#f8cc88', '#f8e0b0'], haze: '#f8d6a8', lit: 0, sun: [0.78, 0.3], name: 'Golden evening' },
+  sandhya: { sky: ['#4a3a7a', '#c86a7a', '#f6a060'], haze: '#d88a80', lit: -0.2, sun: [0.86, 0.5], name: 'Dusk' },
+  raat:    { sky: ['#0c1430', '#1e2a58', '#3a3a6a'], haze: '#2a2a50', lit: -0.55, sun: [0.56, 0.14], name: 'Night', night: true },
 };
 const TOD_ORDER = ['subah', 'dopahar', 'sunehri', 'sandhya', 'raat'];
 function skyGrad(g, tod, h) { const c = TODS[tod].sky, gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, c[0]); gr.addColorStop(0.55, c[1]); gr.addColorStop(1, c[2]); return gr; }

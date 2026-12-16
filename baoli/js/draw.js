@@ -128,7 +128,7 @@ function drawHUD(S) {
   if (S.lv.i === 0 && S.phase === 'play') { const r = rowOf(p.y); const T2 = TIPS.find(([row]) => row === r); if (T2) tip = T2[1]; }
   if (S.lv.i === 2 && S.phase === 'play' && S.levers.some(l => Math.abs(l.x - p.x) < 120 && Math.abs(l.y - p.y) < 4)) tip = touchMode ? 'Tap Strike at the lever to open a gate, then race to it' : 'Press X at the lever to open a gate, then race to it';
   if (S.lv.i === 1 && S.phase === 'play' && rowOf(p.y) === 7) tip = 'Spears rise and fall: cross when they sink. Up beside a rope grabs it';
-  if (S.lv.i === 3 && S.phase === 'play' && S.guards.some(g => g.kind === 'pahalwan' && g.st !== 'dead' && Math.abs(g.y - p.y) < 4)) tip = 'The pahalwan\'s gada cannot be parried: step back from it, then strike';
+  if (S.lv.i === 3 && S.phase === 'play' && S.guards.some(g => g.kind === 'pahalwan' && g.st !== 'dead' && Math.abs(g.y - p.y) < 4)) tip = 'The wrestler\'s mace cannot be parried: step back from it, then strike';
   if (tip) { ctx.font = `700 16px ${SANS}`; const tw = Math.min(W - 30, ctx.measureText(tip).width + 36), ty = pad + (portrait ? 86 : 80); glass(W / 2 - tw / 2, ty, tw, 36, 14, 0.62); txt(tip, W / 2, ty + 18, tw < ctx.measureText(tip).width + 30 ? 13 : 16, CREAM); }
   if (S.msg) { ctx.globalAlpha = Math.min(1, S.msg.t * 2); ctx.font = `800 24px ${SERIF}`; const tw = ctx.measureText(S.msg.s).width + 50; glass(W / 2 - tw / 2, H * 0.4 - 28, tw, 56, 18, 0.7); txt(S.msg.s, W / 2, H * 0.4, 24, GOLD, 'center', '800', SERIF); ctx.globalAlpha = 1; }
   if (touchMode) drawTouch(S);
@@ -263,7 +263,7 @@ function drawMap(t, sel) {
   drawStepwell(t * 0.3, 0, 0, W, H);
   ctx.fillStyle = 'rgba(20,10,16,.45)'; ctx.fillRect(0, 0, W, H);
   ctx.drawImage(washLayer('map', Math.round(W), Math.round(H), ['#3a2418', '#f6c88a', '#5a2a40'], 9, 0.07), 0, 0, W, H); paperOverlay(true);
-  txt('The baoli, storey by storey', W / 2, 50, 32, GOLD, 'center', '800', SERIF, 'rgba(40,10,10,.8)');
+  txt('The stepwell, storey by storey', W / 2, 50, 32, GOLD, 'center', '800', SERIF, 'rgba(40,10,10,.8)');
   const sv = SAVE.load(), un = SAVE.unlocked(), n = LEVELS.length, bw = Math.min(520, W - 60), bh = Math.min(70, (H - 260) / n - 10), x = W / 2 - bw / 2;
   LEVELS.forEach((L, i) => {
     const y = H - 150 - (i + 1) * (bh + 10), open = i <= un;
@@ -329,8 +329,8 @@ function drawResults(S) {
   ctx.fillStyle = 'rgba(10,4,8,.4)'; ctx.beginPath(); ctx.ellipse(cx, y0 + ch + 2, cw * 0.46, 10, 0, 0, 7); ctx.fill();
   ctx.drawImage(pl.c, x0, y0, cw, ch);
   const INKR = '#5a1e0c', halo = 'rgba(255,244,220,.7)';
-  txt(last ? 'Free of the baoli!' : 'Veera climbs on!', cx, y0 + 140, portrait ? 30 : 36, '#8a2a10', 'center', '800', SERIF, halo);
-  txt(last ? 'The Senapati is beaten, the stair open.' : `${S.L.name} is behind her`, cx, y0 + 176, 16, INKR, 'center', '700', SANS, halo);
+  txt(last ? 'Free of the stepwell!' : 'Veera climbs on!', cx, y0 + 140, portrait ? 30 : 36, '#8a2a10', 'center', '800', SERIF, halo);
+  txt(last ? 'The commander is beaten and the stair is open.' : `${S.L.name} is behind her`, cx, y0 + 176, 16, INKR, 'center', '700', SANS, halo);
   // the stars pop in one by one
   for (let k = 0; k < 3; k++) {
     const t0 = 0.45 + k * 0.28, u = Math.max(0, Math.min(1, (a - t0) / 0.3)), got = R.stars > k, sc = got ? 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2) : 1, sx = cx - 64 + k * 64, sy = y0 + 236;
@@ -363,9 +363,9 @@ function drawFigures(t) {
   const f = (who, pose, k = 0) => g => drawFighter(g, who, pose, t, k, 1);
   const items = [
     ['Veera', f('veera', 'idle')], ['Veera running', g => drawFighter(g, 'veera', 'run', t * 12, 0, 0.8)], ['Veera hanging', f('veera', 'hang')], ['Veera on guard', f('veera', 'duel')], ['Veera strikes', f('veera', 'strike')], ['Veera parries', f('veera', 'parry')],
-    ['sipahi (guard)', f('sipahi', 'duel')], ['sipahi winds up', f('sipahi', 'wind')], ['chor (katar)', f('chor', 'duel')], ['pahalwan (gada)', f('pahalwan', 'duel')], ['Senapati (shield)', f('senapati', 'duel')], ['Senapati strikes', f('senapati', 'strike')],
-    ['floor spears', g => { g.drawImage(slabStamp('x', 0).c, -32, 0, 64, 22); drawSpears(g, 0, 0, 1); }], ['pendulum blade', g => drawBlade(g, 0, -118, Math.sin(t * 2) * 0.8)], ['jaali gate', g => drawGate(g, 0, 0, 0)], ['lever', g => drawLever(g, 0, 0, 0)], ['makara dart spout', g => { g.drawImage(wallStamp(0).c, -64, -100, 40, 80); drawSpout(g, -24, -60, 1); }], ['cracked slab', g => g.drawImage(slabStamp('L', 0).c, -32, -12, 64, 22)],
-    ['lota (+1 flame)', g => drawLota(g, 0, 0, false, t)], ['golden lota', g => drawLota(g, 0, 0, true, t)], ['chaabi (key)', g => drawKey(g, 0, 0, t)], ['diya checkpoint', g => drawDiyaNiche(g, 0, 0, t, true)], ['mashaal torch', g => drawTorch(g, 0, -40, t)], ['the stair out', g => drawExit(g, 0, 0, t, true)],
+    ['guard', f('sipahi', 'duel')], ['guard winds up', f('sipahi', 'wind')], ['thief (dagger)', f('chor', 'duel')], ['wrestler (mace)', f('pahalwan', 'duel')], ['commander (shield)', f('senapati', 'duel')], ['commander strikes', f('senapati', 'strike')],
+    ['floor spears', g => { g.drawImage(slabStamp('x', 0).c, -32, 0, 64, 22); drawSpears(g, 0, 0, 1); }], ['pendulum blade', g => drawBlade(g, 0, -118, Math.sin(t * 2) * 0.8)], ['lattice gate', g => drawGate(g, 0, 0, 0)], ['lever', g => drawLever(g, 0, 0, 0)], ['dart spout', g => { g.drawImage(wallStamp(0).c, -64, -100, 40, 80); drawSpout(g, -24, -60, 1); }], ['cracked slab', g => g.drawImage(slabStamp('L', 0).c, -32, -12, 64, 22)],
+    ['water pot (+1 flame)', g => drawLota(g, 0, 0, false, t)], ['golden pot', g => drawLota(g, 0, 0, true, t)], ['key', g => drawKey(g, 0, 0, t)], ['lamp checkpoint', g => drawDiyaNiche(g, 0, 0, t, true)], ['torch', g => drawTorch(g, 0, -40, t)], ['the stair out', g => drawExit(g, 0, 0, t, true)],
   ];
   const cols = W > H ? 6 : 3, cw = W / cols, rows = Math.ceil(items.length / cols), rh = (H - 50) / rows;
   txt('Baoli: every figure', W / 2, 24, 22, '#3a2010', 'center', '800', SERIF, 'rgba(255,246,224,.8)');

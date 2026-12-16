@@ -321,14 +321,14 @@ function updateTraps(S, dt) {
   // items and the way out
   for (const it of S.items) {
     if (!it.alive || Math.abs(it.x - p.x) > 26 || Math.abs(it.y - p.y) > 8) continue;
-    if (it.kind === 'diya') { if (!it.lit) { it.lit = true; S.check = { x: it.x, y: it.y }; pop(S, it.x, it.y - 120, 'The diya is lit', GOLD); diyaS(); } continue; }
+    if (it.kind === 'diya') { if (!it.lit) { it.lit = true; S.check = { x: it.x, y: it.y }; pop(S, it.x, it.y - 120, 'The lamp is lit', GOLD); diyaS(); } continue; }
     it.alive = false; drinkS();
     if (it.kind === 'lota') { p.hp = Math.min(p.maxhp, p.hp + 1); pop(S, it.x, it.y - 110, '+1 flame', GOLD); }
-    else if (it.kind === 'golden') { p.maxhp = Math.min(tune.max_health, p.maxhp + 1); p.hp = p.maxhp; pop(S, it.x, it.y - 110, 'Golden lota: one more flame', GOLD); }
-    else if (it.kind === 'key') { S.hasKey = true; pop(S, it.x, it.y - 110, 'The chaabi!', GOLD); }
+    else if (it.kind === 'golden') { p.maxhp = Math.min(tune.max_health, p.maxhp + 1); p.hp = p.maxhp; pop(S, it.x, it.y - 110, 'Golden pot: one more flame', GOLD); }
+    else if (it.kind === 'key') { S.hasKey = true; pop(S, it.x, it.y - 110, 'The key!', GOLD); }
   }
   if (S.exit && Math.abs(S.exit.x - p.x) < 24 && Math.abs(S.exit.y - p.y) < 4 && onIt) {
-    if (S.needsKey && !S.hasKey) { if (!S.msg) S.msg = { s: 'Locked. Find the chaabi (key)!', t: 2 }; }
+    if (S.needsKey && !S.hasKey) { if (!S.msg) S.msg = { s: 'Locked. Find the key!', t: 2 }; }
     else { S.phase = 'win'; S.phaseT = 0; p.st = 'stand'; p.vx = 0; doorS(); events.push({ t: 'win', level: S.lv.i }); }
   }
 }
@@ -346,7 +346,7 @@ function resolveStrike(S, p) {
 }
 function hitGuard(S, g, n, dir) {
   g.hp -= n; g.kvx = dir * tune.knockback; hitS(); burst(S, g.x, g.y - 60, '#a8202a', 6);
-  if (g.hp <= 0) { g.st = 'dead'; g.t = 0; pop(S, g.x, g.y - 120, g.kind === 'senapati' ? 'The Senapati falls!' : 'Down!', CREAM); events.push({ t: 'guard', kind: g.kind }); }
+  if (g.hp <= 0) { g.st = 'dead'; g.t = 0; pop(S, g.x, g.y - 120, g.kind === 'senapati' ? 'The commander falls!' : 'Down!', CREAM); events.push({ t: 'guard', kind: g.kind }); }
   else { g.st = 'hurt'; g.t = 0.32; }
 }
 function hurtV(S, n, why) {

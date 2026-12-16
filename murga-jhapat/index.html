@@ -4,6 +4,7 @@
 <!-- Date: 2026-12-13 -->
 <html lang="en">
 <head>
+<script src="/lang.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#2a1a10">
@@ -87,7 +88,7 @@ addEventListener('blur', () => down.clear());
 let clickAt = null;
 let touchMode = matchMedia('(pointer: coarse)').matches || params.get('touch') === '1';
 const TB = {
-  shove: { get x() { return W - 130; }, y: H - 140, r: 76, label: 'JHAPAT', c: '#ff7a1a' },
+  shove: { get x() { return W - 130; }, y: H - 140, r: 76, label: 'SHOVE', c: '#ff7a1a' },
   brace: { get x() { return W - 290; }, y: H - 92, r: 56, label: 'BRACE', c: '#3fb6ff' },
   pause: { get x() { return W / 2; }, y: 132, r: 26, label: 'II', c: '#ffffff' },
 };
@@ -178,17 +179,17 @@ const KIDS = {
   tinku:    { name: 'Tinku',    h: 1.1,  w: 0.85, r: 0.4,  shirt: '#f4d03f', shorts: '#2e6f4e', skin: '#b5774a', hair: 'curls',   spd: 1.35, mass: 0.85, power: 0.9,  bal: 96,  aggr: 0.55, react: 0.3,  brace: 0.2,  dodge: 0.7, edge: 0.7, trait: 'Quick feet, dodges' },
   pehelwan: { name: 'Pehelwan', h: 1.05, w: 1.25, r: 0.5,  shirt: '#d9822b', shorts: '#7a1f1f', skin: '#a8683c', hair: 'choti',   spd: 1.05, mass: 1.3,  power: 1.2,  bal: 128, aggr: 0.6,  react: 0.3,  brace: 0.5,  dodge: 0.2, edge: 0.75, vest: true, trait: 'Little wrestler, all power' },
   monitor:  { name: 'Monitor',  h: 1.04, w: 1.0,  r: 0.44, shirt: '#f4f4f0', shorts: '#23356b', skin: '#c99266', hair: 'parting', spd: 1.1,  mass: 1.1,  power: 1.1,  bal: 122, aggr: 0.55, react: 0.24, brace: 0.65, dodge: 0.4, edge: 0.88, smart: true, tie: true, glasses: true, trait: 'Class monitor, never makes mistakes' },
-  dada:     { name: 'Dada',     h: 1.18, w: 1.15, r: 0.5,  shirt: '#2f6fd6', shorts: '#3b3b3b', skin: '#a4643a', hair: 'puff',    spd: 1.2,  mass: 1.35, power: 1.3,  bal: 136, aggr: 0.7,  react: 0.2,  brace: 0.6,  dodge: 0.4, edge: 0.92, smart: true, collar: true, trait: 'Gully champion, older brother of everyone' },
+  dada:     { name: 'Dada',     h: 1.18, w: 1.15, r: 0.5,  shirt: '#2f6fd6', shorts: '#3b3b3b', skin: '#a4643a', hair: 'puff',    spd: 1.2,  mass: 1.35, power: 1.3,  bal: 136, aggr: 0.7,  react: 0.2,  brace: 0.6,  dodge: 0.4, edge: 0.92, smart: true, collar: true, trait: 'Street champion, older brother of everyone' },
 };
 const LEVELS = [
   { name: 'PE Period',          place: 'school', opp: 'chotu',    ring: 5.4 },
-  { name: 'Gully Break',        place: 'gully',  opp: 'bunty',    ring: 5.0 },
+  { name: 'Street Break',        place: 'gully',  opp: 'bunty',    ring: 5.0 },
   { name: 'Monsoon Mud',        place: 'mud',    opp: 'pinky',    ring: 5.0, slip: 0.45 },
-  { name: 'Chaupal Challenge',  place: 'village', opp: 'golu',    ring: 5.0 },
+  { name: 'Village Square Challenge',  place: 'village', opp: 'golu',    ring: 5.0 },
   { name: 'Terrace Kites',      place: 'roof',   opp: 'tinku',    ring: 4.3 },
-  { name: 'Mela Night',         place: 'mela',   opp: 'pehelwan', ring: 4.8 },
+  { name: 'Fair Night',         place: 'mela',   opp: 'pehelwan', ring: 4.8 },
   { name: 'Inter-school Semi',  place: 'school2', opp: 'monitor', ring: 4.6 },
-  { name: 'Gully Final',        place: 'dusk',   opp: 'dada',     ring: 4.4 },
+  { name: 'Street Final',        place: 'dusk',   opp: 'dada',     ring: 4.4 },
 ];
 let progress = { unlocked: 1, won: [] };
 try { const p = JSON.parse(localStorage.getItem('murga-jhapat-progress') || 'null'); if (p && p.won) progress = p; } catch (e) {}
@@ -518,7 +519,7 @@ function landShove(a, d) {
   const ratio = clamp(a.K.mass / d.K.mass, 0.5, 1.8);
   const pw = (a === state.opp ? tune.ai_power_mult : 1) * a.K.power;
   let kb = tune.shove_power * pw * Math.pow(ratio, 0.6), dmg = tune.shove_damage * pw;
-  let label = 'JHAPAT!';
+  let label = 'SHOVE!';
   if (d.st === 'windup') { kb *= tune.counter_bonus; dmg *= tune.counter_bonus; label = 'COUNTER!'; d.st = 'idle'; d.shoveCd = tune.shove_cooldown; }
   if (d.brace) {
     kb *= tune.brace_cut; dmg *= tune.brace_cut; label = 'BLOCKED!';
@@ -554,7 +555,7 @@ function updateFight(dt) {
   // hints for the first level
   if (state.level === 0 && state.round === 1) {
     const d = Math.hypot(O.x - Y.x, O.y - Y.y);
-    state.hint = state.t < 2.5 ? (touchMode ? 'Drag your left thumb to hop' : 'WASD or arrows to hop') : d < Y.K.r + O.K.r + tune.shove_reach + 0.4 ? (touchMode ? 'Tap JHAPAT to shove!' : 'J or Space to shove!') : '';
+    state.hint = state.t < 2.5 ? (touchMode ? 'Drag your left thumb to hop' : 'WASD or arrows to hop') : d < Y.K.r + O.K.r + tune.shove_reach + 0.4 ? (touchMode ? 'Tap SHOVE to shove!' : 'J or Space to shove!') : '';
   } else state.hint = '';
   const R = state.L.ring;
   for (const k of kids()) {
@@ -710,7 +711,7 @@ const scenes = {
       outlineText('The desi school-ground "cock fight": hop on one leg, shove them out!', W / 2, 160, 24, '#fff', '#2a1a10', 'center', 5);
       button('play', W / 2 - 400, 230, 260, 64, progress.unlocked > 1 ? `Play level ${Math.min(progress.unlocked, 8)}` : 'Play', state.menuSel === 0);
       button('levels', W / 2 + 140, 230, 260, 64, `Levels (${progress.won.filter(Boolean).length}/8)`, state.menuSel === 1);
-      const lines = touchMode ? ['Left thumb: drag to hop', 'JHAPAT: shove  ·  BRACE: hold to dig in'] : ['WASD or arrows: hop  ·  J or Space: shove  ·  K or Shift: brace', 'Push them out of the circle, or make them put their foot down'];
+      const lines = touchMode ? ['Left thumb: drag to hop', 'SHOVE: push  ·  BRACE: hold to dig in'] : ['WASD or arrows: hop  ·  J or Space: shove  ·  K or Shift: brace', 'Push them out of the circle, or make them put their foot down'];
       lines.forEach((l, i) => outlineText(l, W / 2, 336 + i * 34, 21, '#fff', '#2a1a10', 'center', 5));
     },
   },
@@ -768,7 +769,7 @@ const scenes = {
     },
     draw() {
       drawArena(); drawHUD();
-      if (state.phase === 'intro') outlineText(state.phaseT > tune.round_intro * 0.45 ? 'Ready...' : 'JHAPAT!', W / 2, 250, state.phaseT > tune.round_intro * 0.45 ? 64 : 84, '#ffd84a', '#2a1a10', 'center', 10);
+      if (state.phase === 'intro') outlineText(state.phaseT > tune.round_intro * 0.45 ? 'Ready...' : 'SHOVE!', W / 2, 250, state.phaseT > tune.round_intro * 0.45 ? 64 : 84, '#ffd84a', '#2a1a10', 'center', 10);
       if (state.phase === 'roundEnd') {
         outlineText(state.why, W / 2, 230, 70, '#ff7a6e', '#2a1a10', 'center', 10);
         outlineText(state.loser === state.opp ? `Round to you!` : `Round to ${state.opp.K.name}`, W / 2, 300, 34, '#fff', '#2a1a10', 'center', 6);
@@ -790,7 +791,7 @@ const scenes = {
       button('resume', W / 2 - 330, 270, 210, 64, 'Resume', true);
       button('restart', W / 2 - 105, 270, 210, 64, 'Restart');
       button('levels', W / 2 + 120, 270, 210, 64, 'Levels');
-      const moves = ['Hop: drag left thumb / WASD or arrows', 'Shove (JHAPAT): tap / J or Space. Leans back first: that is your tell', 'Brace: hold / K or Shift. Cuts a shove and bounces the shover back', 'A shove that lands while they lean back is a COUNTER', 'Balance drops with every hop, hit, miss and near the chalk line'];
+      const moves = ['Hop: drag left thumb / WASD or arrows', 'Shove: tap / J or Space. Leans back first: that is your tell', 'Brace: hold / K or Shift. Cuts a shove and bounces the shover back', 'A shove that lands while they lean back is a COUNTER', 'Balance drops with every hop, hit, miss and near the chalk line'];
       moves.forEach((m, i) => text(m, W / 2, 400 + i * 34, 20, '#ffe9c8', 'center', '700'));
     },
   },
@@ -812,7 +813,7 @@ const scenes = {
       ctx.fillStyle = 'rgba(30,15,5,0.6)'; ctx.fillRect(0, 0, W, H);
       const won = state.won, O = state.opp;
       rrect(W / 2 - 360, 70, 720, 560, 24); ctx.fillStyle = '#fff3dc'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#2a1a10'; ctx.stroke();
-      outlineText(won ? (state.level === 7 ? 'Gully Champion!' : 'You win!') : `${O.K.name} wins`, W / 2, 130, 58, won ? '#ffb020' : '#ff7a6e', '#2a1a10', 'center', 8);
+      outlineText(won ? (state.level === 7 ? 'Street Champion!' : 'You win!') : `${O.K.name} wins`, W / 2, 130, 58, won ? '#ffb020' : '#ff7a6e', '#2a1a10', 'center', 8);
       text(`Rounds ${state.wins[0]} - ${state.wins[1]}  ·  ${LEVELS[state.level].name}`, W / 2, 186, 24, '#5a3a22', 'center', '800');
       drawKid(W / 2 - 130, 440, 1.6, 'you', { face: 1, grin: won, ouch: !won, hop: won ? Math.abs(Math.sin(state.t * 6)) * 14 : 0 });
       drawKid(W / 2 + 130, 440, 1.6, O.id, { face: -1, grin: !won, ouch: won, lean: won ? 0.5 : 0, hop: won ? 0 : Math.abs(Math.sin(state.t * 6)) * 14 });
@@ -868,5 +869,6 @@ last = clock.now();
 if (params.get('manual') === '1') drawFrame();
 else { requestAnimationFrame(frame); setInterval(timer, 50); }
 </script>
-<script src="/nav.js" defer></script></body>
+<script src="/nav.js" defer></script>
+</body>
 </html>

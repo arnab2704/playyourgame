@@ -119,7 +119,7 @@ function drawHUD(S) {
   if (S.lv.i === 0 && S.phase === 'play') {
     const p = S.p, tip = p.x < 9 * T ? (touchMode ? 'Hold the arrows to run, tap Jump to leap' : 'Arrows to run, Space to jump (Shift runs faster)') : p.x < 30 * T ? 'Jump onto the monkeys to bop them!' : '';
     const handi = S.ents.find(e => e.kind === 'handi' && Math.abs(e.x - p.x) < 260);
-    const t2 = handi ? 'Jump up into the dahi handi to break it!' : tip;
+    const t2 = handi ? 'Jump up into the curd pot to break it!' : tip;
     if (t2) { ctx.font = `700 17px ${SANS}`; const w = ctx.measureText(t2).width + 36; glass(W / 2 - w / 2, pad + (portrait ? 84 : 76), w, 38, 14, 0.6); txt(t2, W / 2, pad + (portrait ? 103 : 95), 17, CREAM); }
   }
   if (touchMode) drawTouch();
@@ -314,7 +314,7 @@ function drawResults(S) {
   const R = S.result;
   ctx.fillStyle = 'rgba(20,10,20,.45)'; ctx.fillRect(0, 0, W, H);
   glass(W / 2 - 220, H / 2 - 190, 440, 380, 24);
-  txt(R.win ? 'Shabaash!' : 'Phir se!', W / 2, H / 2 - 142, 44, GOLD, 'center', '800', SERIF);
+  txt(R.win ? 'Well done!' : 'Try again!', W / 2, H / 2 - 142, 44, GOLD, 'center', '800', SERIF);
   txt(R.win ? `Chhotu rang the bell at ${S.L.name}` : 'Out of lives: try the place again', W / 2, H / 2 - 98, 17, CREAM, 'center', '600');
   if (R.win) for (let k = 0; k < 3; k++) starShape(W / 2 - 56 + k * 56, H / 2 - 44, 22, R.stars > k);
   txt(`Laddoos ${R.laddoos} of ${R.total}   ·   time ${Math.floor(R.time / 60)}:${String(Math.floor(R.time % 60)).padStart(2, '0')}`, W / 2, H / 2 + 8, 17, CREAM, 'center', '700');
@@ -332,11 +332,11 @@ function drawFigures(t) {
   ctx.fillStyle = '#e8d2a8'; ctx.fillRect(0, 0, W, H);
   const items = [
     ['Chhotu', g => drawChhotu(g, { t, pose: 'idle', face: 1 })], ['Chhotu running', g => drawChhotu(g, { t, pose: 'run', face: 1, speed: 300 })],
-    ['gliding (patang)', g => { drawKite(g, -22, -92, 0.8); drawChhotu(g, { t, pose: 'glide', face: 1 }); }], ['with the gulel', g => drawChhotu(g, { t, pose: 'idle', face: 1, power: 'gulel', shoot: true })],
-    ['bandar (monkey)', g => drawMonkey(g, t, -1, 'walk')], ['kauwa (crow)', g => drawCrow(g, t, -1)], ['bakri (goat)', g => drawGoat(g, t, -1, 'walk')], ['bakri charging', g => drawGoat(g, t, -1, 'charge')],
-    ['kekda (crab)', g => drawCrab(g, t, 1, false)], ['kekda snapping', g => drawCrab(g, t, 1, true)], ['falling coconut', g => drawCoconut(g, 0, -14)], ['dahi handi', g => drawHandi(g, 0, -60, t, 'kite', 30)],
-    ['laddoo', g => drawLaddoo(g, 0, -14, 1.4)], ['jalebi (+1 heart)', g => drawJalebi(g, 0, -16, 1.5)], ['patang (kite)', g => drawKite(g, 0, -30, 1.2)], ['gulel', g => drawGulel(g, 0, -10, 2)],
-    ['diya checkpoint', g => drawDiya(g, 0, 0, t, true)], ['temple bell gate', g => { g.scale(0.32, 0.32); drawGate(g, 0, 0, t, false); }],
+    ['gliding (kite)', g => { drawKite(g, -22, -92, 0.8); drawChhotu(g, { t, pose: 'glide', face: 1 }); }], ['with the slingshot', g => drawChhotu(g, { t, pose: 'idle', face: 1, power: 'gulel', shoot: true })],
+    ['monkey', g => drawMonkey(g, t, -1, 'walk')], ['crow', g => drawCrow(g, t, -1)], ['goat', g => drawGoat(g, t, -1, 'walk')], ['goat charging', g => drawGoat(g, t, -1, 'charge')],
+    ['crab', g => drawCrab(g, t, 1, false)], ['crab snapping', g => drawCrab(g, t, 1, true)], ['falling coconut', g => drawCoconut(g, 0, -14)], ['curd pot', g => drawHandi(g, 0, -60, t, 'kite', 30)],
+    ['laddoo', g => drawLaddoo(g, 0, -14, 1.4)], ['jalebi (+1 heart)', g => drawJalebi(g, 0, -16, 1.5)], ['kite', g => drawKite(g, 0, -30, 1.2)], ['gulel', g => drawGulel(g, 0, -10, 2)],
+    ['lamp checkpoint', g => drawDiya(g, 0, 0, t, true)], ['temple bell gate', g => { g.scale(0.32, 0.32); drawGate(g, 0, 0, t, false); }],
   ];
   const cols = W > H ? 6 : 3, cw = W / cols, rows = Math.ceil(items.length / cols), rh = (H - 60) / rows;
   txt('Chhalaang: every figure', W / 2, 30, 24, '#3a2010', 'center', '800', SERIF, 'rgba(255,246,224,.8)');

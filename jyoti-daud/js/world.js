@@ -105,7 +105,7 @@ const TUT = [
   () => { msgAt(gen.objD - 30, COARSE ? 'Swipe up to jump' : 'Up, W or Space to jump'); [0, 1, 2].forEach(l => addObstacle('diyatray', l, gen.objD)); gheeLine(1, gen.objD - 5, 5, true); gen.objD += 60; },
   () => { msgAt(gen.objD - 30, COARSE ? 'Swipe down to slide' : 'Down or S to slide'); [0, 1, 2].forEach(l => addObstacle('garland', l, gen.objD)); gen.objD += 55; },
   () => { msgAt(gen.objD - 25, 'Ghee keeps the flame bright. A bright flame lights the way'); for (let i = 0; i < 12; i++) addGhee([0, 1, 2, 1][i % 4], gen.objD + i * 3.2); gen.objD += 60; },
-  () => { msgAt(gen.objD - 40, COARSE ? 'A diya gate! Tap DIYA to light it: it shields you' : 'A diya gate! Press E to light it: it shields you'); placeGate(gen.objD); gen.objD += 40; gen.nextGate = gen.objD + tune.gate_every; },
+  () => { msgAt(gen.objD - 40, COARSE ? 'A lamp gate! Tap LIGHT to light it: it shields you' : 'A lamp gate! Press E to light it: it shields you'); placeGate(gen.objD); gen.objD += 40; gen.nextGate = gen.objD + tune.gate_every; },
 ];
 function placeGate(d) { const o = buildGate(landAt(d)); addObj({ o, d, x: 0, y: 0, kind: 'gate', lit: false, armed: false }); gen.gates++; }
 function placeFork(land, gapM) {

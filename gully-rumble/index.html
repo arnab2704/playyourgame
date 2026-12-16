@@ -4,6 +4,7 @@
 <!-- Date: 2026-12-11 -->
 <html lang="en">
 <head>
+<script src="/lang.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#120c18">
@@ -218,25 +219,25 @@ function musicStep(i, t, calm) {
 // head style, hair colour, prop, heavy style, special type, size h (height) and b (bulk)
 const FIGHTERS = [
   { id: 'raju', name: 'Tiffin Tinku', short: 'Tinku', city: 0, role: 'Tiny dabbawala, giant tiffin tower', h: 0.86, b: 0.95, skin: '#c88a5a', top: '#f4f0e4', trim: '#ff9f1c', sleeve: 'long', kurta: 1, legs: 'pants', leg: '#e6e0d2', shoe: '#5a3a22',
-    head: 'gandhi', hair: '#1d1410', prop: 'none', tower: 1, heavy: 'kick', special: 'tiffin', sname: 'Dabba Tower Toss', sdesc: 'The whole tiffin tower flies at the rival', quote: 'Dabba kabhi late nahi hota!' },
+    head: 'gandhi', hair: '#1d1410', prop: 'none', tower: 1, heavy: 'kick', special: 'tiffin', sname: 'Tiffin Tower Toss', sdesc: 'The whole tiffin tower flies at the rival', quote: 'The tiffin is never late!' },
   { id: 'vikram', name: 'Captain Chakka', short: 'Chakka', city: 1, role: 'Gully-cricket superhero', h: 1.0, b: 0.95, skin: '#b07548', top: '#1f5fbf', trim: '#ffd23f', sleeve: 'short', kurta: 0, legs: 'pants', leg: '#f2f2ee', shoe: '#f2f2ee',
-    head: 'cricket', hair: '#1a1210', prop: 'bat', cape: '#e0303a', heavy: 'prop', special: 'ball', sname: 'Super Sixer', sdesc: 'A flaming cricket ball, fast and straight', quote: 'Out nahi hoon!' },
+    head: 'cricket', hair: '#1a1210', prop: 'bat', cape: '#e0303a', heavy: 'prop', special: 'ball', sname: 'Super Sixer', sdesc: 'A flaming cricket ball, fast and straight', quote: 'I am not out!' },
   { id: 'ananya', name: 'Beep-Boop Bittu', short: 'Bittu', city: 2, role: 'Robot built from old computer parts', h: 0.95, b: 1.1, skin: '#a9b8c8', top: '#7d8fa6', trim: '#29e0ff', sleeve: 'long', kurta: 0, legs: 'pants', leg: '#56657a', shoe: '#323a48',
     head: 'robot', hair: '#323a48', prop: 'gloves', glove: '#ffb000', heavy: 'kick', special: 'uppercut', sname: 'Rocket Glove', sdesc: 'The fist blasts upward like a rocket', quote: 'Beep boop! Bug fixed.' },
   { id: 'chotu', name: 'Bumba Bhaanrwala', short: 'Bumba', city: 3, role: 'Chai-stall boy with a giant kettle', h: 0.86, b: 0.9, skin: '#9a6440', top: '#f6f2e8', trim: '#c1121f', sleeve: 'none', kurta: 0, legs: 'shorts', leg: '#3b6ea8', shoe: '#6b4a2a',
-    head: 'messy', hair: '#120c0a', prop: 'kettle', heavy: 'kick', special: 'chai', sname: 'Garam Cha-er Dheu', sdesc: 'A low wave of hot tea', quote: 'Garam cha! Garam cha!' },
+    head: 'messy', hair: '#120c0a', prop: 'kettle', heavy: 'kick', special: 'chai', sname: 'Hot Tea Wave', sdesc: 'A low wave of hot tea', quote: 'Hot tea! Hot tea!' },
   { id: 'meera', name: 'Bijli Meenu', short: 'Meenu', city: 4, role: 'Staff-twirler with a lightning bun', h: 0.96, b: 0.9, skin: '#8f5a3a', top: '#d9338f', trim: '#ffd23f', sleeve: 'short', kurta: 0.8, legs: 'pants', leg: '#f2c14e', shoe: null,
-    head: 'bun', hair: '#120a08', bolt: 1, prop: 'staff', heavy: 'prop', special: 'vault', sname: 'Thunder Vault', sdesc: 'Poles over and strikes down with lightning (block standing)', quote: 'Vaa! Bijli time!' },
+    head: 'bun', hair: '#120a08', bolt: 1, prop: 'staff', heavy: 'prop', special: 'vault', sname: 'Thunder Vault', sdesc: 'Poles over and strikes down with lightning (block standing)', quote: 'Come! Lightning time!' },
   { id: 'salim', name: 'Chef Dum-Dum', short: 'Dum-Dum', city: 5, role: 'Round chef with a giant handi', h: 1.0, b: 1.5, skin: '#c08050', top: '#fafafa', trim: '#c8102e', sleeve: 'long', kurta: 0, legs: 'pants', leg: '#2e2e36', shoe: '#1a1a1a',
-    head: 'chef', hair: '#1a1210', stache: 3, prop: 'ladle', heavy: 'prop', special: 'pot', sname: 'Biryani Blast', sdesc: 'The handi lid pops: a scalding steam blast up close', quote: 'Kya bolte, miyan? Dum hai!' },
+    head: 'chef', hair: '#1a1210', stache: 3, prop: 'ladle', heavy: 'prop', special: 'pot', sname: 'Biryani Blast', sdesc: 'The handi lid pops: a scalding steam blast up close', quote: 'What do you say? It has power!' },
   { id: 'hetal', name: 'Dandiya Dolly', short: 'Dolly', city: 6, role: 'Garba dancer with glowing sticks', h: 0.93, b: 0.88, skin: '#c99068', top: '#e63946', trim: '#ffd23f', sleeve: 'short', kurta: 0, legs: 'skirt', leg: '#2a9d8f', shoe: '#7a2e2e',
-    skirt: ['#2a9d8f', '#f4a261', '#e63946'], head: 'braid', hair: '#1a0e08', prop: 'dandiya', glow: 1, heavy: 'prop', special: 'flurry', sname: 'Raas Storm', sdesc: 'A whirl of glowing stick strikes', quote: 'Kem cho? Dhamaal!' },
+    skirt: ['#2a9d8f', '#f4a261', '#e63946'], head: 'braid', hair: '#1a0e08', prop: 'dandiya', glow: 1, heavy: 'prop', special: 'flurry', sname: 'Dandiya Storm', sdesc: 'A whirl of glowing stick strikes', quote: 'How are you? Let us dance!' },
   { id: 'bajrang', name: 'Moochh Mahabali', short: 'Mahabali', city: 7, role: 'Giant wrestler, giant moustache', h: 1.15, b: 1.5, skin: '#9c5f38', top: '#e86a17', trim: '#ffd23f', sleeve: 'none', kurta: 0, legs: 'shorts', leg: '#f1e9d2', shoe: null,
-    head: 'pehlwan', hair: '#120a06', stache: 4, prop: 'gada', heavy: 'palm', special: 'grab', sname: 'Moochh Slam', sdesc: 'Lifts the rival and slams them (cannot be blocked)', quote: 'Moochh pe taav!' },
+    head: 'pehlwan', hair: '#120a06', stache: 4, prop: 'gada', heavy: 'palm', special: 'grab', sname: 'Moustache Slam', sdesc: 'Lifts the rival and slams them (cannot be blocked)', quote: 'Bow to the moustache!' },
   { id: 'rani', name: 'Kathputli Kamla', short: 'Kamla', city: 8, role: 'A string puppet come alive', h: 0.95, b: 0.88, skin: '#f0c08a', top: '#f4a300', trim: '#c1121f', sleeve: 'short', kurta: 0, legs: 'skirt', leg: '#c1121f', shoe: '#7a2e2e',
-    skirt: ['#c1121f', '#ffb703', '#fb8500'], head: 'odhni', veil: '#e76f51', hair: '#140a06', puppet: 1, prop: 'none', heavy: 'kick', special: 'spin', sname: 'Ghoomar Tornado', sdesc: 'A spinning twirl that travels and knocks down', quote: 'Padharo sa!' },
+    skirt: ['#c1121f', '#ffb703', '#fb8500'], head: 'odhni', veil: '#e76f51', hair: '#140a06', puppet: 1, prop: 'none', heavy: 'kick', special: 'spin', sname: 'Twirl Tornado', sdesc: 'A spinning twirl that travels and knocks down', quote: 'Welcome, guest!' },
   { id: 'mirza', name: 'Nawab Patangbaaz', short: 'Nawab', city: 9, role: 'Kite-flying nawab with a cheeky parrot', h: 1.02, b: 1.0, skin: '#c08a62', top: '#efe3c8', trim: '#b08d57', sleeve: 'long', kurta: 1.35, legs: 'pants', leg: '#fff8e8', shoe: '#7a2e2e',
-    head: 'nawab', hair: '#2a1a10', beard: 1, parrot: 1, prop: 'charkhi', heavy: 'kick', special: 'kite', sname: 'Parrot Patang', sdesc: 'A kite swoops in with the parrot riding it', quote: 'Pehle aap!' },
+    head: 'nawab', hair: '#2a1a10', beard: 1, parrot: 1, prop: 'charkhi', heavy: 'kick', special: 'kite', sname: 'Parrot Kite', sdesc: 'A kite swoops in with the parrot riding it', quote: 'After you!' },
 ];
 const stat = (F, k) => tune[F.id + '_' + k];
 
@@ -882,7 +883,7 @@ function strike(att, def, m, M, o) {
     def.state = 'fall'; def.st = 0; def.vy = m.launch ? 760 : 380; def.y = Math.max(def.y, 1); def.vx = dir * tune.knockback * (m.launch ? 0.8 : 1.4);
   } else { def.state = 'hitstun'; def.stun = m.stun(); def.vx = dir * tune.knockback * (m.kb || 1); }
   const y = GROUND - (m.box ? (def.y + m.box.y + m.box.h / 2) : 120);
-  const words = m.kind === 'special' || !m.box ? ['SHAKKA!', 'KABOOM!', 'DHADAAM!'] : o.heavy ? ['DHADAAM!', 'BHADAK!', 'DHAPP!'] : ['DHISH!', 'THAK!', 'PATAK!'];
+  const words = m.kind === 'special' || !m.box ? ['WHAM!', 'KABOOM!', 'CRASH!'] : o.heavy ? ['CRASH!', 'BANG!', 'THUD!'] : ['POW!', 'WHACK!', 'SMACK!'];
   M.texts.push({ s: words[Math.floor(fxr() * 3)], x: def.x - dir * 20 + (fxr() - 0.5) * 40, y: Math.min(GROUND - 60, y) - 50, t: 0, life: 0.6, size: o.heavy ? 40 : 30, col: o.heavy ? '#ffe14a' : CREAM });
   if (m.type === 'vault') M.sparks.push({ x: def.x, y: 0, t: 0, kind: 'bolt', rot: 0, n: 0 });
   spark(M, def.x - dir * 18, Math.min(GROUND - 20, y), o.heavy ? 'big' : 'hit');
@@ -1011,7 +1012,7 @@ function resetRound(M) {
 function koBy(att, def, M) {
   M.phase = 'ko'; M.pt = 0; M.slow = 1.1; M.roundWinner = att.side;
   def.state = 'fall'; def.st = 0; def.vy = Math.max(def.vy, 520); def.y = Math.max(def.y, 1); def.vx = (def.x > att.x ? 1 : -1) * 260;
-  M.texts.push({ s: 'DHISHOOM!', x: W / 2, y: 300, t: 0, life: 2.2, size: 92, col: SAFFRON });
+  M.texts.push({ s: 'KAPOW!', x: W / 2, y: 300, t: 0, life: 2.2, size: 92, col: SAFFRON });
   M.excite = 1; sfx.ko(); M.shake = 0.5;
   events.push({ type: 'ko', winner: att.side });
 }
@@ -1030,7 +1031,7 @@ function updateMatch(M, dt) {
   M.time += dt; M.pt += dt;
   if (M.phase === 'intro') {
     if (M.pt < dt * 1.5) { M.texts.push({ s: `ROUND ${M.round}`, x: W / 2, y: 280, t: 0, life: 1.0, size: 70, col: CREAM }); sfx.bell(); }
-    if (M.pt >= 1.0 && !M.ladoShown) { M.ladoShown = true; M.texts.push({ s: 'LADO!', x: W / 2, y: 280, t: 0, life: 0.8, size: 110, col: HOT }); sfx.cheer(0.7); }
+    if (M.pt >= 1.0 && !M.ladoShown) { M.ladoShown = true; M.texts.push({ s: 'FIGHT!', x: W / 2, y: 280, t: 0, life: 0.8, size: 110, col: HOT }); sfx.cheer(0.7); }
     if (M.pt >= 1.6) { M.phase = 'fight'; M.pt = 0; M.ladoShown = false; }
   } else if (M.phase === 'fight') {
     M.timer -= dt;
@@ -1305,7 +1306,7 @@ const scenes = {
       const t = clock.now(), c = CITIES[menu.city];
       backdrop(menu.city, 0.15); drawStageLive(menu.city, t);
       ctx.fillStyle = 'rgba(12,6,16,0.6)'; ctx.fillRect(0, 0, W, 110); ctx.fillRect(0, 420, W, 300);
-      text('CHOOSE YOUR GULLY', W / 2, 46, 36, SAFFRON, 'center', FONT, 7);
+      text('CHOOSE YOUR STREET', W / 2, 46, 36, SAFFRON, 'center', FONT, 7);
       text(`${c.name}  ·  ${c.land}`, W / 2, 88, 20, CREAM, 'center', BODY, 4);
       CITIES.forEach((C, i) => {
         const x = 40 + (i % 5) * 216, y = 436 + Math.floor(i / 5) * 132, on = i === menu.city;
@@ -1391,8 +1392,9 @@ const scenes = {
     },
   },
 };
+function tr(s) { return window.PYG ? window.PYG.t(s) : s; } // the site's language layer, when there is one
 function wrapText(s, x, y, w, size) {
-  ctx.font = `${size}px ${BODY}`; const words = s.split(' '); let line = '', yy = y;
+  ctx.font = `${size}px ${BODY}`; const words = tr(s).split(' '); let line = '', yy = y;
   for (const wd of words) { const tst = line ? line + ' ' + wd : wd; if (ctx.measureText(tst).width > w && line) { text(line, x, yy, size, 'rgba(255,244,224,0.8)', 'left', BODY); line = wd; yy += size + 4; } else line = tst; }
   if (line) text(line, x, yy, size, 'rgba(255,244,224,0.8)', 'left', BODY);
 }
@@ -1451,5 +1453,6 @@ last = clock.now();
 if (params.get('manual') === '1') drawFrame();
 else { requestAnimationFrame(frame); setInterval(timer, 50); }
 </script>
-<script src="/nav.js" defer></script></body>
+<script src="/nav.js" defer></script>
+</body>
 </html>

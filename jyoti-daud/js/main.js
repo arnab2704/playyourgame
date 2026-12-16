@@ -60,7 +60,7 @@ function gateReady() { return objs.some(e => e.kind === 'gate' && !e.passed && !
 
 function updateRun(dt) {
   run.t += dt;
-  if (run.intro > 0) { run.intro -= dt; if (run.intro <= 0) say(run.mode === 'level' ? `${LANDS[run.spec.land].name} · ${run.spec.stage + 1} of 3` : run.mode === 'daily' ? 'The daily yatra' : 'Endless yatra', 2); actions.length = 0; return; }
+  if (run.intro > 0) { run.intro -= dt; if (run.intro <= 0) say(run.mode === 'level' ? `${LANDS[run.spec.land].name} · ${run.spec.stage + 1} of 3` : run.mode === 'daily' ? 'The daily journey' : 'Endless journey', 2); actions.length = 0; return; }
   if (run.out > 0) { run.out += dt; run.speed = Math.max(0, run.speed - 14 * dt); run.d += run.speed * dt; runD = run.d; if (run.out > 2.0) endRun(false); return; }
   if (run.finishT > 0) { run.finishT += dt; run.speed = Math.max(run.spec.final && run.mode === 'level' ? 0 : 4, run.speed - (run.spec.final ? 9 : 6) * dt); run.d += run.speed * dt; runD = run.d; actions.length = 0; if (run.finishT > 2.4) endRun(true); return; }
   // what you asked for
@@ -151,7 +151,7 @@ function endRun(win) {
   if (run.mode === 'daily') {
     const k = String(dailyKey()); if (save.daily.date !== k) save.daily = { date: k, best: 0 };
     if (r.score > save.daily.best) { save.daily.best = r.score; r.best = true; }
-    if (win) try { dispatchEvent(new CustomEvent('pyg:level', { detail: { level: 25, label: 'Daily yatra' } })); } catch (_) {}
+    if (win) try { dispatchEvent(new CustomEvent('pyg:level', { detail: { level: 25, label: 'Daily journey' } })); } catch (_) {}
   }
   save.plays++; persist();
   run.result = r; events.push({ type: 'end', win });
@@ -257,7 +257,7 @@ function buildFigures() {
   figScene.add(new THREE.HemisphereLight('#fff4e0', '#3a2a3a', 1.6)); const dl = new THREE.DirectionalLight('#ffffff', 1.2); dl.position.set(3, 8, 6); figScene.add(dl);
   const items = [];
   LANDS.forEach(L => L.kinds.forEach(([k]) => items.push([k, () => buildObstacle(k)])));
-  items.push(['runner', () => { const r = buildRunner(); poseRunner(r, 0, 0.6, 0, 0, 0, false); return r; }], ['ghee drop', () => { const g = buildGhee(); g.position.y = 0.8; return g; }], ['diya gate', () => { const g = buildGate(0); g.scale.setScalar(0.45); return g; }], ['Andhkaar', () => { const a = buildAndhkaar(); animAndhkaar(a, 1, 0.5); a.scale.setScalar(0.42); return a; }]);
+  items.push(['runner', () => { const r = buildRunner(); poseRunner(r, 0, 0.6, 0, 0, 0, false); return r; }], ['ghee drop', () => { const g = buildGhee(); g.position.y = 0.8; return g; }], ['lamp gate', () => { const g = buildGate(0); g.scale.setScalar(0.45); return g; }], ['Darkness', () => { const a = buildAndhkaar(); animAndhkaar(a, 1, 0.5); a.scale.setScalar(0.42); return a; }]);
   const cols = 8;
   items.forEach(([name, make], i) => { const o = make(), c = i % cols, r = Math.floor(i / cols); o.position.set((c - (cols - 1) / 2) * 3.4, 0, -r * 4.2); figScene.add(o); figLabels.push({ name, p: new V3(o.position.x, -0.5, o.position.z) }); });
 }

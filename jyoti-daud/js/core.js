@@ -185,13 +185,13 @@ const endlessOpen = () => (save.stars[2] || 0) > 0;
 // ---- The eight lands, Kashi to Shambhala -------------------------------------------------------
 // kinds: obstacle builders in props.js, with what each asks of you: low (jump), high (slide), block (move).
 const LANDS = [
-  { name: 'Kashi', sub: 'The ghats at aarti', sky: ['#0b0a24', '#3a1d3c', '#8a4a32'], fog: '#2a1726', amb: 0.55, moon: 0.5,
+  { name: 'Kashi', sub: 'River steps at prayer time', sky: ['#0b0a24', '#3a1d3c', '#8a4a32'], fog: '#2a1726', amb: 0.55, moon: 0.5,
     road: 'sandstone', side: 'ghat', water: 'left', waterCol: '#1d2440', props: ['temple', 'lampost', 'chhatri', 'bellframe'], sky2: 'kashi',
     kinds: [['boat', 'block', 3], ['diyatray', 'low', 3], ['garland', 'high', 3], ['umbrella', 'block', 2]], accent: '#ffb347' },
   { name: 'Panchavati', sub: 'The forest by the Godavari', sky: ['#04120f', '#0f2b23', '#3b5a3a'], fog: '#0f231c', amb: 0.5, moon: 0.45,
     road: 'earth', side: 'grass', props: ['tree', 'tree', 'hut', 'bush'], sky2: 'forest',
     kinds: [['log', 'low', 3], ['branch', 'high', 3], ['trunk', 'block', 2], ['deer', 'block', 1.5], ['roots', 'low', 2]], forks: true, accent: '#9be37a' },
-  { name: 'Kishkindha', sub: 'The hills of the vanara kingdom', sky: ['#120b18', '#3b2032', '#9a5a3c'], fog: '#2c1b22', amb: 0.55, moon: 0.5,
+  { name: 'Kishkindha', sub: 'The hills of the monkey kingdom', sky: ['#120b18', '#3b2032', '#9a5a3c'], fog: '#2c1b22', amb: 0.55, moon: 0.5,
     road: 'rock', side: 'dryrock', props: ['crag', 'crag', 'palm', 'cave'], sky2: 'hills', gaps: true,
     kinds: [['boulder', 'block', 3], ['rocks', 'low', 3], ['vines', 'high', 2.5]], forks: true, accent: '#ffa36b' },
   { name: 'Golden Lanka', sub: 'Streets of gold across the sea', sky: ['#0d0614', '#38163a', '#b0542a'], fog: '#33182a', amb: 0.6, moon: 0.4,
@@ -235,8 +235,8 @@ const OUTFITS = [
   { name: 'Night indigo', need: 20, kurta: '#2b2f7a', dhoti: '#e9e3d4', scarf: '#8a5ad8', band: '#e8c45a' },
 ];
 const LAMPS = [
-  { name: 'Clay diya', need: 0, col: '#9a4a28', rough: true },
-  { name: 'Brass diya', need: 5, col: '#c9973a' },
-  { name: 'Silver diya', need: 12, col: '#c8cdd6' },
-  { name: 'Gold diya', need: 24, col: '#f0c040' },
+  { name: 'Clay lamp', need: 0, col: '#9a4a28', rough: true },
+  { name: 'Brass lamp', need: 5, col: '#c9973a' },
+  { name: 'Silver lamp', need: 12, col: '#c8cdd6' },
+  { name: 'Gold lamp', need: 24, col: '#f0c040' },
 ];

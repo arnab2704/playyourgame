@@ -50,15 +50,15 @@ function drawHUD(S) {
   // the counting veil (seek): Krishna's eyes are closed
   if (S.mode === 'seek' && S.phase === 'count') {
     ctx.fillStyle = `rgba(20,10,20,${S.lv.i ? 0.88 : 0.72})`; ctx.fillRect(0, 0, W, H);
-    const n2 = Math.max(1, Math.ceil(S.countT / tune.count_time * 10)), words = ['', 'Ek', 'Do', 'Teen', 'Chaar', 'Paanch', 'Chhe', 'Saat', 'Aath', 'Nau', 'Das'];
-    txt(words[11 - n2] || 'Das', W / 2, H / 2 - 20, 64, GOLD, 'center', '800', SERIF);
-    txt(S.lv.i ? 'Krishna counts with his eyes shut...' : 'Krishna counts with his eyes shut... the sakhis scurry off!', W / 2, H / 2 + 36, 18, DIM, 'center', '600');
+    const n2 = Math.max(1, Math.ceil(S.countT / tune.count_time * 10)), words = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+    txt(words[11 - n2] || 'Ten', W / 2, H / 2 - 20, 64, GOLD, 'center', '800', SERIF);
+    txt(S.lv.i ? 'Krishna counts with his eyes shut...' : 'Krishna counts with his eyes shut... the friends scurry off!', W / 2, H / 2 + 36, 18, DIM, 'center', '600');
   }
   // the place and the task
   const tw = portrait ? W - pad * 2 : Math.min(420, W * 0.36);
   glass(pad, pad, tw, 64, 16);
   txt(`${S.lv.i + 1}. ${S.L.name}`, pad + 16, pad + 22, 20, GOLD, 'left', '800', SERIF);
-  const task = S.mode === 'seek' ? `Seek: find ${S.L.need} of ${S.sakhis.length} before ${S.L.night ? 'moonset' : 'sunset'}` : 'Hide as Radha, then reach the base: Dhappa!';
+  const task = S.mode === 'seek' ? `Seek: find ${S.L.need} of ${S.sakhis.length} before ${S.L.night ? 'moonset' : 'sunset'}` : 'Hide as Radha, then reach the base: Safe!';
   txt(task, pad + 16, pad + 46, 14, DIM, 'left', '600');
   // the sun (seek) or what Krishna is doing (hide)
   let y2 = portrait ? pad + 74 : pad;
@@ -121,9 +121,9 @@ function drawTouch(S) {
   if (!touchMode || S.phase === 'end') return;
   const r = 62, bx = W - 100, by = H - 100;
   if (S.mode === 'seek') {
-    button('act', bx - 50, by - 50, 100, 100, 'Dhoondo', true, { sub: 'search', size: 20 });
-    button('flute', bx - 160, by - 20, 92, 72, `Murli ${S.flutes}`, false, { sub: 'flute', size: 17, disabled: S.flutes <= 0 });
-  } else button('act', bx - 50, by - 50, 100, 100, S.p.hidden ? 'Niklo' : 'Chhupo', true, { sub: S.p.hidden ? 'come out' : 'hide', size: 20 });
+    button('act', bx - 50, by - 50, 100, 100, 'Search', true, { size: 20 });
+    button('flute', bx - 160, by - 20, 92, 72, `Flute ${S.flutes}`, false, { size: 17, disabled: S.flutes <= 0 });
+  } else button('act', bx - 50, by - 50, 100, 100, S.p.hidden ? 'Come out' : 'Hide', true, { size: 20 });
   if (stick.on) {
     ctx.strokeStyle = 'rgba(246,236,214,.5)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(stick.ox, stick.oy, r, 0, 7); ctx.stroke();
     ctx.fillStyle = 'rgba(255,214,107,.6)'; ctx.beginPath(); ctx.arc(stick.ox + stick.dx * r, stick.oy + stick.dy * r, 24, 0, 7); ctx.fill();
@@ -147,10 +147,10 @@ function drawTitle(t) {
   if (!RM) for (let i = 0; i < 4; i++) { const ph = (t * 0.5 + i * 0.25) % 1; ctx.globalAlpha = 1 - ph; noteGlyph(ctx, W / 2 - 20 * k + ph * 90 * k + Math.sin(ph * 9) * 8, gy + 90 * k - ph * 120 * k, 1.6 * k, '#b5562a'); ctx.globalAlpha = 1; }
   vignette(0.3); paperOverlay();
   txt('Chhupan Chhupai', W / 2, H * 0.14, Math.min(76, W * 0.1), '#fff4d6', 'center', '800', SERIF);
-  txt('Hide and seek in Vrindavan with Krishna, Radha and the sakhis', W / 2, H * 0.14 + Math.min(64, W * 0.085), Math.min(19, W * 0.03), '#4a200a', 'center', '700', SANS, 'rgba(255,240,210,.8)');
+  txt('Hide and seek in Vrindavan with Krishna, Radha and their friends', W / 2, H * 0.14 + Math.min(64, W * 0.085), Math.min(19, W * 0.03), '#4a200a', 'center', '700', SANS, 'rgba(255,240,210,.8)');
   const bw = Math.min(300, W - 60);
-  button('play', (W - bw) / 2, H - 150, bw, 64, 'Khelo (Play)', true, { size: 24 });
-  txt(touchMode ? 'Drag to move · Dhoondo searches · Chhupo hides' : 'Arrows/WASD move · Shift runs · Space searches or hides · F flute · P pause · M mute', W / 2, H - 56, Math.min(15, W * 0.024), '#fff4d6', 'center', '600');
+  button('play', (W - bw) / 2, H - 150, bw, 64, 'Play', true, { size: 24 });
+  txt(touchMode ? 'Drag to move · Search looks in a hiding place · Hide tucks you in' : 'Arrows/WASD move · Shift runs · Space searches or hides · F flute · P pause · M mute', W / 2, H - 56, Math.min(15, W * 0.024), '#fff4d6', 'center', '600');
 }
 
 // ---- The map of places: a hand-painted map of Vrindavan, painted once per screen size ----------------------
@@ -271,7 +271,7 @@ function drawMap(t, sel) {
   glass((W - bw) / 2, H - 150, bw, 132, 18, 0.8);
   txt(`${sel + 1}. ${L.name}`, W / 2, H - 126, 20, GOLD, 'center', '800', SERIF);
   txt(L.mode === 'seek' ? `Seek as Krishna · ${L.sub}` : `Hide as Radha · ${L.sub}`, W / 2, H - 100, 14, DIM, 'center', '600');
-  button('go', (W - 200) / 2, H - 82, 200, 52, sel > open ? 'Locked' : 'Chalo (Go)', sel <= open, { disabled: sel > open });
+  button('go', (W - 200) / 2, H - 82, 200, 52, sel > open ? 'Locked' : 'Go', sel <= open, { disabled: sel > open });
   button('back', 14, H - 66, 90, 48, 'Back', false, { size: 18 });
 }
 
@@ -338,7 +338,7 @@ function drawResults(S) {
   const next = R.win && S.lv.i < LEVELS.length - 1;
   if (R.win && S.lv.i === LEVELS.length - 1) txt('You have played all of Vrindavan!', cx, y + 210, 15, '#2a6a1a', 'center', '800', SANS, halo);
   const b2 = (bw - 76) / 2, by = y + bh - 98;
-  button(next ? 'next' : 'retry', x + 30, by, b2, 54, next ? 'Aage (Next)' : 'Phir se (Retry)', true, { size: 18 });
+  button(next ? 'next' : 'retry', x + 30, by, b2, 54, next ? 'Next' : 'Try again', true, { size: 18 });
   button('map', x + 46 + b2, by, b2, 54, 'Map', false, { size: 18 });
   if (next) button('retry', x + 30, by - 46, bw - 60, 36, 'Play again for more stars', false, { size: 14 });
   ctx.restore();
@@ -353,8 +353,8 @@ function drawResults(S) {
 function drawPaused() {
   ctx.fillStyle = 'rgba(20,10,20,.55)'; ctx.fillRect(0, 0, W, H);
   const bw = Math.min(340, W - 40); glass((W - bw) / 2, H / 2 - 130, bw, 260, 22, 0.85);
-  txt('Ruko (Paused)', W / 2, H / 2 - 92, 28, GOLD, 'center', '800', SERIF);
-  button('resume', (W - 240) / 2, H / 2 - 56, 240, 52, 'Chalo (Resume)', true);
+  txt('Paused', W / 2, H / 2 - 92, 28, GOLD, 'center', '800', SERIF);
+  button('resume', (W - 240) / 2, H / 2 - 56, 240, 52, 'Resume', true);
   button('retry', (W - 240) / 2, H / 2 + 6, 240, 46, 'Restart place', false, { size: 18 });
   button('map', (W - 240) / 2, H / 2 + 62, 240, 46, 'Map', false, { size: 18 });
 }

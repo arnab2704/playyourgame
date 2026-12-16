@@ -4,6 +4,7 @@
 <!-- Date: 2026-12-10 -->
 <html lang="en">
 <head>
+<script src="/lang.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -262,7 +263,7 @@ function buildTrack(r) {
 }
 const pick = a => a ? a[Math.floor(rng() * a.length)] : undefined;
 const SCOLORS = { tower: ['#9a8f86', '#a7a09a', '#8a95a3', '#b3a48f'], tower2: ['#c79a6a', '#d8b48a', '#e1c9a0', '#a99482'], billboard: ['#ffcf33', '#ff8a3a', '#62c3ef', '#f2f2f2'], shop: ['#e9a96a', '#f2d17a', '#9fd0c8', '#e8a0a8', '#d0c0e8', '#f2f2e6'], shop2: ['#e9a96a', '#f2d17a', '#9fd0c8', '#e8a0a8'] };
-const BILL = [['CHAI EXPRESS', 'MANGO FIZZ', 'SPEEDY TYRES', 'BHARAT BISCUITS', 'TIFFIN TIME', 'CRICKET CUP'], ['Cutting ₹10', 'Thanda thanda!', 'Grip every turn', 'Since 1962', 'Ghar ka khana', 'Watch live']];
+const BILL = [['CHAI EXPRESS', 'MANGO FIZZ', 'SPEEDY TYRES', 'BHARAT BISCUITS', 'TIFFIN TIME', 'CRICKET CUP'], ['Cutting ₹10', 'Thanda thanda!', 'Grip every turn', 'Since 1962', 'Tastes like home', 'Watch live']];
 function findSegment(z) { return segments[Math.floor(z / SEG) % segments.length]; }
 const increase = (s, inc, max) => { let r = s + inc; while (r >= max) r -= max; while (r < 0) r += max; return r; };
 

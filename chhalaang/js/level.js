@@ -7,14 +7,14 @@
 
 const T = 48, ROWS = 15; // a tile, and the rows in every course (720 units)
 const LEVELS = [
-  { name: 'Gaon ki Galli', sub: 'the village lane', theme: 'village', sky: 'day', foes: ['monkey'], pieces: ['flat', 'gap', 'step', 'plank', 'handi', 'crates', 'flat'] },
-  { name: 'Sarson ke Khet', sub: 'the mustard fields', theme: 'field', sky: 'day', foes: ['monkey', 'goat', 'crow'], pieces: ['flat', 'gap', 'step', 'plank', 'handi', 'thorns', 'crates'] },
-  { name: 'Bazaar ki Chhat', sub: 'the bazaar rooftops', theme: 'roof', sky: 'gold', foes: ['monkey', 'crow'], pieces: ['gap', 'gap', 'step', 'plank', 'handi', 'pillars', 'crates'] },
-  { name: 'Ganga Ghat', sub: 'the river steps', theme: 'ghat', sky: 'day', foes: ['crab', 'crow'], pieces: ['flat', 'gap', 'mover', 'step', 'plank', 'handi', 'mover'] },
-  { name: 'Aam ka Bagicha', sub: 'the mango orchard', theme: 'orchard', sky: 'gold', foes: ['monkey', 'crow', 'goat'], pieces: ['flat', 'palm', 'gap', 'plank', 'handi', 'palm', 'step', 'thorns'] },
-  { name: 'Pahadi Raasta', sub: 'the hill path at sunset', theme: 'hill', sky: 'dusk', foes: ['goat', 'crow'], pieces: ['step', 'gap', 'pillars', 'thorns', 'plank', 'handi', 'mover'] },
-  { name: 'Raat ka Mela', sub: 'the night fair', theme: 'mela', sky: 'night', foes: ['monkey', 'goat', 'crow', 'crab'], pieces: ['flat', 'mover', 'gap', 'plank', 'handi', 'crates', 'thorns', 'pillars'] },
-  { name: 'Purana Qila', sub: 'the old fort', theme: 'fort', sky: 'dusk', foes: ['monkey', 'goat', 'crow', 'crab'], pieces: ['gap', 'pillars', 'thorns', 'mover', 'step', 'plank', 'handi', 'palm'] },
+  { name: 'Village Lane', sub: 'where the big leap begins', theme: 'village', sky: 'day', foes: ['monkey'], pieces: ['flat', 'gap', 'step', 'plank', 'handi', 'crates', 'flat'] },
+  { name: 'Mustard Fields', sub: 'yellow all the way', theme: 'field', sky: 'day', foes: ['monkey', 'goat', 'crow'], pieces: ['flat', 'gap', 'step', 'plank', 'handi', 'thorns', 'crates'] },
+  { name: 'Market Rooftops', sub: 'high above the stalls', theme: 'roof', sky: 'gold', foes: ['monkey', 'crow'], pieces: ['gap', 'gap', 'step', 'plank', 'handi', 'pillars', 'crates'] },
+  { name: 'River Steps', sub: 'by the holy Ganga', theme: 'ghat', sky: 'day', foes: ['crab', 'crow'], pieces: ['flat', 'gap', 'mover', 'step', 'plank', 'handi', 'mover'] },
+  { name: 'Mango Orchard', sub: 'branches full of fruit', theme: 'orchard', sky: 'gold', foes: ['monkey', 'crow', 'goat'], pieces: ['flat', 'palm', 'gap', 'plank', 'handi', 'palm', 'step', 'thorns'] },
+  { name: 'Hill Path', sub: 'up the hills at sunset', theme: 'hill', sky: 'dusk', foes: ['goat', 'crow'], pieces: ['step', 'gap', 'pillars', 'thorns', 'plank', 'handi', 'mover'] },
+  { name: 'Night Fair', sub: 'lights, wheels and music', theme: 'mela', sky: 'night', foes: ['monkey', 'goat', 'crow', 'crab'], pieces: ['flat', 'mover', 'gap', 'plank', 'handi', 'crates', 'thorns', 'pillars'] },
+  { name: 'Old Fort', sub: 'the last climb', theme: 'fort', sky: 'dusk', foes: ['monkey', 'goat', 'crow', 'crab'], pieces: ['gap', 'pillars', 'thorns', 'mover', 'step', 'plank', 'handi', 'palm'] },
 ];
 
 // Solid tiles: '#' ground, 'C' crate. One-way: '=' plank. Hazard: '^' thorns. '~' water (decor in a pit).

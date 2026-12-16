@@ -8,7 +8,7 @@ Free little browser games for a quick break: https://playyourgame.vercel.app
 | Garma Garam | `garma-garam/` | Food delivery by scooter across 8 Indian cities, 24 shifts |
 | Scooter Safar | `scooter-safar/` | Scooter racing across 12 Indian places, each in its own season, plus free rides in any season |
 | Last Light | `last-light/` | Dusk fishing off an old pier |
-| Mohalla Match | `mohalla-match/` | 3D gully cricket: 4, 6 or 10-over matches vs the computer (bat and bowl) with Hindi commentary, plus the daily Aakhri Over chase. `aakhri-over/` only forwards old links here |
+| Mohalla Match | `mohalla-match/` | 3D gully cricket: 4, 6 or 10-over matches vs the computer (bat and bowl) with live commentary, plus the daily Last Over chase. `aakhri-over/` only forwards old links here |
 | Striker Saga | `striker-saga/` | Carrom: a daily trick-shot board with par, plus matches vs the computer or 2 players on one phone |
 | Ludo Quest | `ludo-quest/` | Ludo: 8 levels of smarter computer players, or 2-4 players and bots on one screen |
 | Chhota Chef | `chhota-chef/` | Desi kitchen cooking: nine hands-on steps across 8 dishes, a daily special with a twist, streaks, coins and a kitchen shop |
@@ -58,3 +58,12 @@ Last Light have no hook, so `nav.js` treats their results screen as the end of a
 - Each player's own ratings stay in `localStorage` (`pyg-reviews`), so they are asked about each
   level only once. Ratings made offline wait in `pyg-reviews-pending` and are sent on the next visit.
 - To move to a real database, replace `readDoc()` and `writeDoc()` in `api/reviews.js`.
+
+## Languages
+
+The games are written in plain English. `lang.js` (first script in every page's `<head>`) swaps each text for the player's language as it is drawn: English, Hindi, Bengali, Odia, Tamil, Telugu and Kannada. It follows `?lang=xx`, then the language picked on the hub or in the in-game menu (`pyg-lang` in localStorage), then the device's languages.
+
+- `lang/src/common.txt` covers the hub, the menus and words that many games share. `lang/src/<game>.txt` covers one game. A game without its own file shows the shared words translated and the rest in English.
+- One line per text: `English | hi | bn | or | ta | te | kn`. `{}` stands for a number or a name; `{2}` picks the second one.
+- After a change run `node lang/build.mjs`. It checks the lines and writes `lang/<code>/<name>.js`. Never edit those by hand.
+- Open a page with `?lang=ta&langdebug` and read `PYG.missing` to see which texts have no translation.

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/lang.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Play Your Game · Free games. Big breaks.</title>
@@ -178,6 +179,10 @@
   @keyframes hotpulse { 50% { box-shadow: 0 0 0 4px rgba(255,140,40,.35); } }
   .card-body { display: flex; flex-direction: column; flex: 1; padding: 14px 15px 15px; }
   .card h3 { margin: 0 0 6px; font: 800 21px/1.05 var(--display); text-transform: uppercase; letter-spacing: -.2px; }
+  .mean { margin: -2px 0 6px; font-size: 13px; color: var(--soft); }
+  .lang { height: 44px; max-width: 132px; padding: 0 10px; border: 1px solid rgba(255,255,255,.22); border-radius: 22px; background: #14162b; color: #fff; font: 700 14px/1 inherit; font-family: inherit; cursor: pointer; }
+  .lang:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+  :root:not([lang=en]) :is(h1, h2, h3) { line-height: 1.25; letter-spacing: 0; }
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 14px; font-size: 13px; color: var(--muted); }
   .meta .rate { color: #ffc83a; font-weight: 800; }
   .card .prog { margin: -8px 0 12px; font: 600 12px var(--mono); color: var(--lime); }
@@ -239,6 +244,10 @@
     section.sec { margin-top: 44px; }
     .sec-head h2 { font-size: 27px; }
     .sec-head .aside { font-size: 12px; }
+    :root:not([lang=en]) .jump { display: none; }
+    :root:not([lang=en]) .lang { margin-left: auto; }
+    :root:not([lang=en]) .sec-head { flex-wrap: wrap; row-gap: 0; }
+    :root:not([lang=en]) .sec-head h2 { font-size: 24px; }
     .rail { grid-auto-columns: 84%; margin-right: -12px; padding-right: 12px; }
     .moods { margin-right: -12px; padding-right: 12px; }
     .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -279,6 +288,7 @@
   <div class="wrap bar">
     <a class="brand" href="./" aria-label="Play Your Game, home"><img src="img/play-your-game-logo.svg" alt="Play Your Game" width="190" height="32"></a>
     <nav aria-label="Main"><a href="#games">Games</a><a href="#how">How to play</a><a href="#about">About</a></nav>
+    <select class="lang" id="lang" aria-label="Language" translate="no"></select>
     <button class="btn-install" id="install" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>Install app</button>
     <a class="jump" href="#games"><span id="gcount">24</span> games <span aria-hidden="true">&darr;</span></a>
   </div>
@@ -300,7 +310,7 @@
       </div>
       <a class="hero-art" id="hart" href="mohalla-match/" tabindex="-1" aria-hidden="true">
         <div class="frame"><img id="himg" src="img/mohalla-match.jpg" alt="" width="640" height="360" fetchpriority="high"></div>
-        <span class="tag" id="htag"><b>Hindi commentary</b> · 4, 6 or 10 overs</span>
+        <span class="tag" id="htag"><b>Live commentary</b> · 4, 6 or 10 overs</span>
       </a>
     </div>
     <div class="switches" role="group" aria-label="Featured game">
@@ -310,12 +320,12 @@
   </section>
 
   <section class="sec" id="continue" aria-labelledby="continue-h" hidden>
-    <div class="sec-head"><h2 id="continue-h">Continue <em>playing</em></h2><a class="aside" href="#games">All games &rarr;</a></div>
+    <div class="sec-head"><h2 data-t id="continue-h">Continue <em>playing</em></h2><a class="aside" href="#games">All games &rarr;</a></div>
     <div class="rail" id="crow"></div>
   </section>
 
   <section class="sec" id="first" aria-labelledby="first-h">
-    <div class="sec-head"><h2 id="first-h">Start your <em>first game</em></h2><a class="aside" href="#games">All games &rarr;</a></div>
+    <div class="sec-head"><h2 data-t id="first-h">Start your <em>first game</em></h2><a class="aside" href="#games">All games &rarr;</a></div>
     <div class="rail"><a class="cont" href="mela-darts/" style="--acc:#ff3d6e"><img src="img/mela-darts.jpg" alt="" width="112" height="63" loading="lazy"><div><span class="mini">Easy start · Darts</span><h3>Mela Darts</h3><p>One thumb, one minute a game. Aim, hold steady, pop balloons.</p><span class="go">Play &rarr;</span></div></a><a class="cont" href="rangoli-drop/" style="--acc:#ff3d9a"><img src="img/rangoli-drop.jpg" alt="" width="112" height="63" loading="lazy"><div><span class="mini">Easy start · Puzzle</span><h3>Rangoli Drop</h3><p>A familiar block puzzle with a festive twist. Play at your own pace.</p><span class="go">Play &rarr;</span></div></a><a class="cont" href="chhota-chef/" style="--acc:#ff9f1c"><img src="img/chhota-chef.jpg" alt="" width="112" height="63" loading="lazy"><div><span class="mini">Easy start · Cooking</span><h3>Chhota Chef</h3><p>Gentle, step-by-step cooking. Dadi tells you what to do next.</p><span class="go">Play &rarr;</span></div></a></div>
   </section>
 
@@ -326,42 +336,42 @@
   </aside>
 
   <section class="sec" id="games" aria-labelledby="games-h">
-    <div class="sec-head"><h2 id="games-h">Find your <em>fun</em></h2><p class="aside"><span id="gcount2">24</span> games · all free</p></div>
+    <div class="sec-head"><h2 data-t id="games-h">Find your <em>fun</em></h2><p class="aside"><span id="gcount2">24</span> games · all free</p></div>
     <div class="moods" role="group" aria-label="Show games by mood" id="moods"><button class="mood" type="button" data-mood="all" aria-pressed="true">All games<span class="n" aria-hidden="true">24</span></button><button class="mood" type="button" data-mood="cricket" aria-pressed="false">Cricket<span class="n" aria-hidden="true">1</span></button><button class="mood" type="button" data-mood="quick" aria-pressed="false">Quick fun<span class="n" aria-hidden="true">19</span></button><button class="mood" type="button" data-mood="friends" aria-pressed="false">With friends<span class="n" aria-hidden="true">3</span></button><button class="mood" type="button" data-mood="classic" aria-pressed="false">Desi classics<span class="n" aria-hidden="true">10</span></button><button class="mood" type="button" data-mood="chill" aria-pressed="false">Chill<span class="n" aria-hidden="true">6</span></button></div>
     <p class="sr" id="shown" aria-live="polite"></p>
     <div class="grid" id="grid">
       <!-- To add a game: copy a card below (data-id links its saved progress, data-moods its filters), add its picture to img/ and to SHELL in sw.js, and to GAMES in nav.js -->
       <a class="card" href="mohalla-match/" style="--acc:#7dff6a" data-id="aakhri" data-moods="cricket quick friends" data-genre="Cricket" data-title="Mohalla|Match">
         <div class="art"><img src="img/mohalla-match.jpg" alt="" width="640" height="360" decoding="async"><span class="badge b-hot">Hot</span></div>
-        <div class="card-body"><h3>Mohalla Match</h3><p class="meta"><span>Cricket</span><span class="m2">vs Computer</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
+        <div class="card-body"><h3>Mohalla Match</h3><p class="mean">Neighbourhood match</p><p class="meta"><span>Cricket</span><span class="m2">vs Computer</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
       </a>
       <a class="card" href="garma-garam/" style="--acc:#ffc53d" data-id="garma" data-moods="quick" data-genre="Delivery" data-title="Garma|Garam">
         <div class="art"><img src="img/garma-garam.jpg" alt="" width="640" height="360" decoding="async"><span class="badge b-new">New</span></div>
-        <div class="card-body"><h3>Garma Garam</h3><p class="meta"><span>Delivery</span><span class="m2">8 cities, 24 shifts</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
+        <div class="card-body"><h3>Garma Garam</h3><p class="mean">Piping hot</p><p class="meta"><span>Delivery</span><span class="m2">8 cities, 24 shifts</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
       </a>
       <a class="card" href="scooter-safar/" style="--acc:#ff6b4a" data-id="scooter" data-moods="quick" data-genre="Racing" data-title="Scooter|Safar">
         <div class="art"><img src="img/scooter-safar.jpg" alt="" width="640" height="360" decoding="async"><span class="badge b-new">New</span></div>
-        <div class="card-body"><h3>Scooter Safar</h3><p class="meta"><span>Racing</span><span class="m2">12 places, 5 seasons</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
+        <div class="card-body"><h3>Scooter Safar</h3><p class="mean">Scooter journey</p><p class="meta"><span>Racing</span><span class="m2">12 places, 5 seasons</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
       </a>
       <a class="card" href="bokaata/" style="--acc:#e8336a" data-id="bokaata" data-moods="quick classic" data-genre="Kite fighting" data-title="Bo|Kaata">
         <div class="art"><img src="img/bokaata.jpg" alt="" width="640" height="360" decoding="async"><span class="badge b-new">New</span></div>
-        <div class="card-body"><h3>Vo.. Kaatta</h3><p class="meta"><span>Kite fighting</span><span class="m2">Endless rounds</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
+        <div class="card-body"><h3>Vo.. Kaatta</h3><p class="mean">"The kite is cut!"</p><p class="meta"><span>Kite fighting</span><span class="m2">Endless rounds</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
       </a>
       <a class="card" href="baoli/" style="--acc:#e8a04a" data-id="baoli" data-moods="" data-genre="Sword platformer" data-title="Baoli|">
         <div class="art"><img src="img/baoli.jpg" alt="" width="640" height="360" decoding="async"><span class="badge b-new">New</span></div>
-        <div class="card-body"><h3>Baoli</h3><p class="meta"><span>Sword platformer</span><span class="m2">6 storeys</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
+        <div class="card-body"><h3>Baoli</h3><p class="mean">The stepwell</p><p class="meta"><span>Sword platformer</span><span class="m2">6 storeys</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
       </a>
       <a class="card" href="chhalaang/" style="--acc:#7ad0ff" data-id="chhalaang" data-moods="quick" data-genre="Platformer" data-title="Chhalaang|">
         <div class="art"><img src="img/chhalaang.jpg" alt="" width="640" height="360" decoding="async"><span class="badge b-new">New</span></div>
-        <div class="card-body"><h3>Chhalaang</h3><p class="meta"><span>Platformer</span><span class="m2">8 places</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
+        <div class="card-body"><h3>Chhalaang</h3><p class="mean">The big leap</p><p class="meta"><span>Platformer</span><span class="m2">8 places</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
       </a>
       <a class="card" href="chhupan-chhupai/" style="--acc:#ff8fb1" data-id="chhupan" data-moods="classic quick" data-genre="Hide and seek" data-title="Chhupan|Chhupai">
         <div class="art"><img src="img/chhupan-chhupai.jpg" alt="" width="640" height="360" decoding="async"><span class="badge b-new">New</span></div>
-        <div class="card-body"><h3>Chhupan Chhupai</h3><p class="meta"><span>Hide and seek</span><span class="m2">8 places</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
+        <div class="card-body"><h3>Chhupan Chhupai</h3><p class="mean">Hide and seek</p><p class="meta"><span>Hide and seek</span><span class="m2">8 places</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
       </a>
       <a class="card" href="jyoti-daud/" style="--acc:#ffb347" data-id="jyoti" data-moods="quick classic" data-genre="Runner" data-title="Jyoti|Daud">
         <div class="art"><img src="img/jyoti-daud.jpg" alt="" width="640" height="360" decoding="async"><span class="badge b-new">New</span></div>
-        <div class="card-body"><h3>Jyoti Daud</h3><p class="meta"><span>Runner</span><span class="m2">24 levels</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
+        <div class="card-body"><h3>Jyoti Daud</h3><p class="mean">Run with the flame</p><p class="meta"><span>Runner</span><span class="m2">24 levels</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
       </a>
       <a class="card" href="striker-saga/" style="--acc:#ffb347" data-id="striker" data-moods="friends classic quick" data-genre="Carrom" data-title="Striker|Saga">
         <div class="art"><img src="img/striker-saga.jpg" alt="" width="640" height="360" decoding="async"><span class="badge b-top">Top Rated</span></div>
@@ -373,39 +383,39 @@
       </a>
       <a class="card" href="gyaan-yatra/" style="--acc:#e8b04a" data-id="gyaan" data-moods="quick chill" data-genre="Quiz" data-title="Gyaan|Yatra">
         <div class="art"><img src="img/gyaan-yatra.jpg" alt="" width="640" height="360" decoding="async" loading="lazy"><span class="badge b-new">New</span></div>
-        <div class="card-body"><h3>Gyaan Yatra</h3><p class="meta"><span>Quiz</span><span class="m2">25 levels</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
+        <div class="card-body"><h3>Gyaan Yatra</h3><p class="mean">Journey of knowledge</p><p class="meta"><span>Quiz</span><span class="m2">25 levels</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
       </a>
       <a class="card" href="chhota-chef/" style="--acc:#ff9f1c" data-id="chef" data-moods="chill quick" data-genre="Cooking" data-title="Chhota|Chef">
         <div class="art"><img src="img/chhota-chef.jpg" alt="" width="640" height="360" decoding="async" loading="lazy"><span class="badge b-new">New</span></div>
-        <div class="card-body"><h3>Chhota Chef</h3><p class="meta"><span>Cooking</span><span class="m2">8 dishes</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
+        <div class="card-body"><h3>Chhota Chef</h3><p class="mean">Little chef</p><p class="meta"><span>Cooking</span><span class="m2">8 dishes</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
       </a>
       <a class="card" href="gudiya-ghar/" style="--acc:#ff4d8a" data-id="ghar" data-moods="chill" data-genre="Decorating" data-title="Gudiya|Ghar">
         <div class="art"><img src="img/gudiya-ghar.jpg" alt="" width="640" height="360" decoding="async" loading="lazy"><span class="badge b-new">New</span></div>
-        <div class="card-body"><h3>Gudiya Ghar</h3><p class="meta"><span>Decorating</span><span class="m2">8 rooms</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
+        <div class="card-body"><h3>Gudiya Ghar</h3><p class="mean">The doll's house</p><p class="meta"><span>Decorating</span><span class="m2">8 rooms</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
       </a>
       <a class="card" href="gudiya-ki-shaadi/" style="--acc:#d0246a" data-id="shaadi" data-moods="chill classic" data-genre="Dress-up" data-title="Gudiya|Ki Shaadi">
         <div class="art"><img src="img/gudiya-ki-shaadi.jpg" alt="" width="640" height="360" decoding="async" loading="lazy"><span class="badge b-new">New</span></div>
-        <div class="card-body"><h3>Gudiya Ki Shaadi</h3><p class="meta"><span>Dress-up</span><span class="m2">10 functions</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
+        <div class="card-body"><h3>Gudiya Ki Shaadi</h3><p class="mean">The doll's wedding</p><p class="meta"><span>Dress-up</span><span class="m2">10 functions</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
       </a>
       <a class="card" href="murga-jhapat/" style="--acc:#ff8a1e" data-id="murga" data-moods="quick classic" data-genre="Fighting" data-title="Murga|Jhapat">
         <div class="art"><img src="img/murga-jhapat.jpg" alt="" width="640" height="360" decoding="async" loading="lazy"><span class="badge b-trend">Trending</span></div>
-        <div class="card-body"><h3>Murga Jhapat</h3><p class="meta"><span>Fighting</span><span class="m2">8 levels</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
+        <div class="card-body"><h3>Murga Jhapat</h3><p class="mean">Rooster tussle</p><p class="meta"><span>Fighting</span><span class="m2">8 levels</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
       </a>
       <a class="card" href="kanche/" style="--acc:#3a86ff" data-id="kanche" data-moods="classic quick" data-genre="Marbles" data-title="Kan|che">
         <div class="art"><img src="img/kanche.jpg" alt="" width="640" height="360" decoding="async" loading="lazy"><span class="badge b-desi">Desi Classic</span></div>
-        <div class="card-body"><h3>Kanche</h3><p class="meta"><span>Marbles</span><span class="m2">8 levels</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
+        <div class="card-body"><h3>Kanche</h3><p class="mean">Marbles</p><p class="meta"><span>Marbles</span><span class="m2">8 levels</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
       </a>
       <a class="card" href="gulel/" style="--acc:#ffb020" data-id="gulel" data-moods="classic quick" data-genre="Slingshot" data-title="Gu|lel">
         <div class="art"><img src="img/gulel.jpg" alt="" width="640" height="360" decoding="async" loading="lazy"><span class="badge b-desi">Desi Classic</span></div>
-        <div class="card-body"><h3>Gulel</h3><p class="meta"><span>Slingshot</span><span class="m2">8 levels</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
+        <div class="card-body"><h3>Gulel</h3><p class="mean">Slingshot</p><p class="meta"><span>Slingshot</span><span class="m2">8 levels</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
       </a>
       <a class="card" href="lakshya/" style="--acc:#ffd23f" data-id="lakshya" data-moods="quick" data-genre="Archery" data-title="Lak|shya">
         <div class="art"><img src="img/lakshya.jpg" alt="" width="640" height="360" decoding="async" loading="lazy"><span class="badge b-top">Top Rated</span></div>
-        <div class="card-body"><h3>Lakshya</h3><p class="meta"><span>Archery</span><span class="m2">8 levels</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
+        <div class="card-body"><h3>Lakshya</h3><p class="mean">The target</p><p class="meta"><span>Archery</span><span class="m2">8 levels</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
       </a>
       <a class="card" href="mela-darts/" style="--acc:#ff3d6e" data-id="meladarts" data-moods="quick classic" data-genre="Darts" data-title="Mela|Darts">
         <div class="art"><img src="img/mela-darts.jpg" alt="" width="640" height="360" decoding="async" loading="lazy"><span class="badge b-trend">Trending</span></div>
-        <div class="card-body"><h3>Mela Darts</h3><p class="meta"><span>Darts</span><span class="m2">8 levels</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
+        <div class="card-body"><h3>Mela Darts</h3><p class="mean">Darts at the fair</p><p class="meta"><span>Darts</span><span class="m2">8 levels</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
       </a>
       <a class="card" href="drone-rush/" style="--acc:#7cf7ff" data-id="drone" data-moods="quick" data-genre="Racing" data-title="Drone|Rush">
         <div class="art"><img src="img/drone-rush.jpg" alt="" width="640" height="360" decoding="async" loading="lazy"><span class="badge b-trend">Trending</span></div>
@@ -413,7 +423,7 @@
       </a>
       <a class="card" href="gully-rumble/" style="--acc:#ff6a3d" data-id="gully" data-moods="quick" data-genre="Fighting" data-title="Gully|Rumble">
         <div class="art"><img src="img/gully-rumble.jpg" alt="" width="640" height="360" decoding="async" loading="lazy"><span class="badge b-hot">Hot</span></div>
-        <div class="card-body"><h3>Gully Rumble</h3><p class="meta"><span>Fighting</span><span class="m2">10 fighters</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
+        <div class="card-body"><h3>Gully Rumble</h3><p class="mean">Street rumble</p><p class="meta"><span>Fighting</span><span class="m2">10 fighters</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
       </a>
       <a class="card" href="rangoli-drop/" style="--acc:#ff3d9a" data-id="rangoli" data-moods="chill quick" data-genre="Puzzle" data-title="Rangoli|Drop">
         <div class="art"><img src="img/rangoli-drop.jpg" alt="" width="640" height="360" decoding="async" loading="lazy"><span class="badge b-top">Top Rated</span></div>
@@ -431,7 +441,7 @@
   </section>
 
   <section class="sec" id="how" aria-labelledby="how-h">
-    <div class="sec-head"><h2 id="how-h">Play in <em>seconds</em></h2></div>
+    <div class="sec-head"><h2 data-t id="how-h">Play in <em>seconds</em></h2></div>
     <div class="how">
       <article class="how-card"><div class="num" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l-1 6h4L9 21l2-8H6z"/></svg></div><h3>Pick a game</h3><p>Tap any card and it opens right in your browser. No download, no account, no waiting.</p></article>
       <article class="how-card"><div class="num" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M8 10v4M6 12h4M16 11h.01M18 13h.01"/></svg></div><h3>Play your way</h3><p>Touch controls on phones and tablets, keyboard or mouse on a laptop. When a game needs more room, it asks you to turn your phone sideways.</p></article>
@@ -476,6 +486,9 @@
   const calm = html.classList.contains('calm'), lite = html.classList.contains('lite');
   const cards = [...document.querySelectorAll('#grid .card')];
   const byId = id => cards.find(c => c.dataset.id === id);
+
+  // ---------- language ----------
+  if (window.PYG) { const L = document.querySelector('#lang'); for (const k in PYG.LANGS) L.add(new Option(PYG.LANGS[k], k, false, k === PYG.lang)); L.addEventListener('change', () => PYG.set(L.value)); }
 
   // ---------- header ----------
   const top = $('#top'); const onScroll = () => top.classList.toggle('scrolled', scrollY > 8);
@@ -553,7 +566,7 @@
 
   // ---------- featured hero ----------
   const FEATURED = [
-    { id: 'aakhri', eyebrow: 'Most played', tint: '#0d311f', summary: 'Gully cricket in 3D. Bat, bowl and chase a last-over win against the local street side.', tag: '<b>Hindi commentary</b> · 4, 6 or 10 overs' },
+    { id: 'aakhri', eyebrow: 'Most played', tint: '#0d311f', summary: 'Gully cricket in 3D. Bat, bowl and chase a last-over win against the local street side.', tag: '<b>Live commentary</b> · 4, 6 or 10 overs' },
     { id: 'tuktuk', eyebrow: 'Play in 60 seconds', tint: '#3a2a07', summary: 'Race a yellow three-wheeler through city traffic, village roads and Himalayan hairpins.', tag: '<b>8-level career</b> · 2 min a race' },
     { id: 'rangoli', eyebrow: 'One more round', tint: '#3d0f2f', summary: 'Stack colourful blocks, clear rows and watch a festival rangoli bloom.', tag: '<b>Endless</b> · 3 min a round' },
   ];

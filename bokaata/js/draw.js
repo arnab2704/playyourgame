@@ -5,9 +5,9 @@
 'use strict';
 let motesFor = '';
 const TIPS = [
-  'Hold Space (or Pull) to khencho: the kite darts where its nose points',
-  'Left and Right turn the nose. Let go to give dheel: the string pays out',
-  'Cross a rival\'s string to start a pech. Keep your string moving one way',
+  'Hold Space (or Pull) to pull: the kite darts where its nose points',
+  'Left and Right turn the nose. Let go and the string pays out',
+  'Cross a rival\'s string to start a duel. Keep your string moving one way',
   'The kite above cuts harder. Cut one and touch it as it falls to loot it',
 ];
 
@@ -104,7 +104,7 @@ function drawPechMeter(e, t) {
   ctx.fillStyle = '#fff6d0'; ctx.fillRect(x + v * bw / 2 - 2, y - bh / 2 - 3, 4, bh + 6);
   drawKite(ctx, x - bw / 2 - 16, y, 0, 0, t, 0.4); drawKite(ctx, x + bw / 2 + 16, y, 0, e.st, t, 0.4);
   const winning = (e.mine || 0) >= (e.theirs || 0);
-  txt('PECH', x, y - 20, 14, winning ? GOLD : '#ffb0a0', 'center', '800', SANS);
+  txt('DUEL', x, y - 20, 14, winning ? GOLD : '#ffb0a0', 'center', '800', SANS);
 }
 
 // ---- HUD --------------------------------------------------------------------------------------------------
@@ -121,7 +121,7 @@ function drawHUD(S) {
   // the firki: how much string is out
   const p = S.p, fx = 14, fy = 106, fw = bw, frac = p.state === 'fly' ? p.L / tune.line_max : 0;
   glass(fx, fy, fw, 22, 11, 0.5); rrect(fx + 6, fy + 6, (fw - 12) * frac, 10, 5); ctx.fillStyle = frac > 0.92 ? '#ff8a6a' : '#e8336a'; ctx.fill();
-  txt(p.state === 'fly' ? (p.mode === 'pull' ? 'khencho' : 'dheel') : '', fx + fw - 12, fy + 11, 12, CREAM, 'right', '800');
+  txt(p.state === 'fly' ? (p.mode === 'pull' ? 'pull' : 'give string') : '', fx + fw - 12, fy + 11, 12, CREAM, 'right', '800');
   ctx.globalAlpha = 1;
   button('pause', W - 66, 14, 52, 46, '', false, { a: 0.55 }); ctx.fillStyle = CREAM; ctx.fillRect(W - 47, 27, 5, 20); ctx.fillRect(W - 38, 27, 5, 20);
   if (S.tip >= 0 && S.phase === 'play') { const s = TIPS[S.tip]; ctx.font = `700 16px ${SANS}`; const tw = Math.min(W - 40, ctx.measureText(s).width + 32), ty = portrait ? 150 : 34; glass(W / 2 - tw / 2 + (portrait ? 0 : 60), ty, tw, 34, 14, 0.62); txt(s, W / 2 + (portrait ? 0 : 60), ty + 17, portrait ? 13 : 16, CREAM, 'center', '700'); }
@@ -140,7 +140,7 @@ function drawTouch(S) {
   }
   const px = W - 100, pr = 66; ui.push({ id: 'pull', x: px - pr - 10, y: y - pr - 10 - 20, w: pr * 2 + 20, h: pr * 2 + 20, hold: true });
   ctx.beginPath(); ctx.arc(px, y - 20, pr, 0, 7); ctx.fillStyle = inp.pull ? 'rgba(232,51,106,.7)' : 'rgba(28,16,26,.55)'; ctx.fill(); ctx.strokeStyle = 'rgba(246,236,214,.4)'; ctx.lineWidth = 2; ctx.stroke();
-  txt('Khencho', px, y - 28, 20, CREAM, 'center', '800'); txt('hold to pull', px, y - 6, 12, DIM, 'center', '600');
+  txt('Pull', px, y - 28, 20, CREAM, 'center', '800'); txt('hold to pull', px, y - 6, 12, DIM, 'center', '600');
 }
 
 // ---- Title -----------------------------------------------------------------------------------------------
@@ -168,8 +168,8 @@ function drawTitle(t) {
   txt('Vo.. Kaatta!', W / 2, ty, portrait ? 84 : 96, GOLD, 'center', '800', SERIF, 'rgba(60,20,10,.7)');
   txt('Kite fights on the rooftops, round after round', W / 2, ty + (portrait ? 60 : 66), portrait ? 18 : 22, CREAM, 'center', '700', SANS, 'rgba(60,20,10,.6)');
   const by = portrait ? H * 0.62 : H * 0.6;
-  button('play', W / 2 - 120, by, 240, 64, 'Udao!', true, { size: 28, sub: 'fly' });
-  const tip = touchMode ? 'Turn buttons steer the nose · hold Khencho to pull · let go for dheel' : 'Left / Right turn the nose · hold Space to pull · let go for dheel · P pause · M mute';
+  button('play', W / 2 - 120, by, 240, 64, 'Fly!', true, { size: 28 });
+  const tip = touchMode ? 'Turn buttons steer the nose · hold Pull to pull · let go to give string' : 'Left / Right turn the nose · hold Space to pull · let go to give string · P pause · M mute';
   ctx.font = `600 15px ${SANS}`; const tw = Math.min(W - 20, ctx.measureText(tip).width + 30); glass(W / 2 - tw / 2, by + 76, tw, 32, 12, 0.6);
   txt(tip, W / 2, by + 92, portrait ? 13 : 15, CREAM, 'center', '600');
 }
@@ -250,7 +250,7 @@ function drawMap(t, sel) {
   txt(`cut ${R.target} kites  ·  up to ${R.rivals} rival${R.rivals > 1 ? 's' : ''} at once  ·  wind ${Math.round(R.wind)}${R.pigeons ? '  ·  pigeons' : ''}`, cx, y0 + 312, portrait ? 13 : 14, INKR, 'center', '700', SANS, halo);
   txt(`best: round ${sv.best || 0}   ·   rounds won: ${sv.stars.filter(s => s > 0).length}`, cx, y0 + 332, 13, 'rgba(90,30,12,.75)', 'center', '600', SANS, 'rgba(0,0,0,0)');
   const open = sel <= un;
-  button('go', cx - 120, y0 + 348, 240, 54, open ? 'Udao!' : 'Locked', open, { size: 26, disabled: !open });
+  button('go', cx - 120, y0 + 348, 240, 54, open ? 'Fly!' : 'Locked', open, { size: 26, disabled: !open });
   if (un > 0 && sel !== un) button('latest', cx - 120, y0 + ch + 14, 240, 44, `Go to round ${un + 1}`, false, { size: 17 });
   button('back', 16, 16, 90, 40, 'Back', false, { size: 16 });
   if (!portrait) { const s = 'Left / Right pick a round, Enter flies'; ctx.font = `700 14px ${SANS}`; const tw2 = ctx.measureText(s).width + 24; glass(W - 16 - tw2, H - 44, tw2, 30, 10, 0.55); txt(s, W - 28, H - 29, 14, CREAM, 'right', '700'); }
@@ -348,7 +348,7 @@ function drawResults(S) {
   if (!KCARD || KCARD.key !== key) KCARD = { key, ...paintCard(cw, ch, win, sr) };
   ctx.drawImage(KCARD.c, x0 - KCARD.pad, y0 - KCARD.pad, cw + KCARD.pad * 2, ch + KCARD.pad * 2);
   const INKR = '#5a1e0c', halo = 'rgba(255,244,220,.7)';
-  txt(win ? 'Vo.. Kaatta!' : 'Patang kat gayi', cx, y0 + 66, portrait ? 34 : 40, win ? '#b0204a' : '#4a2a6a', 'center', '800', SERIF, halo);
+  txt(win ? 'Vo.. Kaatta!' : 'Your kite was cut', cx, y0 + 66, portrait ? 34 : 40, win ? '#b0204a' : '#4a2a6a', 'center', '800', SERIF, halo);
   txt(win ? `Round ${S2.n} won: ${S2.name}` : `Your kites were cut in round ${S2.n}`, cx, y0 + 104, 16, INKR, 'center', '700', SANS, halo);
   for (let k = 0; k < 3; k++) {
     const got = R.stars > k, u = Math.max(0, Math.min(1, (a - 0.45 - k * 0.28) / 0.3)), sc = got ? (u > 0 ? 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2) : 0) : 1, sx = cx - 64 + k * 64, sy = y0 + 158;
@@ -410,11 +410,11 @@ function drawResultFigures(fx, fy, fs, a, win, calm) { // calm: just flying, for
 function drawFigures(t) {
   ctx.fillStyle = '#f0e0c0'; ctx.fillRect(0, 0, W, H); ui = [];
   txt('Vo.. Kaatta: figures', W / 2, 40, 28, '#3a2010', 'center', '800', SERIF, 'rgba(255,246,224,.8)');
-  for (let i = 0; i < KSTYLES.length; i++) { const x = 90 + (i % 5) * 150, y = 150 + Math.floor(i / 5) * 160; drawKite(ctx, x, y, 0, i, t, 1.2); txt(`patang ${i + 1}`, x, y + 78, 13, '#3a2010', 'center', '700', SANS, 'rgba(255,246,224,.8)'); }
+  for (let i = 0; i < KSTYLES.length; i++) { const x = 90 + (i % 5) * 150, y = 150 + Math.floor(i / 5) * 160; drawKite(ctx, x, y, 0, i, t, 1.2); txt(`kite ${i + 1}`, x, y + 78, 13, '#3a2010', 'center', '700', SANS, 'rgba(255,246,224,.8)'); }
   const fx = 880;
   ctx.save(); ctx.translate(fx, 300); ctx.scale(1.4, 1.4); drawPappu(ctx, t, false, 22, -76); ctx.restore(); txt('Pappu', fx, 330, 14, '#3a2010', 'center', '700', SANS, 'rgba(255,246,224,.8)');
-  ctx.save(); ctx.translate(fx + 140, 300); ctx.scale(1.4, 1.4); drawMunni(ctx, t, t); ctx.restore(); txt('Munni and the firki', fx + 150, 330, 14, '#3a2010', 'center', '700', SANS, 'rgba(255,246,224,.8)');
+  ctx.save(); ctx.translate(fx + 140, 300); ctx.scale(1.4, 1.4); drawMunni(ctx, t, t); ctx.restore(); txt('Munni and the reel', fx + 150, 330, 14, '#3a2010', 'center', '700', SANS, 'rgba(255,246,224,.8)');
   ctx.save(); ctx.translate(fx, 460); ctx.scale(1.8, 1.8); drawPigeon(ctx, t, 1); ctx.restore(); txt('kabootar', fx, 500, 14, '#3a2010', 'center', '700', SANS, 'rgba(255,246,224,.8)');
   ctx.save(); ctx.translate(fx + 140, 480); ctx.scale(1.6, 1.6); drawRivalFlyer(ctx, t, '#5a3a8a'); ctx.restore(); txt('rival flyer', fx + 140, 500, 14, '#3a2010', 'center', '700', SANS, 'rgba(255,246,224,.8)');
-  drawKite(ctx, fx + 70, 620, 0.3, 4, t, 1, true); txt('tukkal at night', fx + 70, 700, 14, '#3a2010', 'center', '700', SANS, 'rgba(255,246,224,.8)');
+  drawKite(ctx, fx + 70, 620, 0.3, 4, t, 1, true); txt('lantern kite at night', fx + 70, 700, 14, '#3a2010', 'center', '700', SANS, 'rgba(255,246,224,.8)');
 }

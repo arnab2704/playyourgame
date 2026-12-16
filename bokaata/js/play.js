@@ -6,16 +6,16 @@
 
 // ---- Rounds without end: five times of day make a day, and each day moves to another rooftop ----------------
 const PLACES = [
-  { id: 'pol', name: 'Pol ki Chhat', sub: 'the old pol houses' },
-  { id: 'haveli', name: 'Haveli ki Chhat', sub: 'the haveli roofs' },
-  { id: 'ghat', name: 'Ghat ki Chhat', sub: 'above the river ghats' },
-  { id: 'bazaar', name: 'Bazaar ki Chhat', sub: 'over the bazaar' },
-  { id: 'qila', name: 'Qile ke Saamne', sub: 'facing the old fort' },
+  { id: 'pol', name: 'Old Lane Rooftops', sub: 'the old wooden houses' },
+  { id: 'haveli', name: 'Mansion Rooftops', sub: 'wide roofs, strong wind' },
+  { id: 'ghat', name: 'Riverside Rooftops', sub: 'above the river steps' },
+  { id: 'bazaar', name: 'Market Rooftops', sub: 'over the busy market' },
+  { id: 'qila', name: 'Facing the Fort', sub: 'the last great sky' },
 ];
 function roundInfo(i) { // i counts from 0, forever
   const day = Math.floor(i / 5), tod = TOD_ORDER[i % 5], place = PLACES[day % PLACES.length], n = i + 1;
   return {
-    i, n, day: day + 1, tod, place, name: place.name, sub: `Din ${day + 1} · ${TODS[tod].name}`,
+    i, n, day: day + 1, tod, place, name: place.name, sub: `Day ${day + 1} · ${TODS[tod].name}`,
     rivals: Math.min(5, Math.floor(tune.rivals_base + (n - 1) * tune.rivals_growth)),
     target: Math.min(12, Math.floor(tune.cuts_base + (n - 1) * tune.cuts_growth)),
     str: Math.min(1.15, tune.rival_str + (n - 1) * tune.rival_str_growth),
@@ -122,7 +122,7 @@ function loseKite(S, why) {
   p.state = 'gone'; S.kites--; S.lost++; p.respawn = tune.relaunch;
   S.loose.push({ x: p.x, y: p.y, vx: 0, vy: why === 'roof' ? 0 : -20, nose: p.nose, st: 0, t: 0, mine: true, landed: why === 'roof' });
   events.push({ t: 'lost', why, round: S.R.n }); lostS();
-  S.shouts.push({ s: why === 'roof' ? 'Atak gayi!' : 'Kat gayi!', x: p.x, y: p.y - 40, t: 0, c: '#ff9a8a' });
+  S.shouts.push({ s: why === 'roof' ? 'Stuck!' : 'Cut!', x: p.x, y: p.y - 40, t: 0, c: '#ff9a8a' });
   if (S.kites <= 0) { S.phase = 'lose'; S.phaseT = 0; }
 }
 
@@ -196,7 +196,7 @@ function movePigeons(S, dt) {
   const p = S.p;
   for (const b of S.pigeons) {
     b.ph += dt; b.x += b.vx * dt; b.y += (b.vy + Math.sin(b.ph * 3) * 20) * dt; if (b.scared > 0) { b.scared -= dt; b.vy -= 300 * dt; }
-    if (p.state === 'fly' && p.tumble <= 0 && !b.scared && Math.hypot(b.x - p.x, b.y - p.y) < 28) { p.tumble = tune.tumble_time; b.scared = 1; b.vy = -120; flapS(); events.push({ t: 'pigeon' }); S.shouts.push({ s: 'Kabootar!', x: p.x, y: p.y - 40, t: 0, c: '#d8e8f0' }); }
+    if (p.state === 'fly' && p.tumble <= 0 && !b.scared && Math.hypot(b.x - p.x, b.y - p.y) < 28) { p.tumble = tune.tumble_time; b.scared = 1; b.vy = -120; flapS(); events.push({ t: 'pigeon' }); S.shouts.push({ s: 'Pigeon!', x: p.x, y: p.y - 40, t: 0, c: '#d8e8f0' }); }
   }
   S.pigeons = S.pigeons.filter(b => b.x > -300 && b.x < W + 300 && b.y > -100);
 }
@@ -227,7 +227,7 @@ function updatePlay(dt) {
     k.t += dt; if (k.landed) continue;
     const w = windAt(S, k.y); k.vx += (w * 0.9 + Math.sin(k.t * 2.3) * 40 - k.vx) * Math.min(1, dt); k.vy += (38 - k.vy) * Math.min(1, dt);
     k.x += k.vx * dt; k.y += k.vy * dt; k.nose = Math.sin(k.t * 3) * 0.9;
-    if (k.loot && S.p.state === 'fly' && Math.hypot(k.x - S.p.x, k.y - S.p.y) < tune.loot_radius) { k.loot = false; k.gone = true; S.loot++; S.score += 50 * S.R.n; lootS(); events.push({ t: 'loot' }); S.shouts.push({ s: 'Loot li!', x: k.x, y: k.y - 30, t: 0, c: '#b8f0a0' }); }
+    if (k.loot && S.p.state === 'fly' && Math.hypot(k.x - S.p.x, k.y - S.p.y) < tune.loot_radius) { k.loot = false; k.gone = true; S.loot++; S.score += 50 * S.R.n; lootS(); events.push({ t: 'loot' }); S.shouts.push({ s: 'Caught it!', x: k.x, y: k.y - 30, t: 0, c: '#b8f0a0' }); }
     if (k.y > S.lay.roofY - 10) { k.landed = true; k.y = S.lay.roofY - 10; }
   }
   S.loose = S.loose.filter(k => !k.gone && k.x < W + 80 && k.t < 9);

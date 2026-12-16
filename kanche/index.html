@@ -4,6 +4,7 @@
 <!-- Date: 2026-12-14 -->
 <html lang="en">
 <head>
+<script src="/lang.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#3a2814">
@@ -167,14 +168,14 @@ const KIDS = {
   dada:  { name: 'Dada', sigma: 1.8, skin: '#a8703f', hair: '#120a04', shirt: '#2a9d8f', cap: true },
 };
 const LEVELS = [
-  { name: 'Pehla Ghera', place: 'gali', mode: 'ring', noFine: true, R: 170, shots: 8, par: [8, 6, 5], marbles: [[0, 0], [0, -42], [0, 42], [-42, 0], [42, 0]] },
-  { name: 'Gucchi', place: 'maidan', mode: 'hole', noFine: true, hole: [640, 290], shots: 10, par: [10, 7, 5], marbles: [[-60, 110], [70, 130], [0, 220], [140, 30]] },
-  { name: 'Bada Ghera', place: 'school', mode: 'ring', R: 210, shots: 12, par: [12, 9, 7], marbles: [[0, 0], [-40, 0], [40, 0], [-80, 0], [80, 0], [0, -40], [0, 40], [0, -80], [0, 80]] },
-  { name: 'Chotu se Muqabla', place: 'gali', mode: 'ring', R: 200, vs: 'chotu', par: [6, 8, 10], marbles: [[0, 0], ...hexRing(6, 26), [-80, 0], [80, 0], [0, -80], [0, 80]] },
-  { name: 'Chaukor', place: 'angan', mode: 'board', need: 5, shots: 20, par: [20, 15, 12], marbles: [[0, 0], ...hexRing(6, 24), [-48, 0], [48, 0]] },
-  { name: 'Pathar wala Ghera', place: 'maidan', mode: 'ring', R: 210, shots: 12, par: [12, 9, 8], marbles: [...hexRing(6, 56, Math.PI / 6), [-130, -70], [130, -70]], stones: [[640, 480, 20], [545, 330, 17], [740, 330, 17]] },
-  { name: 'Pinky ka Chaukor', place: 'angan', mode: 'board', vs: 'pinky', par: [5, 7, 9], marbles: [[0, 0], ...hexRing(6, 24, Math.PI / 6), [0, -48], [0, 48]] },
-  { name: 'Dada ka Daav', place: 'dusk', mode: 'ring', R: 220, vs: 'dada', par: [7, 10, 12], marbles: [[0, 0], ...hexRing(6, 26), ...hexRing(6, 60, Math.PI / 6)], stones: [[560, 500, 16], [720, 500, 16]] },
+  { name: 'First Ring', place: 'gali', mode: 'ring', noFine: true, R: 170, shots: 8, par: [8, 6, 5], marbles: [[0, 0], [0, -42], [0, 42], [-42, 0], [42, 0]] },
+  { name: 'The Hole', place: 'maidan', mode: 'hole', noFine: true, hole: [640, 290], shots: 10, par: [10, 7, 5], marbles: [[-60, 110], [70, 130], [0, 220], [140, 30]] },
+  { name: 'Big Ring', place: 'school', mode: 'ring', R: 210, shots: 12, par: [12, 9, 7], marbles: [[0, 0], [-40, 0], [40, 0], [-80, 0], [80, 0], [0, -40], [0, 40], [0, -80], [0, 80]] },
+  { name: 'Chotu\'s Challenge', place: 'gali', mode: 'ring', R: 200, vs: 'chotu', par: [6, 8, 10], marbles: [[0, 0], ...hexRing(6, 26), [-80, 0], [80, 0], [0, -80], [0, 80]] },
+  { name: 'The Square', place: 'angan', mode: 'board', need: 5, shots: 20, par: [20, 15, 12], marbles: [[0, 0], ...hexRing(6, 24), [-48, 0], [48, 0]] },
+  { name: 'Ring of Stones', place: 'maidan', mode: 'ring', R: 210, shots: 12, par: [12, 9, 8], marbles: [...hexRing(6, 56, Math.PI / 6), [-130, -70], [130, -70]], stones: [[640, 480, 20], [545, 330, 17], [740, 330, 17]] },
+  { name: 'Pinky\'s Square', place: 'angan', mode: 'board', vs: 'pinky', par: [5, 7, 9], marbles: [[0, 0], ...hexRing(6, 24, Math.PI / 6), [0, -48], [0, 48]] },
+  { name: 'Dada\'s Game', place: 'dusk', mode: 'ring', R: 220, vs: 'dada', par: [7, 10, 12], marbles: [[0, 0], ...hexRing(6, 26), ...hexRing(6, 60, Math.PI / 6)], stones: [[560, 500, 16], [720, 500, 16]] },
 ];
 const BOARD = { x0: 380, x1: 900, y0: 100, y1: 620, inset: 30 };
 function geo(L) { // the shooting lines and the gucchis for a level
@@ -391,7 +392,7 @@ function sink(b, h) {
   b.state = 'sunk'; b.hole = h; b.sinkT = 0.3; b.vx = b.vy = 0; sfx.sink();
   if (b.shooter) return; // the shooter's fine is settled when the flick ends
   b.by = state.side; state.won[state.side]++; state.turnWon++;
-  label(state.side ? `${state.kid.name} +1` : 'Gucchi! +1', h[0], h[1], state.side ? '#bfe8ff' : '#ffd23f'); events.push({ type: 'won', side: state.side, how: 'gucchi' });
+  label(state.side ? `${state.kid.name} +1` : 'In the hole! +1', h[0], h[1], state.side ? '#bfe8ff' : '#ffd23f'); events.push({ type: 'won', side: state.side, how: 'gucchi' });
 }
 function label(s, x, y, c) { state.labels.push({ s, x: OX + x, y, t: 1.1, c }); }
 function freeSpot(cx, cy) { // where a fined kancha goes back: the centre, or the nearest free place round it
@@ -406,7 +407,7 @@ function endFlick() {
   if (foul) {
     state.fouls++; sfx.foul(); events.push({ type: 'foul', side });
     const back = state.marbles.find(m => m.by === side && (m.state === 'gone' || m.state === 'sunk' || m.state === 'done'));
-    const msg = sh.state === 'sunk' ? 'Gucchi mein!' : 'Phas gaya!';
+    const msg = sh.state === 'sunk' ? 'In the hole!' : 'Stuck!';
     if (back) { const [x, y] = freeSpot(state.g.center[0] + (L.mode === 'hole' ? 0 : 0), state.g.center[1] + (L.mode === 'hole' ? 90 : 0)); Object.assign(back, { x, y, vx: 0, vy: 0, state: 'in', by: -1, sinkT: 0 }); state.won[side]--; state.turnWon--; label(`${msg} −1`, x, y - 20, '#ff8a7a'); }
     else label(msg, sh.x, sh.y - 24, '#ff8a7a');
   }
@@ -580,11 +581,11 @@ const scenes = {
       drawKancha(OX + 120, 220, 30, SHOOTER_COL[0], 0.6, true); text('Your shooter', OX + 120, 280, 20, '#1d1408');
       drawKancha(OX + 280, 220, 30, SHOOTER_COL[1], 0.6, true); text("A kid's shooter", OX + 280, 280, 20, '#1d1408');
       COLS.forEach((c, i) => drawKancha(OX + 420 + i * 52, 220, 20, c, i, false)); text('Kanche', OX + 600, 280, 20, '#1d1408');
-      drawHole(900, 220); text('Gucchi', OX + 900, 280, 20, '#1d1408');
+      drawHole(900, 220); text('The Hole', OX + 900, 280, 20, '#1d1408');
       state = { t: 0, stones: [] }; drawStone([1040, 220, 26]); state = keep; text('Stone', OX + 1040, 280, 20, '#1d1408');
       drawStar(OX + 1170, 220, 26, '#ffd23f', '#1d1408'); text('Star', OX + 1170, 280, 20, '#1d1408');
       for (const [k, x] of [['chotu', 160], ['pinky', 360], ['dada', 560]]) { drawKid(KIDS[k], OX + x, 480, -20); text(KIDS[k].name, OX + x, 500, 20, '#1d1408'); }
-      ctx.save(); ctx.beginPath(); ctx.rect(OX + 700, 360, 300, 300); ctx.clip(); ctx.translate(OX + 700 - (BOARD.x0 - 22) * 0.6 - OX * 0.6, 360 - (BOARD.y0 - 22) * 0.6); ctx.scale(0.6, 0.6); drawBoard(); drawHole(BOARD.x0 + 30, BOARD.y0 + 30, holeR({ mode: 'board' })); ctx.restore(); text('Chaukor corner', OX + 850, 680, 20, '#1d1408');
+      ctx.save(); ctx.beginPath(); ctx.rect(OX + 700, 360, 300, 300); ctx.clip(); ctx.translate(OX + 700 - (BOARD.x0 - 22) * 0.6 - OX * 0.6, 360 - (BOARD.y0 - 22) * 0.6); ctx.scale(0.6, 0.6); drawBoard(); drawHole(BOARD.x0 + 30, BOARD.y0 + 30, holeR({ mode: 'board' })); ctx.restore(); text('Square corner', OX + 850, 680, 20, '#1d1408');
       drawLock(OX + 1140, 480, 60); text('Locked level', OX + 1140, 540, 18, '#1d1408');
     },
   },
@@ -605,7 +606,7 @@ const scenes = {
       state = keep;
       ctx.fillStyle = 'rgba(20,14,6,0.25)'; ctx.fillRect(0, 0, W, H);
       outlineText(TITLE, W / 2, 96, 110, '#ffd23f', '#1d1408', 'center', 10);
-      outlineText('Flick the kancha. Win them all.', W / 2, 170, 26, '#fff', '#1d1408', 'center', 5);
+      outlineText('Flick the marble. Win them all.', W / 2, 170, 26, '#fff', '#1d1408', 'center', 5);
       const done = progress.stars.reduce((a, b) => a + (b || 0), 0);
       button('play', W / 2 - 330, 520, 260, 64, progress.unlocked > 1 ? `Play level ${progress.unlocked}` : 'Play', state.menuSel === 0);
       button('levels', W / 2 + 70, 520, 260, 64, `Levels (${done}/24 stars)`, state.menuSel === 1, false, 22);
@@ -629,7 +630,7 @@ const scenes = {
       ui = [];
       const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#6a4424'); g.addColorStop(1, '#2a1c0e'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       outlineText('Levels', W / 2, 50, 48, '#ffd23f', '#1d1408', 'center', 8);
-      text('Win every kancha for a star; beat the kids for more.', W / 2, 94, 20, '#f0e0c8', 'center', '700');
+      text('Win every marble for a star; beat the kids for more.', W / 2, 94, 20, '#f0e0c8', 'center', '700');
       LEVELS.forEach((L, i) => {
         const x = OX + 50 + (i % 4) * 300, y = 120 + Math.floor(i / 4) * 270, w = 280, h = 255, open = i < progress.unlocked, sel = i === state.sel;
         rrect(x, y + 5, w, h, 18); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
@@ -638,7 +639,7 @@ const scenes = {
         text(`${i + 1}. ${L.name}`, x + w / 2, y + 26, L.name.length > 15 ? 18 : 21, '#1d1408', 'center', '900');
         if (!open) { drawLock(x + w / 2, y + 140, 70); return; }
         levelThumb(i, x + 16, y + 46, w - 32, 140);
-        text(L.vs ? `vs ${KIDS[L.vs].name} · ${L.marbles.length} kanche` : L.need ? `${L.need} of ${L.marbles.length} kanche · ${L.shots} flicks` : `${L.marbles.length} kanche · ${L.shots} flicks`, x + w / 2, y + 206, 16, '#5a4a30', 'center', '800');
+        text(L.vs ? `vs ${KIDS[L.vs].name} · ${L.marbles.length} marbles` : L.need ? `${L.need} of ${L.marbles.length} marbles · ${L.shots} flicks` : `${L.marbles.length} marbles · ${L.shots} flicks`, x + w / 2, y + 206, 16, '#5a4a30', 'center', '800');
         for (let s = 0; s < 3; s++) drawStar(x + w / 2 - 40 + s * 40, y + 234, 15, (progress.stars[i] || 0) > s ? '#ffd23f' : 'rgba(0,0,0,0.15)', '#1d1408');
       });
       button('back', 40, 652, 150, 50, 'Back', false, false, 22);
@@ -692,11 +693,11 @@ const scenes = {
       } else if (state.phase === 'over') { state.doneT += dt; if (state.doneT > 0.9) toResults(); }
       // hints
       const first = state.flicks === 0 && state.side === 0;
-      if (state.level === 0 && state.used < 2 && (state.phase === 'place' || state.phase === 'aim')) state.hint = state.phase === 'aim' ? (state.drag === 'key' ? 'Left/right aim · up/down power · Space flicks' : 'The line stops at the first kancha · let go to flick') : (touchMode ? 'Drag back anywhere to aim · slide the bar to move' : 'Drag back with the mouse, or arrows to move and Space to aim');
-      else if (state.level === 1 && first) state.hint = 'Roll them in gently: too fast and they skip the gucchi';
+      if (state.level === 0 && state.used < 2 && (state.phase === 'place' || state.phase === 'aim')) state.hint = state.phase === 'aim' ? (state.drag === 'key' ? 'Left/right aim · up/down power · Space flicks' : 'The line stops at the first marble · let go to flick') : (touchMode ? 'Drag back anywhere to aim · slide the bar to move' : 'Drag back with the mouse, or arrows to move and Space to aim');
+      else if (state.level === 1 && first) state.hint = 'Roll them in gently: too fast and they skip the hole';
       else if (state.level === 2 && first) state.hint = 'Leave your shooter inside the ring and you pay one back';
-      else if (state.kid && state.flicks === 0) state.hint = 'Win a kancha and you flick again';
-      else if (L.mode === 'board' && first) state.hint = `Sink ${goal()} in the corner gucchis; the bricks bounce`;
+      else if (state.kid && state.flicks === 0) state.hint = 'Win a marble and you flick again';
+      else if (L.mode === 'board' && first) state.hint = `Sink ${goal()} in the corner holes; the bricks bounce`;
       else if (state.stones.length && first) state.hint = 'Stones in the way: go round them or off them';
       else state.hint = '';
     },
@@ -716,7 +717,7 @@ const scenes = {
       button('resume', W / 2 - 330, 270, 210, 64, 'Resume', true);
       button('restart', W / 2 - 105, 270, 210, 64, 'Restart');
       button('levels', W / 2 + 120, 270, 210, 64, 'Levels');
-      ['Pull back further for a harder flick. The line stops at the first kancha it will hit.', 'Your shooter is heavier: hit a kancha straight and it flies.', 'Shooter left in the ring or sunk in a gucchi: one kancha goes back.'].forEach((m, i) => text(m, W / 2, 410 + i * 34, 20, '#f0e6d0', 'center', '700'));
+      ['Pull back further for a harder flick. The line stops at the first marble it will hit.', 'Your shooter is heavier: hit a marble straight and it flies.', 'Shooter left in the ring or sunk in a hole: one marble goes back.'].forEach((m, i) => text(m, W / 2, 410 + i * 34, 20, '#f0e6d0', 'center', '700'));
     },
   },
   results: {
@@ -737,17 +738,17 @@ const scenes = {
       ctx.fillStyle = 'rgba(10,10,5,0.55)'; ctx.fillRect(0, 0, W, H);
       const L = state.L, st = state.stars, kid = state.kid;
       rrect(W / 2 - 360, 70, 720, 560, 24); ctx.fillStyle = '#fff6e0'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#1d1408'; ctx.stroke();
-      const head = kid ? (st ? (st === 3 ? 'Kancha King!' : `You beat ${kid.name}!`) : state.won[0] === state.won[1] ? 'A draw' : `${kid.name} wins`) : (st ? (st === 3 ? 'Kancha King!' : 'All won!') : 'Out of flicks');
+      const head = kid ? (st ? (st === 3 ? 'Marble King!' : `You beat ${kid.name}!`) : state.won[0] === state.won[1] ? 'A draw' : `${kid.name} wins`) : (st ? (st === 3 ? 'Marble King!' : 'All won!') : 'Out of flicks');
       outlineText(head, W / 2, 130, 52, st ? '#ffb020' : '#ff7a6e', '#1d1408', 'center', 8);
       text(L.name, W / 2, 180, 22, '#5a4a30', 'center', '800');
       text(kid ? `${state.won[0]} – ${state.won[1]}` : `${state.won[0]} / ${goal()}`, W / 2, 255, 80, '#1d1408', 'center', '900');
-      text(kid ? `you – ${kid.name} · ${state.fouls} fines paid` : `kanche won · ${state.used} flicks · ${state.fouls} fines`, W / 2, 315, 20, '#5a4a30', 'center', '800');
+      text(kid ? `you – ${kid.name} · ${state.fouls} fines paid` : `marbles won · ${state.used} flicks · ${state.fouls} fines`, W / 2, 315, 20, '#5a4a30', 'center', '800');
       for (let s = 0; s < 3; s++) { const x = W / 2 - 90 + s * 90; drawStar(x, 390, 34, s < st ? '#ffd23f' : 'rgba(0,0,0,0.15)', '#1d1408'); text(kid ? `${L.par[s]}+` : `≤${L.par[s]}`, x, 440, 18, '#1d1408', 'center', '900'); }
       const canNext = st > 0 && state.level < LEVELS.length - 1;
       if (canNext) { button('next', W / 2 - 330, 490, 210, 64, 'Next level', true); button('again', W / 2 - 105, 490, 210, 64, 'Again'); }
       else button('again', W / 2 - 330, 490, 435, 64, st ? 'Play again' : 'Try again', true);
       button('levels', W / 2 + 120, 490, 210, 64, 'Levels');
-      text(canNext ? `Next: ${LEVELS[state.level + 1].name}` : st ? 'Every level done!' : kid ? 'Tip: hit straight on, and keep your shooter out of the ring' : L.mode === 'ring' ? 'Tip: hit harder so your shooter rolls out of the ring too' : 'Tip: roll them in gently, the gucchi pulls a slow kancha in', W / 2, 595, 18, '#7a5a30', 'center', '800');
+      text(canNext ? `Next: ${LEVELS[state.level + 1].name}` : st ? 'Every level done!' : kid ? 'Tip: hit straight on, and keep your shooter out of the ring' : L.mode === 'ring' ? 'Tip: hit harder so your shooter rolls out of the ring too' : 'Tip: roll them in gently, the hole pulls a slow marble in', W / 2, 595, 18, '#7a5a30', 'center', '800');
     },
   },
 };

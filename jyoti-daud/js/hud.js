@@ -89,11 +89,11 @@ const screens = {
       const cx = W / 2, ty = PORTRAIT ? H * 0.2 : 150;
       ctx.save(); ctx.shadowColor = 'rgba(255,150,50,.8)'; ctx.shadowBlur = 30; text('Jyoti Daud', cx, ty, PORTRAIT ? 76 : 96, GOLD, 'center', '700', SERIF); ctx.restore();
       text('Carry the last flame from Kashi to Shambhala', cx, ty + 64, PORTRAIT ? 19 : 26, INK, 'center', '600', SERIF);
-      text('Andhkaar, the storm of darkness, is right behind you', cx, ty + 96, PORTRAIT ? 15 : 18, DIM, 'center', '500');
+      text('A storm of darkness is right behind you', cx, ty + 96, PORTRAIT ? 15 : 18, DIM, 'center', '500');
       const n = nextLevel(), sp = levelSpec(n), bw = PORTRAIT ? 380 : 300, by = PORTRAIT ? H * 0.62 : 470;
       button('play', cx - bw / 2, by, bw, 70, 'Play', true, { sub: `${LANDS[sp.land].name} · level ${sp.stage + 1} of 3`, size: 26 });
-      button('map', cx - bw / 2, by + 86, bw, 54, 'Yatra map');
-      const lines = COARSE ? ['Swipe left or right to change lane, up to jump, down to slide', 'Tap DIYA near a gate to light it'] : ['Arrows or WASD: lanes, jump (Up / Space), slide (Down)', 'E: light a diya gate · P: pause · M: mute · Enter: play'];
+      button('map', cx - bw / 2, by + 86, bw, 54, 'Journey map');
+      const lines = COARSE ? ['Swipe left or right to change lane, up to jump, down to slide', 'Tap LIGHT near a gate to light it'] : ['Arrows or WASD: lanes, jump (Up / Space), slide (Down)', 'E: light a lamp gate · P: pause · M: mute · Enter: play'];
       lines.forEach((l, i) => text(l, cx, (PORTRAIT ? H - 110 : H - 58) + i * 24, PORTRAIT ? 14 : 17, DIM, 'center', '600'));
       text(`${totalStars()} of ${LEVELS * 3} stars`, W - 24, 34, 18, GOLD, 'right', '700');
     },
@@ -114,7 +114,7 @@ const screens = {
     },
     draw() {
       veil(0.7);
-      text('The yatra', W / 2, 40, 34, GOLD, 'center', '700', SERIF);
+      text('The journey', W / 2, 40, 34, GOLD, 'center', '700', SERIF);
       text('Kashi to Shambhala', W / 2, 74, 17, DIM, 'center', '600');
       text(`${totalStars()} stars`, W - 24, 40, 19, GOLD, 'right', '800');
       const cols = PORTRAIT ? 2 : 4, rad = PORTRAIT ? 48 : 42;
@@ -143,7 +143,7 @@ const screens = {
         if (open) for (let k = 0; k < 3; k++) star(bx + bw / 2 - 22 + k * 22, by + (PORTRAIT ? 135 : 87), 7, k < st);
       }
       const ry = PORTRAIT ? Math.max(py + 292, H - 110) : H - 98, rbw = PORTRAIT ? (W - 50) / 2 - 7 : Math.min(200, (W - 80) / 4 - 12);
-      const row = [['endless', endlessOpen() ? 'Endless' : 'Endless', endlessOpen() ? `best ${save.best} m` : 'clear Kashi first'], ['daily', 'Daily yatra', endlessOpen() ? (save.daily.date === String(dailyKey()) ? `today ${save.daily.best}` : 'new today') : 'clear Kashi first'], ['shringar', 'Shringar', 'outfits and lamps'], ['back', 'Back', '']];
+      const row = [['endless', endlessOpen() ? 'Endless' : 'Endless', endlessOpen() ? `best ${save.best} m` : 'clear Kashi first'], ['daily', 'Daily journey', endlessOpen() ? (save.daily.date === String(dailyKey()) ? `today ${save.daily.best}` : 'new today') : 'clear Kashi first'], ['shringar', 'Dress up', 'outfits and lamps'], ['back', 'Back', '']];
       const per = PORTRAIT ? 2 : 4, rx = W / 2 - (per * (rbw + 14) - 14) / 2;
       row.forEach(([id, l, s], k) => button(id, rx + (k % per) * (rbw + 14), ry + Math.floor(k / per) * 72 - (PORTRAIT ? 72 : 0), rbw, 62, l, false, { sub: s || undefined, disabled: (id === 'endless' || id === 'daily') && !endlessOpen(), size: 19 }));
     },
@@ -159,7 +159,7 @@ const screens = {
     },
     draw() {
       veil(0.72);
-      const what = lastPick === 'level' ? `${LANDS[levelLand(selLevel)].name} · level ${selLevel % 3 + 1}` : lastPick === 'daily' ? 'The daily yatra' : 'Endless yatra';
+      const what = lastPick === 'level' ? `${LANDS[levelLand(selLevel)].name} · level ${selLevel % 3 + 1}` : lastPick === 'daily' ? 'The daily journey' : 'Endless journey';
       text(what, W / 2, 60, 30, GOLD, 'center', '700', SERIF);
       text('Choose a boon for this run', W / 2, 100, 19, INK, 'center', '600');
       const cols = PORTRAIT ? 2 : 4, cw = PORTRAIT ? (W - 60) / 2 : Math.min(240, (W - 100) / 4), ch = PORTRAIT ? 170 : 160;
@@ -188,7 +188,7 @@ const screens = {
     },
     draw() {
       const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(8,4,14,.75)'); g.addColorStop(0.45, 'rgba(8,4,14,0)'); g.addColorStop(0.6, 'rgba(8,4,14,.55)'); g.addColorStop(1, 'rgba(8,4,14,.9)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      text('Shringar', W / 2, 46, 34, GOLD, 'center', '700', SERIF);
+      text('Dress up', W / 2, 46, 34, GOLD, 'center', '700', SERIF);
       text('Dress the messenger and choose the lamp. More unlock as you earn stars.', W / 2, 82, 16, DIM, 'center', '600');
       const y1 = PORTRAIT ? H * 0.6 : H - 300, sw = Math.min(150, (W - 60) / 5 - 10);
       text('Outfit', W / 2, y1 - 22, 18, INK, 'center', '800');
@@ -219,7 +219,7 @@ const screens = {
       text('Paused', W / 2, H / 2 - 130, 44, GOLD, 'center', '700', SERIF);
       button('resume', W / 2 - 150, H / 2 - 70, 300, 64, 'Resume', true, { size: 24 });
       button('restart', W / 2 - 150, H / 2 + 8, 300, 54, 'Restart level');
-      button('tomap', W / 2 - 150, H / 2 + 76, 300, 54, 'Yatra map');
+      button('tomap', W / 2 - 150, H / 2 + 76, 300, 54, 'Journey map');
     },
   },
 
@@ -235,13 +235,13 @@ const screens = {
       const r = run.result, final = r.mode === 'level' && run.spec.final, hasNext = r.mode === 'level' && run.spec.index < LEVELS - 1;
       const pw = Math.min(W - 40, 620), px = (W - pw) / 2, py = PORTRAIT ? H * 0.2 : 60, ph = 560;
       panel(px, py, pw, ph);
-      const head = final ? 'Shambhala is lit!' : r.mode === 'daily' ? 'Daily yatra complete' : `${LANDS[run.spec.land].name} ${run.spec.stage + 1} complete`;
+      const head = final ? 'Shambhala is lit!' : r.mode === 'daily' ? 'Daily journey complete' : `${LANDS[run.spec.land].name} ${run.spec.stage + 1} complete`;
       ctx.save(); ctx.shadowColor = 'rgba(255,150,50,.7)'; ctx.shadowBlur = 18; text(head, W / 2, py + 52, 36, GOLD, 'center', '700', SERIF); ctx.restore();
-      if (final) text('The great lamp burns. The yatra is complete.', W / 2, py + 92, 18, INK, 'center', '600', SERIF);
+      if (final) text('The great lamp burns. The journey is complete.', W / 2, py + 92, 18, INK, 'center', '600', SERIF);
       if (r.mode === 'level') for (let k = 0; k < 3; k++) star(W / 2 - 70 + k * 70, py + 150, 28, k < r.stars);
-      const rows = [['Score', r.score.toLocaleString()], ['Flame left', Math.round(r.flame * 100) + '%'], ['Ghee gathered', r.ghee], ['Diya gates lit', `${r.gatesLit} of ${r.gatesSeen}`]];
+      const rows = [['Score', r.score.toLocaleString()], ['Flame left', Math.round(r.flame * 100) + '%'], ['Ghee gathered', r.ghee], ['Lamp gates lit', `${r.gatesLit} of ${r.gatesSeen}`]];
       rows.forEach(([a, b], i) => { const y = py + 220 + i * 40; text(a, px + 60, y, 20, DIM, 'left', '600'); text(String(b), px + pw - 60, y, 22, INK, 'right', '800'); });
-      const tip = r.mode !== 'level' ? (r.best ? 'A new best for today!' : `Today's best: ${save.daily.best}`) : r.stars < 2 ? `Finish with ${Math.round(tune.star2_flame * 100)}% flame for a second star` : r.stars < 3 ? 'Light every diya gate for the third star' : 'Three stars!';
+      const tip = r.mode !== 'level' ? (r.best ? 'A new best for today!' : `Today's best: ${save.daily.best}`) : r.stars < 2 ? `Finish with ${Math.round(tune.star2_flame * 100)}% flame for a second star` : r.stars < 3 ? 'Light every lamp gate for the third star' : 'Three stars!';
       text(tip, W / 2, py + 390, 17, LIME, 'center', '700');
       const bw = (pw - 80) / 3, by = py + 430;
       if (hasNext) { button('next', px + 20, by, bw, 62, 'Next', true, { size: 22 }); button('again', px + 40 + bw, by, bw, 62, 'Again'); }
@@ -263,7 +263,7 @@ const screens = {
       diyaIcon(W / 2, py + 92, 34, 0, '#6a4a2a');
       ctx.strokeStyle = 'rgba(200,190,210,.45)'; ctx.lineWidth = 3; ctx.beginPath(); const sx = W / 2 + 4, t0 = visT; ctx.moveTo(sx, py + 84); for (let i = 1; i < 12; i++) ctx.lineTo(sx + Math.sin(i * 0.9 + t0 * 2) * 7, py + 84 - i * 5); ctx.stroke();
       text('The flame went out', W / 2, py + 140, 36, '#ffb08a', 'center', '700', SERIF);
-      text('Andhkaar swallowed the light. Gather ghee and light the gates.', W / 2, py + 180, PORTRAIT ? 13 : 16, DIM, 'center', '600');
+      text('The darkness swallowed the light. Gather ghee and light the gates.', W / 2, py + 180, PORTRAIT ? 13 : 16, DIM, 'center', '600');
       const rows = r.mode === 'level' ? [['You ran', `${r.dist} of ${Math.round(run.length)} m`], ['Score', r.score.toLocaleString()], ['Ghee gathered', r.ghee]]
         : [['You ran', `${r.dist} m`], ['Score', r.score.toLocaleString()], [r.mode === 'endless' ? 'Best run' : "Today's best", r.mode === 'endless' ? `${save.best} m${r.best ? '  (new!)' : ''}` : save.daily.best]];
       rows.forEach(([a, b], i) => { const y = py + 232 + i * 38; text(a, px + 60, y, 19, DIM, 'left', '600'); text(String(b), px + pw - 60, y, 21, INK, 'right', '800'); });
@@ -272,8 +272,9 @@ const screens = {
     },
   },
 };
+function tr(s) { return window.PYG ? window.PYG.t(s) : s; } // the site's language layer, when there is one
 function wrapText(s, x, y, maxW, size, col) {
-  ctx.font = `600 ${size}px ${FONT}`; const words = s.split(' '); let line = '', yy = y;
+  ctx.font = `600 ${size}px ${FONT}`; const words = tr(s).split(' '); let line = '', yy = y;
   for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { text(line, x, yy, size, col); line = w; yy += size + 6; } else line = t; }
   if (line) text(line, x, yy, size, col);
 }
@@ -301,8 +302,8 @@ function drawHUD(paused) {
   if (run.out > 0) { ctx.fillStyle = `rgba(2,0,4,${Math.min(0.92, run.out / 1.6)})`; ctx.fillRect(0, 0, W, H); }
   if (run.intro > 0) {
     const a = Math.min(1, run.intro * 2, (1.8 - run.intro) * 3);
-    shadowText('Andhkaar rises!', W / 2, H * 0.3, PORTRAIT ? 54 : 60, `rgba(255,150,90,${a})`, 'center', '700', SERIF);
-    shadowText(run.intro < 0.8 ? 'Run!' : 'Keep the jyoti alight', W / 2, H * 0.3 + 64, 30, `rgba(255,244,224,${a})`, 'center', '700', SERIF);
+    shadowText('The darkness rises!', W / 2, H * 0.3, PORTRAIT ? 54 : 60, `rgba(255,150,90,${a})`, 'center', '700', SERIF);
+    shadowText(run.intro < 0.8 ? 'Run!' : 'Keep the flame alight', W / 2, H * 0.3 + 64, 30, `rgba(255,244,224,${a})`, 'center', '700', SERIF);
     return;
   }
   // top left: where you are
@@ -344,7 +345,7 @@ function drawHUD(paused) {
     ctx.beginPath(); ctx.arc(bx, by, r * pulse, 0, 7); const bg = ctx.createRadialGradient(bx, by, 4, bx, by, r); bg.addColorStop(0, 'rgba(255,200,90,.95)'); bg.addColorStop(1, 'rgba(220,110,30,.92)'); ctx.fillStyle = bg; ctx.fill();
     ctx.strokeStyle = '#fff0c0'; ctx.lineWidth = 3; ctx.stroke();
     diyaIcon(bx, by + 4, r * 0.32, 0.8, '#7a3a18');
-    text('DIYA', bx, by + r * 0.55, PORTRAIT ? 20 : 17, '#2a1206', 'center', '900');
+    text('LIGHT', bx, by + r * 0.55, PORTRAIT ? 20 : 17, '#2a1206', 'center', '900');
     if (!COARSE) shadowText('press E', bx, by - r - 14, 15, GOLD, 'center', '800');
   }
   // first-run swipe hints

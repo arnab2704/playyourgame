@@ -4,6 +4,7 @@
 <!-- Date: 2026-12-12 -->
 <html lang="en">
 <head>
+<script src="/lang.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Striker Saga – Carrom Trick Shot Game, Play Free Online</title>
@@ -222,7 +223,7 @@ function returnToCentre(kind) {
   const coin = bodies.find(o => !o.alive && o.kind === kind && o.kind !== 's');
   if (coin) { coin.alive = true; coin.sink = 0; coin.x = x; coin.y = y; coin.vx = coin.vy = 0; }
 }
-const PRAISE = ['Shabaash!', 'Kya shot!', 'Ek number!', 'Zabardast!', 'Wah!'];
+const PRAISE = ['Well done!', 'What a shot!', 'First class!', 'Terrific!', 'Lovely!'];
 function settle() {
   const pk = G.shotPocketed, foul = G.shotFoul;
   if (mode === 'daily' || mode === 'practice') return settleDaily(pk, foul);
@@ -657,5 +658,6 @@ draw();
 if (!MANUAL) requestAnimationFrame(frame);
 })();
 </script>
-<script src="/nav.js" defer></script></body>
+<script src="/nav.js" defer></script>
+</body>
 </html>

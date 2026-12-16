@@ -58,6 +58,7 @@
     '#pyg-nav.open .p{display:block}' +
     '#pyg-nav .acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:6px}' +
     '#pyg-nav .acts a,#pyg-nav .acts button{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 6px;border-radius:12px;border:0;background:rgba(255,255,255,.08);color:#fff4e0;font:900 13px/1.1 "Arial Black","Segoe UI Black",system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer}' +
+    '#pyg-nav .lg{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 4px;font:700 14px/1 system-ui,sans-serif;color:#fff4e0}#pyg-nav .lg select{height:40px;padding:0 8px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:#1a1838;color:#fff;font:700 15px/1 system-ui,sans-serif}' +
     '#pyg-nav .acts a.home{background:#ff9f1c;color:#160c18}#pyg-nav .acts a.home:hover{background:#ffb347}' +
     '#pyg-nav .acts button:hover{background:rgba(255,255,255,.15)}' +
     '#pyg-nav .p>a{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 8px;border-radius:12px;color:#fff4e0;text-decoration:none}' +
@@ -84,11 +85,17 @@
   var nav = document.createElement('div'); nav.id = 'pyg-nav';
   var html = '<button class="b" type="button" aria-haspopup="true" aria-expanded="false"><span class="g"><i></i><i></i><i></i><i></i></span>GAMES</button><div class="p" role="menu" aria-label="Games menu">' +
     '<div class="acts"><a class="home" href="/" role="menuitem">Home</a><button type="button" data-act="restart" role="menuitem">Restart</button><button type="button" data-act="resume" role="menuitem">Continue</button></div>' +
+    (window.PYG ? '<label class="lg">Language <select translate="no">' + Object.keys(PYG.LANGS).map(function (k) { return '<option value="' + k + '"' + (k === PYG.lang ? ' selected' : '') + '>' + PYG.LANGS[k] + '</option>'; }).join('') + '</select></label>' : '') +
     '<div class="h">Play another game</div>';
   similar().forEach(function (g) {
     html += '<a href="/' + g.slug + '/" role="menuitem" style="--acc:' + g.acc + '"><img src="/img/' + g.slug + '.jpg" alt="" loading="lazy"><span><b>' + g.name + '</b><small>' + g.tag + '</small></span></a>';
   });
   nav.innerHTML = html + '</div>';
+  var langSel = nav.querySelector('.lg select');
+  if (langSel) { // keys pressed on the list must not reach the game
+    ['keydown', 'keyup', 'pointerdown', 'mousedown', 'touchstart', 'click'].forEach(function (t) { langSel.addEventListener(t, function (e) { e.stopPropagation(); }); });
+    langSel.addEventListener('change', function () { PYG.set(langSel.value); });
+  }
   var btn = nav.querySelector('.b');
   function setOpen(o) { nav.classList.toggle('open', o); btn.setAttribute('aria-expanded', o ? 'true' : 'false'); }
   // keep taps and keys on the menu away from the game underneath

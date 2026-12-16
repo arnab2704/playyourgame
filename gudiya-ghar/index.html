@@ -4,6 +4,7 @@
 <!-- Date: 2026-12-14 -->
 <html lang="en">
 <head>
+<script src="/lang.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#5a2a4a">
@@ -168,8 +169,8 @@ const streakNow = () => save.lastDaily === TODAY || save.lastDaily === YESTERDAY
 
 // ---- Colours: every recolourable item comes in some of these --------------------------------------
 const COL = {
-  lal: { name: 'Lal', c: '#d0342c' }, peela: { name: 'Peela', c: '#f2c230' }, gulabi: { name: 'Gulabi', c: '#ec6aa0' }, neela: { name: 'Neela', c: '#3d7cc9' },
-  hara: { name: 'Hara', c: '#3e9b4f' }, baingani: { name: 'Baingani', c: '#8a4fb0' }, narangi: { name: 'Narangi', c: '#f08a24' }, safed: { name: 'Safed', c: '#f3efe6' },
+  lal: { name: 'Red', c: '#d0342c' }, peela: { name: 'Yellow', c: '#f2c230' }, gulabi: { name: 'Pink', c: '#ec6aa0' }, neela: { name: 'Blue', c: '#3d7cc9' },
+  hara: { name: 'Green', c: '#3e9b4f' }, baingani: { name: 'Purple', c: '#8a4fb0' }, narangi: { name: 'Orange', c: '#f08a24' }, safed: { name: 'White', c: '#f3efe6' },
 };
 const WARM = ['lal', 'peela', 'narangi', 'gulabi'], ALLC = Object.keys(COL);
 
@@ -179,66 +180,66 @@ const WARM = ['lal', 'peela', 'narangi', 'gulabi'], ALLC = Object.keys(COL);
 // tags: what an order can ask for. cols: the colours it comes in (none: a natural wood or clay thing).
 const ITEMS = [
   // furniture
-  { id: 'diwan', name: 'Diwan', tab: 0, place: 'floor', w: 230, h: 92, tags: ['seat'], cols: ['lal', 'hara', 'neela', 'peela', 'baingani'], price: 0 },
-  { id: 'charpai', name: 'Charpai', tab: 0, place: 'floor', w: 230, h: 66, tags: ['seat'], cols: ['safed', 'peela', 'lal'], price: 0 },
-  { id: 'kursi', name: 'Kursi', tab: 0, place: 'floor', w: 74, h: 118, tags: ['seat'], cols: ['lal', 'hara', 'neela', 'peela'], price: 0 },
+  { id: 'diwan', name: 'Divan', tab: 0, place: 'floor', w: 230, h: 92, tags: ['seat'], cols: ['lal', 'hara', 'neela', 'peela', 'baingani'], price: 0 },
+  { id: 'charpai', name: 'Rope cot', tab: 0, place: 'floor', w: 230, h: 66, tags: ['seat'], cols: ['safed', 'peela', 'lal'], price: 0 },
+  { id: 'kursi', name: 'Chair', tab: 0, place: 'floor', w: 74, h: 118, tags: ['seat'], cols: ['lal', 'hara', 'neela', 'peela'], price: 0 },
   { id: 'sofa', name: 'Sofa', tab: 0, place: 'floor', w: 250, h: 112, tags: ['seat'], cols: ['baingani', 'neela', 'lal', 'hara', 'peela'], price: 120 },
-  { id: 'jhoola', name: 'Jhoola', tab: 0, place: 'floor', w: 170, h: 220, tags: ['seat'], cols: ['lal', 'peela', 'hara'], price: 160 },
-  { id: 'palang', name: 'Palang', tab: 0, place: 'floor', w: 310, h: 120, tags: ['bed'], cols: ['gulabi', 'neela', 'lal', 'peela', 'hara'], price: 0 },
-  { id: 'mez', name: 'Mez', tab: 0, place: 'floor', w: 150, h: 78, tags: ['table'], top: 78, price: 0 },
-  { id: 'padhai', name: 'Padhai table', tab: 0, place: 'floor', w: 170, h: 96, tags: ['study', 'table'], top: 96, price: 0 },
-  { id: 'almari', name: 'Almari', tab: 0, place: 'floor', w: 120, h: 230, tags: [], cols: ['safed', 'neela', 'hara'], price: 0 },
-  { id: 'kitaab', name: 'Kitaabon ka shelf', tab: 0, place: 'floor', w: 130, h: 200, tags: ['study'], price: 0 },
+  { id: 'jhoola', name: 'Swing', tab: 0, place: 'floor', w: 170, h: 220, tags: ['seat'], cols: ['lal', 'peela', 'hara'], price: 160 },
+  { id: 'palang', name: 'Bed', tab: 0, place: 'floor', w: 310, h: 120, tags: ['bed'], cols: ['gulabi', 'neela', 'lal', 'peela', 'hara'], price: 0 },
+  { id: 'mez', name: 'Table', tab: 0, place: 'floor', w: 150, h: 78, tags: ['table'], top: 78, price: 0 },
+  { id: 'padhai', name: 'Study table', tab: 0, place: 'floor', w: 170, h: 96, tags: ['study', 'table'], top: 96, price: 0 },
+  { id: 'almari', name: 'Cupboard', tab: 0, place: 'floor', w: 120, h: 230, tags: [], cols: ['safed', 'neela', 'hara'], price: 0 },
+  { id: 'kitaab', name: 'Bookshelf', tab: 0, place: 'floor', w: 130, h: 200, tags: ['study'], price: 0 },
   // decor
   { id: 'tulsi', name: 'Tulsi', tab: 1, place: 'floor', w: 64, h: 112, tags: ['plant'], cols: ['narangi', 'lal', 'safed'], price: 0 },
   { id: 'moneyplant', name: 'Money plant', tab: 1, place: 'small', w: 60, h: 86, tags: ['plant'], cols: ['safed', 'neela', 'peela'], price: 0 },
-  { id: 'kela', name: 'Bada paudha', tab: 1, place: 'floor', w: 110, h: 170, tags: ['plant'], cols: ['narangi', 'safed'], price: 60 },
+  { id: 'kela', name: 'Big plant', tab: 1, place: 'floor', w: 110, h: 170, tags: ['plant'], cols: ['narangi', 'safed'], price: 60 },
   { id: 'lamp', name: 'Lamp', tab: 1, place: 'floor', w: 56, h: 170, tags: ['light'], cols: ['peela', 'safed', 'gulabi', 'hara'], price: 0, glow: 1 },
   { id: 'mezlamp', name: 'Table lamp', tab: 1, place: 'small', w: 44, h: 64, tags: ['light', 'study'], cols: ['neela', 'hara', 'peela', 'gulabi'], price: 0, glow: 0.8 },
-  { id: 'phool', name: 'Phooldaan', tab: 1, place: 'small', w: 46, h: 70, tags: ['flowers'], cols: ['lal', 'gulabi', 'peela', 'safed', 'baingani'], price: 0 },
-  { id: 'urli', name: 'Phoolon ki urli', tab: 1, place: 'small', w: 80, h: 28, tags: ['flowers'], cols: ['narangi', 'peela', 'gulabi', 'lal'], price: 0 },
+  { id: 'phool', name: 'Flower vase', tab: 1, place: 'small', w: 46, h: 70, tags: ['flowers'], cols: ['lal', 'gulabi', 'peela', 'safed', 'baingani'], price: 0 },
+  { id: 'urli', name: 'Flower bowl', tab: 1, place: 'small', w: 80, h: 28, tags: ['flowers'], cols: ['narangi', 'peela', 'gulabi', 'lal'], price: 0 },
   { id: 'teddy', name: 'Teddy', tab: 1, place: 'small', w: 52, h: 62, tags: ['toy'], cols: ['narangi', 'gulabi', 'safed'], price: 80 },
-  { id: 'gudiya', name: 'Gudiya', tab: 1, place: 'small', w: 34, h: 66, tags: ['toy'], cols: ['gulabi', 'lal', 'neela', 'peela'], price: 100 },
-  { id: 'kitaabein', name: 'Kitaabein', tab: 1, place: 'small', w: 56, h: 26, tags: ['study'], cols: ['lal', 'neela', 'hara'], price: 0 },
+  { id: 'gudiya', name: 'Doll', tab: 1, place: 'small', w: 34, h: 66, tags: ['toy'], cols: ['gulabi', 'lal', 'neela', 'peela'], price: 100 },
+  { id: 'kitaabein', name: 'Books', tab: 1, place: 'small', w: 56, h: 26, tags: ['study'], cols: ['lal', 'neela', 'hara'], price: 0 },
   // festive
   { id: 'diya', name: 'Diya', tab: 2, place: 'small', w: 30, h: 22, tags: ['diya', 'light'], cols: ['narangi', 'lal', 'peela', 'hara'], price: 0, glow: 0.7 },
   { id: 'lantern', name: 'Lantern', tab: 2, place: 'small', w: 42, h: 74, tags: ['lantern', 'light'], cols: ['hara', 'peela', 'baingani', 'lal'], price: 0, glow: 0.9 },
-  { id: 'kandil', name: 'Aakash kandil', tab: 2, place: 'wall', w: 70, h: 120, tags: ['lantern', 'light'], cols: ['narangi', 'lal', 'peela', 'gulabi'], price: 0, glow: 1 },
+  { id: 'kandil', name: 'Sky lantern', tab: 2, place: 'wall', w: 70, h: 120, tags: ['lantern', 'light'], cols: ['narangi', 'lal', 'peela', 'gulabi'], price: 0, glow: 1 },
   { id: 'cake', name: 'Cake', tab: 2, place: 'small', w: 64, h: 50, tags: ['cake'], cols: ['gulabi', 'safed', 'peela', 'neela'], price: 0 },
-  { id: 'gift', name: 'Tohfa', tab: 2, place: 'small', w: 52, h: 48, tags: ['gift'], cols: ['neela', 'gulabi', 'lal', 'hara', 'peela'], price: 0 },
-  { id: 'gubbare', name: 'Gubbare', tab: 2, place: 'floor', w: 96, h: 190, tags: ['balloon'], cols: ['gulabi', 'neela', 'peela', 'lal', 'hara'], price: 0 },
-  { id: 'gulal', name: 'Gulal thali', tab: 2, place: 'small', w: 80, h: 22, tags: ['gulal'], cols: ['gulabi', 'hara', 'peela', 'neela'], price: 0 },
-  { id: 'pichkari', name: 'Pichkari', tab: 2, place: 'small', w: 84, h: 26, tags: ['pichkari'], cols: ['neela', 'hara', 'peela', 'lal'], price: 0 },
+  { id: 'gift', name: 'Gift', tab: 2, place: 'small', w: 52, h: 48, tags: ['gift'], cols: ['neela', 'gulabi', 'lal', 'hara', 'peela'], price: 0 },
+  { id: 'gubbare', name: 'Balloons', tab: 2, place: 'floor', w: 96, h: 190, tags: ['balloon'], cols: ['gulabi', 'neela', 'peela', 'lal', 'hara'], price: 0 },
+  { id: 'gulal', name: 'Colour powder plate', tab: 2, place: 'small', w: 80, h: 22, tags: ['gulal'], cols: ['gulabi', 'hara', 'peela', 'neela'], price: 0 },
+  { id: 'pichkari', name: 'Water gun', tab: 2, place: 'small', w: 84, h: 26, tags: ['pichkari'], cols: ['neela', 'hara', 'peela', 'lal'], price: 0 },
   { id: 'kalash', name: 'Kalash', tab: 2, place: 'small', w: 52, h: 76, tags: ['kalash'], cols: ['peela', 'lal'], price: 90 },
   // wall
-  { id: 'jhalar', name: 'Light ki jhalar', tab: 3, place: 'wall', w: 330, h: 50, tags: ['lights', 'light'], cols: ['peela', 'gulabi', 'neela', 'hara', 'lal'], price: 0, glow: 0.8 },
-  { id: 'genda', name: 'Genda mala', tab: 3, place: 'wall', w: 320, h: 70, tags: ['garland'], cols: ['narangi', 'peela', 'lal'], price: 0 },
+  { id: 'jhalar', name: 'String lights', tab: 3, place: 'wall', w: 330, h: 50, tags: ['lights', 'light'], cols: ['peela', 'gulabi', 'neela', 'hara', 'lal'], price: 0, glow: 0.8 },
+  { id: 'genda', name: 'Marigold garland', tab: 3, place: 'wall', w: 320, h: 70, tags: ['garland'], cols: ['narangi', 'peela', 'lal'], price: 0 },
   { id: 'banner', name: 'Birthday banner', tab: 3, place: 'wall', w: 330, h: 64, tags: ['banner'], cols: ['gulabi', 'neela', 'peela', 'hara'], price: 0 },
-  { id: 'patang', name: 'Patang', tab: 3, place: 'wall', w: 76, h: 96, tags: ['kite'], cols: ['lal', 'peela', 'hara', 'neela', 'baingani', 'gulabi'], price: 0 },
-  { id: 'chand', name: 'Chand sitara', tab: 3, place: 'wall', w: 90, h: 100, tags: ['moon', 'light'], cols: ['peela', 'safed'], price: 0, glow: 0.6 },
+  { id: 'patang', name: 'Kite', tab: 3, place: 'wall', w: 76, h: 96, tags: ['kite'], cols: ['lal', 'peela', 'hara', 'neela', 'baingani', 'gulabi'], price: 0 },
+  { id: 'chand', name: 'Moon and stars', tab: 3, place: 'wall', w: 90, h: 100, tags: ['moon', 'light'], cols: ['peela', 'safed'], price: 0, glow: 0.6 },
   { id: 'photo', name: 'Photo frame', tab: 3, place: 'wall', w: 84, h: 70, tags: ['frame'], price: 0 },
-  { id: 'ghadi', name: 'Ghadi', tab: 3, place: 'wall', w: 64, h: 64, tags: ['clock'], price: 0 },
-  { id: 'aaina', name: 'Aaina', tab: 3, place: 'wall', w: 82, h: 126, tags: ['mirror'], cols: ['peela', 'safed', 'lal'], price: 0 },
+  { id: 'ghadi', name: 'Clock', tab: 3, place: 'wall', w: 64, h: 64, tags: ['clock'], price: 0 },
+  { id: 'aaina', name: 'Mirror', tab: 3, place: 'wall', w: 82, h: 126, tags: ['mirror'], cols: ['peela', 'safed', 'lal'], price: 0 },
   { id: 'painting', name: 'Painting', tab: 3, place: 'wall', w: 130, h: 92, tags: ['frame'], cols: ['neela', 'narangi', 'hara'], price: 70 },
   { id: 'toran', name: 'Toran', tab: 3, place: 'door', w: 150, h: 46, tags: ['toran'], cols: ['narangi', 'hara', 'peela'], price: 0 },
-  { id: 'parda', name: 'Parde', tab: 3, place: 'window', w: 230, h: 210, tags: ['curtain'], cols: ['gulabi', 'neela', 'peela', 'lal', 'hara', 'baingani'], price: 0 },
+  { id: 'parda', name: 'Curtains', tab: 3, place: 'window', w: 230, h: 210, tags: ['curtain'], cols: ['gulabi', 'neela', 'peela', 'lal', 'hara', 'baingani'], price: 0 },
   // floor
-  { id: 'dari', name: 'Dari', tab: 4, place: 'rug', w: 300, h: 0, tags: ['rug'], cols: ['lal', 'neela', 'hara', 'peela'], price: 0 },
-  { id: 'kaleen', name: 'Kaleen', tab: 4, place: 'rug', w: 340, h: 0, tags: ['rug'], cols: ['lal', 'baingani', 'neela'], price: 90 },
-  { id: 'chatai', name: 'Chatai', tab: 4, place: 'rug', w: 260, h: 0, tags: ['rug'], price: 0 },
+  { id: 'dari', name: 'Cotton rug', tab: 4, place: 'rug', w: 300, h: 0, tags: ['rug'], cols: ['lal', 'neela', 'hara', 'peela'], price: 0 },
+  { id: 'kaleen', name: 'Carpet', tab: 4, place: 'rug', w: 340, h: 0, tags: ['rug'], cols: ['lal', 'baingani', 'neela'], price: 90 },
+  { id: 'chatai', name: 'Straw mat', tab: 4, place: 'rug', w: 260, h: 0, tags: ['rug'], price: 0 },
   { id: 'rangoli', name: 'Rangoli', tab: 4, place: 'rug', w: 180, h: 0, tags: ['rangoli'], cols: ['gulabi', 'narangi', 'neela', 'hara', 'baingani'], price: 0, round: true },
-  { id: 'gol', name: 'Gol dari', tab: 4, place: 'rug', w: 220, h: 0, tags: ['rug'], cols: ['gulabi', 'peela', 'hara'], price: 50, round: true },
+  { id: 'gol', name: 'Round rug', tab: 4, place: 'rug', w: 220, h: 0, tags: ['rug'], cols: ['gulabi', 'peela', 'hara'], price: 50, round: true },
 ];
 const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
-const TABS = ['Furniture', 'Sajawat', 'Tyohar', 'Deewar', 'Farsh', 'Rang'];
+const TABS = ['Furniture', 'Decor', 'Festival', 'Wall', 'Floor', 'Colour'];
 // paints and floors: the Rang tab
 const PAINTS = [
   { id: 'cream', name: 'Cream', c: '#efe2c8', price: 0 }, { id: 'peach', name: 'Peach', c: '#f6cfae', price: 0 },
-  { id: 'mint', name: 'Pudina', c: '#cfe8d6', price: 40 }, { id: 'sky', name: 'Aasmani', c: '#cfe0f2', price: 40 },
-  { id: 'lavender', name: 'Lavender', c: '#ddd0ee', price: 60 }, { id: 'pink', name: 'Gulabi', c: '#f7d0dc', price: 60 }, { id: 'haldi', name: 'Haldi', c: '#f6dc8a', price: 60 },
+  { id: 'mint', name: 'Mint', c: '#cfe8d6', price: 40 }, { id: 'sky', name: 'Sky blue', c: '#cfe0f2', price: 40 },
+  { id: 'lavender', name: 'Lavender', c: '#ddd0ee', price: 60 }, { id: 'pink', name: 'Pink', c: '#f7d0dc', price: 60 }, { id: 'haldi', name: 'Turmeric', c: '#f6dc8a', price: 60 },
 ];
 const FLOORS = [
-  { id: 'marble', name: 'Marble', price: 0 }, { id: 'wood', name: 'Lakdi', price: 0 }, { id: 'redoxide', name: 'Laal farsh', price: 0 },
+  { id: 'marble', name: 'Marble', price: 0 }, { id: 'wood', name: 'Wood', price: 0 }, { id: 'redoxide', name: 'Red floor', price: 0 },
   { id: 'mosaic', name: 'Mosaic', price: 70 }, { id: 'tiles', name: 'Tiles', price: 0 },
 ];
 const owns = (id, price) => !price || save.owned[id];
@@ -251,27 +252,27 @@ const PEOPLE = {
   golu:   { name: 'Golu', skin: '#c08050', hair: 'party', hairC: '#1a0f08', top: 'tshirt', c: '#f2c230', c2: '#3d7cc9', kid: true, tall: 0.66, wide: 0.95 },
   bittu:  { name: 'Bittu', skin: '#a8703f', hair: 'cap', hairC: '#1a0f08', top: 'shirt', c: '#ffffff', c2: '#3e9b4f', kid: true, tall: 0.72, wide: 0.85 },
   ayesha: { name: 'Ayesha Aunty', skin: '#c68b5e', hair: 'dupatta', hairC: '#3e9b4f', top: 'salwar', c: '#3e9b4f', c2: '#f2c230', tall: 0.97, wide: 0.95 },
-  rinki:  { name: 'Rinki aur dost', skin: '#c48558', hair: 'plaits', hairC: '#20140c', top: 'kurta', c: '#ffffff', c2: '#ec6aa0', holi: true, tall: 0.8, wide: 0.88, pair: { hair: 'short', top: 'kurta', c: '#ffffff', c2: '#3e9b4f', holi: true, tall: 0.82, wide: 0.9 } },
+  rinki:  { name: 'Rinki and friends', skin: '#c48558', hair: 'plaits', hairC: '#20140c', top: 'kurta', c: '#ffffff', c2: '#ec6aa0', holi: true, tall: 0.8, wide: 0.88, pair: { hair: 'short', top: 'kurta', c: '#ffffff', c2: '#3e9b4f', holi: true, tall: 0.82, wide: 0.9 } },
   didi:   { name: 'Didi', skin: '#c68b5e', hair: 'bride', hairC: '#1a0f08', top: 'lehenga', c: '#c0182a', c2: '#f2c230', bindi: true, bangles: true, tall: 0.95, wide: 0.95 },
 };
 
 // ---- The rooms and the orders (levels) ------------------------------------------------------------
 const ROOMS = {
-  baithak: { name: 'Baithak', paint: 'cream', floor: 'marble', fan: true },
+  baithak: { name: 'Living room', paint: 'cream', floor: 'marble', fan: true },
   bedroom: { name: 'Bedroom', paint: 'sky', floor: 'wood', fan: true, paper: true },
-  angan:   { name: 'Angan', paint: 'peach', floor: 'redoxide', sky: 150 },
-  terrace: { name: 'Chhat', paint: 'cream', floor: 'tiles', sky: 300 },
+  angan:   { name: 'Courtyard', paint: 'peach', floor: 'redoxide', sky: 150 },
+  terrace: { name: 'Rooftop', paint: 'cream', floor: 'tiles', sky: 300 },
 };
-const NEED_NAMES = { seat: 'baithne ki jagah', rug: 'dari ya kaleen', plant: 'paudhe', bed: 'palang', study: 'padhai ka saaman', light: 'roshni', diya: 'diye', rangoli: 'rangoli', toran: 'toran', lights: 'light ki jhalar', balloon: 'gubbare', cake: 'cake', gift: 'tohfe', banner: 'banner', kite: 'patang', lantern: 'lantern', table: 'mez', gulal: 'gulal', pichkari: 'pichkari', flowers: 'phool', garland: 'genda mala', mirror: 'aaina', moon: 'chand sitara', toy: 'khilone', curtain: 'parde' };
+const NEED_NAMES = { seat: 'A seat', rug: 'A rug', plant: 'Plants', bed: 'A bed', study: 'Study things', light: 'A light', diya: 'Diyas', rangoli: 'Rangoli', toran: 'A toran', lights: 'String lights', balloon: 'Balloons', cake: 'A cake', gift: 'Gifts', banner: 'A banner', kite: 'Kites', lantern: 'Lanterns', table: 'A table', gulal: 'Colour powder', pichkari: 'Water guns', flowers: 'Flowers', garland: 'Marigold garlands', mirror: 'A mirror', moon: 'Moon and stars', toy: 'Toys', curtain: 'Curtains' };
 const LEVELS = [
-  { room: 'baithak', who: 'nani', title: 'Nani aa rahi hain', ask: 'Beta, main aa rahi hoon! Baithne ki jagah, ek dari aur thoda hara-bhara rakhna.', needs: { seat: 1, rug: 1, plant: 1 }, colours: null, fill: [3, 9], need: 0 },
-  { room: 'bedroom', who: 'pinky', title: 'Pinky ka padhai kamra', ask: 'Mera exam hai! Palang, padhai ki table, lamp aur kitaabein chahiye. Neela-hara pasand hai.', needs: { bed: 1, study: 2, light: 1 }, colours: ['neela', 'hara'], fill: [4, 10], need: 1 },
-  { room: 'angan', who: 'mama', title: 'Diwali ki shaam', ask: 'Diwali hai! Paanch diye, rangoli, darwaze pe toran, aur light ki jhalar.', needs: { diya: 5, rangoli: 1, toran: 1, lights: 1 }, colours: ['narangi', 'peela', 'lal'], fill: [8, 18], evening: true, need: 3 },
-  { room: 'baithak', who: 'golu', title: 'Golu ka birthday', ask: 'Mera birthday! Gubbare, cake, tohfe aur banner. Sabke baithne ki jagah bhi!', needs: { balloon: 2, cake: 1, gift: 2, banner: 1, seat: 1 }, colours: ['gulabi', 'neela', 'peela'], fill: [7, 15], need: 5 },
-  { room: 'terrace', who: 'bittu', title: 'Makar Sankranti', ask: 'Chhat pe patang udayenge! Teen patang, ek charpai aur do paudhe.', needs: { kite: 3, seat: 1, plant: 2 }, colours: null, fill: [6, 14], need: 7 },
-  { room: 'baithak', who: 'ayesha', title: 'Eid Mubarak', ask: 'Eid ki daawat! Teen lantern, chand sitara, kaleen, mez aur do log baith sakein.', needs: { lantern: 3, moon: 1, rug: 1, table: 1, seat: 2 }, colours: ['hara', 'safed', 'peela'], fill: [8, 16], evening: true, need: 10 },
-  { room: 'angan', who: 'rinki', title: 'Holi hai!', ask: 'Holi khelni hai! Do gulal thali, do pichkari, phool aur rangoli. Rang hi rang!', needs: { gulal: 2, pichkari: 2, flowers: 2, rangoli: 1 }, colours: ['gulabi', 'hara', 'peela', 'neela'], fill: [7, 15], need: 13 },
-  { room: 'bedroom', who: 'didi', title: 'Didi ki shaadi', ask: 'Shaadi ka kamra! Palang, do genda mala, aaina, jhalar aur phool. Zyada bheed mat karna.', needs: { bed: 1, garland: 2, mirror: 1, lights: 1, flowers: 1 }, colours: ['lal', 'narangi', 'peela'], fill: [6, 13], evening: true, need: 16 },
+  { room: 'baithak', who: 'nani', title: 'Nani is coming', ask: 'I am coming, dear! Keep a place to sit, a rug and something green.', needs: { seat: 1, rug: 1, plant: 1 }, colours: null, fill: [3, 9], need: 0 },
+  { room: 'bedroom', who: 'pinky', title: 'Pinky\'s study room', ask: 'I have an exam! I need a bed, a study table, a lamp and books. I like blue and green.', needs: { bed: 1, study: 2, light: 1 }, colours: ['neela', 'hara'], fill: [4, 10], need: 1 },
+  { room: 'angan', who: 'mama', title: 'Diwali evening', ask: 'It is Diwali! Five diyas, a rangoli, a toran on the door, and string lights.', needs: { diya: 5, rangoli: 1, toran: 1, lights: 1 }, colours: ['narangi', 'peela', 'lal'], fill: [8, 18], evening: true, need: 3 },
+  { room: 'baithak', who: 'golu', title: 'Golu\'s birthday', ask: 'It is my birthday! Balloons, a cake, gifts and a banner. And seats for everyone!', needs: { balloon: 2, cake: 1, gift: 2, banner: 1, seat: 1 }, colours: ['gulabi', 'neela', 'peela'], fill: [7, 15], need: 5 },
+  { room: 'terrace', who: 'bittu', title: 'Makar Sankranti', ask: 'Let us fly kites on the roof! Three kites, a rope cot and two plants.', needs: { kite: 3, seat: 1, plant: 2 }, colours: null, fill: [6, 14], need: 7 },
+  { room: 'baithak', who: 'ayesha', title: 'Eid Mubarak', ask: 'An Eid feast! Three lanterns, moon and stars, a carpet, a table and seats for two.', needs: { lantern: 3, moon: 1, rug: 1, table: 1, seat: 2 }, colours: ['hara', 'safed', 'peela'], fill: [8, 16], evening: true, need: 10 },
+  { room: 'angan', who: 'rinki', title: 'Happy Holi!', ask: 'Let us play Holi! Two colour plates, two water guns, flowers and a rangoli. Colour everywhere!', needs: { gulal: 2, pichkari: 2, flowers: 2, rangoli: 1 }, colours: ['gulabi', 'hara', 'peela', 'neela'], fill: [7, 15], need: 13 },
+  { room: 'bedroom', who: 'didi', title: 'Didi\'s wedding', ask: 'The wedding room! A bed, two marigold garlands, a mirror, string lights and flowers. Do not crowd it.', needs: { bed: 1, garland: 2, mirror: 1, lights: 1, flowers: 1 }, colours: ['lal', 'narangi', 'peela'], fill: [6, 13], evening: true, need: 16 },
 ];
 
 // ---- The room's geometry (in the 1280-wide space) -------------------------------------------------
@@ -525,15 +526,15 @@ function judge(L, items, dailyColour) {
   return { total, needSc, colSc, balSc, fillSc, needs, piles, imb, n, dailyShare };
 }
 function verdictLine(L, J) {
-  if (J.total >= tune.star_3) return ['Waah! Bilkul sapnon ka ghar!', 'Kitna sundar sajaya hai!', 'Ekdum perfect, mann khush ho gaya!'][L.room.length % 3];
+  if (J.total >= tune.star_3) return ['Wow! A dream home!', 'How beautifully you have decorated it!', 'Just perfect. It makes me so happy!'][L.room.length % 3];
   const miss = J.needs.filter(x => x.got < x.want).sort((a, b) => a.cr - b.cr)[0];
   const parts = [['needs', J.needSc], ['colour', J.colSc], ['balance', J.balSc], ['fill', J.fillSc]].sort((a, b) => a[1] - b[1]);
   const worst = miss && J.needSc < 1 ? 'needs' : parts[0][0];
-  if (worst === 'needs' && miss) return miss.got === 0 ? `Arre, ${NEED_NAMES[miss.tag]} toh hai hi nahi!` : `${NEED_NAMES[miss.tag]} thode kam hain (${miss.got}/${miss.want}).`;
-  if (worst === 'colour') return L.colours ? `Rang thode alag hain. ${L.colours.map(k => COL[k].name).join(', ')} chahiye tha.` : 'Bahut saare rang ek saath, thoda aankhon mein chubh raha hai.';
-  if (worst === 'balance') return J.piles ? 'Sab ek ke upar ek rakh diya!' : 'Ek taraf sab bhar diya, doosri taraf khaali.';
-  if (worst === 'fill') return J.n < L.fill[0] ? 'Kamra thoda khaali lag raha hai.' : 'Bahut bheed hai, chalne ki jagah nahi!';
-  return 'Achha hai!';
+  if (worst === 'needs' && miss) return miss.got === 0 ? `Still missing: ${NEED_NAMES[miss.tag]}` : `A few more needed: ${NEED_NAMES[miss.tag]} (${miss.got}/${miss.want})`;
+  if (worst === 'colour') return L.colours ? `The colours are a little off. I wanted: ${L.colours.map(k => COL[k].name).join(', ')}` : 'So many colours together. It is a bit much for the eyes.';
+  if (worst === 'balance') return J.piles ? 'Everything is piled on top of each other!' : 'One side is full and the other side is empty.';
+  if (worst === 'fill') return J.n < L.fill[0] ? 'The room feels a little empty.' : 'It is too crowded. There is no room to walk!';
+  return 'It is nice!';
 }
 
 // ---- People ---------------------------------------------------------------------------------------
@@ -611,7 +612,8 @@ function bubble(x, y, w, s, tailX) {
   ctx.strokeStyle = '#3a1028'; ctx.lineWidth = 2; rrect(x, y, w, h, 14); ctx.stroke();
   lines.forEach((l, i) => text(l, x + 14, y + 20 + i * 24, 18, '#3a1028', 'left', '700'));
 }
-function wrap(s, w) { const out = []; let cur = ''; for (const word of s.split(' ')) { const t = cur ? cur + ' ' + word : word; if (ctx.measureText(t).width > w && cur) { out.push(cur); cur = word; } else cur = t; } if (cur) out.push(cur); return out; }
+function tr(s) { return window.PYG ? window.PYG.t(s) : s; } // the site's language layer, when there is one
+function wrap(s, w) { const out = []; let cur = ''; for (const word of tr(s).split(' ')) { const t = cur ? cur + ' ' + word : word; if (ctx.measureText(t).width > w && cur) { out.push(cur); cur = word; } else cur = t; } if (cur) out.push(cur); return out; }
 
 // ---- The whole room with its things; evening light ------------------------------------------------
 function drawScene(L, lay, items, t, opts = {}) {
@@ -657,7 +659,7 @@ const unlockedLevels = () => LEVELS.filter(L => totalStars() >= L.need).length;
 function dailyFor(day) { const h = strHash('ghar' + day), n = Math.max(1, unlockedLevels()); return { level: h % n, colour: ALLC[(h >>> 8) % 7] }; }
 function todaysDaily() { if (!save.daily || save.daily.day !== TODAY) { save.daily = Object.assign({ day: TODAY, done: false }, dailyFor(TODAY)); persist(); } return save.daily; }
 const STREAK_GIFTS = [25, 30, 'teddy', 40, 'gudiya', 50, 'jhoola'];
-const RANKS = [[0, 'Nayi Sajawatwali'], [300, 'Ghar ki Rani'], [900, 'Sajawat Star'], [2000, 'Interior Didi'], [4000, 'Gudiya Ghar Ustaad']];
+const RANKS = [[0, 'New Decorator'], [300, 'Queen of the House'], [900, 'Decor Star'], [2000, 'Interior Didi'], [4000, 'Dollhouse Master']];
 function rankOf(xp) { let r = 0; RANKS.forEach((k, i) => { if (xp >= k[0]) r = i; }); return r; }
 
 // ---- The game ----------------------------------------------------------------------------------
@@ -692,8 +694,8 @@ function cardRect(k) { return { x: -OX + TRAY.x0 + k * (TRAY.card + TRAY.gap), y
 function inTray(y) { return y >= TRAY.y; }
 function buy(entry) {
   if (owns(entry.id, entry.price)) return true;
-  if (save.coins >= entry.price) { save.coins -= entry.price; save.owned[entry.id] = 1; persist(); sfx.coin(0); sfx.coin(1); sfx.coin(2); state.msg = { s: `${entry.name} khareeda!`, t: 1.6 }; return true; }
-  sfx.no(); state.msg = { s: `${entry.price} coins chahiye`, t: 1.4 }; return false;
+  if (save.coins >= entry.price) { save.coins -= entry.price; save.owned[entry.id] = 1; persist(); sfx.coin(0); sfx.coin(1); sfx.coin(2); state.msg = { s: `Bought: ${entry.name}`, t: 1.6 }; return true; }
+  sfx.no(); state.msg = { s: `You need ${entry.price} coins`, t: 1.4 }; return false;
 }
 function useEntry(entry, x, y) {
   if (!buy(entry)) return null;
@@ -767,12 +769,12 @@ function topBar() {
   ctx.fillStyle = 'rgba(58,16,40,0.82)'; rrect(14, 12, W - 28, 60, 16); ctx.fill();
   coinIcon(46, 42, 16); text(String(save.coins), 70, 43, 26, '#ffe27a', 'left', '900');
   starIcon(190, 42, 16); text(String(totalStars()), 212, 43, 26, '#fff', 'left', '900');
-  const st = streakNow(); heartIcon(322, 42, 14, st > 0); text(`${st} din`, 344, 43, 24, st > 0 ? '#ff8ab8' : '#aaa', 'left', '900');
+  const st = streakNow(); heartIcon(322, 42, 14, st > 0); text(`Day ${st}`, 344, 43, 24, st > 0 ? '#ff8ab8' : '#aaa', 'left', '900');
   const r = rankOf(save.xp), nx = RANKS[r + 1];
   text(RANKS[r][1], W - 380, 33, 20, '#fff', 'left', '900');
   ctx.fillStyle = 'rgba(255,255,255,0.15)'; rrect(W - 380, 48, 340, 12, 6); ctx.fill();
   const k = nx ? (save.xp - RANKS[r][0]) / (nx[0] - RANKS[r][0]) : 1; ctx.fillStyle = '#ff8ab8'; rrect(W - 380, 48, Math.max(12, 340 * k), 12, 6); ctx.fill();
-  if (nx) text(`${nx[1]} tak ${nx[0] - save.xp}`, W - 40, 33, 14, '#f0d0e0', 'right', '700');
+  if (nx) text(`${nx[0] - save.xp} XP to ${nx[1]}`, W - 40, 33, 14, '#f0d0e0', 'right', '700');
 }
 // the dollhouse: two floors of four rooms, each showing your best design
 function drawHouse(x, y, w, h, t, sel) {
@@ -824,7 +826,7 @@ const scenes = {
       ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fillRect(0, 0, W, H);
       drawHouse(W / 2 - 330, 230, 660, 380, state.t, -1); ui = [];
       ctx.save(); ctx.translate(W / 2, 100); ctx.rotate(-0.03); outlineText('Gudiya Ghar', 0, 0, 100, '#ff4d8a', '#5a1030', 'center', 14); ctx.restore();
-      text('Har tyohar, apna ghar sajao', W / 2, 172, 28, '#5a1030', 'center', '800');
+      text('Decorate your home for every festival', W / 2, 172, 28, '#5a1030', 'center', '800');
       outlineText(Math.sin(state.t * 4) > -0.3 ? 'Tap to start' : '', W / 2, 670, 34, '#fff', '#5a1030', 'center', 7);
     },
   },
@@ -849,19 +851,19 @@ const scenes = {
       const dl = todaysDaily(), L = LEVELS[dl.level], x = 24, y = 90, w = 330, h = 600, on = state.sel === 0;
       ctx.fillStyle = on ? '#fff3d0' : '#fff8fb'; rrect(x, y, w, h, 20); ctx.fill(); ctx.strokeStyle = on ? '#ff8a1e' : '#3a1028'; ctx.lineWidth = on ? 5 : 3; ctx.stroke();
       ctx.fillStyle = '#ff4d8a'; rrect(x, y, w, 56, 20); ctx.fill(); ctx.fillRect(x, y + 30, w, 26);
-      text('Aaj ka Theme', x + w / 2, y + 29, 30, '#fff', 'center', '900');
+      text('Today\'s Theme', x + w / 2, y + 29, 30, '#fff', 'center', '900');
       ctx.save(); ctx.beginPath(); ctx.rect(x + 10, y + 62, w - 20, 230); ctx.clip(); drawPerson(x + w / 2, y + 300, 0.68, L.who, 1, state.t); ctx.restore();
       text(L.title, x + w / 2, y + 318, 24, '#3a1028', 'center', '900');
       text(`${ROOMS[L.room].name}`, x + w / 2, y + 346, 17, '#7a4a6a', 'center', '700');
       ctx.fillStyle = COL[dl.colour].c; rrect(x + 40, y + 368, 40, 30, 8); ctx.fill(); ctx.strokeStyle = '#3a1028'; ctx.lineWidth = 2; ctx.stroke();
-      text(`Aaj ka rang: ${COL[dl.colour].name}`, x + 92, y + 383, 18, '#3a1028', 'left', '800');
+      text(`Today's colour: ${COL[dl.colour].name}`, x + 92, y + 383, 18, '#3a1028', 'left', '800');
       text(`x${tune.daily_mult} coins + streak gift`, x + w / 2, y + 420, 17, '#3a1028', 'center', '800');
       const st = streakNow();
       for (let i = 0; i < 7; i++) { const gx = x + 32 + i * 44, gy = y + 462, got = st > 0 && i < ((st - 1) % 7) + 1, g = STREAK_GIFTS[i]; ctx.fillStyle = got ? '#ffd166' : 'rgba(58,16,40,0.1)'; rrect(gx - 19, gy - 19, 38, 38, 8); ctx.fill(); ctx.strokeStyle = '#3a1028'; ctx.lineWidth = 1.5; ctx.stroke(); if (typeof g === 'number') text(String(g), gx, gy, 14, '#3a1028', 'center', '900'); else heartIcon(gx, gy, 10, true); text(String(i + 1), gx, gy + 29, 12, '#7a4a6a', 'center', '800'); }
-      if (dl.done) { text('Ho gaya! Kal naya theme', x + w / 2, y + 530, 20, '#2a8a3a', 'center', '900'); const tm = dailyFor(TOMORROW); text(`Kal ka rang: ${COL[tm.colour].name}`, x + w / 2, y + 558, 15, '#7a4a6a', 'center', '700'); }
-      else button('daily', x + 50, y + 520, w - 100, 54, 'Sajao!', { fill: '#ffb0d0', selected: on });
+      if (dl.done) { text('Done! New theme tomorrow', x + w / 2, y + 530, 20, '#2a8a3a', 'center', '900'); const tm = dailyFor(TOMORROW); text(`Tomorrow's colour: ${COL[tm.colour].name}`, x + w / 2, y + 558, 15, '#7a4a6a', 'center', '700'); }
+      else button('daily', x + 50, y + 520, w - 100, 54, 'Decorate!', { fill: '#ffb0d0', selected: on });
       drawHouse(400, 150, W - 430, 520, state.t, state.sel - 1);
-      text(`Kamre sajaye: ${save.rooms}`, 400, 104, 18, '#5a1030', 'left', '800');
+      text(`Rooms decorated: ${save.rooms}`, 400, 104, 18, '#5a1030', 'left', '800');
     },
   },
   play: {
@@ -926,8 +928,8 @@ const scenes = {
       drawTray();
       // buttons
       ui.push({ id: 'pause', x: 14, y: 14, w: 56, h: 56 }); ctx.fillStyle = 'rgba(58,16,40,0.75)'; rrect(14, 14, 56, 56, 12); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(32, 30, 7, 24); ctx.fillRect(45, 30, 7, 24);
-      button('bell', W - 200, 14, 186, 60, 'Ghanti bajao', { fill: '#ffd166', size: 21 });
-      if (state.daily) { ctx.fillStyle = 'rgba(58,16,40,0.75)'; rrect(W / 2 - 170, 14, 340, 40, 12); ctx.fill(); ctx.fillStyle = COL[state.dcol].c; ell(W / 2 - 140, 34, 12, 12); ctx.fill(); text(`Aaj ka rang: ${COL[state.dcol].name} (bonus)`, W / 2 + 10, 34, 18, '#fff', 'center', '800'); }
+      button('bell', W - 200, 14, 186, 60, 'Ring the bell', { fill: '#ffd166', size: 21 });
+      if (state.daily) { ctx.fillStyle = 'rgba(58,16,40,0.75)'; rrect(W / 2 - 170, 14, 340, 40, 12); ctx.fill(); ctx.fillStyle = COL[state.dcol].c; ell(W / 2 - 140, 34, 12, 12); ctx.fill(); text(`Today's colour: ${COL[state.dcol].name} (bonus)`, W / 2 + 10, 34, 18, '#fff', 'center', '800'); }
       if (state.msg) { ctx.fillStyle = 'rgba(58,16,40,0.85)'; rrect(W / 2 - 180, 540, 360, 44, 14); ctx.fill(); text(state.msg.s, W / 2, 562, 20, '#fff', 'center', '800'); }
     },
   },
@@ -972,15 +974,15 @@ const scenes = {
       text(L.title, 224, 128, 28, '#fff', 'center', '900');
       text(`${Math.round(r.q * 100)}%`, 224, 192, 60, r.q >= tune.star_2 ? '#c6ff6a' : r.q >= tune.star_1 ? '#ffe27a' : '#ff9a8a', 'center', '900');
       for (let i = 0; i < 3; i++) { const on = r.stars > i && r.t > 0.6 + i * 0.3, kk = on ? Math.min(1, (r.t - 0.6 - i * 0.3) * 5) : 1; starIcon(144 + i * 80, 262, 28 * (on ? 0.6 + 0.4 * kk : 1), on); }
-      [['Zaroorat', J.needSc], ['Rang', J.colSc], ['Santulan', J.balSc], ['Bharaav', J.fillSc]].forEach(([n, v], i) => { text(n, 54, 320 + i * 30, 18, '#f0d0e0', 'left', '800'); ctx.fillStyle = 'rgba(255,255,255,0.15)'; rrect(170, 312 + i * 30, 220, 16, 8); ctx.fill(); ctx.fillStyle = v >= 0.75 ? '#5ad16a' : v >= 0.5 ? '#ffd23f' : '#ff6a4a'; rrect(170, 312 + i * 30, Math.max(12, 220 * v), 16, 8); ctx.fill(); });
+      [['Needs', J.needSc], ['Colour', J.colSc], ['Balance', J.balSc], ['Fullness', J.fillSc]].forEach(([n, v], i) => { text(n, 54, 320 + i * 30, 18, '#f0d0e0', 'left', '800'); ctx.fillStyle = 'rgba(255,255,255,0.15)'; rrect(170, 312 + i * 30, 220, 16, 8); ctx.fill(); ctx.fillStyle = v >= 0.75 ? '#5ad16a' : v >= 0.5 ? '#ffd23f' : '#ff6a4a'; rrect(170, 312 + i * 30, Math.max(12, 220 * v), 16, 8); ctx.fill(); });
       let ny = 450;
       if (r.t > 1.6) { coinIcon(70, ny, 16); text(`+${r.coins}`, 94, ny, 26, '#ffe27a', 'left', '900'); text(`+${r.xp} XP`, 250, ny, 22, '#ff8ab8', 'left', '900'); }
       ny += 40;
-      if (r.streakUp) { heartIcon(66, ny, 12, true); text(`Streak: ${save.streak} din!`, 88, ny, 20, '#ff8ab8', 'left', '900'); ny += 30; }
-      if (r.gift) { text(`Gift: ${ITEM[r.gift].name} mil gaya!`, 54, ny, 18, '#c6ff6a', 'left', '900'); ny += 28; }
-      if (r.newLevel) { text(`Naya kamra khula: ${r.newLevel.title}!`, 54, ny, 18, '#9fe0ff', 'left', '900'); ny += 28; }
-      if (r.rankUp) text(`Naya rank: ${RANKS[rankOf(save.xp)][1]}!`, 54, ny, 18, '#ffd23f', 'left', '900');
-      if (r.t > 0.8) { button('again', W - 430, 640, 200, 62, 'Aur sajao'); button('menu', W - 216, 640, 200, 62, 'Ghar', { fill: '#ffb0d0' }); }
+      if (r.streakUp) { heartIcon(66, ny, 12, true); text(`Streak: day ${save.streak}!`, 88, ny, 20, '#ff8ab8', 'left', '900'); ny += 30; }
+      if (r.gift) { text(`Gift: ${ITEM[r.gift].name}!`, 54, ny, 18, '#c6ff6a', 'left', '900'); ny += 28; }
+      if (r.newLevel) { text(`New room open: ${r.newLevel.title}!`, 54, ny, 18, '#9fe0ff', 'left', '900'); ny += 28; }
+      if (r.rankUp) text(`New rank: ${RANKS[rankOf(save.xp)][1]}!`, 54, ny, 18, '#ffd23f', 'left', '900');
+      if (r.t > 0.8) { button('again', W - 430, 640, 200, 62, 'Decorate more'); button('menu', W - 216, 640, 200, 62, 'Home', { fill: '#ffb0d0' }); }
     },
   },
   pause: {
@@ -993,10 +995,10 @@ const scenes = {
     draw() {
       scenes.play.draw(); ui = [];
       ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H);
-      outlineText('Ruko zara', W / 2, 250, 64, '#fff');
-      button('resume', W / 2 - 330, 340, 210, 64, 'Chalo');
-      button('clear', W / 2 - 105, 340, 210, 64, 'Sab hatao');
-      button('quit', W / 2 + 120, 340, 210, 64, 'Ghar');
+      outlineText('Paused', W / 2, 250, 64, '#fff');
+      button('resume', W / 2 - 330, 340, 210, 64, 'Resume');
+      button('clear', W / 2 - 105, 340, 210, 64, 'Remove all');
+      button('quit', W / 2 + 120, 340, 210, 64, 'Home');
     },
   },
 };
@@ -1010,11 +1012,11 @@ function drawOrderCard(L) {
   const J = judge(L, state.items, null);
   J.needs.forEach((n, i) => { const yy = 90 + i * 40, ok = n.got >= n.want; text(NEED_NAMES[n.tag], 12, yy, 15, ok ? '#2a8a3a' : '#3a2a5a', 'left', '700', HAND); text(`${Math.min(n.got, n.want)}/${n.want}`, w - 12, yy + 16, 15, ok ? '#2a8a3a' : '#c83a2a', 'right', '900'); ctx.fillStyle = 'rgba(0,0,0,0.08)'; ctx.fillRect(12, yy + 12, w - 60, 6); ctx.fillStyle = ok ? '#5ad16a' : '#ff9a6a'; ctx.fillRect(12, yy + 12, (w - 60) * Math.min(1, n.got / n.want), 6); });
   let yy = 100 + J.needs.length * 40;
-  if (L.colours) { text('Rang:', 12, yy, 15, '#3a2a5a', 'left', '700', HAND); L.colours.forEach((k, i) => { ctx.fillStyle = COL[k].c; ell(70 + i * 24, yy, 9, 9); ctx.fill(); ctx.strokeStyle = '#3a1028'; ctx.lineWidth = 1.5; ctx.stroke(); }); yy += 34; }
-  text(`Cheezein: ${J.n} (${L.fill[0]}-${L.fill[1]})`, 12, yy, 14, J.n > L.fill[1] ? '#c83a2a' : '#3a2a5a', 'left', '700', HAND); yy += 30;
-  if (L.evening) text('Shaam ka samay', 12, yy, 14, '#5a3a8a', 'left', '700', HAND);
-  text('Tap: rang badlo', w / 2, h - 50, 12, '#9a7a8a', 'center', '700');
-  text('Neeche khicho: hatao', w / 2, h - 30, 12, '#9a7a8a', 'center', '700');
+  if (L.colours) { text('Colour:', 12, yy, 15, '#3a2a5a', 'left', '700', HAND); L.colours.forEach((k, i) => { ctx.fillStyle = COL[k].c; ell(82 + i * 24, yy, 9, 9); ctx.fill(); ctx.strokeStyle = '#3a1028'; ctx.lineWidth = 1.5; ctx.stroke(); }); yy += 34; }
+  text(`Items: ${J.n} (${L.fill[0]}-${L.fill[1]})`, 12, yy, 14, J.n > L.fill[1] ? '#c83a2a' : '#3a2a5a', 'left', '700', HAND); yy += 30;
+  if (L.evening) text('Evening time', 12, yy, 14, '#5a3a8a', 'left', '700', HAND);
+  text('Tap: change colour', w / 2, h - 50, 12, '#9a7a8a', 'center', '700');
+  text('Drag down: remove', w / 2, h - 30, 12, '#9a7a8a', 'center', '700');
   ctx.restore();
 }
 function drawTray() {
@@ -1077,5 +1079,6 @@ last = clock.now();
 if (params.get('manual') === '1') drawFrame();
 else { requestAnimationFrame(frame); setInterval(timer, 50); }
 </script>
-<script src="/nav.js" defer></script></body>
+<script src="/nav.js" defer></script>
+</body>
 </html>

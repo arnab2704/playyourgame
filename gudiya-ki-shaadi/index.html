@@ -4,6 +4,7 @@
 <!-- Date: 2026-12-14 -->
 <html lang="en">
 <head>
+<script src="/lang.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#6a1438">
@@ -162,12 +163,12 @@ const streakNow = () => save.lastDaily === TODAY || save.lastDaily === YESTERDAY
 
 // ---- Colours and metals: every variant an item can come in --------------------------------------
 const VAR = {
-  lal: { name: 'Lal', c: '#c8202e' }, gulabi: { name: 'Gulabi', c: '#ec5f9a' }, peela: { name: 'Peela', c: '#f4c21c' }, narangi: { name: 'Narangi', c: '#f07c1e' },
-  hara: { name: 'Hara', c: '#2f9a52' }, neela: { name: 'Neela', c: '#2f6cc4' }, baingani: { name: 'Baingani', c: '#7c3aa8' }, safed: { name: 'Safed', c: '#f6f2ea' },
+  lal: { name: 'Red', c: '#c8202e' }, gulabi: { name: 'Pink', c: '#ec5f9a' }, peela: { name: 'Yellow', c: '#f4c21c' }, narangi: { name: 'Orange', c: '#f07c1e' },
+  hara: { name: 'Green', c: '#2f9a52' }, neela: { name: 'Blue', c: '#2f6cc4' }, baingani: { name: 'Purple', c: '#7c3aa8' }, safed: { name: 'White', c: '#f6f2ea' },
   maroon: { name: 'Maroon', c: '#7a1428' }, nude: { name: 'Nude', c: '#c87a6a' },
-  sona: { name: 'Sona', c: '#e0b040', metal: 'sona', hi: '#fff4b8', lo: '#7a5608' }, chandi: { name: 'Chandi', c: '#a8aab0', metal: 'chandi', hi: '#ffffff', lo: '#3e4046' },
-  kundan: { name: 'Kundan', c: '#e0b040', metal: 'sona', hi: '#fff4b8', lo: '#7a5608', stones: true }, moti: { name: 'Moti', c: '#efe8dc', metal: 'moti', hi: '#ffffff', lo: '#a89c88' },
-  kanchlal: { name: 'Kaanch lal', c: '#d0242e', glass: true }, kanchhara: { name: 'Kaanch hara', c: '#1f8a3a', glass: true },
+  sona: { name: 'Gold', c: '#e0b040', metal: 'sona', hi: '#fff4b8', lo: '#7a5608' }, chandi: { name: 'Silver', c: '#a8aab0', metal: 'chandi', hi: '#ffffff', lo: '#3e4046' },
+  kundan: { name: 'Kundan', c: '#e0b040', metal: 'sona', hi: '#fff4b8', lo: '#7a5608', stones: true }, moti: { name: 'Pearl', c: '#efe8dc', metal: 'moti', hi: '#ffffff', lo: '#a89c88' },
+  kanchlal: { name: 'Red glass', c: '#d0242e', glass: true }, kanchhara: { name: 'Green glass', c: '#1f8a3a', glass: true },
 };
 const DRESS_COLS = ['lal', 'gulabi', 'peela', 'narangi', 'hara', 'neela', 'baingani', 'safed'];
 const PAIRS = [['lal', 'hara'], ['lal', 'peela'], ['gulabi', 'hara'], ['neela', 'peela'], ['hara', 'peela'], ['baingani', 'peela'], ['baingani', 'gulabi'], ['narangi', 'gulabi'], ['narangi', 'hara'], ['peela', 'gulabi'], ['lal', 'gulabi'], ['neela', 'gulabi'], ['maroon', 'peela'], ['maroon', 'gulabi']];
@@ -329,41 +330,41 @@ const ITEMS = [
   { id: 'sharara', name: 'Sharara', tab: 0, slot: 'outfit', style: ['festive', 'party'], cols: ['hara', 'peela', 'gulabi', 'safed', 'baingani'], tags: [], price: 100 },
   { id: 'gown', name: 'Gown', tab: 0, slot: 'outfit', style: ['party'], cols: ['baingani', 'gulabi', 'neela', 'lal', 'safed'], tags: [], price: 140 },
   { id: 'dupatta', name: 'Dupatta', tab: 1, slot: 'dupatta', cols: ['lal', 'hara', 'peela', 'gulabi', 'neela', 'narangi', 'baingani', 'safed'], tags: ['dupatta'] },
-  { id: 'odhni', name: 'Odhni (sar pe)', tab: 1, slot: 'dupatta', cols: ['lal', 'maroon', 'gulabi', 'peela', 'hara'], tags: ['dupatta', 'odhni'] },
+  { id: 'odhni', name: 'Bridal veil', tab: 1, slot: 'dupatta', cols: ['lal', 'maroon', 'gulabi', 'peela', 'hara'], tags: ['dupatta', 'odhni'] },
   { id: 'bandhani', name: 'Bandhani', tab: 1, slot: 'dupatta', cols: ['lal', 'hara', 'peela', 'baingani'], tags: ['dupatta'], price: 60 },
   { id: 'phulkari', name: 'Phulkari', tab: 1, slot: 'dupatta', cols: ['narangi', 'lal', 'gulabi', 'hara'], tags: ['dupatta'], price: 80 },
-  { id: 'khule', name: 'Khule baal', tab: 2, slot: 'hair', tags: [] },
-  { id: 'choti', name: 'Choti', tab: 2, slot: 'hair', cols: ['lal', 'gulabi', 'peela', 'hara', 'neela'], tags: ['choti'] },
-  { id: 'dochoti', name: 'Do choti', tab: 2, slot: 'hair', cols: ['gulabi', 'lal', 'neela', 'peela', 'safed'], tags: ['choti'] },
-  { id: 'joda', name: 'Joda', tab: 2, slot: 'hair', tags: ['joda'] },
+  { id: 'khule', name: 'Open hair', tab: 2, slot: 'hair', tags: [] },
+  { id: 'choti', name: 'Plait', tab: 2, slot: 'hair', cols: ['lal', 'gulabi', 'peela', 'hara', 'neela'], tags: ['choti'] },
+  { id: 'dochoti', name: 'Two plaits', tab: 2, slot: 'hair', cols: ['gulabi', 'lal', 'neela', 'peela', 'safed'], tags: ['choti'] },
+  { id: 'joda', name: 'Bun', tab: 2, slot: 'hair', tags: ['joda'] },
   { id: 'pony', name: 'Pony', tab: 2, slot: 'hair', tags: [] },
-  { id: 'curls', name: 'Ghungrale', tab: 2, slot: 'hair', tags: [], price: 90 },
-  { id: 'tikka', name: 'Maang tikka', tab: 3, slot: 'tikka', cols: METALS, tags: ['tikka'], jewel: true },
-  { id: 'jhumke', name: 'Jhumke', tab: 3, slot: 'jhumke', cols: METALS, tags: ['jhumke'], jewel: true },
-  { id: 'nath', name: 'Nath', tab: 3, slot: 'nath', cols: ['sona', 'kundan', 'moti', 'chandi'], tags: ['nath'], jewel: true },
-  { id: 'haar', name: 'Haar', tab: 3, slot: 'haar', cols: METALS, tags: ['haar'], jewel: true },
-  { id: 'chudiyan', name: 'Chudiyan', tab: 3, slot: 'chudiyan', cols: ['kanchlal', 'kanchhara', 'sona', 'chandi', 'kundan'], tags: ['chudiyan'], jewel: true },
-  { id: 'payal', name: 'Payal', tab: 3, slot: 'payal', cols: ['chandi', 'sona'], tags: ['payal'], jewel: true },
-  { id: 'phool', name: 'Phoolon ke gehne', tab: 3, slot: 'phool', cols: ['peela', 'safed', 'gulabi'], tags: ['phool'], jewel: true },
-  { id: 'gajra', name: 'Gajra', tab: 3, slot: 'gajra', tags: ['gajra'], jewel: true },
+  { id: 'curls', name: 'Curls', tab: 2, slot: 'hair', tags: [], price: 90 },
+  { id: 'tikka', name: 'Forehead jewel', tab: 3, slot: 'tikka', cols: METALS, tags: ['tikka'], jewel: true },
+  { id: 'jhumke', name: 'Jhumka earrings', tab: 3, slot: 'jhumke', cols: METALS, tags: ['jhumke'], jewel: true },
+  { id: 'nath', name: 'Nose ring', tab: 3, slot: 'nath', cols: ['sona', 'kundan', 'moti', 'chandi'], tags: ['nath'], jewel: true },
+  { id: 'haar', name: 'Necklace', tab: 3, slot: 'haar', cols: METALS, tags: ['haar'], jewel: true },
+  { id: 'chudiyan', name: 'Bangles', tab: 3, slot: 'chudiyan', cols: ['kanchlal', 'kanchhara', 'sona', 'chandi', 'kundan'], tags: ['chudiyan'], jewel: true },
+  { id: 'payal', name: 'Anklets', tab: 3, slot: 'payal', cols: ['chandi', 'sona'], tags: ['payal'], jewel: true },
+  { id: 'phool', name: 'Flower jewellery', tab: 3, slot: 'phool', cols: ['peela', 'safed', 'gulabi'], tags: ['phool'], jewel: true },
+  { id: 'gajra', name: 'Gajra flowers', tab: 3, slot: 'gajra', tags: ['gajra'], jewel: true },
   { id: 'choker', name: 'Choker', tab: 3, slot: 'choker', cols: METALS, tags: ['haar'], jewel: true, price: 70 },
   { id: 'tiara', name: 'Tiara', tab: 3, slot: 'tiara', cols: ['chandi', 'sona'], tags: ['tiara'], jewel: true, price: 0 },
   { id: 'bindi', name: 'Bindi', tab: 4, slot: 'bindi', cols: ['lal', 'maroon', 'hara', 'neela', 'kundan'], tags: ['bindi'] },
   { id: 'lips', name: 'Lipstick', tab: 4, slot: 'lips', cols: ['lal', 'gulabi', 'maroon', 'narangi', 'nude'], tags: [] },
   { id: 'mehendi', name: 'Mehendi', tab: 4, slot: 'mehendi', tags: ['mehendi'] },
-  { id: 'aalta', name: 'Aalta', tab: 4, slot: 'aalta', tags: ['aalta'] },
-  { id: 'rang', name: 'Holi ke rang', tab: 4, slot: 'rang', tags: ['rang'] },
-  { id: 'jutti', name: 'Jutti', tab: 5, slot: 'foot', cols: ['sona', 'lal', 'gulabi', 'hara', 'neela'], tags: [] },
-  { id: 'kolhapuri', name: 'Kolhapuri', tab: 5, slot: 'foot', tags: [] },
+  { id: 'aalta', name: 'Alta', tab: 4, slot: 'aalta', tags: ['aalta'] },
+  { id: 'rang', name: 'Holi colours', tab: 4, slot: 'rang', tags: ['rang'] },
+  { id: 'jutti', name: 'Jutti shoes', tab: 5, slot: 'foot', cols: ['sona', 'lal', 'gulabi', 'hara', 'neela'], tags: [] },
+  { id: 'kolhapuri', name: 'Kolhapuri sandals', tab: 5, slot: 'foot', tags: [] },
   { id: 'heels', name: 'Heels', tab: 5, slot: 'foot', cols: ['sona', 'chandi', 'gulabi', 'lal'], tags: ['heels'] },
-  { id: 'potli', name: 'Potli', tab: 5, slot: 'bag', cols: ['lal', 'peela', 'hara', 'gulabi', 'baingani'], tags: ['potli'] },
-  { id: 'thali', name: 'Puja thali', tab: 5, slot: 'prop', tags: ['thali'] },
-  { id: 'dandiya', name: 'Dandiya', tab: 5, slot: 'prop', cols: ['lal', 'hara', 'peela', 'neela'], tags: ['dandiya'] },
-  { id: 'pichkari', name: 'Pichkari', tab: 5, slot: 'prop', cols: ['neela', 'hara', 'peela', 'lal'], tags: ['pichkari'] },
-  { id: 'gift', name: 'Tohfa', tab: 5, slot: 'prop', cols: ['gulabi', 'neela', 'peela', 'baingani'], tags: ['gift'] },
+  { id: 'potli', name: 'Potli bag', tab: 5, slot: 'bag', cols: ['lal', 'peela', 'hara', 'gulabi', 'baingani'], tags: ['potli'] },
+  { id: 'thali', name: 'Puja plate', tab: 5, slot: 'prop', tags: ['thali'] },
+  { id: 'dandiya', name: 'Dandiya sticks', tab: 5, slot: 'prop', cols: ['lal', 'hara', 'peela', 'neela'], tags: ['dandiya'] },
+  { id: 'pichkari', name: 'Water gun', tab: 5, slot: 'prop', cols: ['neela', 'hara', 'peela', 'lal'], tags: ['pichkari'] },
+  { id: 'gift', name: 'Gift', tab: 5, slot: 'prop', cols: ['gulabi', 'neela', 'peela', 'baingani'], tags: ['gift'] },
 ];
 const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
-const TABS = ['Kapde', 'Dupatta', 'Baal', 'Gehne', 'Shringaar', 'Aur'];
+const TABS = ['Clothes', 'Dupatta', 'Hair', 'Jewels', 'Make-up', 'More'];
 const owns = it => !it.price || save.owned[it.id];
 const vOf = (it, k) => it.cols ? it.cols[k % it.cols.length] : null;
 
@@ -612,19 +613,19 @@ const HOSTS = {
   dadi:    { name: 'Dadi', age: 2, skin: '#c98d62', hair: 'bun', hairC: '#d9d6d0', top: 'saree', c: '#f4efe4', c2: '#b8322a', glasses: true, bindi: true },
 };
 const LEVELS = [
-  { who: 'mausi', title: 'Mausi ki puja', stage: 'puja', style: 'traditional', colours: ['peela', 'narangi', 'lal'], must: ['bindi', 'chudiyan', 'thali'], jewels: [2, 4], ask: 'Ganpati puja hai beta! Traditional kapde, peela, narangi ya lal. Bindi, chudiyan aur puja ki thali mat bhoolna.', need: 0 },
-  { who: 'teacher', title: 'School annual day', stage: 'school', style: 'traditional', colours: ['hara', 'lal', 'narangi'], must: ['gajra', 'payal', 'jhumke'], jewels: [2, 4], ask: 'Classical dance hai! Saree ya salwar, gajra, payal aur jhumke. Rang: hara, lal ya narangi.', need: 1 },
-  { who: 'bua', title: 'Haldi', stage: 'haldi', style: 'festive', colours: ['peela'], must: ['phool', 'dupatta'], jewels: [1, 3], ask: 'Haldi mein sirf peela! Phoolon ke gehne aur dupatta. Sona-chandi kam hi rakhna.', need: 3 },
-  { who: 'chachi', title: 'Mehendi raat', stage: 'mehendi', style: 'festive', colours: ['hara', 'gulabi'], must: ['mehendi', 'dupatta', 'chudiyan'], jewels: [2, 5], ask: 'Mehendi ki raat! Hara ya gulabi, haathon mein mehendi, dupatta aur chudiyan.', need: 5 },
-  { who: 'hetal', title: 'Navratri garba', stage: 'garba', style: 'garba', colours: null, metal: 'chandi', must: ['garba', 'dandiya', 'jhumke'], jewels: [3, 6], ask: 'Garba khelne chalo! Chaniya choli, dandiya, aur oxidised chandi ke jhumke. Sab gehne chandi ke!', need: 8 },
-  { who: 'mummy', title: 'Diwali party', stage: 'diwali', style: 'festive', colours: ['lal', 'baingani', 'peela', 'maroon'], must: ['bindi', 'potli', 'jhumke'], jewels: [2, 5], ask: 'Diwali party hai! Lal, baingani ya peela, bindi, potli aur jhumke.', need: 11 },
-  { who: 'ayesha', title: 'Eid ki daawat', stage: 'eid', style: 'festive', colours: ['hara', 'safed', 'neela'], must: ['dupatta', 'jhumke', 'mehendi'], jewels: [2, 4], ask: 'Eid Mubarak! Hara, safed ya neela, dupatta, jhumke aur mehendi.', need: 14 },
-  { who: 'rinki', title: 'Holi hai!', stage: 'holi', style: 'casual', colours: ['safed'], must: ['rang', 'pichkari'], jewels: [0, 1], ask: 'Holi khelni hai! Safed kapde, pichkari aur rang. Gehne bilkul nahi, kharab ho jayenge!', need: 17 },
-  { who: 'pinky', title: 'Pinky ka birthday', stage: 'birthday', style: 'party', colours: ['gulabi', 'baingani', 'neela'], must: ['tiara', 'heels', 'gift'], jewels: [1, 3], ask: 'Meri birthday party! Party wale kapde, tiara, heels, aur mera tohfa!', need: 20 },
-  { who: 'dadi', title: 'Gudiya ki shaadi', stage: 'shaadi', style: 'bridal', colours: ['lal', 'maroon'], metal: 'sona', must: ['tikka', 'nath', 'haar', 'chudiyan', 'mehendi', 'odhni', 'aalta'], jewels: [5, 9], ask: 'Aaj meri gudiya ki shaadi hai! Lal joda, maang tikka, nath, haar, chudiyan, mehendi, aalta aur sar pe odhni. Sab sone ka!', need: 23 },
+  { who: 'mausi', title: 'Mausi\'s puja', stage: 'puja', style: 'traditional', colours: ['peela', 'narangi', 'lal'], must: ['bindi', 'chudiyan', 'thali'], jewels: [2, 4], ask: 'It is Ganpati puja, dear! Traditional clothes in yellow, orange or red. Do not forget a bindi, bangles and the puja plate.', need: 0 },
+  { who: 'teacher', title: 'School annual day', stage: 'school', style: 'traditional', colours: ['hara', 'lal', 'narangi'], must: ['gajra', 'payal', 'jhumke'], jewels: [2, 4], ask: 'It is a classical dance! A saree or salwar, gajra flowers, anklets and jhumkas. Colours: green, red or orange.', need: 1 },
+  { who: 'bua', title: 'Haldi', stage: 'haldi', style: 'festive', colours: ['peela'], must: ['phool', 'dupatta'], jewels: [1, 3], ask: 'Only yellow for Haldi! Flower jewellery and a dupatta. Keep gold and silver to a minimum.', need: 3 },
+  { who: 'chachi', title: 'Mehendi night', stage: 'mehendi', style: 'festive', colours: ['hara', 'gulabi'], must: ['mehendi', 'dupatta', 'chudiyan'], jewels: [2, 5], ask: 'Mehendi night! Green or pink, mehendi on the hands, a dupatta and bangles.', need: 5 },
+  { who: 'hetal', title: 'Navratri garba', stage: 'garba', style: 'garba', colours: null, metal: 'chandi', must: ['garba', 'dandiya', 'jhumke'], jewels: [3, 6], ask: 'Let us go and dance garba! Chaniya choli, dandiya sticks and silver jhumkas. All the jewels in silver!', need: 8 },
+  { who: 'mummy', title: 'Diwali party', stage: 'diwali', style: 'festive', colours: ['lal', 'baingani', 'peela', 'maroon'], must: ['bindi', 'potli', 'jhumke'], jewels: [2, 5], ask: 'It is a Diwali party! Red, purple or yellow, with a bindi, a potli bag and jhumkas.', need: 11 },
+  { who: 'ayesha', title: 'Eid feast', stage: 'eid', style: 'festive', colours: ['hara', 'safed', 'neela'], must: ['dupatta', 'jhumke', 'mehendi'], jewels: [2, 4], ask: 'Eid Mubarak! Green, white or blue, with a dupatta, jhumkas and mehendi.', need: 14 },
+  { who: 'rinki', title: 'Happy Holi!', stage: 'holi', style: 'casual', colours: ['safed'], must: ['rang', 'pichkari'], jewels: [0, 1], ask: 'Let us play Holi! White clothes, a water gun and colours. No jewels at all, they would be ruined!', need: 17 },
+  { who: 'pinky', title: 'Pinky\'s birthday', stage: 'birthday', style: 'party', colours: ['gulabi', 'baingani', 'neela'], must: ['tiara', 'heels', 'gift'], jewels: [1, 3], ask: 'My birthday party! Party clothes, a tiara, heels, and my gift!', need: 20 },
+  { who: 'dadi', title: 'The doll\'s wedding', stage: 'shaadi', style: 'bridal', colours: ['lal', 'maroon'], metal: 'sona', must: ['tikka', 'nath', 'haar', 'chudiyan', 'mehendi', 'odhni', 'aalta'], jewels: [5, 9], ask: 'My doll gets married today! Red bridal dress, forehead jewel, nose ring, necklace, bangles, mehendi, alta and a bridal veil. All in gold!', need: 23 },
 ];
-const MUST_NAMES = { bindi: 'Bindi', chudiyan: 'Chudiyan', thali: 'Puja thali', gajra: 'Gajra', payal: 'Payal', jhumke: 'Jhumke', phool: 'Phoolon ke gehne', dupatta: 'Dupatta', mehendi: 'Mehendi', garba: 'Chaniya choli', dandiya: 'Dandiya', potli: 'Potli', rang: 'Holi ke rang', pichkari: 'Pichkari', tiara: 'Tiara', heels: 'Heels', gift: 'Tohfa', tikka: 'Maang tikka', nath: 'Nath', haar: 'Haar', odhni: 'Odhni', aalta: 'Aalta' };
-const STYLE_NAMES = { traditional: 'Traditional', festive: 'Tyohar wala', bridal: 'Dulhan', casual: 'Simple', party: 'Party', garba: 'Garba' };
+const MUST_NAMES = { bindi: 'Bindi', chudiyan: 'Bangles', thali: 'Puja plate', gajra: 'Gajra flowers', payal: 'Anklets', jhumke: 'Jhumka earrings', phool: 'Flower jewellery', dupatta: 'Dupatta', mehendi: 'Mehendi', garba: 'Chaniya choli', dandiya: 'Dandiya sticks', potli: 'Potli bag', rang: 'Holi colours', pichkari: 'Water gun', tiara: 'Tiara', heels: 'Heels', gift: 'Gift', tikka: 'Forehead jewel', nath: 'Nose ring', haar: 'Necklace', odhni: 'Bridal veil', aalta: 'Alta' };
+const STYLE_NAMES = { traditional: 'Traditional', festive: 'Festive', bridal: 'Bridal', casual: 'Simple', party: 'Party', garba: 'Garba' };
 const NEAR = [['traditional', 'festive'], ['festive', 'bridal'], ['festive', 'party'], ['garba', 'festive'], ['party', 'casual'], ['traditional', 'bridal']];
 
 // ---- Judging the look -----------------------------------------------------------------------------
@@ -651,15 +652,15 @@ function judge(L, look, dcol) {
   return { total, needSc, colSc, styleSc, matchSc, jewelSc, must, nj, metals, dailyHit, oc, o };
 }
 function verdictLine(L, J) {
-  if (J.total >= tune.star_3) return ['Haaye, kitni pyaari lag rahi hai! Nazar na lage!', 'Ekdum perfect! Sab dekhte reh jayenge.', 'Waah! Isse sundar koi nahi.'][L.title.length % 3];
+  if (J.total >= tune.star_3) return ['Oh, how lovely she looks! Simply adorable!', 'Just perfect! Nobody will look away.', 'Wow! Nobody looks prettier.'][L.title.length % 3];
   const parts = [['needs', J.needSc], ['colour', J.colSc], ['style', J.styleSc], ['match', J.matchSc], ['jewels', J.jewelSc]].sort((a, b) => a[1] - b[1]), worst = parts[0][0];
   const miss = J.must.find(x => !x.ok);
-  if (worst === 'needs' && miss) return `Arre, ${MUST_NAMES[miss.m]} kahan hai?`;
-  if (worst === 'colour') return `Rang toh ${L.colours.map(k => VAR[k].name).join(' ya ')} bola tha!`;
-  if (worst === 'style') return `${J.o.name}? Yahan ${STYLE_NAMES[L.style].toLowerCase()} look chahiye tha.`;
-  if (worst === 'match') return L.metal && J.metals.some(m => m !== L.metal) ? `Saare gehne ${VAR[L.metal].name} ke chahiye the.` : 'Dupatta aur kapde ka rang mel nahi kha raha.';
-  if (worst === 'jewels') return J.nj > L.jewels[1] ? 'Itne saare gehne! Thoda kam karo.' : 'Thode aur gehne pehno na!';
-  return 'Achhi lag rahi hai!';
+  if (worst === 'needs' && miss) return `Oh, where is this: ${MUST_NAMES[miss.m]}?`;
+  if (worst === 'colour') return `I asked for these colours: ${L.colours.map(k => VAR[k].name).join(', ')}`;
+  if (worst === 'style') return `${J.o.name}? This needed a different look: ${STYLE_NAMES[L.style]}`;
+  if (worst === 'match') return L.metal && J.metals.some(m => m !== L.metal) ? `All the jewels had to be: ${VAR[L.metal].name}` : 'The dupatta and the dress do not match.';
+  if (worst === 'jewels') return J.nj > L.jewels[1] ? 'So many jewels! Take a few off.' : 'Do wear a few more jewels!';
+  return 'She looks nice!';
 }
 
 // ---- Stages for the photo ----------------------------------------------------------------------------
@@ -743,7 +744,8 @@ function bubble(x, y, w, s, tailX) {
   lines.forEach((l, i) => text(l, x + 14, y + 20 + i * 24, 18, '#3a0c22', 'left', '700'));
   return h;
 }
-function wrap(s, w) { const out = []; let cur = ''; for (const word of s.split(' ')) { const t = cur ? cur + ' ' + word : word; if (ctx.measureText(t).width > w && cur) { out.push(cur); cur = word; } else cur = t; } if (cur) out.push(cur); return out; }
+function tr(s) { return window.PYG ? window.PYG.t(s) : s; } // the site's language layer, when there is one
+function wrap(s, w) { const out = []; let cur = ''; for (const word of tr(s).split(' ')) { const t = cur ? cur + ' ' + word : word; if (ctx.measureText(t).width > w && cur) { out.push(cur); cur = word; } else cur = t; } if (cur) out.push(cur); return out; }
 
 // ---- Wardrobe card icons: each item drawn by the same code as on the doll, zoomed on its part --------
 const iconCache = {};
@@ -799,7 +801,7 @@ const unlockedLevels = () => LEVELS.filter(L => totalStars() >= L.need).length;
 function dailyFor(day) { const h = strHash('shaadi' + day), n = Math.max(1, unlockedLevels()); return { level: h % n, colour: DRESS_COLS[(h >>> 8) % DRESS_COLS.length] }; }
 function todaysDaily() { if (!save.daily || save.daily.day !== TODAY) { save.daily = Object.assign({ day: TODAY, done: false }, dailyFor(TODAY)); persist(); } return save.daily; }
 const STREAK_GIFTS = [25, 30, 'bandhani', 40, 'curls', 50, 'gown'];
-const RANKS = [[0, 'Nayi Stylist'], [300, 'Sajni'], [900, 'Fashion Rani'], [2000, 'Designer Didi'], [4000, 'Shaadi Stylist No. 1']];
+const RANKS = [[0, 'New Stylist'], [300, 'Style Star'], [900, 'Fashion Queen'], [2000, 'Designer Didi'], [4000, 'Wedding Stylist No. 1']];
 function rankOf(xp) { let r = 0; RANKS.forEach((k, i) => { if (xp >= k[0]) r = i; }); return r; }
 
 // ---- The game ----------------------------------------------------------------------------------
@@ -819,11 +821,11 @@ function wear(it, v) {
   (it.jewel ? sfx.jewel : sfx.cloth)(); events.push({ type: 'wear', id: it.id });
 }
 function defaultVariant(it) { if (!it.cols) return 0; const L = state.level, want = L.colours || []; let k = it.cols.findIndex(c => want.includes(c)); if (L.metal) { const m = it.cols.indexOf(L.metal); if (m >= 0) k = m; } return Math.max(0, k); }
-function takeOff(it) { if (it.slot === 'outfit' || it.slot === 'hair') { sfx.no(); state.msg = { s: 'Yeh toh pehenna hi padega!', t: 1.4 }; return; } if (state.look[it.slot] && state.look[it.slot].id === it.id) { delete state.look[it.slot]; sfx.off(); } }
+function takeOff(it) { if (it.slot === 'outfit' || it.slot === 'hair') { sfx.no(); state.msg = { s: 'She has to wear this!', t: 1.4 }; return; } if (state.look[it.slot] && state.look[it.slot].id === it.id) { delete state.look[it.slot]; sfx.off(); } }
 function buy(it) {
   if (owns(it)) return true;
-  if (save.coins >= it.price) { save.coins -= it.price; save.owned[it.id] = 1; persist(); sfx.coin(0); sfx.coin(1); sfx.coin(2); state.msg = { s: `${it.name} khareeda!`, t: 1.6 }; return true; }
-  sfx.no(); state.msg = { s: `${it.price} coins chahiye`, t: 1.4 }; return false;
+  if (save.coins >= it.price) { save.coins -= it.price; save.owned[it.id] = 1; persist(); sfx.coin(0); sfx.coin(1); sfx.coin(2); state.msg = { s: `Bought: ${it.name}`, t: 1.6 }; return true; }
+  sfx.no(); state.msg = { s: `You need ${it.price} coins`, t: 1.4 }; return false;
 }
 function tabItems() { return ITEMS.filter(i => i.tab === state.tab); }
 function snap() { state.J = judge(state.level, state.look, state.dcol); state.photoT = 0; scene = 'photo'; sfx.shutter(); events.push({ type: 'photo', score: +state.J.total.toFixed(2) }); }
@@ -883,12 +885,12 @@ function topBar() {
   ctx.fillStyle = 'rgba(90,16,50,0.85)'; rrect(14, 12, W - 28, 60, 16); ctx.fill();
   coinIcon(46, 42, 16); text(String(save.coins), 70, 43, 26, '#ffe27a', 'left', '900');
   starIcon(190, 42, 16); text(String(totalStars()), 212, 43, 26, '#fff', 'left', '900');
-  const st = streakNow(); heartIcon(322, 42, 14, st > 0); text(`${st} din`, 344, 43, 24, st > 0 ? '#ff8ab8' : '#aaa', 'left', '900');
+  const st = streakNow(); heartIcon(322, 42, 14, st > 0); text(`Day ${st}`, 344, 43, 24, st > 0 ? '#ff8ab8' : '#aaa', 'left', '900');
   const r = rankOf(save.xp), nx = RANKS[r + 1];
   text(RANKS[r][1], W - 380, 33, 20, '#fff', 'left', '900');
   ctx.fillStyle = 'rgba(255,255,255,0.15)'; rrect(W - 380, 48, 340, 12, 6); ctx.fill();
   const k = nx ? (save.xp - RANKS[r][0]) / (nx[0] - RANKS[r][0]) : 1; ctx.fillStyle = '#ff8ab8'; rrect(W - 380, 48, Math.max(12, 340 * k), 12, 6); ctx.fill();
-  if (nx) text(`${nx[1]} tak ${nx[0] - save.xp}`, W - 40, 33, 14, '#f0d0e0', 'right', '700');
+  if (nx) text(`${nx[0] - save.xp} XP to ${nx[1]}`, W - 40, 33, 14, '#f0d0e0', 'right', '700');
 }
 function dollFace(x, y, s, id) { const dl = DOLLS[id]; ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.translate(0, -74); const lk = { hair: { id: 'khule', v: 0 } }; ctx.save(); ctx.beginPath(); ctx.rect(-80, -10, 160, 170); ctx.clip(); drawHairBack(dl, lk, 0); ctx.fillStyle = skinFill(dl, -16, 16); ctx.fillRect(-15, 118, 30, 40); drawHead(dl, lk, 0.8, 0); drawHairFront(dl, lk, 0); ctx.restore(); ctx.restore(); }
 
@@ -911,7 +913,7 @@ const scenes = {
       ctx.fillStyle = 'rgba(60,0,20,0.3)'; ctx.fillRect(0, 0, W, H);
       drawDollLit(W / 2 + 280, 80, 0.98, { outfit: { id: 'lehenga', v: 0 }, hair: { id: 'joda', v: 0 }, dupatta: { id: 'odhni', v: 0 }, tikka: { id: 'tikka', v: 2 }, jhumke: { id: 'jhumke', v: 2 }, nath: { id: 'nath', v: 1 }, haar: { id: 'haar', v: 2 }, chudiyan: { id: 'chudiyan', v: 0 }, mehendi: { id: 'mehendi', v: 0 }, bindi: { id: 'bindi', v: 4 }, lips: { id: 'lips', v: 0 }, gajra: { id: 'gajra', v: 0 }, jutti: undefined, foot: { id: 'jutti', v: 0 }, aalta: { id: 'aalta', v: 0 } }, save.doll, state.t, 1, 'shaadi');
       ctx.save(); ctx.translate(W / 2 - 200, 220); ctx.rotate(-0.04); outlineText('Gudiya', 0, 0, 108, '#ffd23f', '#5a0a18', 'center', 14); outlineText('Ki Shaadi', 20, 110, 96, '#ff7ab0', '#5a0a18', 'center', 14); ctx.restore();
-      text('Har function, naya look', W / 2 - 190, 400, 28, '#fff6e0', 'center', '800');
+      text('A new look for every function', W / 2 - 190, 400, 28, '#fff6e0', 'center', '800');
       outlineText(Math.sin(state.t * 4) > -0.3 ? 'Tap to start' : '', W / 2 - 190, 640, 34, '#fff', '#5a0a18', 'center', 7);
     },
   },
@@ -937,26 +939,26 @@ const scenes = {
       const dl = todaysDaily(), L = LEVELS[dl.level], x = 24, y = 88, w = 300, h = 506, on = state.sel === 0;
       ctx.fillStyle = on ? '#fff3d0' : '#fff8fb'; rrect(x, y, w, h, 20); ctx.fill(); ctx.strokeStyle = on ? '#ff8a1e' : '#3a0c22'; ctx.lineWidth = on ? 5 : 3; ctx.stroke();
       ctx.fillStyle = '#d0246a'; rrect(x, y, w, 54, 20); ctx.fill(); ctx.fillRect(x, y + 30, w, 24);
-      text('Aaj ka Look', x + w / 2, y + 28, 28, '#fff', 'center', '900');
+      text('Today\'s Look', x + w / 2, y + 28, 28, '#fff', 'center', '900');
       ctx.save(); ctx.beginPath(); ctx.rect(x + 10, y + 60, w - 20, 190); ctx.clip(); drawHost(x + w / 2, y + 290, 0.6, L.who, 1, state.t); ctx.restore();
       text(L.title, x + w / 2, y + 274, 24, '#3a0c22', 'center', '900');
       text(`Host: ${HOSTS[L.who].name}`, x + w / 2, y + 300, 15, '#7a4a6a', 'center', '700');
       ctx.fillStyle = VAR[dl.colour].c; rrect(x + 34, y + 318, 38, 28, 8); ctx.fill(); ctx.strokeStyle = '#3a0c22'; ctx.lineWidth = 2; ctx.stroke();
-      text(`Aaj ka rang: ${VAR[dl.colour].name}`, x + 84, y + 332, 17, '#3a0c22', 'left', '800');
+      text(`Today's colour: ${VAR[dl.colour].name}`, x + 84, y + 332, 17, '#3a0c22', 'left', '800');
       text(`x${tune.daily_mult} coins + streak gift`, x + w / 2, y + 366, 16, '#3a0c22', 'center', '800');
       const st = streakNow();
       for (let i = 0; i < 7; i++) { const gx = x + 26 + i * 41, gy = y + 404, got = st > 0 && i < ((st - 1) % 7) + 1, g = STREAK_GIFTS[i]; ctx.fillStyle = got ? '#ffd166' : 'rgba(58,16,40,0.1)'; rrect(gx - 17, gy - 17, 34, 34, 8); ctx.fill(); ctx.strokeStyle = '#3a0c22'; ctx.lineWidth = 1.5; ctx.stroke(); if (typeof g === 'number') text(String(g), gx, gy, 13, '#3a0c22', 'center', '900'); else heartIcon(gx, gy, 9, true); text(String(i + 1), gx, gy + 26, 11, '#7a4a6a', 'center', '800'); }
-      if (dl.done) { text('Ho gaya! Kal naya look', x + w / 2, y + 460, 19, '#2a8a3a', 'center', '900'); const tm = dailyFor(TOMORROW); text(`Kal ka rang: ${VAR[tm.colour].name}`, x + w / 2, y + 488, 15, '#7a4a6a', 'center', '700'); }
-      else button('daily', x + 40, y + 450, w - 80, 52, 'Sajao!', { fill: '#ffb0d0', selected: on });
+      if (dl.done) { text('Done! New look tomorrow', x + w / 2, y + 460, 19, '#2a8a3a', 'center', '900'); const tm = dailyFor(TOMORROW); text(`Tomorrow's colour: ${VAR[tm.colour].name}`, x + w / 2, y + 488, 15, '#7a4a6a', 'center', '700'); }
+      else button('daily', x + 40, y + 450, w - 80, 52, 'Dress up!', { fill: '#ffb0d0', selected: on });
       // the album: one photo per function
-      text('Album', 348, 104, 24, '#5a0a28', 'left', '900'); text(`Looks banaye: ${save.looks}`, W - 30, 104, 16, '#5a0a28', 'right', '800');
+      text('Album', 348, 104, 24, '#5a0a28', 'left', '900'); text(`Looks made: ${save.looks}`, W - 30, 104, 16, '#5a0a28', 'right', '800');
       const cw = (W - 348 - 24 - 4 * 14) / 5, ch = 258;
       LEVELS.forEach((Lv, i) => {
         const cx = 348 + (i % 5) * (cw + 14), cy = 122 + Math.floor(i / 5) * (ch + 12), locked = totalStars() < Lv.need, b = save.best[i], sel = state.sel === i + 1;
         ctx.save(); ctx.translate(cx + cw / 2, cy + ch / 2); ctx.rotate((hash(i) - 0.5) * 0.05); ctx.translate(-cw / 2, -ch / 2);
         ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(4, 6, cw, ch); ctx.fillStyle = sel ? '#fff3d0' : '#ffffff'; ctx.fillRect(0, 0, cw, ch);
         if (!locked) ctx.drawImage(thumbFor(i), 8, 8, cw - 16, ch - 62); else { ctx.fillStyle = '#5a3048'; ctx.fillRect(8, 8, cw - 16, ch - 62); drawLock(cw / 2, ch / 2 - 40, 44); starIcon(cw / 2 - 16, ch / 2 + 6, 10); text(String(Lv.need), cw / 2 + 10, ch / 2 + 7, 20, '#ffd23f', 'center', '900'); }
-        if (!locked && !b) text('Khaali', cw / 2, ch / 2 - 30, 18, 'rgba(255,255,255,0.85)', 'center', '900');
+        if (!locked && !b) text('Empty', cw / 2, ch / 2 - 30, 18, 'rgba(255,255,255,0.85)', 'center', '900');
         ctx.font = `700 15px ${HAND}`; let nm = `${i + 1}. ${Lv.title}`; while (ctx.measureText(nm).width > cw - 12 && nm.length > 4) nm = nm.slice(0, -2) + '.';
         text(nm, cw / 2, ch - 40, 15, '#5a0a28', 'center', '700', HAND);
         for (let k = 0; k < 3; k++) starIcon(cw / 2 - 20 + k * 20, ch - 17, 8, !!(b && b.stars > k));
@@ -965,7 +967,7 @@ const scenes = {
         ui.push({ id: 'L' + i, x: cx, y: cy, w: cw, h: ch, disabled: locked });
       });
       // dolls
-      text('Gudiya chuno:', 30, 612, 15, '#5a0a28', 'left', '900');
+      text('Choose a doll:', 30, 612, 15, '#5a0a28', 'left', '900');
       Object.keys(DOLLS).forEach((id, i) => { const x0 = 74 + i * 100, own = dollOwned(id), on2 = save.doll === id; ctx.fillStyle = on2 ? '#ffd166' : '#fff0f6'; ell(x0, 656, 34, 34); ctx.fill(); ctx.strokeStyle = on2 ? '#ff8a1e' : '#3a0c22'; ctx.lineWidth = on2 ? 4 : 2; ctx.stroke(); ctx.save(); ell(x0, 656, 32, 32); ctx.clip(); dollFace(x0, 656, 0.52, id); ctx.restore(); if (!own) { ctx.fillStyle = 'rgba(58,16,40,0.6)'; ell(x0, 656, 32, 32); ctx.fill(); if (DOLLS[id].price) { coinIcon(x0 - 14, 656, 10); text(String(DOLLS[id].price), x0 + 10, 657, 15, '#ffe27a', 'center', '900'); } else { starIcon(x0 - 10, 656, 9); text(String(DOLLS[id].stars), x0 + 10, 657, 16, '#ffe27a', 'center', '900'); } } text(DOLLS[id].name, x0, 703, 14, '#5a0a28', 'center', '800'); ui.push({ id: 'doll_' + id, x: x0 - 40, y: 620, w: 80, h: 90 }); });
     },
   },
@@ -1005,7 +1007,7 @@ const scenes = {
       drawOrderCard(L);
       drawWardrobe();
       ui.push({ id: 'pause', x: 14, y: 14, w: 56, h: 56 }); ctx.fillStyle = 'rgba(90,16,50,0.8)'; rrect(14, 14, 56, 56, 12); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(32, 30, 7, 24); ctx.fillRect(45, 30, 7, 24);
-      if (state.daily) { ctx.fillStyle = 'rgba(90,16,50,0.8)'; rrect(84, 14, 300, 40, 12); ctx.fill(); ctx.fillStyle = VAR[state.dcol].c; ell(110, 34, 12, 12); ctx.fill(); text(`Aaj ka rang: ${VAR[state.dcol].name}`, 130, 34, 17, '#fff', 'left', '800'); }
+      if (state.daily) { ctx.fillStyle = 'rgba(90,16,50,0.8)'; rrect(84, 14, 300, 40, 12); ctx.fill(); ctx.fillStyle = VAR[state.dcol].c; ell(110, 34, 12, 12); ctx.fill(); text(`Today's colour: ${VAR[state.dcol].name}`, 130, 34, 17, '#fff', 'left', '800'); }
       if (state.msg) { ctx.fillStyle = 'rgba(90,16,50,0.88)'; rrect(OX + 360, 620, 330, 44, 14); ctx.fill(); text(state.msg.s, OX + 525, 642, 19, '#fff', 'center', '800'); }
       if (state.introT > 0) { ctx.fillStyle = 'rgba(40,0,20,0.45)'; ctx.fillRect(0, 0, W, H); ctx.save(); ctx.translate(OX, 0); ctx.save(); ctx.beginPath(); ctx.rect(760, 230, 300, 420); ctx.clip(); drawHost(910, 640, 1.2, L.who, 0.2, state.t); ctx.restore(); bubble(700, 70, 470, L.ask, 900); ctx.restore(); text('Tap to start', W / 2, 690, 22, '#fff', 'center', '900'); }
     },
@@ -1043,17 +1045,17 @@ const scenes = {
         text(L.title, 166, 120, 24, '#fff', 'center', '900');
         text(`${Math.round(r.q * 100)}%`, 166, 176, 56, r.q >= tune.star_2 ? '#c6ff6a' : r.q >= tune.star_1 ? '#ffe27a' : '#ff9a8a', 'center', '900');
         for (let i = 0; i < 3; i++) { const on = r.stars > i && rt > 0.3 + i * 0.3, kk = on ? Math.min(1, (rt - 0.3 - i * 0.3) * 5) : 1; starIcon(96 + i * 70, 240, 26 * (on ? 0.6 + 0.4 * kk : 1), on); }
-        [['Zaroori', J.needSc], ['Rang', J.colSc], ['Style', J.styleSc], ['Mel', J.matchSc], ['Gehne', J.jewelSc]].forEach(([n, v], i) => { text(n, 36, 296 + i * 28, 16, '#f0d0e0', 'left', '800'); ctx.fillStyle = 'rgba(255,255,255,0.15)'; rrect(120, 288 + i * 28, 176, 15, 7); ctx.fill(); ctx.fillStyle = v >= 0.75 ? '#5ad16a' : v >= 0.5 ? '#ffd23f' : '#ff6a4a'; rrect(120, 288 + i * 28, Math.max(12, 176 * v), 15, 7); ctx.fill(); });
+        [['Needs', J.needSc], ['Colour', J.colSc], ['Style', J.styleSc], ['Match', J.matchSc], ['Jewels', J.jewelSc]].forEach(([n, v], i) => { text(n, 36, 296 + i * 28, 16, '#f0d0e0', 'left', '800'); ctx.fillStyle = 'rgba(255,255,255,0.15)'; rrect(120, 288 + i * 28, 176, 15, 7); ctx.fill(); ctx.fillStyle = v >= 0.75 ? '#5ad16a' : v >= 0.5 ? '#ffd23f' : '#ff6a4a'; rrect(120, 288 + i * 28, Math.max(12, 176 * v), 15, 7); ctx.fill(); });
         let ny = 450;
-        if (J.dailyHit) { text(`Aaj ka rang: bonus!`, 36, ny - 10, 15, '#ffd166', 'left', '900'); ny += 14; }
+        if (J.dailyHit) { text(`Today's colour: bonus!`, 36, ny - 10, 15, '#ffd166', 'left', '900'); ny += 14; }
         if (rt > 1.3) { coinIcon(48, ny, 15); text(`+${r.coins}`, 70, ny, 24, '#ffe27a', 'left', '900'); text(`+${r.xp} XP`, 190, ny, 20, '#ff8ab8', 'left', '900'); }
         ny += 36;
-        if (r.streakUp) { heartIcon(46, ny, 11, true); text(`Streak: ${save.streak} din!`, 66, ny, 18, '#ff8ab8', 'left', '900'); ny += 28; }
+        if (r.streakUp) { heartIcon(46, ny, 11, true); text(`Streak: day ${save.streak}!`, 66, ny, 18, '#ff8ab8', 'left', '900'); ny += 28; }
         if (r.gift) { text(`Gift: ${ITEM[r.gift].name}!`, 36, ny, 17, '#c6ff6a', 'left', '900'); ny += 26; }
-        if (r.newLevel) { text(`Naya function: ${r.newLevel.title}!`, 36, ny, 16, '#9fe0ff', 'left', '900'); ny += 26; }
-        if (r.newDoll) { text(`Nayi gudiya: ${DOLLS[r.newDoll].name}!`, 36, ny, 16, '#ffd166', 'left', '900'); ny += 26; }
-        if (r.rankUp) text(`Naya rank: ${RANKS[rankOf(save.xp)][1]}!`, 36, ny, 16, '#ffd23f', 'left', '900');
-        if (rt > 0.6) { button('again', W - 440, 648, 200, 58, 'Badlo'); button('menu', W - 226, 648, 200, 58, 'Album', { fill: '#ffb0d0' }); }
+        if (r.newLevel) { text(`New function: ${r.newLevel.title}!`, 36, ny, 16, '#9fe0ff', 'left', '900'); ny += 26; }
+        if (r.newDoll) { text(`New doll: ${DOLLS[r.newDoll].name}!`, 36, ny, 16, '#ffd166', 'left', '900'); ny += 26; }
+        if (r.rankUp) text(`New rank: ${RANKS[rankOf(save.xp)][1]}!`, 36, ny, 16, '#ffd23f', 'left', '900');
+        if (rt > 0.6) { button('again', W - 440, 648, 200, 58, 'Change'); button('menu', W - 226, 648, 200, 58, 'Album', { fill: '#ffb0d0' }); }
       }
     },
   },
@@ -1067,9 +1069,9 @@ const scenes = {
     draw() {
       scenes.play.draw(); ui = [];
       ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H);
-      outlineText('Ruko zara', W / 2, 250, 64, '#fff');
-      button('resume', W / 2 - 330, 340, 210, 64, 'Chalo');
-      button('clear', W / 2 - 105, 340, 210, 64, 'Sab utaro');
+      outlineText('Paused', W / 2, 250, 64, '#fff');
+      button('resume', W / 2 - 330, 340, 210, 64, 'Resume');
+      button('clear', W / 2 - 105, 340, 210, 64, 'Remove all');
       button('quit', W / 2 + 120, 340, 210, 64, 'Album');
     },
   },
@@ -1080,16 +1082,16 @@ function drawOrderCard(L) {
   ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(5, 7, w, h); ctx.fillStyle = '#fffaf4'; ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = 'rgba(255,190,215,0.9)'; ctx.fillRect(w / 2 - 34, -10, 68, 20);
   text(L.title, w / 2, 28, 21, '#a0204a', 'center', '700', HAND);
-  text(`${HOSTS[L.who].name} ka order`, w / 2, 52, 13, '#9a7a8a', 'center', '700');
+  text(`For ${HOSTS[L.who].name}`, w / 2, 52, 13, '#9a7a8a', 'center', '700');
   const J = judge(L, state.look, null);
   text(`Style: ${STYLE_NAMES[L.style]}`, 14, 84, 16, J.styleSc >= 1 ? '#2a8a3a' : '#3a2a5a', 'left', '700', HAND);
-  if (L.colours) { text('Rang:', 14, 114, 16, J.colSc >= 1 ? '#2a8a3a' : '#3a2a5a', 'left', '700', HAND); L.colours.forEach((k, i) => { ctx.fillStyle = VAR[k].c; ell(78 + i * 26, 114, 10, 10); ctx.fill(); ctx.strokeStyle = '#3a0c22'; ctx.lineWidth = 1.5; ctx.stroke(); }); }
-  else text('Rang: koi bhi', 14, 114, 16, '#3a2a5a', 'left', '700', HAND);
+  if (L.colours) { text('Colour:', 14, 114, 16, J.colSc >= 1 ? '#2a8a3a' : '#3a2a5a', 'left', '700', HAND); L.colours.forEach((k, i) => { ctx.fillStyle = VAR[k].c; ell(78 + i * 26, 114, 10, 10); ctx.fill(); ctx.strokeStyle = '#3a0c22'; ctx.lineWidth = 1.5; ctx.stroke(); }); }
+  else text('Colour: any', 14, 114, 16, '#3a2a5a', 'left', '700', HAND);
   J.must.forEach((m, i) => { const yy = 148 + i * 30; ctx.strokeStyle = m.ok ? '#2a8a3a' : '#b8a0b0'; ctx.lineWidth = 2; ctx.strokeRect(14, yy - 9, 18, 18); if (m.ok) { ctx.strokeStyle = '#2a8a3a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(17, yy); ctx.lineTo(22, yy + 5); ctx.lineTo(30, yy - 6); ctx.stroke(); } text(MUST_NAMES[m.m], 40, yy, 16, m.ok ? '#2a8a3a' : '#3a2a5a', 'left', '700', HAND); });
   let yy = 156 + J.must.length * 30;
-  text(`Gehne: ${J.nj} (${L.jewels[0]}-${L.jewels[1]})`, 14, yy, 15, J.jewelSc >= 1 ? '#2a8a3a' : '#c83a2a', 'left', '700', HAND); yy += 28;
-  if (L.metal) { text(`Sab gehne: ${VAR[L.metal].name}`, 14, yy, 15, J.metals.every(m => m === L.metal) ? '#2a8a3a' : '#c83a2a', 'left', '700', HAND); yy += 28; }
-  text('Card dobara tap: rang badlo', w / 2, h - 24, 11, '#9a7a8a', 'center', '700');
+  text(`Jewels: ${J.nj} (${L.jewels[0]}-${L.jewels[1]})`, 14, yy, 15, J.jewelSc >= 1 ? '#2a8a3a' : '#c83a2a', 'left', '700', HAND); yy += 28;
+  if (L.metal) { text(`All jewels: ${VAR[L.metal].name}`, 14, yy, 15, J.metals.every(m => m === L.metal) ? '#2a8a3a' : '#c83a2a', 'left', '700', HAND); yy += 28; }
+  text('Tap a card again: change colour', w / 2, h - 24, 11, '#9a7a8a', 'center', '700');
   ctx.restore();
 }
 function drawWardrobe() {
@@ -1114,9 +1116,9 @@ function drawWardrobe() {
     const y = 548, worn = state.look[it.slot] && state.look[it.slot].id === it.id;
     text(it.name, x0 + 4, y - 14, 16, '#ffe9f2', 'left', '900');
     (it.cols || []).forEach((k, i) => { const sx = x0 + 18 + i * 44, m = VAR[k], on = worn && state.look[it.slot].v % it.cols.length === i; ctx.fillStyle = m.metal ? metalFill(k, sx - 16, sx + 16) : m.c; ell(sx, y + 22, 16, 16); ctx.fill(); if (m.stones) stone(sx, y + 22, 5, k, 1); ctx.strokeStyle = on ? '#ffd166' : 'rgba(255,255,255,0.6)'; ctx.lineWidth = on ? 4 : 2; ctx.stroke(); ui.push({ id: 'sw' + i, x: sx - 20, y: y + 2, w: 40, h: 40 }); });
-    if (worn && it.slot !== 'outfit' && it.slot !== 'hair') button('off', x0 + w - 110, y + 2, 104, 40, 'Hatao', { size: 18 });
+    if (worn && it.slot !== 'outfit' && it.slot !== 'hair') button('off', x0 + w - 110, y + 2, 104, 40, 'Remove', { size: 18 });
   }
-  button('ready', x0 + 40, H - 84, w - 80, 62, 'Taiyaar! (photo)', { fill: '#ff7ab0', size: 26 });
+  button('ready', x0 + 40, H - 84, w - 80, 62, 'Ready! (photo)', { fill: '#ff7ab0', size: 26 });
 }
 
 // ---- Loop --------------------------------------------------------------------------------------

@@ -14,7 +14,7 @@
 
 const CW = 64, RH = 128;
 const LEVELS = [
-  { name: 'Kund ki Gehraai', sub: 'the bottom of the tank', par: 120, map: [
+  { name: 'The Deep Tank', sub: 'at the bottom of the stepwell', par: 120, map: [
     '##############',
     '#E---------  #',
     '#  -----L----#',
@@ -24,7 +24,7 @@ const LEVELS = [
     '#P----------h#',
     '##############',
   ] },
-  { name: 'Rassi aur Bhaale', sub: 'ropes and spears', par: 150, map: [
+  { name: 'Ropes and Spears', sub: 'climb past the spikes', par: 150, map: [
     '##################',
     '#E---------    --#',
     '#   ---x- -----g-#',
@@ -35,7 +35,7 @@ const LEVELS = [
     '#P---xx-----g----#',
     '##################',
   ] },
-  { name: 'Jaali ke Darwaze', sub: 'the latticed gates', par: 160, map: [
+  { name: 'The Lattice Gates', sub: 'race the closing gates', par: 160, map: [
     '##################',
     '#E----G-------   #',
     '#---   --l---f---#',
@@ -44,7 +44,7 @@ const LEVELS = [
     '#P------x----g-h-#',
     '##################',
   ] },
-  { name: 'Ghanta Ghar', sub: 'the hall of blades', par: 170, map: [
+  { name: 'The Bell Tower', sub: 'the hall of blades', par: 170, map: [
     '##################',
     '#E--b-----       #',
     '#-h--------SL-   #',
@@ -54,7 +54,7 @@ const LEVELS = [
     '#P--------x------#',
     '##################',
   ] },
-  { name: 'Khoyi Chaabi', sub: 'the lost key', par: 200, map: [
+  { name: 'The Lost Key', sub: 'find it to get out', par: 200, map: [
     '##################',
     '#k---     -----E-#',
     '#----x-g--r------A',
@@ -64,7 +64,7 @@ const LEVELS = [
     '#P-------  ---H--#',
     '#########~~#######',
   ] },
-  { name: 'Senapati ka Darbar', sub: "the commander's gallery", par: 220, map: [
+  { name: 'The Commander\'s Court', sub: "the last duel", par: 220, map: [
     '##################',
     '#E---G----B-  --l#',
     '#-h---   ---S--- #',

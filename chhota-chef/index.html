@@ -4,6 +4,7 @@
 <!-- Date: 2026-12-14 -->
 <html lang="en">
 <head>
+<script src="/lang.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#3a2414">
@@ -169,18 +170,18 @@ function streakNow() { return save.lastDaily === TODAY || save.lastDaily === YES
 
 // ---- The pantry: spices in the masala dabba and beside it ------------------------------------
 const SPICES = {
-  haldi:   { name: 'Haldi',   c: '#f2b21b', c2: '#c98a06', kind: 'powder' },
-  mirch:   { name: 'Mirch',   c: '#d6321e', c2: '#8f1d0f', kind: 'powder' },
-  jeera:   { name: 'Jeera',   c: '#8a6236', c2: '#5a3d1c', kind: 'seeds' },
-  rai:     { name: 'Rai',     c: '#2b2420', c2: '#120d0a', kind: 'round' },
-  namak:   { name: 'Namak',   c: '#f4f4f0', c2: '#c9c9c4', kind: 'crystal' },
+  haldi:   { name: 'Turmeric',   c: '#f2b21b', c2: '#c98a06', kind: 'powder' },
+  mirch:   { name: 'Chilli',   c: '#d6321e', c2: '#8f1d0f', kind: 'powder' },
+  jeera:   { name: 'Cumin',   c: '#8a6236', c2: '#5a3d1c', kind: 'seeds' },
+  rai:     { name: 'Mustard',     c: '#2b2420', c2: '#120d0a', kind: 'round' },
+  namak:   { name: 'Salt',   c: '#f4f4f0', c2: '#c9c9c4', kind: 'crystal' },
   garam:   { name: 'Garam masala', c: '#6b3c1e', c2: '#3a1e0c', kind: 'powder' },
-  patti:   { name: 'Chai patti', c: '#3b2414', c2: '#1e1008', kind: 'round' },
-  cheeni:  { name: 'Cheeni',  c: '#fbfbf7', c2: '#d8d8d0', kind: 'crystal' },
-  adrak:   { name: 'Adrak',   c: '#e3c48a', c2: '#a88648', kind: 'chunk' },
-  elaichi: { name: 'Elaichi', c: '#8fae4a', c2: '#5a7428', kind: 'pod' },
-  kesar:   { name: 'Kesar',   c: '#e2551c', c2: '#a8300a', kind: 'thread' },
-  pudina:  { name: 'Pudina',  c: '#4c9a3a', c2: '#2c6420', kind: 'leaf' },
+  patti:   { name: 'Tea leaves', c: '#3b2414', c2: '#1e1008', kind: 'round' },
+  cheeni:  { name: 'Sugar',  c: '#fbfbf7', c2: '#d8d8d0', kind: 'crystal' },
+  adrak:   { name: 'Ginger',   c: '#e3c48a', c2: '#a88648', kind: 'chunk' },
+  elaichi: { name: 'Cardamom', c: '#8fae4a', c2: '#5a7428', kind: 'pod' },
+  kesar:   { name: 'Saffron',   c: '#e2551c', c2: '#a8300a', kind: 'thread' },
+  pudina:  { name: 'Mint',  c: '#4c9a3a', c2: '#2c6420', kind: 'leaf' },
 };
 
 // ---- The people at the kitchen door -----------------------------------------------------------
@@ -189,122 +190,122 @@ const PEOPLE = {
   dadi:   { name: 'Dadi', skin: '#c98d62', hair: 'bun', hairC: '#d9d6d0', top: 'saree', c: '#f4efe4', c2: '#b8322a', glasses: true, bindi: true, tall: 0.95, wide: 1.05 },
   pappu:  { name: 'Pappu', skin: '#b87a4c', hair: 'cap', hairC: '#1a0f08', top: 'tshirt', c: '#2f8fd6', c2: '#ffd23f', kid: true, tall: 0.72, wide: 0.85 },
   papa:   { name: 'Papa', skin: '#b5774a', hair: 'short', hairC: '#1a0f08', top: 'shirt', c: '#e8eef4', c2: '#6f8fb0', mustache: true, tall: 1.05, wide: 1.05 },
-  twins:  { name: 'Chinki aur Minki', skin: '#c48558', hair: 'plaits', hairC: '#20140c', top: 'frock', c: '#ff7ab0', c2: '#ffe14a', kid: true, twins: true, tall: 0.68, wide: 0.8 },
+  twins:  { name: 'Chinki and Minki', skin: '#c48558', hair: 'plaits', hairC: '#20140c', top: 'frock', c: '#ff7ab0', c2: '#ffe14a', kid: true, twins: true, tall: 0.68, wide: 0.8 },
   uncle:  { name: 'Sharma Uncle', skin: '#c08050', hair: 'bald', hairC: '#3a2a20', top: 'kurta', c: '#f2e6c8', c2: '#b08a40', glasses: true, mustache: true, tall: 1.0, wide: 1.3 },
   mausi:  { name: 'Mausi', skin: '#c68b5e', hair: 'braid', hairC: '#1a0f08', top: 'saree', c: '#e0418a', c2: '#ffcf3f', bindi: true, bangles: true, tall: 0.98, wide: 0.95 },
   nani:   { name: 'Nani', skin: '#b8835a', hair: 'shawl', hairC: '#cfcac0', top: 'shawl', c: '#7a4a8a', c2: '#e8c66a', glasses: true, tall: 0.9, wide: 1.0 },
-  guests: { name: 'Shaadi ke mehmaan', skin: '#b07548', hair: 'safa', hairC: '#1a0f08', top: 'sherwani', c: '#f0d9a0', c2: '#c0392b', mustache: true, group: true, tall: 1.05, wide: 1.1 },
+  guests: { name: 'Wedding guests', skin: '#b07548', hair: 'safa', hairC: '#1a0f08', top: 'sherwani', c: '#f0d9a0', c2: '#c0392b', mustache: true, group: true, tall: 1.05, wide: 1.1 },
 };
 
 // ---- The dishes: each a list of steps, cooked in order ----------------------------------------
 // vessel: where the step happens. Each number here is that dish's version of a tuning value.
 const DISHES = [
-  { id: 'chai', name: 'Masala Chai', who: 'dadi', need: 0, ask: 'Beta, ek kadak masala chai bana do. Do baar ubaal aana chahiye!',
-    lines: ['Waah! Bilkul meri jaisi chai.', 'Achhi hai beta, thodi aur kadak ho sakti thi.', 'Arre, yeh chai hai ya paani?'],
+  { id: 'chai', name: 'Masala Chai', who: 'dadi', need: 0, ask: 'Dear, make me a strong masala chai. It must come to the boil twice!',
+    lines: ['Lovely! Just like the chai I make.', 'Good, dear. It could be a little stronger.', 'Oh dear, is this chai or water?'],
     steps: [
-      { type: 'pour', what: 'Paani', into: 'patila', color: '#cfe3ee', lo: 0.32, hi: 0.46, hint: 'Hold to pour water, let go at the lines' },
-      { type: 'masala', into: 'patila', needs: { patti: 2, cheeni: 2, adrak: 1 }, offer: ['patti', 'cheeni', 'adrak', 'elaichi', 'namak', 'haldi', 'mirch'], tint: '#8a5a32', hint: 'Tap the dabba: add what the card says, then Bas' },
-      { type: 'pour', what: 'Doodh', into: 'patila', color: '#f6f1e6', lo: 0.6, hi: 0.74, mixTo: '#b07a4a', hint: 'Now the milk, up to the next lines' },
+      { type: 'pour', what: 'Water', into: 'patila', color: '#cfe3ee', lo: 0.32, hi: 0.46, hint: 'Hold to pour water, let go at the lines' },
+      { type: 'masala', into: 'patila', needs: { patti: 2, cheeni: 2, adrak: 1 }, offer: ['patti', 'cheeni', 'adrak', 'elaichi', 'namak', 'haldi', 'mirch'], tint: '#8a5a32', hint: 'Tap the spice box: add what the card says, then Done' },
+      { type: 'pour', what: 'Milk', into: 'patila', color: '#f6f1e6', lo: 0.6, hi: 0.74, mixTo: '#b07a4a', hint: 'Now the milk, up to the next lines' },
       { type: 'boil', into: 'patila', rises: 2, foam: '#d8b48a', hint: 'When it rises to the rim, tap to lower the flame' },
-      { type: 'pour', what: 'Chai', into: 'kulhad', color: '#b07a4a', lo: 0.72, hi: 0.9, rate: 1.4, hint: 'Strain it into the kulhad, to the lines' },
+      { type: 'pour', what: 'Chai', into: 'kulhad', color: '#b07a4a', lo: 0.72, hi: 0.9, rate: 1.4, hint: 'Strain it into the clay cup, to the lines' },
     ] },
-  { id: 'poha', name: 'Kanda Poha', who: 'pappu', need: 1, ask: 'Mumma ne bola aap poha banaoge! Pyaaz wala, please!',
-    lines: ['Yummy! Ek plate aur!', 'Theek hai... thoda kam namak tha.', 'Yeh toh chipak gaya!'],
+  { id: 'poha', name: 'Kanda Poha', who: 'pappu', need: 1, ask: 'Mumma said you are making poha! With onions, please!',
+    lines: ['Yummy! One more plate!', 'It is okay... it needed more salt.', 'It is all stuck together!'],
     steps: [
       { type: 'chop', item: 'pyaaz', beats: 8, bpm: 96, hint: 'Chop on the beat: tap when the mark reaches the knife' },
-      { type: 'stir', into: 'kadhai', what: 'pyaaz aur rai', dur: 5, color: '#e2c08a', bits: '#f0e0c0', hint: 'Drag round and round to keep it moving' },
-      { type: 'masala', into: 'kadhai', needs: { haldi: 1, namak: 1, mirch: 1 }, offer: ['haldi', 'namak', 'mirch', 'jeera', 'rai', 'cheeni', 'garam'], tint: '#e8b630', hint: 'Haldi, namak, mirch: one spoon each' },
+      { type: 'stir', into: 'kadhai', what: 'onion and mustard', dur: 5, color: '#e2c08a', bits: '#f0e0c0', hint: 'Drag round and round to keep it moving' },
+      { type: 'masala', into: 'kadhai', needs: { haldi: 1, namak: 1, mirch: 1 }, offer: ['haldi', 'namak', 'mirch', 'jeera', 'rai', 'cheeni', 'garam'], tint: '#e8b630', hint: 'Turmeric, salt, chilli: one spoon each' },
       { type: 'stir', into: 'kadhai', what: 'poha', dur: 6, color: '#f0cc3a', bits: '#f7e27a', hint: 'Toss the poha: keep stirring' },
-      { type: 'sprinkle', what: 'Dhaniya aur sev', colors: ['#3f9a35', '#f0b23a', '#e8a020'], base: 'poha', hint: 'Hold and move over the plate to sprinkle evenly' },
+      { type: 'sprinkle', what: 'Coriander and sev', colors: ['#3f9a35', '#f0b23a', '#e8a020'], base: 'poha', hint: 'Hold and move over the plate to sprinkle evenly' },
     ] },
-  { id: 'paratha', name: 'Aloo Paratha', who: 'papa', need: 3, ask: 'Aaj Sunday hai! Garam garam aloo paratha, makhan ke saath.',
-    lines: ['Ekdum dhaba jaisa!', 'Achha hai, bas thoda tedha hai.', 'Yeh jal gaya ya kaccha hai?'],
+  { id: 'paratha', name: 'Aloo Paratha', who: 'papa', need: 3, ask: 'It is Sunday! Piping hot aloo paratha, with butter.',
+    lines: ['Just like a highway dhaba!', 'Good, just a little crooked.', 'Is this burnt, or is it raw?'],
     steps: [
-      { type: 'masala', into: 'bowl', needs: { namak: 1, mirch: 1, garam: 1 }, offer: ['namak', 'mirch', 'garam', 'haldi', 'cheeni', 'jeera', 'adrak'], tint: '#d8b060', hint: 'Season the aloo for the filling' },
-      { type: 'roll', target: 112, hint: 'Drag the belan across the dough: keep it round' },
+      { type: 'masala', into: 'bowl', needs: { namak: 1, mirch: 1, garam: 1 }, offer: ['namak', 'mirch', 'garam', 'haldi', 'cheeni', 'jeera', 'adrak'], tint: '#d8b060', hint: 'Season the potato for the filling' },
+      { type: 'roll', target: 112, hint: 'Drag the rolling pin across the dough: keep it round' },
       { type: 'flip', item: 'paratha', sides: 2, hint: 'Tap to flip when it turns golden, both sides' },
-      { type: 'sprinkle', what: 'Makhan', colors: ['#fff1a8', '#ffe27a'], base: 'paratha', total: 40, hint: 'Dot the makhan all over' },
+      { type: 'sprinkle', what: 'Butter', colors: ['#fff1a8', '#ffe27a'], base: 'paratha', total: 40, hint: 'Dot the butter all over' },
     ] },
-  { id: 'panipuri', name: 'Pani Puri', who: 'twins', need: 5, ask: 'Humein pani puri chahiye! Teekha wala! Do plate!',
-    lines: ['Aur do! Aur do!', 'Achha tha, par ek puri phat gayi.', 'Yeh puri phool hi nahi rahi!'],
+  { id: 'panipuri', name: 'Pani Puri', who: 'twins', need: 5, ask: 'We want pani puri! The spicy kind! Two plates!',
+    lines: ['More! More!', 'It was good, but one puri burst.', 'These puris are not puffing up!'],
     steps: [
       { type: 'roll', target: 96, hint: 'Roll the dough thin and round' },
       { type: 'fry', item: 'puri', count: 5, hint: 'Lift each puri out when it puffs up golden' },
-      { type: 'masala', into: 'bowl', needs: { pudina: 1, jeera: 1, mirch: 1, namak: 1 }, offer: ['pudina', 'jeera', 'mirch', 'namak', 'cheeni', 'haldi', 'garam'], tint: '#6aa33e', liquid: '#8fc45a', hint: 'Mix the teekha pani' },
-      { type: 'pour', what: 'Pani', into: 'puri', color: '#86bb52', lo: 0.6, hi: 0.86, rate: 1.7, hint: 'Fill the puri: too much and it breaks' },
+      { type: 'masala', into: 'bowl', needs: { pudina: 1, jeera: 1, mirch: 1, namak: 1 }, offer: ['pudina', 'jeera', 'mirch', 'namak', 'cheeni', 'haldi', 'garam'], tint: '#6aa33e', liquid: '#8fc45a', hint: 'Mix the spicy water' },
+      { type: 'pour', what: 'Spicy water', into: 'puri', color: '#86bb52', lo: 0.6, hi: 0.86, rate: 1.7, hint: 'Fill the puri: too much and it breaks' },
     ] },
-  { id: 'dosa', name: 'Masala Dosa', who: 'uncle', need: 7, ask: 'Ek crispy masala dosa, bilkul golden. Nashte ka time hai!',
-    lines: ['Superb! Ekdum Udupi wala.', 'Theek thaak. Crispy kam tha.', 'Arre bhai, yeh dosa hai ya papad?'],
+  { id: 'dosa', name: 'Masala Dosa', who: 'uncle', need: 7, ask: 'One crispy masala dosa, nicely golden. It is breakfast time!',
+    lines: ['Superb! Just like in Udupi.', 'Not bad. It could be crispier.', 'My friend, is this a dosa or a papad?'],
     steps: [
       { type: 'chop', item: 'pyaaz', beats: 10, bpm: 108, hint: 'Chop the onion on the beat' },
-      { type: 'stir', into: 'kadhai', what: 'aloo masala', dur: 5, color: '#e8c23a', bits: '#f4dc7a', hint: 'Stir the aloo masala' },
+      { type: 'stir', into: 'kadhai', what: 'potato masala', dur: 5, color: '#e8c23a', bits: '#f4dc7a', hint: 'Stir the potato masala' },
       { type: 'stir', into: 'tava', what: 'batter', dur: 4, spread: true, color: '#f1e4c4', hint: 'Spread the batter in circles, from the middle out' },
       { type: 'flip', item: 'dosa', sides: 1, fold: true, hint: 'Tap to fold it when it is golden' },
     ] },
-  { id: 'gulabjamun', name: 'Gulab Jamun', who: 'mausi', need: 10, ask: 'Ghar pe mehmaan aa rahe hain. Gulab jamun bana dogi?',
-    lines: ['Muh mein ghul gaye!', 'Achhe hain, kuch zyada lal ho gaye.', 'Yeh toh pathar jaise hain!'],
+  { id: 'gulabjamun', name: 'Gulab Jamun', who: 'mausi', need: 10, ask: 'Guests are coming home. Will you make gulab jamun?',
+    lines: ['They melted in my mouth!', 'Good, but some got too brown.', 'These are hard as stones!'],
     steps: [
-      { type: 'pour', what: 'Chashni', into: 'bowl', color: '#e9a640', lo: 0.5, hi: 0.66, hint: 'Pour the sugar syrup to the lines' },
+      { type: 'pour', what: 'Sugar syrup', into: 'bowl', color: '#e9a640', lo: 0.5, hi: 0.66, hint: 'Pour the sugar syrup to the lines' },
       { type: 'masala', into: 'bowl', needs: { elaichi: 2, kesar: 1 }, offer: ['elaichi', 'kesar', 'cheeni', 'namak', 'adrak', 'haldi', 'jeera'], tint: '#e08a28', liquid: '#e9a640', hint: 'Flavour the syrup' },
       { type: 'fry', item: 'jamun', count: 6, slow: 0.8, hint: 'Fry slowly: lift each when it is deep golden brown' },
-      { type: 'sprinkle', what: 'Pista', colors: ['#8fbf4a', '#c8e07a'], base: 'jamun', total: 36, hint: 'A little pista on top' },
+      { type: 'sprinkle', what: 'Pistachio', colors: ['#8fbf4a', '#c8e07a'], base: 'jamun', total: 36, hint: 'A little pistachio on top' },
     ] },
-  { id: 'kheer', name: 'Chawal ki Kheer', who: 'nani', need: 13, ask: 'Aaj puja hai. Kheer banao, aur doodh lagne mat dena!',
-    lines: ['Bilkul tumhari maa jaisi.', 'Achhi hai, thodi lag gayi neeche.', 'Doodh jal gaya, beta.'],
+  { id: 'kheer', name: 'Rice Kheer', who: 'nani', need: 13, ask: 'It is puja today. Make kheer, and do not let the milk catch!',
+    lines: ['Just like your mother makes it.', 'Good, though it caught a little at the bottom.', 'The milk burnt, dear.'],
     steps: [
-      { type: 'pour', what: 'Doodh', into: 'patila', color: '#f8f4ea', lo: 0.55, hi: 0.66, hint: 'Pour the milk to the lines' },
+      { type: 'pour', what: 'Milk', into: 'patila', color: '#f8f4ea', lo: 0.55, hi: 0.66, hint: 'Pour the milk to the lines' },
       { type: 'boil', into: 'patila', rises: 1, foam: '#fffaf0', hint: 'Catch the boil at the rim' },
       { type: 'masala', into: 'patila', needs: { cheeni: 3, elaichi: 2, kesar: 1 }, offer: ['cheeni', 'elaichi', 'kesar', 'namak', 'adrak', 'haldi', 'jeera'], tint: '#f0e0b8', hide: true, hint: 'Remember the card: it hides soon!' },
-      { type: 'stir', into: 'patila', what: 'chawal aur doodh', dur: 8, color: '#f3e9d2', bits: '#fffdf4', lo: 3.6, burn: 1.5, hint: 'Keep stirring or the milk catches' },
-      { type: 'sprinkle', what: 'Kaju badam', colors: ['#e6c48e', '#b9824a', '#e2551c'], base: 'kheer', total: 40, hint: 'Scatter the dry fruits' },
+      { type: 'stir', into: 'patila', what: 'rice and milk', dur: 8, color: '#f3e9d2', bits: '#fffdf4', lo: 3.6, burn: 1.5, hint: 'Keep stirring or the milk catches' },
+      { type: 'sprinkle', what: 'Cashew and almond', colors: ['#e6c48e', '#b9824a', '#e2551c'], base: 'kheer', total: 40, hint: 'Scatter the dry fruits' },
     ] },
-  { id: 'biryani', name: 'Dum Biryani', who: 'guests', need: 16, ask: 'Baraat aa gayi! Sabke liye dum biryani chahiye, jaldi!',
-    lines: ['Shaadi mein maza aa gaya!', 'Biryani achhi thi, pyaaz thoda kaccha.', 'Mehmaan naraz ho gaye...'],
+  { id: 'biryani', name: 'Dum Biryani', who: 'guests', need: 16, ask: 'The wedding party is here! Dum biryani for everyone, quickly!',
+    lines: ['That made the wedding!', 'Good biryani, but the onions were a bit raw.', 'The guests are upset...'],
     steps: [
       { type: 'chop', item: 'pyaaz', beats: 12, bpm: 124, hint: 'Fast chopping: stay on the beat' },
-      { type: 'fry', item: 'pyaaz', count: 7, fast: 1.3, hint: 'Birista: lift the onions golden, not burnt' },
+      { type: 'fry', item: 'pyaaz', count: 7, fast: 1.3, hint: 'Fried onions: lift them golden, not burnt' },
       { type: 'masala', into: 'handi', needs: { jeera: 1, garam: 2, mirch: 1, haldi: 1, namak: 1 }, offer: ['jeera', 'garam', 'mirch', 'haldi', 'namak', 'elaichi', 'kesar'], tint: '#c8782a', hide: true, hint: 'Five spices, from memory' },
-      { type: 'pour', what: 'Paani', into: 'handi', color: '#cfe3ee', lo: 0.44, hi: 0.54, hint: 'Water for the rice' },
-      { type: 'boil', into: 'handi', rises: 3, foam: '#f2ead8', hint: 'Dum: three times it rises, three times you catch it' },
-      { type: 'sprinkle', what: 'Kesar aur pudina', colors: ['#e2551c', '#4c9a3a', '#f2b21b'], base: 'biryani', hint: 'Finish with kesar and pudina' },
+      { type: 'pour', what: 'Water', into: 'handi', color: '#cfe3ee', lo: 0.44, hi: 0.54, hint: 'Water for the rice' },
+      { type: 'boil', into: 'handi', rises: 3, foam: '#f2ead8', hint: 'Slow steam: three times it rises, three times you catch it' },
+      { type: 'sprinkle', what: 'Saffron and mint', colors: ['#e2551c', '#4c9a3a', '#f2b21b'], base: 'biryani', hint: 'Finish with saffron and mint' },
     ] },
 ];
 const DISH = Object.fromEntries(DISHES.map((d, i) => [d.id, Object.assign(d, { index: i })]));
 
 // the daily special's twists: each one changes the recipe a little
 const TWISTS = [
-  { id: 'teekha', label: 'Thoda teekha: mirch ek chammach zyada', fits: d => d.steps.some(s => s.type === 'masala' && s.needs.mirch), apply: d => { const s = d.steps.find(s => s.type === 'masala'); s.needs = Object.assign({}, s.needs); s.needs.mirch = (s.needs.mirch || 0) + 1; if (!s.offer.includes('mirch')) s.offer = s.offer.slice(0, 6).concat('mirch'); } },
-  { id: 'kadak', label: 'Extra kadak: ek baar aur ubaalo', fits: d => d.steps.some(s => s.type === 'boil'), apply: d => d.steps.filter(s => s.type === 'boil').forEach(s => { s.rises++; }) },
-  { id: 'bada', label: 'Bada size: roti 12% badi', fits: d => d.steps.some(s => s.type === 'roll'), apply: d => d.steps.filter(s => s.type === 'roll').forEach(s => { s.target = Math.round(s.target * 1.12); }) },
-  { id: 'jaldi', label: 'Jaldi! Sab kuch thoda tez', fits: () => true, apply: d => { d.speed = 1.2; } },
-  { id: 'chop', label: 'Zyada pyaaz: chaar aur kaato', fits: d => d.steps.some(s => s.type === 'chop'), apply: d => d.steps.filter(s => s.type === 'chop').forEach(s => { s.beats += 4; }) },
+  { id: 'teekha', label: 'A little spicier: one extra spoon of chilli', fits: d => d.steps.some(s => s.type === 'masala' && s.needs.mirch), apply: d => { const s = d.steps.find(s => s.type === 'masala'); s.needs = Object.assign({}, s.needs); s.needs.mirch = (s.needs.mirch || 0) + 1; if (!s.offer.includes('mirch')) s.offer = s.offer.slice(0, 6).concat('mirch'); } },
+  { id: 'kadak', label: 'Extra strong: boil it once more', fits: d => d.steps.some(s => s.type === 'boil'), apply: d => d.steps.filter(s => s.type === 'boil').forEach(s => { s.rises++; }) },
+  { id: 'bada', label: 'Big size: roll it 12% bigger', fits: d => d.steps.some(s => s.type === 'roll'), apply: d => d.steps.filter(s => s.type === 'roll').forEach(s => { s.target = Math.round(s.target * 1.12); }) },
+  { id: 'jaldi', label: 'Hurry! Everything is a little faster', fits: () => true, apply: d => { d.speed = 1.2; } },
+  { id: 'chop', label: 'More onion: four extra cuts', fits: d => d.steps.some(s => s.type === 'chop'), apply: d => d.steps.filter(s => s.type === 'chop').forEach(s => { s.beats += 4; }) },
 ];
 
 // ---- The kitchen shop ----------------------------------------------------------------------
 const SHOP = {
   bartan: [
     { id: 'steel',  name: 'Steel',        price: 0,   hi: '#f6f8fa', mid: '#b4bcc6', lo: '#5f6873' },
-    { id: 'iron',   name: 'Lohe ka',      price: 80,  hi: '#a8a8a8', mid: '#45464a', lo: '#151517' },
-    { id: 'copper', name: 'Taamba',       price: 140, hi: '#ffd6b0', mid: '#c26a35', lo: '#5e2a12' },
-    { id: 'brass',  name: 'Peetal',       price: 0,   streak: 7, hi: '#fff3b0', mid: '#c9a13a', lo: '#5e4710' },
+    { id: 'iron',   name: 'Iron',      price: 80,  hi: '#a8a8a8', mid: '#45464a', lo: '#151517' },
+    { id: 'copper', name: 'Copper',       price: 140, hi: '#ffd6b0', mid: '#c26a35', lo: '#5e2a12' },
+    { id: 'brass',  name: 'Brass',       price: 0,   streak: 7, hi: '#fff3b0', mid: '#c9a13a', lo: '#5e4710' },
   ],
   tiles: [
-    { id: 'white',  name: 'Safed',        price: 0,   a: '#f2f0ea', b: '#e2ded4', g: '#c8c2b4' },
-    { id: 'neela',  name: 'Neela',        price: 60,  a: '#cfe2f2', b: '#b2cde6', g: '#8eaac4' },
-    { id: 'hara',   name: 'Hara',         price: 90,  a: '#d4ead2', b: '#b8d8b4', g: '#8fb48a', pat: true },
-    { id: 'kesar',  name: 'Kesariya',     price: 0,   streak: 3, a: '#ffe0b0', b: '#f8c98a', g: '#d29a5a', pat: true },
+    { id: 'white',  name: 'White',        price: 0,   a: '#f2f0ea', b: '#e2ded4', g: '#c8c2b4' },
+    { id: 'neela',  name: 'Blue',        price: 60,  a: '#cfe2f2', b: '#b2cde6', g: '#8eaac4' },
+    { id: 'hara',   name: 'Green',         price: 90,  a: '#d4ead2', b: '#b8d8b4', g: '#8fb48a', pat: true },
+    { id: 'kesar',  name: 'Saffron yellow',     price: 0,   streak: 3, a: '#ffe0b0', b: '#f8c98a', g: '#d29a5a', pat: true },
   ],
   plate: [
     { id: 'thali',  name: 'Steel thali',  price: 0 },
-    { id: 'china',  name: 'Chini plate',  price: 70 },
-    { id: 'patta',  name: 'Kele ka patta', price: 100 },
-    { id: 'mitti',  name: 'Mitti',        price: 120 },
+    { id: 'china',  name: 'China plate',  price: 70 },
+    { id: 'patta',  name: 'Banana leaf', price: 100 },
+    { id: 'mitti',  name: 'Clay',        price: 120 },
   ],
 };
-const SHOP_TABS = [['bartan', 'Bartan'], ['tiles', 'Tiles'], ['plate', 'Thali']];
+const SHOP_TABS = [['bartan', 'Pots'], ['tiles', 'Tiles'], ['plate', 'Plates']];
 const shopItem = (cat, id) => SHOP[cat].find(i => i.id === id) || SHOP[cat][0];
 const METAL = () => shopItem('bartan', save.equip.bartan);
-const RANKS = [[0, 'Naya Chef'], [250, 'Chhota Chef'], [800, 'Rasoi Star'], [1800, 'Masterji'], [3500, 'Ustaad']];
+const RANKS = [[0, 'New Chef'], [250, 'Chhota Chef'], [800, 'Kitchen Star'], [1800, 'Master Cook'], [3500, 'Grand Master']];
 function rankOf(xp) { let r = 0; RANKS.forEach((k, i) => { if (xp >= k[0]) r = i; }); return r; }
 const STREAK_GIFTS = [20, 25, 30, 'kesar', 40, 45, 'brass']; // day 1..7 of a streak
 
@@ -536,7 +537,8 @@ function bubble(x, y, w, s, tailX) {
   ctx.strokeStyle = '#3a2414'; ctx.lineWidth = 2; rrect(x, y, w, h, 14); ctx.stroke();
   lines.forEach((l, i) => text(l, x + 14, y + 20 + i * 24, 18, '#3a2414', 'left', '700'));
 }
-function wrap(s, w) { const out = []; let cur = ''; for (const word of s.split(' ')) { const t = cur ? cur + ' ' + word : word; if (ctx.measureText(t).width > w && cur) { out.push(cur); cur = word; } else cur = t; } if (cur) out.push(cur); return out; }
+function tr(s) { return window.PYG ? window.PYG.t(s) : s; } // the site's language layer, when there is one
+function wrap(s, w) { const out = []; let cur = ''; for (const word of tr(s).split(' ')) { const t = cur ? cur + ' ' + word : word; if (ctx.measureText(t).width > w && cur) { out.push(cur); cur = word; } else cur = t; } if (cur) out.push(cur); return out; }
 
 // ---- Drawing: finished dishes on the equipped plate ---------------------------------------------
 function drawPlate(x, y, r, flat = 0.42) {
@@ -625,7 +627,7 @@ function stepDone(score, label) {
   const s = state.cur; if (s.done) return;
   s.done = true; s.score = clamp(score, 0, 1);
   state.scores.push(s.score);
-  const sc = s.score, word = label || (sc >= 0.9 ? 'Perfect!' : sc >= 0.75 ? 'Badhiya!' : sc >= 0.55 ? 'Theek hai' : 'Oops!');
+  const sc = s.score, word = label || (sc >= 0.9 ? 'Perfect!' : sc >= 0.75 ? 'Very good!' : sc >= 0.55 ? 'Okay' : 'Oops!');
   state.verdict = { s: word, sc, t: tune.step_pause };
   (sc >= 0.9 ? sfx.perfect : sc >= 0.75 ? sfx.good : sc >= 0.55 ? sfx.meh : sfx.oops)();
   if (sc >= 0.9) save.perfects++;
@@ -694,7 +696,7 @@ function updateStep(s, dt) {
     if (add > 0) { T.color = lerpC(T.color, def.mixTo && s.level > s.start ? def.mixTo : def.color, clamp(add / Math.max(0.05, s.level) * 1.2, 0, 1)); if (s.source) {} }
     T.fill = s.level;
     loopGain('pour', s.flow * 0.35);
-    if (s.level > 1.0) { stepDone(0.15, 'Spill ho gaya!'); sfx.spill(); for (let i = 0; i < 10; i++) puff(V.x + (hash(i) - 0.5) * 180, 500, 'drop', 1); loopGain('pour', 0); return; }
+    if (s.level > 1.0) { stepDone(0.15, 'It spilled!'); sfx.spill(); for (let i = 0; i < 10; i++) puff(V.x + (hash(i) - 0.5) * 180, 500, 'drop', 1); loopGain('pour', 0); return; }
     if (s.poured && s.idle > tune.pour_settle) {
       const mid = (def.lo + def.hi) / 2, half = (def.hi - def.lo) / 2, d = Math.abs(s.level - mid);
       const sc = d <= half ? 1 - (d / half) * 0.25 : Math.max(0, 0.72 - (d - half) * 5);
@@ -734,9 +736,9 @@ function updateStep(s, dt) {
       if (s.foam >= zone) sc = 1 - Math.abs(s.foam - (zone + tune.boil_window * 0.6)) / tune.boil_window * 0.5;
       else sc = Math.max(0, 0.6 - (zone - s.foam) * 2.5); // too early: weak chai
       s.rs.push(clamp(sc, 0, 1)); s.foam = 0.3; s.wait = 0.7; s.rise++; sfx.flame(); s.lowT = 0.6;
-      if (sc >= 0.9) s.flash = { s: 'Perfect', t: 0.6 }; else if (sc < 0.55) s.flash = { s: 'Jaldi!', t: 0.6 };
+      if (sc >= 0.9) s.flash = { s: 'Perfect', t: 0.6 }; else if (sc < 0.55) s.flash = { s: 'Hurry!', t: 0.6 };
     }
-    if (s.foam > tune.boil_over) { s.rs.push(0.05); s.foam = 0.3; s.wait = 0.9; s.rise++; sfx.spill(); s.flash = { s: 'Ubal gaya!', t: 0.8 }; for (let i = 0; i < 12; i++) puff(V.x + (hash(i + s.t) - 0.5) * 200, vesselGeom(P.kind).top, 'drop'); s.mess = (s.mess || 0) + 1; }
+    if (s.foam > tune.boil_over) { s.rs.push(0.05); s.foam = 0.3; s.wait = 0.9; s.rise++; sfx.spill(); s.flash = { s: 'Boiled over!', t: 0.8 }; for (let i = 0; i < 12; i++) puff(V.x + (hash(i + s.t) - 0.5) * 200, vesselGeom(P.kind).top, 'drop'); s.mess = (s.mess || 0) + 1; }
     if (s.flash) { s.flash.t -= dt; if (s.flash.t <= 0) s.flash = null; }
     if (s.lowT) s.lowT = Math.max(0, s.lowT - dt);
     if (s.rise >= def.rises && !s.done) { loopGain('boil', 0.03); stepDone(s.rs.reduce((x, y) => x + y, 0) / s.rs.length); }
@@ -819,7 +821,7 @@ function updateStep(s, dt) {
       if (s.res.length >= def.sides) { loopGain('sizzle', 0.02); stepDone(s.res.reduce((x, y) => x + y, 0) / s.res.length); }
       else { s.side = 1; s.flipT = 0.4; }
     }
-    if (s.b[s.side] > 1.25 && !s.done) { s.res.push(0); if (s.res.length >= def.sides) stepDone(s.res.reduce((x, y) => x + y, 0) / s.res.length, 'Jal gaya!'); else { s.side = 1; s.flipT = 0.4; sfx.flip(); } }
+    if (s.b[s.side] > 1.25 && !s.done) { s.res.push(0); if (s.res.length >= def.sides) stepDone(s.res.reduce((x, y) => x + y, 0) / s.res.length, 'Burnt!'); else { s.side = 1; s.flipT = 0.4; sfx.flip(); } }
   }
   // Fry: each piece browns at its own pace; tap one to lift it out at golden.
   if (def.type === 'fry') {
@@ -831,8 +833,8 @@ function updateStep(s, dt) {
     if (pressed('Space')) pick = s.items.filter(i => !i.out && s.t > i.drop).sort((x, y) => y.b - x.b)[0] || null;
     if (AUTOPLAY) pick = s.items.find(i => !i.out && i.b >= tune.golden + 0.01) || null;
     const judge = b => clamp(1 - Math.max(0, Math.abs(b - tune.golden) - tune.golden_band) / tune.golden_fall, 0, 1);
-    if (pick) { pick.out = true; pick.sc = judge(pick.b); s.res.push(pick.sc); sfx.lift(); pick.word = pick.sc >= 0.9 ? 'Perfect' : pick.sc >= 0.6 ? 'Good' : pick.b < tune.golden ? 'Kaccha' : 'Jal gaya'; }
-    for (const it of s.items) if (!it.out && it.b > 1.3) { it.out = true; it.sc = 0; s.res.push(0); it.word = 'Jal gaya'; sfx.oops(); }
+    if (pick) { pick.out = true; pick.sc = judge(pick.b); s.res.push(pick.sc); sfx.lift(); pick.word = pick.sc >= 0.9 ? 'Perfect' : pick.sc >= 0.6 ? 'Good' : pick.b < tune.golden ? 'Raw' : 'Burnt'; }
+    for (const it of s.items) if (!it.out && it.b > 1.3) { it.out = true; it.sc = 0; s.res.push(0); it.word = 'Burnt'; sfx.oops(); }
     if (s.items.every(i => i.out) && !s.done) { loopGain('sizzle', 0.02); stepDone(s.res.reduce((x, y) => x + y, 0) / s.res.length); }
   }
   // Sprinkle: hold over the plate and move, to cover it evenly; the jar runs out.
@@ -937,7 +939,7 @@ function drawStepScene(s) {
     });
     drawVesselFront(P.kind, V.x, V.bottom);
     if (s.foam > 0.98) { ctx.fillStyle = def.foam; for (let i = 0; i < 6; i++) { const fx_ = V.x - 80 + i * 32; ell(fx_, G.top + 4 + Math.sin(t * 6 + i) * 3, 14, 8); ctx.fill(); } }
-    drawMeter(900, 300, (s.foam - 0.3) / (tune.boil_over - 0.3), (zone - 0.3) / (tune.boil_over - 0.3), (1 - 0.3) / (tune.boil_over - 0.3), 'Ubaal', true);
+    drawMeter(900, 300, (s.foam - 0.3) / (tune.boil_over - 0.3), (zone - 0.3) / (tune.boil_over - 0.3), (1 - 0.3) / (tune.boil_over - 0.3), 'Boil', true);
     for (let i = 0; i < def.rises; i++) { ctx.fillStyle = i < s.rise ? (s.rs[i] >= 0.75 ? '#5ad16a' : s.rs[i] >= 0.5 ? '#ffd23f' : '#ff6a4a') : 'rgba(255,255,255,0.3)'; ell(910 + i * 30, 270, 10, 10); ctx.fill(); }
     if (s.flash) outlineText(s.flash.s, V.x, 350, 40, s.flash.s === 'Perfect' ? '#c6ff6a' : '#ffb0a0');
   }
@@ -956,9 +958,9 @@ function drawStepScene(s) {
     ctx.strokeStyle = M.mid; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(kx + 40, ky - 150); ctx.stroke(); ctx.strokeStyle = '#6b4a2e'; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(kx + 30, ky - 110); ctx.lineTo(kx + 46, ky - 170); ctx.stroke();
     ctx.fillStyle = M.hi; ell(kx, ky, 18, 8); ctx.fill();
     drawSpeed(900, 330, s.w, def.lo || tune.stir_lo, tune.stir_hi);
-    drawMeter(900, 230, s.prog, 1, 1, 'Ho gaya', false, true);
-    if (s.burn > 0.08) text('Neeche lag raha hai!', V.x, 360, 24, '#ffb0a0', 'center', '900');
-    if (s.w > tune.stir_hi) text('Dheere! Chhalak raha hai', V.x, 360, 24, '#ffe0a0', 'center', '900');
+    drawMeter(900, 230, s.prog, 1, 1, 'Done', false, true);
+    if (s.burn > 0.08) text('It is sticking to the pan!', V.x, 360, 24, '#ffb0a0', 'center', '900');
+    if (s.w > tune.stir_hi) text('Slowly! It is spilling', V.x, 360, 24, '#ffe0a0', 'center', '900');
   }
   if (def.type === 'chop') {
     // the board, the onion getting shorter, the knife
@@ -1007,7 +1009,7 @@ function drawStepScene(s) {
     for (let i = 0; i < 26; i++) { const a = hash(i + s.side * 50) * 6.28, r = Math.sqrt(hash(i + 7 + s.side * 50)) * 0.85; const k = clamp((shown - 0.3) * 1.6, 0, 1); if (k <= 0) continue; ctx.fillStyle = `rgba(${shown > 1 ? '30,15,5' : '120,60,15'},${0.55 * k})`; ell(V.x + Math.cos(a) * rx * r, top - lift + Math.sin(a) * ry * r, 4 + hash(i) * 5, (2 + hash(i) * 2) * sq); ctx.fill(); }
     if (def.item === 'paratha' && shown > 0.5 && s.flipT <= 0) { ctx.fillStyle = 'rgba(255,240,200,0.25)'; ell(V.x - 20, top - 8 - (shown - 0.5) * 10, 50, 14); ctx.fill(); } // it puffs
     drawCookBar(900, 300, b);
-    ctx.fillStyle = 'rgba(30,15,6,0.72)'; rrect(530, 380, 220, 34, 12); ctx.fill(); text(def.sides === 2 ? (s.side ? 'Doosri taraf' : 'Pehli taraf') : 'Golden hote hi fold karo', 640, 397, 18, '#fff', 'center', '800');
+    ctx.fillStyle = 'rgba(30,15,6,0.72)'; rrect(530, 380, 220, 34, 12); ctx.fill(); text(def.sides === 2 ? (s.side ? 'Second side' : 'First side') : 'Fold it when it turns golden', 640, 397, 18, '#fff', 'center', '800');
   }
   if (def.type === 'fry') {
     const G = drawVesselBack('kadhai', V.x, V.bottom);
@@ -1042,7 +1044,7 @@ function drawStepScene(s) {
       ctx.fillStyle = '#c98d62'; ell(px(), ptr.y - 30, 14, 20); ctx.fill(); ell(px() + 12, ptr.y - 40, 10, 16); ctx.fill();
       for (let i = 0; i < 3; i++) { ctx.fillStyle = def.colors[i % def.colors.length]; ell(px() + (hash(t * 9 + i) - 0.5) * 20, ptr.y - 10 + ((t * 3 + i * 0.3) % 1) * 30, 2, 2); ctx.fill(); }
     }
-    drawMeter(900, 300, s.left / (def.total || tune.sprinkle_total), 0, 0, 'Dabba', false, true);
+    drawMeter(900, 300, s.left / (def.total || tune.sprinkle_total), 0, 0, 'Spice box', false, true);
   }
 }
 function brown(b, raw) { // raw dough to golden to burnt
@@ -1104,7 +1106,7 @@ function drawPourSource(x, top, s, kind, color) {
 }
 
 // ---- The recipe card, the order and the HUD ------------------------------------------------------
-function stepLabel(st) { return { pour: `Pour ${st.what}`, masala: 'Masala', boil: `Ubaal x${st.rises}`, stir: `Stir ${st.what}`, chop: `Kaato ${st.item}`, roll: 'Belo', flip: st.fold ? 'Seko aur fold' : 'Seko, palto', fry: `Talo ${st.item}`, sprinkle: st.what }[st.type]; }
+function stepLabel(st) { return { pour: `Pour ${st.what}`, masala: 'Masala', boil: `Boil x${st.rises}`, stir: `Stir ${st.what}`, chop: `Chop ${st.item === 'pyaaz' ? 'onion' : st.item}`, roll: 'Roll', flip: st.fold ? 'Cook and fold' : 'Cook and flip', fry: `Fry ${st.item === 'pyaaz' ? 'onion' : st.item}`, sprinkle: st.what }[st.type]; }
 function drawCard() {
   const d = state.dish, x = 22, y = 84, w = 290, h = 340;
   ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.rotate(-0.025); ctx.translate(-w / 2, -h / 2);
@@ -1124,8 +1126,8 @@ function drawCard() {
   const s = state.cur;
   if (s && s.def.type === 'masala') {
     const yy = 64 + d.steps.length * 30 + 8;
-    if (s.peek > 0) { let i = 0; for (const k in s.def.needs) { text(`${SPICES[k].name}: ${s.def.needs[k]} chammach`, 44, yy + i * 22, 16, '#7a2a1a', 'left', '700', HAND); i++; } if (s.def.hide) text(`hides in ${Math.ceil(s.peek)}`, w - 14, yy - 2, 13, '#c83a2a', 'right', '700'); }
-    else text('Yaad hai? ...', 44, yy, 18, '#c83a2a', 'left', '700', HAND);
+    if (s.peek > 0) { let i = 0; for (const k in s.def.needs) { text(`${SPICES[k].name}: ${s.def.needs[k]} spoons`, 44, yy + i * 22, 16, '#7a2a1a', 'left', '700', HAND); i++; } if (s.def.hide) text(`hides in ${Math.ceil(s.peek)}`, w - 14, yy - 2, 13, '#c83a2a', 'right', '700'); }
+    else text('Do you remember?', 44, yy, 18, '#c83a2a', 'left', '700', HAND);
   }
   ctx.restore();
 }
@@ -1133,9 +1135,9 @@ function drawPlayHUD() {
   const d = state.dish, s = state.cur;
   ctx.fillStyle = 'rgba(30,15,6,0.72)'; rrect(W / 2 - 300 - OX + OX, 10, 600, 58, 14); ctx.fill();
   text(s && !s.done ? s.def.hint : '', W / 2, 39, 21, '#fff', 'center', '800');
-  if (state.twist) { ctx.fillStyle = 'rgba(200,60,30,0.85)'; rrect(W / 2 - 230, 72, 460, 30, 10); ctx.fill(); text(`Aaj ka twist: ${state.twist.label}`, W / 2, 87, 15, '#fff', 'center', '800'); }
+  if (state.twist) { ctx.fillStyle = 'rgba(200,60,30,0.85)'; rrect(W / 2 - 230, 72, 460, 30, 10); ctx.fill(); text(`Today's twist: ${state.twist.label}`, W / 2, 87, 15, '#fff', 'center', '800'); }
   ui.push({ id: 'pause', x: 14, y: 14, w: 56, h: 56 }); ctx.fillStyle = 'rgba(30,15,6,0.72)'; rrect(14, 14, 56, 56, 12); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(32, 30, 7, 24); ctx.fillRect(45, 30, 7, 24);
-  if (s && !s.done && (s.def.type === 'masala' || s.def.type === 'sprinkle' || (s.def.type === 'roll' && s.mean > s.def.target * 0.7))) button('bas', W / 2 + 330, 640, 150, 60, 'Bas!', { fill: '#ffd166' });
+  if (s && !s.done && (s.def.type === 'masala' || s.def.type === 'sprinkle' || (s.def.type === 'roll' && s.mean > s.def.target * 0.7))) button('bas', W / 2 + 330, 640, 150, 60, 'Done!', { fill: '#ffd166' });
   if (state.verdict) { const v = state.verdict, k = clamp(1 - v.t / tune.step_pause, 0, 1); ctx.save(); ctx.translate(W / 2, 300); ctx.scale(0.8 + Math.min(1, k * 4) * 0.25, 0.8 + Math.min(1, k * 4) * 0.25); outlineText(v.s, 0, 0, 64, v.sc >= 0.9 ? '#c6ff6a' : v.sc >= 0.75 ? '#ffe27a' : v.sc >= 0.55 ? '#ffd0a0' : '#ff9a8a', '#3a1a0a', 'center', 10); ctx.restore(); }
 }
 
@@ -1157,12 +1159,12 @@ function topBar() {
   ctx.fillStyle = 'rgba(30,15,6,0.78)'; rrect(14, 12, W - 28, 60, 16); ctx.fill();
   coinIcon(46, 42, 16); text(String(save.coins), 70, 43, 26, '#ffe27a', 'left', '900');
   starIcon(190, 42, 16); text(String(totalStars()), 212, 43, 26, '#fff', 'left', '900');
-  const st = streakNow(); diyaIcon(320, 50, 1, st > 0); text(`${st} din`, 344, 43, 24, st > 0 ? '#ffb020' : '#aaa', 'left', '900');
+  const st = streakNow(); diyaIcon(320, 50, 1, st > 0); text(`Day ${st}`, 344, 43, 24, st > 0 ? '#ffb020' : '#aaa', 'left', '900');
   const r = rankOf(save.xp), nx = RANKS[r + 1];
   text(RANKS[r][1], W - 380, 33, 20, '#fff', 'left', '900');
   ctx.fillStyle = 'rgba(255,255,255,0.15)'; rrect(W - 380, 48, 340, 12, 6); ctx.fill();
   const k = nx ? (save.xp - RANKS[r][0]) / (nx[0] - RANKS[r][0]) : 1; ctx.fillStyle = '#ffb020'; rrect(W - 380, 48, Math.max(12, 340 * k), 12, 6); ctx.fill();
-  if (nx) text(`${nx[1]} tak ${nx[0] - save.xp}`, W - 40, 33, 14, '#e8d6b0', 'right', '700');
+  if (nx) text(`${nx[0] - save.xp} XP to ${nx[1]}`, W - 40, 33, 14, '#e8d6b0', 'right', '700');
 }
 function kitchenBackdrop() { ctx.save(); ctx.translate(OX, 0); tileWall(); drawWindow(); drawShelf(); drawCounter(); ctx.restore(); }
 function menuItems() { const arr = [{ id: 'daily' }]; DISHES.forEach(d => arr.push({ id: d.id })); arr.push({ id: 'shop' }); return arr; }
@@ -1190,8 +1192,8 @@ const scenes = {
       const G = drawVesselBack('patila', 640, V.bottom); drawContents(G, 0.65, '#b07a4a'); drawVesselFront('patila', 640, V.bottom); ctx.restore();
       drawFx();
       ctx.save(); ctx.translate(W / 2, 170); ctx.rotate(-0.03); outlineText('Chhota Chef', 0, 0, 104, '#ffd23f', '#5a1a0a', 'center', 16); ctx.restore();
-      text('Ghar ki rasoi, asli khana', W / 2, 250, 30, '#fff', 'center', '800');
-      const st = streakNow(); if (st > 0) { diyaIcon(W / 2 - 110, 318, 1.2, true); text(`${st} din ki streak! Aaj ka special wait kar raha hai`, W / 2 - 84, 306, 20, '#ffe27a', 'left', '800'); }
+      text('A home kitchen and real Indian food', W / 2, 250, 30, '#fff', 'center', '800');
+      const st = streakNow(); if (st > 0) { diyaIcon(W / 2 - 110, 318, 1.2, true); text(`${st} day streak! Today's special is waiting`, W / 2 - 84, 306, 20, '#ffe27a', 'left', '800'); }
       outlineText(Math.sin(state.t * 4) > -0.3 ? 'Tap to start' : '', W / 2, 660, 36, '#fff', '#3a2414', 'center', 7);
     },
   },
@@ -1221,7 +1223,7 @@ const scenes = {
       const x = 30, y = 90, w = 380, h = 520;
       ctx.fillStyle = cur === 'daily' ? '#ffe9b8' : '#fff3dc'; rrect(x, y, w, h, 20); ctx.fill(); ctx.strokeStyle = cur === 'daily' ? '#ff8a1e' : '#3a2414'; ctx.lineWidth = cur === 'daily' ? 5 : 3; ctx.stroke();
       ctx.fillStyle = '#d6321e'; rrect(x, y, w, 56, 20); ctx.fill(); ctx.fillRect(x, y + 30, w, 26);
-      text('Aaj ka Special', x + w / 2, y + 29, 30, '#fff', 'center', '900');
+      text('Today\'s Special', x + w / 2, y + 29, 30, '#fff', 'center', '900');
       ctx.save(); ctx.beginPath(); ctx.rect(x + 10, y + 60, w - 20, 210); ctx.clip(); drawPerson(x + w / 2 + 90, y + 270, 0.6, dd.who, 1, state.t); ctx.restore();
       drawDish(dd.id, x + 120, y + 220, 0.75, state.t);
       text(dd.name, x + w / 2, y + 298, 28, '#3a2414', 'center', '900');
@@ -1230,8 +1232,8 @@ const scenes = {
       // the week of streak gifts
       const st = streakNow();
       for (let i = 0; i < 7; i++) { const gx = x + 32 + i * 46, gy = y + 420, got = i < (dl.done ? st : st) && st > 0 && (i < st % 7 || st >= 7 && (st % 7 === 0 || i < st % 7)); const g = STREAK_GIFTS[i]; ctx.fillStyle = got ? '#ffd23f' : 'rgba(58,36,20,0.12)'; rrect(gx - 20, gy - 20, 40, 40, 8); ctx.fill(); ctx.strokeStyle = '#3a2414'; ctx.lineWidth = 1.5; ctx.stroke(); if (typeof g === 'number') text(String(g), gx, gy, 15, '#3a2414', 'center', '900'); else starIcon(gx, gy, 12, true); text(`${i + 1}`, gx, gy + 30, 12, '#7a5a3a', 'center', '800'); }
-      if (dl.done) { text('Ho gaya! Kal phir aana', x + w / 2, y + 484, 20, '#2a8a3a', 'center', '900'); const tm = dailyFor(TOMORROW); text(`Kal: ${DISH[tm.dish].name}?`, x + w / 2, y + 508, 15, '#7a5a3a', 'center', '700'); ui.push({ id: 'daily', x, y, w, h }); }
-      else button('daily', x + 60, y + 462, w - 120, 50, 'Banao!', { fill: '#ffb020', selected: cur === 'daily' });
+      if (dl.done) { text('Done! Come back tomorrow', x + w / 2, y + 484, 20, '#2a8a3a', 'center', '900'); const tm = dailyFor(TOMORROW); text(`Tomorrow: ${DISH[tm.dish].name}`, x + w / 2, y + 508, 15, '#7a5a3a', 'center', '700'); ui.push({ id: 'daily', x, y, w, h }); }
+      else button('daily', x + 60, y + 462, w - 120, 50, 'Cook!', { fill: '#ffb020', selected: cur === 'daily' });
       // the dish grid
       const gx0 = 440, gy0 = 90, cw = (W - gx0 - 30 - 3 * 16) / 4, ch = 250;
       DISHES.forEach((d, i) => {
@@ -1242,8 +1244,8 @@ const scenes = {
         else { ctx.globalAlpha = 0.25; drawDish(d.id, cx + cw / 2, cy + 110, 0.62, 0); ctx.globalAlpha = 1; drawLock(cx + cw / 2, cy + 110, 44); text(`${d.need}`, cx + cw / 2 + 4, cy + 190, 24, '#ffd23f', 'center', '900'); starIcon(cx + cw / 2 - 28, cy + 190, 12); text('stars to unlock', cx + cw / 2, cy + 216, 14, '#e8d6b0', 'center', '700'); }
         ui.push({ id: d.id, x: cx, y: cy, w: cw, h: ch, disabled: locked });
       });
-      button('shop', W - 30 - 300, 640, 300, 60, 'Dukaan: kitchen saja lo', { fill: '#9fe0ff', selected: cur === 'shop', size: 20 });
-      text(`Dishes banaye: ${save.cooked} · Perfect steps: ${save.perfects}`, 440, 672, 18, '#ffe9b8', 'left', '800');
+      button('shop', W - 30 - 300, 640, 300, 60, 'Shop: decorate your kitchen', { fill: '#9fe0ff', selected: cur === 'shop', size: 20 });
+      text(`Dishes cooked: ${save.cooked} · Perfect steps: ${save.perfects}`, 440, 672, 18, '#ffe9b8', 'left', '800');
     },
   },
   shop: {
@@ -1275,13 +1277,13 @@ const scenes = {
         if (cat === 'tiles') { for (let gy = 0; gy < 3; gy++) for (let gx = 0; gx < 3; gx++) { ctx.fillStyle = (gx + gy) % 2 && it.pat ? it.b : it.a; ctx.fillRect(x + 55 + gx * 42, y + 30 + gy * 42, 40, 40); } }
         if (cat === 'plate') { const keep = save.equip.plate; save.equip.plate = it.id; drawPlate(x + w / 2, y + 100, 80); save.equip.plate = keep; }
         text(it.name, x + w / 2, y + 170, 22, '#3a2414', 'center', '900');
-        let label = on ? 'Laga hai' : owned ? 'Lagao' : it.streak ? `${it.streak} din streak gift` : `${it.price}`;
+        let label = on ? 'In use' : owned ? 'Use' : it.streak ? `${it.streak} day streak gift` : `${it.price}`;
         if (!owned && !it.streak) { coinIcon(x + w / 2 - 34, y + 212, 13); }
         button(`${cat}:${it.id}`, x + 30, y + 190, w - 60, 46, (!owned && !it.streak) ? '     ' + label : label, { disabled: !owned && (it.streak || save.coins < it.price), size: it.streak && !owned ? 15 : 20 });
         if (!owned && !it.streak) coinIcon(x + w / 2 - 30, y + 213, 12);
       });
-      button('back', 40, 640, 200, 56, 'Wapas');
-      text('Har dish se coins milte hain. Aaj ka Special double deta hai!', W / 2 + 120, 668, 18, '#ffe9b8', 'center', '800');
+      button('back', 40, 640, 200, 56, 'Back');
+      text('Every dish earns coins. Today\'s Special earns double!', W / 2 + 120, 668, 18, '#ffe9b8', 'center', '800');
     },
   },
   play: {
@@ -1316,9 +1318,9 @@ const scenes = {
     draw() {
       scenes.play.draw(); ui = [];
       ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, W, H);
-      outlineText('Ruko zara', W / 2, 250, 64, '#fff');
-      button('resume', W / 2 - 330, 340, 210, 64, 'Chalo');
-      button('restart', W / 2 - 105, 340, 210, 64, 'Phir se');
+      outlineText('Paused', W / 2, 250, 64, '#fff');
+      button('resume', W / 2 - 330, 340, 210, 64, 'Resume');
+      button('restart', W / 2 - 105, 340, 210, 64, 'Again');
       button('quit', W / 2 + 120, 340, 210, 64, 'Menu');
     },
   },
@@ -1349,11 +1351,11 @@ const scenes = {
       const yy = 340 + d.steps.length * 26 + 16;
       if (r.t > 1.6) { coinIcon(110 + OX, yy + 10, 16); text(`+${r.coins}`, 134 + OX, yy + 10, 26, '#ffe27a', 'left', '900'); text(`+${r.xp} XP`, 300 + OX, yy + 10, 22, '#ffb020', 'left', '900'); }
       let ny = yy + 46;
-      if (r.streakUp) { diyaIcon(90 + OX, ny + 8, 1, true); text(`Streak: ${save.streak} din!`, 116 + OX, ny, 20, '#ffb020', 'left', '900'); ny += 30; }
+      if (r.streakUp) { diyaIcon(90 + OX, ny + 8, 1, true); text(`Streak: day ${save.streak}!`, 116 + OX, ny, 20, '#ffb020', 'left', '900'); ny += 30; }
       if (r.gift) { text(`Gift: ${shopItem(r.gift.cat, r.gift.id).name} unlocked!`, 70 + OX, ny, 18, '#c6ff6a', 'left', '900'); ny += 28; }
-      if (r.newDish) { text(`Nayi dish khuli: ${r.newDish.name}!`, 70 + OX, ny, 18, '#9fe0ff', 'left', '900'); ny += 28; }
-      if (r.rankUp) { text(`Naya rank: ${RANKS[rankOf(save.xp)][1]}!`, 70 + OX, ny, 18, '#ffd23f', 'left', '900'); }
-      if (r.t > 0.8) { button('again', W / 2 + 180, 630, 190, 60, 'Phir se'); button('menu', W / 2 + 390, 630, 190, 60, 'Aage', { fill: '#ffb020' }); }
+      if (r.newDish) { text(`New dish open: ${r.newDish.name}!`, 70 + OX, ny, 18, '#9fe0ff', 'left', '900'); ny += 28; }
+      if (r.rankUp) { text(`New rank: ${RANKS[rankOf(save.xp)][1]}!`, 70 + OX, ny, 18, '#ffd23f', 'left', '900'); }
+      if (r.t > 0.8) { button('again', W / 2 + 180, 630, 190, 60, 'Again'); button('menu', W / 2 + 390, 630, 190, 60, 'Next', { fill: '#ffb020' }); }
     },
   },
 };
@@ -1395,5 +1397,6 @@ last = clock.now();
 if (params.get('manual') === '1') drawFrame();
 else { requestAnimationFrame(frame); setInterval(timer, 50); }
 </script>
-<script src="/nav.js" defer></script></body>
+<script src="/nav.js" defer></script>
+</body>
 </html>
