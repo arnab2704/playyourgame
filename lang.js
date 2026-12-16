@@ -5,7 +5,7 @@
 (function () {
   if (window.PYG) return;
   var LANGS = { en: 'English', hi: 'हिन्दी', bn: 'বাংলা', or: 'ଓଡ଼ିଆ', ta: 'தமிழ்', te: 'తెలుగు', kn: 'ಕನ್ನಡ' };
-  var DONE = ['drone-rush', 'garma-garam', 'gulel', 'kanche', 'lakshya', 'ludo-quest', 'mela-darts', 'mohalla-match', 'murga-jhapat', 'rangoli-drop', 'striker-saga']; // games with a dictionary of their own; filled in by the build
+  var DONE = ['baoli', 'bokaata', 'chhalaang', 'chhota-chef', 'chhupan-chhupai', 'drone-rush', 'garma-garam', 'gudiya-ghar', 'gudiya-ki-shaadi', 'gulel', 'gully-rumble', 'gyaan-yatra', 'jyoti-daud', 'kanche', 'lakshya', 'last-light', 'ludo-quest', 'mela-darts', 'mohalla-match', 'murga-jhapat', 'rangoli-drop', 'scooter-safar', 'striker-saga', 'tuktuk-dash']; // games with a dictionary of their own; filled in by the build
   var KEY = 'pyg-lang', lang = 'en', chosen = null;
   try { chosen = localStorage.getItem(KEY); } catch (e) {}
   var asked = /[?&]lang=([a-z]{2})\b/.exec(location.search);
@@ -41,7 +41,7 @@
     for (var i = 0; i < pats.length; i++) {
       var m = pats[i].re.exec(s.trim());
       if (m && m.slice(1).some(function (p) { return BREAK.test(p); })) continue; // never match across " · "
-      if (m) return fill(pats[i].v, m.slice(1).map(function (p) { return LATIN.test(p) && deep < 3 ? whole(p, deep + 1) : p; }));
+      if (m) return fill(pats[i].v, m.slice(1).map(function (p) { return !LATIN.test(p) ? p : deep < 3 ? whole(p, deep + 1) : look(p) || p; }));
     }
     return null;
   }

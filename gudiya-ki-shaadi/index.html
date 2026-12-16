@@ -912,7 +912,8 @@ const scenes = {
       ui = []; ctx.save(); ctx.translate(OX, 0); drawStage('shaadi', state.t); ctx.restore();
       ctx.fillStyle = 'rgba(60,0,20,0.3)'; ctx.fillRect(0, 0, W, H);
       drawDollLit(W / 2 + 280, 80, 0.98, { outfit: { id: 'lehenga', v: 0 }, hair: { id: 'joda', v: 0 }, dupatta: { id: 'odhni', v: 0 }, tikka: { id: 'tikka', v: 2 }, jhumke: { id: 'jhumke', v: 2 }, nath: { id: 'nath', v: 1 }, haar: { id: 'haar', v: 2 }, chudiyan: { id: 'chudiyan', v: 0 }, mehendi: { id: 'mehendi', v: 0 }, bindi: { id: 'bindi', v: 4 }, lips: { id: 'lips', v: 0 }, gajra: { id: 'gajra', v: 0 }, jutti: undefined, foot: { id: 'jutti', v: 0 }, aalta: { id: 'aalta', v: 0 } }, save.doll, state.t, 1, 'shaadi');
-      ctx.save(); ctx.translate(W / 2 - 200, 220); ctx.rotate(-0.04); outlineText('Gudiya', 0, 0, 108, '#ffd23f', '#5a0a18', 'center', 14); outlineText('Ki Shaadi', 20, 110, 96, '#ff7ab0', '#5a0a18', 'center', 14); ctx.restore();
+      ctx.save(); ctx.translate(W / 2 - 200, 220); ctx.rotate(-0.04); { const logo = () => outlineText('Gudiya', 0, 0, 108, '#ffd23f', '#5a0a18', 'center', 14); if (window.PYG && window.PYG.raw) window.PYG.raw(logo); else logo(); } // the name keeps its own letters
+      outlineText('Ki Shaadi', 20, 110, 96, '#ff7ab0', '#5a0a18', 'center', 14); ctx.restore();
       text('A new look for every function', W / 2 - 190, 400, 28, '#fff6e0', 'center', '800');
       outlineText(Math.sin(state.t * 4) > -0.3 ? 'Tap to start' : '', W / 2 - 190, 640, 34, '#fff', '#5a0a18', 'center', 7);
     },
@@ -959,8 +960,8 @@ const scenes = {
         ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(4, 6, cw, ch); ctx.fillStyle = sel ? '#fff3d0' : '#ffffff'; ctx.fillRect(0, 0, cw, ch);
         if (!locked) ctx.drawImage(thumbFor(i), 8, 8, cw - 16, ch - 62); else { ctx.fillStyle = '#5a3048'; ctx.fillRect(8, 8, cw - 16, ch - 62); drawLock(cw / 2, ch / 2 - 40, 44); starIcon(cw / 2 - 16, ch / 2 + 6, 10); text(String(Lv.need), cw / 2 + 10, ch / 2 + 7, 20, '#ffd23f', 'center', '900'); }
         if (!locked && !b) text('Empty', cw / 2, ch / 2 - 30, 18, 'rgba(255,255,255,0.85)', 'center', '900');
-        ctx.font = `700 15px ${HAND}`; let nm = `${i + 1}. ${Lv.title}`; while (ctx.measureText(nm).width > cw - 12 && nm.length > 4) nm = nm.slice(0, -2) + '.';
-        text(nm, cw / 2, ch - 40, 15, '#5a0a28', 'center', '700', HAND);
+        const tt = tr(Lv.title); let nm = `${i + 1}. ${tt}`, ns = 15; ctx.font = `700 15px ${HAND}`; while (tt !== Lv.title && ns > 10 && ctx.measureText(nm).width > cw - 12) ctx.font = `700 ${--ns}px ${HAND}`; while (ctx.measureText(nm).width > cw - 12 && nm.length > 4) nm = nm.slice(0, -2) + '.';
+        text(nm, cw / 2, ch - 40, ns, '#5a0a28', 'center', '700', HAND);
         for (let k = 0; k < 3; k++) starIcon(cw / 2 - 20 + k * 20, ch - 17, 8, !!(b && b.stars > k));
         if (sel) { ctx.strokeStyle = '#ff8a1e'; ctx.lineWidth = 5; ctx.strokeRect(0, 0, cw, ch); }
         ctx.restore();
@@ -1105,7 +1106,7 @@ function drawWardrobe() {
     if (worn || sel) { ctx.strokeStyle = worn ? '#2a9a52' : '#ff8a1e'; ctx.lineWidth = worn ? 4 : 3; ctx.stroke(); }
     const v = worn ? state.look[it.slot].v : 0;
     ctx.drawImage(iconOf(it, v), x + 4, y + 2, cw - 8, cw - 8);
-    text(it.name.length > 14 ? it.name.slice(0, 13) + '.' : it.name, x + cw / 2, y + cw + 2, 12, '#3a0c22', 'center', '800');
+    text(tr(it.name) === it.name && it.name.length > 14 ? it.name.slice(0, 13) + '.' : it.name, x + cw / 2, y + cw + 2, 12, '#3a0c22', 'center', '800');
     if (!owns(it)) { ctx.fillStyle = 'rgba(58,16,40,0.6)'; rrect(x, y, cw, cw - 6, 12); ctx.fill(); coinIcon(x + cw / 2 - 20, y + 50, 12); text(String(it.price), x + cw / 2 + 8, y + 51, 20, '#ffe27a', 'center', '900'); }
     if (worn) { ctx.fillStyle = '#2a9a52'; ell(x + cw - 12, y + 12, 9, 9); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x + cw - 16, y + 12); ctx.lineTo(x + cw - 13, y + 15); ctx.lineTo(x + cw - 8, y + 9); ctx.stroke(); }
     ui.push({ id: 'card' + k, x, y, w: cw, h: cw + 12 });
