@@ -5,6 +5,7 @@ Free little browser games for a quick break: https://playyourgame.vercel.app
 | Game | Folder | |
 |---|---|---|
 | Tuktuk Dash | `tuktuk-dash/` | Tuktuk racing through Indian streets, 8-level career |
+| Garma Garam | `garma-garam/` | Food delivery by scooter across 8 Indian cities, 24 shifts |
 | Scooter Safar | `scooter-safar/` | Scooter racing across 12 Indian places, each in its own season, plus free rides in any season |
 | Last Light | `last-light/` | Dusk fishing off an old pier |
 | Mohalla Match | `mohalla-match/` | 3D gully cricket: 4, 6 or 10-over matches vs the computer (bat and bowl) with Hindi commentary, plus the daily Aakhri Over chase. `aakhri-over/` only forwards old links here |
