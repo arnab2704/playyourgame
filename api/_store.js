@@ -8,7 +8,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 
 export const GAMES = ['mohalla-match', 'striker-saga', 'chhota-chef', 'gudiya-ghar', 'gyaan-yatra', 'jyoti-daud', 'gudiya-ki-shaadi',
   'murga-jhapat', 'kanche', 'gulel', 'lakshya', 'mela-darts', 'ludo-quest', 'drone-rush', 'gully-rumble', 'rangoli-drop',
-  'tuktuk-dash', 'last-light', 'chhupan-chhupai', 'chhalaang', 'baoli', 'bokaata', 'scooter-safar', 'garma-garam'];
+  'tuktuk-dash', 'last-light', 'chhupan-chhupai', 'chhalaang', 'baoli', 'bokaata', 'scooter-safar', 'garma-garam', 'navratna'];
 const env = process.env;
 const URL_ = () => env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL, TOKEN = () => env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN;
 export const ready = () => !!(URL_() && TOKEN()) || !env.VERCEL;

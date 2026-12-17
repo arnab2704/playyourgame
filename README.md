@@ -5,6 +5,7 @@ Free little browser games for a quick break: https://playyourgame.vercel.app
 | Game | Folder | |
 |---|---|---|
 | Tuktuk Dash | `tuktuk-dash/` | Tuktuk racing through Indian streets, 8-level career |
+| Navratna | `navratna/` | Gem matching with the nine navratna stones, unlimited levels |
 | Garma Garam | `garma-garam/` | Food delivery by scooter across 8 Indian cities, 24 shifts |
 | Scooter Safar | `scooter-safar/` | Scooter racing across 12 Indian places, each in its own season, plus free rides in any season |
 | Last Light | `last-light/` | Dusk fishing off an old pier |

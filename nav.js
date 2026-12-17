@@ -39,6 +39,7 @@
     { slug: 'striker-saga', name: 'Striker Saga', tag: 'Carrom', acc: '#ffb347', m: 'friends classic quick' },
     { slug: 'chhota-chef', name: 'Chhota Chef', tag: 'Cooking', acc: '#ff9f1c', m: 'chill quick' },
     { slug: 'gudiya-ghar', name: 'Gudiya Ghar', tag: 'Dollhouse', acc: '#ff4d8a', m: 'chill' },
+    { slug: 'navratna', name: 'Navratna', tag: 'Gem puzzle', acc: '#e0203f', m: 'chill quick' },
     { slug: 'garma-garam', name: 'Garma Garam', tag: 'Delivery', acc: '#ffc53d', m: 'quick' },
     { slug: 'scooter-safar', name: 'Scooter Safar', tag: 'Racing', acc: '#ff6b4a', m: 'quick' },
     { slug: 'bokaata', name: 'Vo.. Kaatta', tag: 'Kite fighting', acc: '#e8336a', m: 'quick classic' },

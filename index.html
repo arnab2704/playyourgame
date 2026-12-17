@@ -290,7 +290,7 @@
     <nav aria-label="Main"><a href="#games">Games</a><a href="#how">How to play</a><a href="#about">About</a></nav>
     <select class="lang" id="lang" aria-label="Language" translate="no"></select>
     <button class="btn-install" id="install" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>Install app</button>
-    <a class="jump" href="#games"><span id="gcount">24</span> games <span aria-hidden="true">&darr;</span></a>
+    <a class="jump" href="#games"><span id="gcount">25</span> games <span aria-hidden="true">&darr;</span></a>
   </div>
 </header>
 
@@ -336,14 +336,18 @@
   </aside>
 
   <section class="sec" id="games" aria-labelledby="games-h">
-    <div class="sec-head"><h2 data-t id="games-h">Find your <em>fun</em></h2><p class="aside"><span id="gcount2">24</span> games · all free</p></div>
-    <div class="moods" role="group" aria-label="Show games by mood" id="moods"><button class="mood" type="button" data-mood="all" aria-pressed="true">All games<span class="n" aria-hidden="true">24</span></button><button class="mood" type="button" data-mood="cricket" aria-pressed="false">Cricket<span class="n" aria-hidden="true">1</span></button><button class="mood" type="button" data-mood="quick" aria-pressed="false">Quick fun<span class="n" aria-hidden="true">19</span></button><button class="mood" type="button" data-mood="friends" aria-pressed="false">With friends<span class="n" aria-hidden="true">3</span></button><button class="mood" type="button" data-mood="classic" aria-pressed="false">Desi classics<span class="n" aria-hidden="true">10</span></button><button class="mood" type="button" data-mood="chill" aria-pressed="false">Chill<span class="n" aria-hidden="true">6</span></button></div>
+    <div class="sec-head"><h2 data-t id="games-h">Find your <em>fun</em></h2><p class="aside"><span id="gcount2">25</span> games · all free</p></div>
+    <div class="moods" role="group" aria-label="Show games by mood" id="moods"><button class="mood" type="button" data-mood="all" aria-pressed="true">All games<span class="n" aria-hidden="true">25</span></button><button class="mood" type="button" data-mood="cricket" aria-pressed="false">Cricket<span class="n" aria-hidden="true">1</span></button><button class="mood" type="button" data-mood="quick" aria-pressed="false">Quick fun<span class="n" aria-hidden="true">20</span></button><button class="mood" type="button" data-mood="friends" aria-pressed="false">With friends<span class="n" aria-hidden="true">3</span></button><button class="mood" type="button" data-mood="classic" aria-pressed="false">Desi classics<span class="n" aria-hidden="true">10</span></button><button class="mood" type="button" data-mood="chill" aria-pressed="false">Chill<span class="n" aria-hidden="true">7</span></button></div>
     <p class="sr" id="shown" aria-live="polite"></p>
     <div class="grid" id="grid">
       <!-- To add a game: copy a card below (data-id links its saved progress, data-moods its filters), add its picture to img/ and to SHELL in sw.js, and to GAMES in nav.js -->
       <a class="card" href="mohalla-match/" style="--acc:#7dff6a" data-id="aakhri" data-moods="cricket quick friends" data-genre="Cricket" data-title="Mohalla|Match">
         <div class="art"><img src="img/mohalla-match.jpg" alt="" width="640" height="360" decoding="async"><span class="badge b-hot">Hot</span></div>
         <div class="card-body"><h3>Mohalla Match</h3><p class="mean">Neighbourhood match</p><p class="meta"><span>Cricket</span><span class="m2">vs Computer</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
+      </a>
+      <a class="card" href="navratna/" style="--acc:#e0203f" data-id="navratna" data-moods="chill quick" data-genre="Gem puzzle" data-title="Navratna|">
+        <div class="art"><img src="img/navratna.jpg" alt="" width="640" height="360" decoding="async"><span class="badge b-new">New</span></div>
+        <div class="card-body"><h3>Navratna</h3><p class="meta"><span>Gem puzzle</span><span class="m2">Unlimited levels</span><span class="rate" hidden></span></p><p class="prog" hidden></p><span class="play"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Play</span></div>
       </a>
       <a class="card" href="garma-garam/" style="--acc:#ffc53d" data-id="garma" data-moods="quick" data-genre="Delivery" data-title="Garma|Garam">
         <div class="art"><img src="img/garma-garam.jpg" alt="" width="640" height="360" decoding="async"><span class="badge b-new">New</span></div>
@@ -535,6 +539,7 @@
   try { const g = JSON.parse(get('gyaan-yatra-save') || 'null');
     if (g && g.best) { const s = sumStars(g.best), k = Object.values(g.kosh || {}).reduce((x, m) => { let c = 0; while (m) { c += m & 1; m >>>= 1; } return x + c; }, 0); if (s || k) progress.gyaan = `${s} of 75 stars · ${k} of 250 facts` + (g.streak > 1 ? ` · ${g.streak}-day streak` : ''); } } catch {}
   const starsOf = (key, total) => { try { const u = JSON.parse(get(key) || 'null'); if (u && u.stars) { const s = u.stars.reduce((x, y) => x + (y || 0), 0); if (s) return `${s} of ${total} stars`; } } catch {} return ''; };
+  try { const c = JSON.parse(get('navratna.save') || 'null'); if (c && c.max > 1) { const s = Object.values(c.stars || {}).reduce((a, b) => a + (b || 0), 0); progress.navratna = `Level ${c.max}` + (s ? ` · ${s} stars` : ''); } } catch {}
   try { const c = JSON.parse(get('garmagaram.v1') || 'null'); if (c && c.stars) { const s = c.stars.reduce((a, b) => a + (b || 0), 0), lv = c.stars.filter(x => x > 0).length; if (s) progress.garma = `${lv} of 24 shifts · ${s} of 72 stars`; } } catch {}
   try { const c = JSON.parse(get('scootersafar.v1') || 'null'); if (c && c.stars) { const s = c.stars.reduce((a, b) => a + (b || 0), 0), lv = c.stars.filter(x => x > 0).length; if (s) progress.scooter = `${lv} of 12 stops · ${s} of 36 stars`; } } catch {}
   try { const c = JSON.parse(get('bokaata.v1') || 'null'); if (c && c.stars) { const s = c.stars.reduce((a, b) => a + (b || 0), 0), lv = c.stars.filter(x => x > 0).length; if (s) progress.bokaata = `${lv} rounds won · ${s} stars` + (c.best ? ` · best round ${c.best}` : ''); } } catch {}
