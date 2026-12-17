@@ -170,6 +170,8 @@ const sfx = {
   win() { [0, 4, 7, 12, 16, 19, 24].forEach((n, i) => tone(523.25 * Math.pow(2, n / 12), 0.5, 'sine', 0.18, i * 0.09)); },
   lose() { [7, 4, 0, -5].forEach((n, i) => tone(392 * Math.pow(2, n / 12), 0.4, 'triangle', 0.14, i * 0.14)); },
   click() { tone(660, 0.06, 'triangle', 0.1); },
+  creep() { tone(92, 0.4, 'sawtooth', 0.05, 0, 70); tone(140, 0.3, 'triangle', 0.05, 0.05, 110); },
+  home() { [0, 7, 12].forEach((n, i) => tone(784 * Math.pow(2, n / 12), 0.35, 'triangle', 0.12, i * 0.06)); tone(196, 0.3, 'sine', 0.2); },
 };
 
 // ---- Saved progress -----------------------------------------------------------------------
@@ -200,33 +202,53 @@ function makeLevel(n) {
     const f = SHAPES[n === tune.shapes_from ? 0 : ri(SHAPES.length)];
     for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) hole[r][c] = !!f(r, c, R, C);
   }
-  const moves = Math.max(tune.moves_least, tune.moves_start - Math.floor((n - 1) / tune.moves_drop_every));
+  let moves = Math.max(tune.moves_least, tune.moves_start - Math.floor((n - 1) / tune.moves_drop_every));
   let fill = lerp(tune.fill_start, tune.fill_end, clamp((n - 1) / tune.fill_ramp, 0, 1)), kindOfLevel = 'normal';
   if (tune.hard_every && n > 2 && n % tune.hard_every === 0) { fill *= tune.hard_mult; kindOfLevel = 'hard'; }
   else if (tune.hard_every && n > 2 && n % tune.hard_every === 1) { fill *= tune.ease_mult; kindOfLevel = 'easy'; }
   const lock = [...Array(R)].map(() => Array(C).fill(false)), stone = [...Array(R)].map(() => Array(C).fill(0));
   const free = (r, c) => !hole[r][c] && !lock[r][c] && !stone[r][c];
-  let locks = 0, stones = 0;
+  let locks = 0, stones = 0, tarn = 0, heirs = 0;
   const pick = (r0, r1, want, put) => { let got = 0; for (let t = 0; t < 400 && got < want; t++) { const r = r0 + ri(r1 - r0), c = ri(C); if (free(r, c)) { put(r, c); got++; } } return got; };
-  if (n >= tune.locks_from && (n === tune.locks_from || rng() < 0.55)) {
+  const only = n === tune.tarnish_from ? 'tarnish' : n === tune.heir_from ? 'heir' : null; // a new thing arrives on its own
+  if (!only && n >= tune.locks_from && (n === tune.locks_from || rng() < 0.55)) {
     locks = pick(1, R, 4 + Math.min(10, Math.floor((n - tune.locks_from) / 3)) + ri(3), (r, c) => { lock[r][c] = true; });
   }
-  if (n >= tune.stones_from && (n === tune.stones_from || rng() < 0.5)) {
+  if (!only && n >= tune.stones_from && (n === tune.stones_from || rng() < 0.5)) {
     const hard2 = n >= 20 ? 0.3 : 0;
     stones = pick(Math.floor(R / 2), R, 4 + Math.min(9, Math.floor((n - tune.stones_from) / 3)) + ri(3), (r, c) => { stone[r][c] = rng() < hard2 ? 2 : 1; });
   }
-  const order = [];
-  const tk = n <= 2 ? 1 : n <= 5 ? 2 : (locks && stones) ? 1 + ri(2) : 2 + ri(2);
-  const spread = [1.05, 0.95, 0.85][tk - 1], ease_ = (locks || stones) ? tune.obstacle_ease : 1;
+  // tarnish: one patch, grown from a tile in the lower half
+  const tarnish = [...Array(R)].map(() => Array(C).fill(false));
+  if (n >= tune.tarnish_from && (only === 'tarnish' || (!only && rng() < tune.tarnish_chance))) {
+    const want = tune.tarnish_start + Math.min(6, Math.floor((n - tune.tarnish_from) / 4));
+    const ok = (r, c) => r >= 0 && c >= 0 && r < R && c < C && !hole[r][c] && !stone[r][c] && !tarnish[r][c];
+    for (let t = 0; t < 60 && !tarn; t++) { const r = Math.floor(R / 2) + ri(R - Math.floor(R / 2)), c = ri(C); if (ok(r, c)) { tarnish[r][c] = true; tarn = 1; } }
+    for (let t = 0; t < 400 && tarn && tarn < want; t++) {
+      const r = ri(R), c = ri(C); if (!tarnish[r][c]) continue;
+      const [dr, dc] = [[1, 0], [-1, 0], [0, 1], [0, -1]][ri(4)];
+      if (ok(r + dr, c + dc)) { tarnish[r + dr][c + dc] = true; tarn++; }
+    }
+  }
+  if (n >= tune.heir_from && (only === 'heir' || (!only && rng() < tune.heir_chance))) heirs = tune.heir_count + (n >= tune.heir_from + 15 ? 1 : 0);
+  if (tarn || heirs) moves += tune.new_obstacle_moves;
+  const order = [], extras = (locks ? 1 : 0) + (stones ? 1 : 0) + (tarn ? 1 : 0) + (heirs ? 1 : 0);
+  const tk = Math.max(1, Math.min(4 - extras, n <= 2 ? 1 : n <= 5 ? 2 : (locks && stones) ? 1 + ri(2) : 2 + ri(2))); // four parts at most
+  const spread = [1.05, 0.95, 0.85][tk - 1], ease_ = extras ? tune.obstacle_ease : 1;
   const order_kinds = kinds.slice().sort(() => rng() - 0.5).slice(0, tk);
   for (const k of order_kinds) order.push({ type: 'gem', k, need: Math.max(5, Math.round(moves * tune.rate / K * fill * spread * ease_)), got: 0 });
   if (locks) order.push({ type: 'lock', need: locks, got: 0 });
   if (stones) { let hp = 0; for (const row of stone) for (const v of row) hp += v ? 1 : 0; order.push({ type: 'stone', need: hp, got: 0 }); }
-  return { n, R, C, kinds, hole, lock, stone, moves, order, kindOfLevel };
+  if (tarn) order.push({ type: 'tarnish', need: tarn, got: 0 });
+  if (heirs) order.push({ type: 'heir', need: heirs, got: 0 });
+  const tip = n === tune.locks_from ? 'Match a locked gem to free it' : n === tune.stones_from ? 'Match beside a stone to crack it'
+    : n === tune.tarnish_from ? 'Clear gems on the tarnish, or it spreads' : n === tune.heir_from ? 'Bring the bangles down to the bottom row' : '';
+  return { n, R, C, kinds, hole, lock, stone, tarnish, heirs, moves, order, kindOfLevel, tip };
 }
 
 // ---- The board ----------------------------------------------------------------------------
-// grid[r][c]: a gem { k, sp, dy, v, pop, fresh } or null. k is -1 for a navratna ring.
+// grid[r][c]: a gem { k, sp, dy, v, pop, fresh } or null. k is -1 for a navratna ring, HEIR for a gold bangle.
+const HEIR = -3;
 let lv, grid, scene, state;
 const inB = (r, c) => r >= 0 && c >= 0 && r < lv.R && c < lv.C;
 const slot = (r, c) => inB(r, c) && !lv.hole[r][c] && !lv.stone[r][c];
@@ -242,7 +264,16 @@ function fillBoard() {
       do { k = randKind(); } while (guard++ < 30 && ((kindAt(r, c - 1) === k && kindAt(r, c - 2) === k) || (kindAt(r - 1, c) === k && kindAt(r - 2, c) === k)));
       grid[r][c] = newGem(k);
     }
+    placeHeirs();
     if (findMove()) return;
+  }
+}
+const openSlot = (r, c) => slot(r, c) && !lv.lock[r][c]; // where a falling gem can rest
+function placeHeirs() { // the bangles start at the top of different columns
+  const cols = [...Array(lv.C).keys()].filter(c => [...Array(lv.R).keys()].filter(r => openSlot(r, c)).length >= 3);
+  for (let i = 0; i < lv.heirs && cols.length; i++) {
+    const c = cols.splice(ri(cols.length), 1)[0]; let r = 0; while (!openSlot(r, c)) r++;
+    grid[r][c] = newGem(HEIR);
   }
 }
 function lineAt(r, c) { // the longest run through (r, c) across and down
@@ -252,7 +283,7 @@ function lineAt(r, c) { // the longest run through (r, c) across and down
   for (let y = r - 1; kindAt(y, c) === k; y--) v++; for (let y = r + 1; kindAt(y, c) === k; y++) v++;
   return Math.max(h, v);
 }
-const canSwap = (r, c) => slot(r, c) && !lv.lock[r][c] && grid[r][c] && grid[r][c].pop < 0;
+const canSwap = (r, c) => slot(r, c) && !lv.lock[r][c] && grid[r][c] && grid[r][c].pop < 0 && grid[r][c].k !== HEIR;
 function swapCells(a, b) { const t = grid[a[0]][a[1]]; grid[a[0]][a[1]] = grid[b[0]][b[1]]; grid[b[0]][b[1]] = t; }
 function findMove() { // the first swap that does something, for the hint and to know a shuffle is needed
   for (let r = 0; r < lv.R; r++) for (let c = 0; c < lv.C; c++) for (const [dr, dc] of [[0, 1], [1, 0]]) {
@@ -315,9 +346,10 @@ function clearCells(start, matched, why) {
   let n = 0;
   for (const [r, c] of S.values()) {
     if (!slot(r, c)) continue;
-    const g = grid[r][c]; if (!g || g.pop >= 0 || g.fresh) continue;
+    const g = grid[r][c]; if (!g || g.pop >= 0 || g.fresh || g.k === HEIR) continue; // a bangle only leaves at the bottom
     if (lv.lock[r][c]) { lv.lock[r][c] = false; collect('lock', -1, r, c); sfx.unlock(); burst(r, c, GOLD_L, 8); continue; }
     g.pop = 0; n++; state.score += tune.score_gem * Math.max(1, state.combo);
+    if (lv.tarnish[r][c]) { lv.tarnish[r][c] = false; state.polished = true; collect('tarnish', -1, r, c); burst(r, c, '#e6f0d0', 6); fx.push({ shine: true, r, c, t: 0, life: 0.5 }); }
     if (g.k >= 0) { collect('gem', g.k, r, c); burst(r, c, GEMS[g.k].l, 7); } else burst(r, c, GOLD_L, 14);
   }
   state.score += fired.size * tune.score_piece;
@@ -363,9 +395,10 @@ function trySwap(a, b) {
 }
 function afterSwap() {
   const { a, b } = state.swap, ga = grid[a[0]][a[1]], gb = grid[b[0]][b[1]];
+  const used = () => { state.moves--; state.moved = true; state.polished = false; };
   // a navratna ring, or two set pieces, always do something
-  if (ga.k === -1 || gb.k === -1 || (ga.sp && gb.sp)) { state.moves--; state.combo = 1; comboSwap(a, b, ga, gb); return; }
-  if (lineAt(...a) >= 3 || lineAt(...b) >= 3) { state.moves--; state.combo = 0; resolve([a, b]); return; }
+  if (ga.k === -1 || gb.k === -1 || (ga.sp && gb.sp)) { used(); state.combo = 1; comboSwap(a, b, ga, gb); return; }
+  if (lineAt(...a) >= 3 || lineAt(...b) >= 3) { used(); state.combo = 0; resolve([a, b]); return; }
   swapCells(a, b); sfx.nope(); state.swap = { a, b, t: 0, back: true }; state.phase = 'swap';
 }
 function comboSwap(a, b, ga, gb) {
@@ -421,9 +454,13 @@ function resolve(swapped) {
 function orderDone() { return lv.order.every(o => o.got >= o.need); }
 function afterSettle() {
   for (const row of grid) for (const g of row) if (g) g.fresh = false;
+  if (heirsHome()) { state.phase = 'clear'; state.t = 0; return; }
   if (resolve(null)) return;
   state.combo = 0;
+  if (state.done) { finishWin(); return; } // the bonus round's blasts have settled
   if (orderDone()) { win(); return; }
+  if (state.moved && !state.polished) spreadTarnish();
+  state.moved = false;
   if (state.moves <= 0) { state.phase = 'lost'; state.t = 0; sfx.lose(); return; }
   if (!findMove()) { reshuffle(); return; }
   state.phase = 'idle'; state.idle = 0;
@@ -436,14 +473,59 @@ function reshuffle() {
   }
   state.phase = 'shuffle'; state.t = 0; words.push({ s: 'No moves left: shuffling', x: L.bx + L.bw / 2, y: L.by + L.bh / 2, t: 0, small: true });
 }
+// A bangle resting in the lowest open cell of its column is delivered.
+function heirsHome() {
+  let got = 0;
+  for (let c = 0; c < lv.C; c++) {
+    let r = lv.R - 1; while (r >= 0 && !openSlot(r, c)) r--;
+    const g = r >= 0 && grid[r][c];
+    if (g && g.k === HEIR && g.pop < 0) { g.pop = 0; collect('heir', -1, r, c); burst(r, c, GOLD_L, 18); fx.push({ ring: 1.2, r, c, t: 0, life: 0.5 }); got++; }
+  }
+  if (got) { sfx.home(); state.score += got * tune.score_piece; }
+  return got;
+}
+// A move that polished no tarnish lets it creep onto one more tile.
+function spreadTarnish() {
+  const from = []; for (let r = 0; r < lv.R; r++) for (let c = 0; c < lv.C; c++) if (lv.tarnish[r][c]) from.push([r, c]);
+  const ok = (r, c) => slot(r, c) && !lv.tarnish[r][c];
+  for (let t = 0; t < 40 && from.length; t++) {
+    const [r, c] = from[ri(from.length)], [dr, dc] = [[1, 0], [-1, 0], [0, 1], [0, -1]][ri(4)];
+    if (!ok(r + dr, c + dc)) continue;
+    lv.tarnish[r + dr][c + dc] = true;
+    const o = lv.order.find(o => o.type === 'tarnish'); if (o) o.need++;
+    fx.push({ creep: true, r: r + dr, c: c + dc, t: 0, life: 0.7 }); sfx.creep();
+    const [x, y] = center(r + dr, c + dc); words.push({ s: 'The tarnish spreads', x, y: y - L.cs * 0.6, t: 0, small: true });
+    return;
+  }
+}
 function win() {
   const left = state.moves, n = lv.n;
-  state.score += left * tune.score_move_left;
   const share = left / lv.moves, stars = share >= tune.star3 ? 3 : share >= tune.star2 ? 2 : 1;
-  state.stars = stars; state.newBest = state.score > (save.best[n] || 0);
-  save.stars[n] = Math.max(save.stars[n] || 0, stars); if (state.newBest) save.best[n] = state.score;
-  save.max = Math.max(save.max, n + 1); keep();
-  state.phase = 'won'; state.t = 0; sfx.win(); events.push({ type: 'win', level: n, stars });
+  state.stars = stars; state.done = true;
+  save.stars[n] = Math.max(save.stars[n] || 0, stars); save.max = Math.max(save.max, n + 1); keep();
+  sfx.win(); events.push({ type: 'win', level: n, stars });
+  if (left > 0 && tune.finale_step > 0) { // bonus round: each spare move becomes a set piece, then they all go off
+    state.phase = 'finale'; state.ft = -0.5;
+    words.push({ s: 'Bonus round!', x: L.bx + L.bw / 2, y: L.by + L.bh / 2, t: 0 });
+  } else finishWin();
+}
+function finaleStep() {
+  if (state.moves > 0) {
+    const cells = []; for (let r = 0; r < lv.R; r++) for (let c = 0; c < lv.C; c++) if (canSwap(r, c) && !grid[r][c].sp && grid[r][c].k >= 0) cells.push([r, c]);
+    if (cells.length) {
+      const [r, c] = cells[ri(cells.length)]; grid[r][c].sp = ['row', 'col', 'bomb'][ri(3)];
+      state.moves--; state.score += tune.score_move_left; sfx.make(); burst(r, c, GOLD_L, 10); return;
+    }
+  }
+  const S = new Map(); for (let r = 0; r < lv.R; r++) for (let c = 0; c < lv.C; c++) { const g = grid[r][c]; if (g && g.sp && slot(r, c)) S.set(r * 32 + c, [r, c]); }
+  state.moves = 0;
+  if (!S.size) { finishWin(); return; }
+  state.combo = 1; clearCells(S, [], 'finale'); state.phase = 'clear'; state.t = 0; shake = 0.4;
+}
+function finishWin() {
+  const n = lv.n; state.newBest = state.score > (save.best[n] || 0);
+  if (state.newBest) { save.best[n] = state.score; keep(); }
+  state.phase = 'won'; state.t = 0; state.wt = 0;
 }
 
 // ---- Board input --------------------------------------------------------------------------
@@ -537,6 +619,7 @@ function updatePlay(dt) {
       gravity(); state.phase = 'fall';
     }
   } else if (ph === 'fall') { if (settled()) afterSettle(); }
+  else if (ph === 'finale') { state.ft += dt; if (state.ft >= tune.finale_step) { state.ft = 0; finaleStep(); } }
   else if (ph === 'shuffle') { state.shT = (state.shT || 0) + dt; if (state.shT > 1.2) { state.shT = 0; state.phase = 'idle'; state.idle = 0; } }
   else if (ph === 'won') { state.wt = (state.wt || 0) + dt; if (state.wt > 1.1 && !flies.length) { state.t = 0; scene = 'results'; try { dispatchEvent(new CustomEvent('pyg:level', { detail: { level: lv.n, label: 'Level ' + lv.n } })); } catch (_) {} } }
   else if (ph === 'lost') { state.lt = (state.lt || 0) + dt; if (state.lt > 0.7) { state.t = 0; scene = 'over'; } }
@@ -661,6 +744,7 @@ function gemSprite(k, sp, size) {
 }
 function ctxSwap(c2, fn) { const old = ctx; ctx = c2; try { fn(); } finally { ctx = old; } }
 function drawGem(g, x, y, size, alpha = 1, scale = 1) {
+  if (g.k === HEIR) { drawKada(x, y, size, alpha, scale); return; }
   if (g.sp === 'bomb') { ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale); ctx.globalAlpha = alpha; drawFrameRing(size, clock.now()); ctx.restore(); }
   const s = gemSprite(g.k, g.sp === 'bomb' ? null : g.sp, Math.round(size));
   const w = s.width / RATIO * scale;
@@ -717,6 +801,26 @@ function drawStoneBlock(r, c) {
   if (hp >= 2) { ctx.strokeStyle = GOLD; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - s * 0.8, y); ctx.lineTo(x + s * 0.8, y); ctx.stroke(); } // a gold-banded stone takes two hits
   else { ctx.strokeStyle = '#2e2924'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - s * 0.3, y - s * 0.5); ctx.lineTo(x, y - s * 0.1); ctx.lineTo(x + s * 0.2, y + s * 0.4); ctx.stroke(); }
 }
+function drawTarnish(r, c, x0, y0, cs) { // a dull green-grey patina on the velvet, with darker blotches
+  const x = x0 !== undefined ? x0 : L.bx + c * L.cs, y = y0 !== undefined ? y0 : L.by + r * L.cs; cs = cs || L.cs;
+  ctx.fillStyle = '#4a5440'; rr(x + 2, y + 2, cs - 4, cs - 4, 10); ctx.fill();
+  let h = r * 53 + c * 29 + 7;
+  for (let i = 0; i < 6; i++) { h = (h * 1103515245 + 12345) & 0x7fffffff; const bx = x + cs * (0.15 + (h % 70) / 100), by = y + cs * (0.15 + ((h >> 8) % 70) / 100), br = cs * (0.08 + ((h >> 4) % 10) / 100);
+    ctx.fillStyle = i % 2 ? 'rgba(30,38,26,0.55)' : 'rgba(120,140,100,0.35)'; ctx.beginPath(); ctx.arc(bx, by, br, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = '#8a9a6a'; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); rr(x + 3, y + 3, cs - 6, cs - 6, 10); ctx.stroke(); ctx.setLineDash([]);
+}
+function drawKada(x, y, r, alpha = 1, scale = 1) { // a gold bangle with engraved dots and a ruby set on top
+  ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale); ctx.globalAlpha = alpha;
+  ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(r * 0.08, r * 0.9, r * 0.8, r * 0.16, 0, 0, 7); ctx.fill();
+  const g = ctx.createLinearGradient(-r, -r, r, r); g.addColorStop(0, GOLD_L); g.addColorStop(0.5, GOLD); g.addColorStop(1, GOLD_D);
+  ctx.lineWidth = r * 0.34; ctx.strokeStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.78, r * 0.64, 0, 0, 7); ctx.stroke();
+  ctx.lineWidth = Math.max(1.2, r * 0.05); ctx.strokeStyle = GOLD_D;
+  ctx.beginPath(); ctx.ellipse(0, 0, r * 0.95, r * 0.81, 0, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.ellipse(0, 0, r * 0.61, r * 0.47, 0, 0, 7); ctx.stroke();
+  ctx.fillStyle = GOLD_D; for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; ctx.beginPath(); ctx.arc(Math.cos(a) * r * 0.78, Math.sin(a) * r * 0.64, r * 0.045, 0, 7); ctx.fill(); }
+  ctx.save(); ctx.translate(0, -r * 0.64); ctx.scale(0.26, 0.26); shadePoly(cutPath('hex', r), GEMS[0]); ctx.restore();
+  glint(-r * 0.5, -r * 0.3, r * 0.14);
+  ctx.restore();
+}
 function drawLock(r, c) { // a gold jaali over the gem, with a little padlock
   const x = L.bx + c * L.cs, y = L.by + r * L.cs, cs = L.cs, m = cs * 0.1;
   ctx.save(); rr(x + m, y + m, cs - m * 2, cs - m * 2, 8); ctx.clip();
@@ -743,7 +847,11 @@ function drawBoard() {
   drawTray();
   const { bx, by, bw, bh, cs } = L, size = cs * 0.4;
   ctx.save(); rr(bx - 4, by - 4, bw + 8, bh + 8, 12); ctx.clip();
-  for (let r = 0; r < lv.R; r++) for (let c = 0; c < lv.C; c++) if (lv.stone[r][c]) drawStoneBlock(r, c);
+  for (let r = 0; r < lv.R; r++) for (let c = 0; c < lv.C; c++) if (lv.stone[r][c]) drawStoneBlock(r, c); else if (lv.tarnish[r][c]) drawTarnish(r, c);
+  if (lv.heirs) for (let c = 0; c < lv.C; c++) { // a soft gold mark under the lowest cell, where bangles are delivered
+    let r = lv.R - 1; while (r >= 0 && !openSlot(r, c)) r--; if (r < 0) continue;
+    ctx.fillStyle = `rgba(255,215,120,${0.18 + 0.08 * Math.sin(clock.now() * 3)})`; rr(bx + c * cs + 8, by + (r + 1) * cs - 10, cs - 16, 6, 3); ctx.fill();
+  }
   const hint = state.hintAt && state.phase === 'idle' ? state.hintAt : null;
   for (let r = 0; r < lv.R; r++) for (let c = 0; c < lv.C; c++) {
     const g = grid[r] && grid[r][c]; if (!g) continue;
@@ -772,6 +880,8 @@ function drawBoard() {
     const k = f.t / f.life;
     if (f.beam) { const [x, y] = center(f.r, f.c); ctx.fillStyle = `rgba(255,235,170,${0.7 * (1 - k)})`; if (f.beam === 'row') ctx.fillRect(bx, y - cs * 0.18 * (1 - k), bw, cs * 0.36 * (1 - k)); else ctx.fillRect(x - cs * 0.18 * (1 - k), by, cs * 0.36 * (1 - k), bh); }
     else if (f.ring) { const [x, y] = center(f.r, f.c); ctx.strokeStyle = `rgba(255,220,140,${1 - k})`; ctx.lineWidth = 8 * (1 - k) + 1; ctx.beginPath(); ctx.arc(x, y, cs * f.ring * k, 0, 7); ctx.stroke(); }
+    else if (f.creep) { const x = bx + f.c * cs, y = by + f.r * cs; ctx.strokeStyle = `rgba(160,190,120,${1 - k})`; ctx.lineWidth = 6 * (1 - k) + 1; rr(x + cs / 2 - cs * 0.5 * (0.4 + k * 0.6), y + cs / 2 - cs * 0.5 * (0.4 + k * 0.6), cs * (0.4 + k * 0.6), cs * (0.4 + k * 0.6), 10); ctx.stroke(); }
+    else if (f.shine) { const [x, y] = center(f.r, f.c); ctx.save(); ctx.globalAlpha = 1 - k; glint(x + cs * 0.2, y - cs * 0.2, cs * 0.25 * (0.5 + k)); ctx.restore(); }
     else if (f.zap) { const [x, y] = center(f.r, f.c); ctx.fillStyle = `rgba(255,255,255,${0.6 * (1 - k)})`; ctx.beginPath(); ctx.arc(x, y, cs * 0.5 * (1 - k * 0.5), 0, 7); ctx.fill(); }
     else { ctx.fillStyle = f.color; ctx.globalAlpha = 1 - k; ctx.beginPath(); ctx.arc(f.x, f.y, f.size * (1 - k * 0.5), 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
   }
@@ -783,6 +893,8 @@ function necklaceSlots() { // where each part of the order hangs on the necklace
 }
 function drawOrderIcon(o, x, y, s) {
   if (o.type === 'gem') drawGem({ k: o.k, sp: null }, x, y, s);
+  else if (o.type === 'heir') drawKada(x, y, s);
+  else if (o.type === 'tarnish') { drawTarnish(0, 0, x - s * 0.8, y - s * 0.8, s * 1.6); glint(x + s * 0.3, y - s * 0.3, s * 0.35); }
   else if (o.type === 'lock') { ctx.strokeStyle = GOLD_L; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y - s * 0.3, s * 0.42, Math.PI, 0); ctx.stroke(); ctx.fillStyle = GOLD; rr(x - s * 0.62, y - s * 0.3, s * 1.24, s * 0.95, 5); ctx.fill(); ctx.fillStyle = GOLD_D; ctx.fillRect(x - 2, y, 4, s * 0.4); }
   else { const sv = lv.stone; lv.stone = [[1]]; const oc = L.cs, ox = L.bx, oy = L.by; L.cs = s / 0.44; L.bx = x - L.cs / 2; L.by = y - L.cs / 2; drawStoneBlock(0, 0); lv.stone = sv; L.cs = oc; L.bx = ox; L.by = oy; }
 }
@@ -807,7 +919,8 @@ function drawNecklace() {
     const s = slots[f.i]; if (!s) continue; const t = ease(f.t), mx = (f.x + s.x) / 2, my = Math.min(f.y, s.y) - 120;
     const px = (1 - t) * (1 - t) * f.x + 2 * (1 - t) * t * mx + t * t * s.x, py = (1 - t) * (1 - t) * f.y + 2 * (1 - t) * t * my + t * t * s.y;
     if (f.type === 'gem') drawGem({ k: f.k, sp: null }, px, py, L.cs * 0.32 * (1 - t * 0.4));
-    else { ctx.fillStyle = f.type === 'lock' ? GOLD_L : '#b9b0a6'; ctx.beginPath(); ctx.arc(px, py, 8, 0, 7); ctx.fill(); }
+    else if (f.type === 'heir') drawKada(px, py, L.cs * 0.3 * (1 - t * 0.3));
+    else { ctx.fillStyle = f.type === 'lock' ? GOLD_L : f.type === 'tarnish' ? '#c8dca8' : '#b9b0a6'; ctx.beginPath(); ctx.arc(px, py, 8, 0, 7); ctx.fill(); }
   }
 }
 function button(label, x, y, w, h, fn, main = false, size = 24) {
@@ -842,12 +955,13 @@ function drawHud() {
   const sx = mx + 190;
   ctx.fillStyle = 'rgba(28,16,48,0.7)'; rr(sx, my, PORTRAIT ? W - sx - 38 : 300, 92, 18); ctx.fill(); ctx.strokeStyle = GOLD; ctx.stroke();
   text('Score', sx + 20, my + 22, 18, SOFT, 'left'); text(state.score.toLocaleString('en-IN'), sx + 20, my + 60, 34, CREAM, 'left', SERIF);
-  // the three-star marks along the moves still left
+  // the three-star marks along the moves still left, and a tip on a level that teaches something
+  const tip = lv.n === 1 ? 'Drag a gem onto a neighbour to make 3 in a row' : lv.n === 2 ? 'Make 4 in a row for a banded gem' : lv.tip;
   if (!PORTRAIT) {
     const by = my + 130; text('Moves to spare for stars', x + 10, by, 18, SOFT, 'left');
     [1, 2, 3].forEach(i => { const need = i === 1 ? 0 : Math.ceil(lv.moves * (i === 2 ? tune.star2 : tune.star3)); const on = state.moves >= need; drawStar(x + 30 + (i - 1) * 160, by + 46, 20, on); text(i === 1 ? 'fill it' : need + '+ left', x + 60 + (i - 1) * 160, by + 46, 18, on ? CREAM : '#8a7a8a', 'left'); });
-    if (lv.n <= 2 && state.phase === 'idle') text(lv.n === 1 ? 'Drag a gem onto a neighbour to make 3 in a row' : 'Make 4 in a row for a banded gem', x + 10, by + 120, 18, GOLD_L, 'left');
-  } else if (lv.n <= 2 && state.phase === 'idle') text(lv.n === 1 ? 'Drag a gem onto a neighbour to make 3 in a row' : 'Make 4 in a row for a banded gem', W / 2, L.by + L.bh + 56, 20, GOLD_L);
+    if (tip && state.phase === 'idle') text(tip, x + 10, by + 120, 18, GOLD_L, 'left');
+  } else if (tip && state.phase === 'idle') text(tip, W / 2, L.by + L.bh + 56, 20, GOLD_L);
 }
 function drawStar(x, y, r, on) {
   ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, d = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); } ctx.closePath();
@@ -930,7 +1044,7 @@ function drawLevels() {
 }
 function drawFigures() {
   zones = []; drawBackdrop();
-  text('The nine gems, the set pieces, locks and stones', W / 2, 40, 26, CREAM);
+  text('The nine gems, the set pieces and the obstacles', W / 2, 40, 26, CREAM);
   const items = GEMS.map((g, k) => [g.name, () => ({ k, sp: null })]).concat([['row', 'Banded gem (row)'], ['col', 'Banded gem (column)'], ['bomb', 'Filigree gem'], ['star', 'Navratna ring']].map(([sp, n]) => [n, () => ({ k: sp === 'star' ? -1 : 3, sp })]));
   const cols = PORTRAIT ? 3 : 5, gw = W / cols, s = PORTRAIT ? 46 : 42;
   items.forEach(([name, mk], i) => { const x = gw * (i % cols) + gw / 2, y = 130 + Math.floor(i / cols) * (PORTRAIT ? 170 : 150); drawGem(mk(), x, y, s); text(name, x, y + s + 30, 18, CREAM); });
@@ -939,6 +1053,9 @@ function drawFigures() {
   const oc = L.cs, ox = L.bx, oy = L.by, sv = lv; lv = { R: 1, C: 1, hole: [[false]], lock: [[true]], stone: [[0]], order: [] }; L.cs = s * 2.2;
   L.bx = lx - L.cs / 2; L.by = ly - L.cs / 2; drawGem({ k: 3, sp: null }, lx, ly, s); drawLock(0, 0); text('Locked gem', lx, ly + s + 30, 18, CREAM);
   const sx = gw * ((n + 1) % cols) + gw / 2, sy = 130 + Math.floor((n + 1) / cols) * (PORTRAIT ? 170 : 150); lv.stone = [[2]]; L.bx = sx - L.cs / 2; L.by = sy - L.cs / 2; drawStoneBlock(0, 0); text('Stone', sx, sy + s + 30, 18, CREAM);
+  const at = i => [gw * ((n + i) % cols) + gw / 2, 130 + Math.floor((n + i) / cols) * (PORTRAIT ? 170 : 150)];
+  const [tx, ty] = at(2); drawTarnish(0, 0, tx - L.cs / 2, ty - L.cs / 2, L.cs); drawGem({ k: 5, sp: null }, tx, ty, s); text('Tarnish', tx, ty + s + 30, 18, CREAM);
+  const [hx, hy] = at(3); drawGem({ k: HEIR, sp: null }, hx, hy, s); text('Gold bangle', hx, hy + s + 30, 18, CREAM);
   lv = sv; L.cs = oc; L.bx = ox; L.by = oy; void y;
 }
 

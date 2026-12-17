@@ -36,6 +36,14 @@ window.CONFIG = {
   stones_from: { value: 6, min: 2, max: 50, step: 1 },           // first level with stones
   shapes_from: { value: 11, min: 2, max: 80, step: 1 },          // first level with a shaped tray
   obstacle_ease: { value: 0.7, min: 0.3, max: 1, step: 0.05 },   // gem orders shrink by this when locks or stones are asked for too
+  tarnish_from: { value: 8, min: 2, max: 60, step: 1 },          // first level with tarnish, which spreads after a move that polishes none
+  tarnish_chance: { value: 0.45, min: 0, max: 1, step: 0.05 },   // share of later levels with tarnish
+  tarnish_start: { value: 4, min: 1, max: 14, step: 1 },         // tarnished tiles at the start (more on later levels)
+  heir_from: { value: 14, min: 2, max: 80, step: 1 },            // first level with gold bangles to bring to the bottom row
+  heir_chance: { value: 0.4, min: 0, max: 1, step: 0.05 },       // share of later levels with bangles
+  heir_count: { value: 2, min: 1, max: 4, step: 1 },             // bangles a level (one more from 15 levels after heir_from)
+  new_obstacle_moves: { value: 3, min: 0, max: 10, step: 1 },    // extra moves on a level with tarnish or bangles
+  finale_step: { value: 0.16, min: 0, max: 0.6, step: 0.02 },    // bonus round: seconds between spare moves turning into set pieces (0 turns it off)
   hard_every: { value: 5, min: 0, max: 20, step: 1 },            // every this many levels is a hard order (0: never)
   hard_mult: { value: 1.22, min: 1, max: 2, step: 0.02 },        // a hard order asks this much more
   ease_mult: { value: 0.85, min: 0.5, max: 1, step: 0.01 },      // the level after a hard one asks this much
@@ -45,5 +53,5 @@ window.CONFIG = {
   // scoring
   score_gem: { value: 30, min: 0, max: 200, step: 5 },           // points per gem cleared
   score_piece: { value: 150, min: 0, max: 1000, step: 10 },      // points for each set piece fired
-  score_move_left: { value: 200, min: 0, max: 2000, step: 50 },  // points per move left when an order is filled
+  score_move_left: { value: 200, min: 0, max: 2000, step: 50 },  // points for each spare move in the bonus round
 };
