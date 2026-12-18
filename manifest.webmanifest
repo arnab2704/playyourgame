@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "Play Your Game",
   "short_name": "Play Your Game",
   "description": "Free little games for little breaks. Play on any phone, tablet or laptop.",
@@ -6,10 +7,27 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["games", "entertainment"],
   "background_color": "#1d1530",
   "theme_color": "#1d1530",
   "icons": [
-    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "img/shots/home-wide.jpg", "sizes": "1280x720", "type": "image/jpeg", "form_factor": "wide", "label": "Pick from 25 free games" },
+    { "src": "img/shots/game-wide.jpg", "sizes": "1280x720", "type": "image/jpeg", "form_factor": "wide", "label": "Navratna, a gem matching game with unlimited levels" },
+    { "src": "img/shots/home-narrow.jpg", "sizes": "540x1170", "type": "image/jpeg", "form_factor": "narrow", "label": "Pick from 25 free games" },
+    { "src": "img/shots/game-narrow.jpg", "sizes": "540x960", "type": "image/jpeg", "form_factor": "narrow", "label": "Navratna on a phone" }
+  ],
+  "shortcuts": [
+    { "name": "Mohalla Match", "short_name": "Cricket", "url": "mohalla-match/", "icons": [{ "src": "img/sc-mohalla-match.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Navratna", "short_name": "Navratna", "url": "navratna/", "icons": [{ "src": "img/sc-navratna.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Scooter Safar", "short_name": "Scooter", "url": "scooter-safar/", "icons": [{ "src": "img/sc-scooter-safar.png", "sizes": "96x96", "type": "image/png" }] },
+    { "name": "Ludo Quest", "short_name": "Ludo", "url": "ludo-quest/", "icons": [{ "src": "img/sc-ludo-quest.png", "sizes": "96x96", "type": "image/png" }] }
   ]
 }

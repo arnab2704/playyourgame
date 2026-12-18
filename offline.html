@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/lang.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Offline · Play Your Game</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#080915">
+<link rel="icon" type="image/png" href="/img/icon-192.png">
+<!-- Shown by sw.js when a page that is not saved on this device is opened offline. Every path is from the site root, because this page answers at any game's address. -->
+<style>
+  @font-face { font-family: "Baloo 2"; font-weight: 400 800; font-display: swap; src: url(/fonts/baloo2-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: Manrope; font-weight: 200 800; font-display: swap; src: url(/fonts/manrope-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  :root { --ink: #f9f8ff; --soft: #d0d1da; --muted: #aaa9bc; --line: rgba(255,255,255,.10); --lime: #a9ff45; --cyan: #49e7ff;
+    --display: "Baloo 2", "Arial Rounded MT Bold", "Nunito", "Segoe UI Black", "Arial Black", system-ui, sans-serif; --sans: Manrope, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body { margin: 0; color: var(--ink); font: 17px/1.6 var(--sans); background: linear-gradient(180deg, #110d23 0, #080915 420px) #080915; display: flex; align-items: center; justify-content: center; padding: 32px 16px; }
+  main { width: min(560px, 100%); text-align: center; }
+  img.logo { width: 190px; height: auto; margin: 0 auto 28px; display: block; }
+  .mark { width: 72px; height: 72px; margin: 0 auto 18px; border-radius: 50%; display: grid; place-items: center; background: rgba(169,255,69,.12); border: 2px solid rgba(169,255,69,.4); }
+  h1 { margin: 0 0 10px; font: 800 clamp(32px, 7vw, 44px)/1.05 var(--display); text-transform: uppercase; }
+  p { margin: 0 0 8px; color: var(--soft); }
+  .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 26px 0 0; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 99px; font: 800 16px var(--sans); text-decoration: none; border: 0; cursor: pointer; }
+  .main { background: var(--lime); color: #0b120a; }
+  .alt { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  :focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+  #saved { margin: 34px 0 0; padding: 18px 0 0; border-top: 1px solid var(--line); }
+  #saved h2 { margin: 0 0 12px; font: 700 15px var(--sans); color: var(--muted); }
+  #saved ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #saved a { display: inline-flex; min-height: 44px; align-items: center; padding: 0 16px; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="/img/play-your-game-logo.svg" alt="Play Your Game" width="190" height="32">
+  <div class="mark" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#a9ff45" stroke-width="2.2" stroke-linecap="round"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r="1.2" fill="#a9ff45"/><path d="M3 3l18 18"/></svg></div>
+  <h1>You're offline</h1>
+  <p>This game isn't saved on this device yet.</p>
+  <p>Connect to the internet once and open it. After that it plays offline too.</p>
+  <div class="row">
+    <button class="btn main" type="button" onclick="location.reload()">Try again</button>
+    <a class="btn alt" href="/">All games</a>
+  </div>
+  <section id="saved" hidden>
+    <h2>Saved on this device, ready to play offline:</h2>
+    <ul id="list"></ul>
+  </section>
+</main>
+<script>
+// Lists the games this device has saved, read from the offline store, with each game's own page title.
+(async () => {
+  try {
+    const seen = new Map(), skip = /^\/(admin|api|img|lang|fonts)\//, files = new Map(); // folder -> files saved in it
+    const stores = await Promise.all((await caches.keys()).map(k => caches.open(k)));
+    for (const store of stores) for (const req of await store.keys()) { const path = new URL(req.url).pathname, dir = (path.match(/^\/[a-z0-9-]+\//) || [''])[0]; if (dir) files.set(dir, (files.get(dir) || new Set()).add(path)); }
+    for (const store of stores) {
+      for (const req of await store.keys()) {
+        const path = new URL(req.url).pathname;
+        if (!/^\/[a-z0-9-]+\/(index\.html)?$/.test(path) || skip.test(path)) continue;
+        if ([...files.get(path.replace(/index\.html$/, ''))].filter(f => !/\/(index\.html)?$/.test(f)).length === 0) continue; // only its page: fetched ahead, not played
+        const dir = path.replace(/index\.html$/, ''); if (seen.has(dir)) continue;
+        const res = await store.match(req), m = res && (await res.text()).match(/<title>([^<]*)<\/title>/);
+        if (m && !/offline/i.test(m[1])) seen.set(dir, m[1].split(/ [·|-] /)[0].trim());
+      }
+    }
+    if (!seen.size) return;
+    const list = document.getElementById('list');
+    for (const [dir, name] of [...seen].sort((a, b) => a[1].localeCompare(b[1]))) { const li = document.createElement('li'), a = document.createElement('a'); a.href = dir; a.textContent = name; li.appendChild(a); list.appendChild(li); }
+    document.getElementById('saved').hidden = false;
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
