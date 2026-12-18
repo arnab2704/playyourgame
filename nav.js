@@ -6,6 +6,9 @@
 (function () {
   if (window.top !== window || document.getElementById('pyg-nav')) return; // not inside test frames
   var cs = document.createElement('script'); cs.src = '/count.js'; document.head.appendChild(cs); // anonymous play counts
+  // anonymous product-usage events (analytics.js); calls made before it loads wait in this stub
+  window.PYGA = window.PYGA || { q: [], track: function (n, p) { this.q.push([n, p]); } };
+  function track(n, p) { try { window.PYGA.track(n, p); } catch (e) {} }
   // ---------- no page zoom inside a game ----------
   // iPhones ignore "user-scalable=no", and a canvas only guards itself: two thumbs with one on the strip beside it read as a
   // pinch, and the zoomed page then could not be pinched back. Scrolling inside menus still works.
@@ -65,6 +68,10 @@
   var RESULTS = { results: 1, result: 1, over: 1 }; // scenes where a round has just ended
   var here = location.pathname.split('/').filter(Boolean)[0] || '';
   var me = null; GAMES.forEach(function (g) { if (g.slug === here) me = g; });
+  function gameProps(g) { return g ? { game_id: g.slug, game_title: g.name, game_category: g.tag } : {}; }
+  if (me) window.PYGA_PAGE = gameProps(me);
+  if (!document.querySelector('script[src="/analytics.js"]')) { var as = document.createElement('script'); as.src = '/analytics.js'; as.async = true; document.head.appendChild(as); }
+  if (me) track('game_page_view');
   function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function keep(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   // the home page lists recently played games first
@@ -96,6 +103,21 @@
     '#pyg-nav .p>a img{width:72px;height:40px;object-fit:cover;border-radius:8px;border:2px solid var(--acc)}' +
     '#pyg-nav .p>a b{display:block;font:900 15px/1.1 "Arial Black","Segoe UI Black",system-ui,sans-serif}#pyg-nav .p>a small{color:rgba(255,244,224,.75);font-size:12px}' +
     '#pyg-nav .fbk{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:2px 0 6px;border-radius:12px;border:1px solid rgba(169,255,69,.45);background:rgba(169,255,69,.1);color:#a9ff45;font:800 14px/1.1 system-ui,sans-serif;cursor:pointer}#pyg-nav .fbk:hover{background:rgba(169,255,69,.18)}' +
+    '#pyg-nav .abt{border-color:rgba(255,179,71,.5);background:rgba(255,179,71,.1);color:#ffc46b}#pyg-nav .abt:hover{background:rgba(255,179,71,.18)}' +
+    '#about.pyg-about{position:fixed;inset:0;z-index:2147483300;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:rgba(9,9,22,.97);color:#f4f1ff;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:text;user-select:text;text-align:left}' +
+    '#about .in{max-width:720px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}' +
+    '#about h1{margin:6px 56px 10px 0;font:900 clamp(24px,4.4vw,34px)/1.15 "Arial Black","Segoe UI Black",system-ui,sans-serif;outline:none}' +
+    '#about h2{margin:26px 0 8px;font:800 19px/1.25 system-ui,sans-serif;color:#ffc46b}#about h3{margin:12px 0 2px;font:700 15px/1.3 system-ui,sans-serif;color:#cfd0ff}' +
+    '#about p,#about li{color:#dcdaf0}#about p{margin:0 0 10px}#about ol{margin:0;padding-left:24px}#about li{margin:0 0 6px}' +
+    '#about a{color:#7cf7ff}#about .pyg-lead{color:#b9b6d6}' +
+    '#about .pyg-x{position:fixed;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:48px;height:48px;border:2px solid rgba(255,255,255,.25);border-radius:24px;background:#1a1838;color:#fff;font-size:20px;cursor:pointer}' +
+    '#about .pyg-acts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}' +
+    '#about .pyg-play,#about .pyg-share{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font:900 15px/1 "Arial Black","Segoe UI Black",system-ui,sans-serif;text-decoration:none;cursor:pointer}' +
+    '#about .pyg-play{background:#a6ff3b;color:#0b0b14;border:0}#about .pyg-share{background:transparent;color:#f4f1ff;border:2px solid rgba(255,255,255,.3)}' +
+    '#about .pyg-more{list-style:none;padding:0;margin:8px 0 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}' +
+    '#about .pyg-more a{display:block;padding:6px;border-radius:12px;background:#14142a;border:1px solid #2a2a44;color:#f4f1ff;text-decoration:none}#about .pyg-more a:hover,#about .pyg-more a:focus-visible{border-color:#a6ff3b}' +
+    '#about .pyg-more img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px}#about .pyg-more b{display:block;margin:6px 2px 0;font-size:14px}#about .pyg-more span{display:block;margin:0 2px 2px;font-size:12px;color:#b9b6d6}' +
+    '#about a:focus-visible,#about button:focus-visible{outline:3px solid #49e7ff;outline-offset:2px}' +
     '#pyg-nav .h{margin:8px 8px 4px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,244,224,.7)}' +
     '#pyg-rec{position:fixed;z-index:2147483100;right:calc(10px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));width:min(318px,calc(100vw - 20px));padding:10px 10px 10px;border-radius:16px;background:rgba(8,10,30,.95);border:2px solid rgba(169,255,69,.55);box-shadow:0 10px 30px rgba(0,0,0,.5);color:#fff4e0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;opacity:0;transform:translateY(16px);transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1)}' +
     '#pyg-rec.in{opacity:1;transform:none}' +
@@ -116,10 +138,11 @@
   var html = '<button class="b" type="button" aria-haspopup="true" aria-expanded="false"><span class="g"><i></i><i></i><i></i><i></i></span>GAMES</button><div class="p" role="menu" aria-label="Games menu">' +
     '<div class="acts"><a class="home" href="/" role="menuitem">Home</a><button type="button" data-act="restart" role="menuitem">Restart</button><button type="button" data-act="resume" role="menuitem">Continue</button></div>' +
     (window.PYG ? '<label class="lg">Language <select translate="no">' + Object.keys(PYG.LANGS).map(function (k) { return '<option value="' + k + '"' + (k === PYG.lang ? ' selected' : '') + '>' + PYG.LANGS[k] + '</option>'; }).join('') + '</select></label>' : '') +
+    (document.getElementById('about') ? '<button type="button" class="fbk abt" data-act="about" role="menuitem">About &amp; how to play</button>' : '') +
     '<button type="button" class="fbk" data-act="feedback" role="menuitem">Send feedback</button>' +
     '<div class="h">Play another game</div>';
   similar().forEach(function (g) {
-    html += '<a href="/' + g.slug + '/" role="menuitem" style="--acc:' + g.acc + '"><img src="/img/' + g.slug + '.jpg" alt="" loading="lazy"><span><b>' + g.name + '</b><small>' + g.tag + '</small></span></a>';
+    html += '<a href="/' + g.slug + '/" data-rec="' + g.slug + '" role="menuitem" style="--acc:' + g.acc + '"><img src="/img/' + g.slug + '.jpg" alt="" loading="lazy"><span><b>' + g.name + '</b><small>' + g.tag + '</small></span></a>';
   });
   nav.innerHTML = html + '</div>';
   var langSel = nav.querySelector('.lg select');
@@ -132,7 +155,15 @@
   // keep taps and keys on the menu away from the game underneath
   ['pointerdown', 'pointerup', 'mousedown', 'touchstart', 'click', 'keydown'].forEach(function (t) { nav.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
   btn.addEventListener('click', function () { setOpen(!nav.classList.contains('open')); });
-  nav.querySelector('[data-act="restart"]').addEventListener('click', function () { location.reload(); });
+  nav.querySelector('[data-act="restart"]').addEventListener('click', function () { track('game_restart', { result: 'menu' }); setTimeout(function () { location.reload(); }, 150); });
+  var ab = nav.querySelector('[data-act="about"]'); if (ab) ab.addEventListener('click', function () { setOpen(false); openAbout(); });
+  // a game picked from a suggestion: the menu, the card after a round, or the about panel
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-rec]'); if (!a) return;
+    var to = null; GAMES.forEach(function (g) { if (g.slug === a.getAttribute('data-rec')) to = g; });
+    var where = a.closest('#pyg-rec') ? 'after_round' : a.closest('#about') ? 'about_panel' : 'games_menu';
+    if (to) track('game_recommendation_click', { game_id: to.slug, game_title: to.name, game_category: to.tag, result: where });
+  }, true);
   nav.querySelector('[data-act="resume"]').addEventListener('click', function () { setOpen(false); btn.focus(); });
   // the feedback box: loaded on first use; in a language other than English it opens on "Translation fix"
   nav.querySelector('[data-act="feedback"]').addEventListener('click', function () {
@@ -146,6 +177,41 @@
   function add() { document.body.appendChild(nav); }
   document.body ? add() : document.addEventListener('DOMContentLoaded', add);
 
+  // ---------- about the game: the page's own #about section, shown as a full-screen panel ----------
+  // The text is in the page itself (written by seo/build.mjs), so search engines read it; here it just opens and closes.
+  var about = document.getElementById('about'), aboutFrom = null;
+  function openAbout() {
+    if (!about) return; aboutFrom = document.activeElement; about.hidden = false; about.scrollTop = 0;
+    if (location.hash !== '#about') try { history.replaceState(null, '', '#about'); } catch (e) {}
+    var h = about.querySelector('h1'); if (h) h.focus({ preventScroll: true });
+  }
+  function closeAbout() {
+    if (!about || about.hidden) return; about.hidden = true;
+    if (location.hash === '#about') try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    if (aboutFrom && aboutFrom.focus) try { aboutFrom.focus({ preventScroll: true }); } catch (e) {}
+  }
+  if (about) {
+    // taps, scrolls and keys inside the panel stay away from the game underneath
+    ['pointerdown', 'pointerup', 'pointermove', 'mousedown', 'mouseup', 'touchstart', 'touchmove', 'touchend', 'click', 'keydown', 'keyup', 'wheel'].forEach(function (t) {
+      about.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true });
+    });
+    about.insertAdjacentHTML('afterbegin', '<button type="button" class="pyg-x" aria-label="Close and play">\u2715</button>');
+    about.querySelector('.pyg-x').addEventListener('click', closeAbout);
+    about.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAbout(); });
+    var pl = about.querySelector('.pyg-play'); if (pl) pl.addEventListener('click', function (e) { e.preventDefault(); closeAbout(); });
+    var sh = about.querySelector('.pyg-share');
+    if (sh) sh.addEventListener('click', function () {
+      var url = (document.querySelector('link[rel=canonical]') || {}).href || location.href.split('#')[0], title = me ? me.name + ' \u00b7 Play Your Game' : document.title;
+      if (navigator.share) { navigator.share({ title: title, text: me ? 'Play ' + me.name + ', free in your browser' : title, url: url }).catch(function () {}); return; }
+      var done = function () { sh.textContent = 'Link copied'; setTimeout(function () { sh.textContent = 'Share'; }, 2000); };
+      track('game_share', { result: 'copy_link' });
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(done).catch(function () { prompt('Copy this link', url); });
+      else prompt('Copy this link', url);
+    });
+    if (location.hash === '#about') openAbout();
+    addEventListener('hashchange', function () { if (location.hash === '#about') openAbout(); });
+  }
+
   // ---------- install: offered once a game has been finished, never as a popup ----------
   var deferred = null;
   addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
@@ -157,7 +223,7 @@
   function showRec() {
     if (rec || recDone || !me) return; recDone = true;
     var list = similar().slice(0, 3), h = '<div class="hd"><span>More like ' + me.name + '</span><button class="x" type="button" aria-label="Close suggestions">\u2715</button></div><div class="ls">';
-    list.forEach(function (g) { h += '<a href="/' + g.slug + '/" style="--acc:' + g.acc + '"><img src="/img/' + g.slug + '.jpg" alt="" loading="lazy"><b>' + g.name + '</b></a>'; });
+    list.forEach(function (g) { h += '<a href="/' + g.slug + '/" data-rec="' + g.slug + '" style="--acc:' + g.acc + '"><img src="/img/' + g.slug + '.jpg" alt="" loading="lazy"><b>' + g.name + '</b></a>'; });
     h += '</div>' + (canInstall() ? '<button class="in2" type="button">Install app \u00b7 play offline</button>' : '');
     rec = document.createElement('aside'); rec.id = 'pyg-rec'; rec.setAttribute('aria-label', 'Games like this one'); rec.innerHTML = h;
     ['pointerdown', 'pointerup', 'mousedown', 'touchstart', 'click', 'keydown'].forEach(function (t) { rec.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
@@ -166,8 +232,11 @@
     rec.querySelector('.x').addEventListener('click', hideRec);
     var ib = rec.querySelector('.in2');
     if (ib) ib.addEventListener('click', function () {
-      if (!deferred) return; deferred.prompt();
-      deferred.userChoice.then(function (c) { if (!c || c.outcome !== 'accepted') keep('pyg-install-later', Date.now() + 14 * 864e5); }).catch(function () {});
+      if (!deferred) return; deferred.prompt(); track('pwa_install_prompt_shown', { result: 'after_round' });
+      deferred.userChoice.then(function (c) {
+        var yes = c && c.outcome === 'accepted'; track(yes ? 'pwa_install_accepted' : 'pwa_install_dismissed', { result: 'after_round' });
+        if (!yes) keep('pyg-install-later', Date.now() + 14 * 864e5);
+      }).catch(function () {});
       deferred = null; ib.remove();
     });
     document.body.appendChild(rec); requestAnimationFrame(function () { if (rec) rec.classList.add('in'); });
@@ -175,9 +244,22 @@
   function hideRec() { if (!rec) return; var r = rec; rec = null; r.classList.remove('in'); setTimeout(function () { r.remove(); }, 300); }
 
   // hide while playing; a game without window.game keeps the button visible
-  var lastScene = null;
+  var lastScene = null, PLAYING = { play: 1, race: 1, ride: 1, vs: 1 }, ENDED = { results: 1, result: 1, over: 1, mresult: 1, photo: 1 }, lastLevel = null, lastEnd = 0;
+  addEventListener('pyg:level', function (e) { lastLevel = { d: e.detail || {}, at: Date.now() }; });
+  // start, pause, finish and play-again, read from the scene each game already reports (window.game.scene)
+  function sceneEvent(s, was) {
+    if (PLAYING[s] && !PLAYING[was] && was !== 'pause') {
+      if (ENDED[was] || Date.now() - lastEnd < 1500) track('game_restart', { result: 'play_again' }); else track('game_start');
+    } else if (s === 'pause' && PLAYING[was]) track('game_pause');
+    else if (ENDED[s] && !ENDED[was]) {
+      lastEnd = Date.now();
+      var lv = lastLevel && Date.now() - lastLevel.at < 6000 ? lastLevel.d : null;
+      track('game_complete', { level_or_mode: lv && lv.level != null ? lv.level : null, result: lv ? 'finished' : 'ended' });
+    }
+  }
   setInterval(function () {
     var g = window.game, s = g && g.scene, off = !!(s && ACTIVE[s]);
+    if (s !== lastScene && s) { try { sceneEvent(s, lastScene); } catch (e) {} }
     nav.classList.toggle('off', off); if (off) setOpen(false);
     // games with no level hook of their own: a trip to the results screen counts as one finished level
     if (WATCH[here] && s !== lastScene && s === 'results' && lastScene) levelDone(WATCH[here]);
@@ -186,6 +268,15 @@
     if (RESULTS[s] && !rec && !recDone && !open && Date.now() - resultsAt > 2600) showRec();
     lastScene = s;
   }, 250);
+
+  // a game that reports no scene: its first tap or key press counts as the start
+  function firstInput(e) {
+    if (window.game && window.game.scene) return off2();
+    var t = e.target; if (nav.contains(t) || (about && about.contains(t)) || (t.closest && t.closest('#pyg-rec,#pyg-rv,#pyg-fb'))) return;
+    track('game_start', { result: 'first_input' }); off2();
+  }
+  function off2() { removeEventListener('pointerdown', firstInput, true); removeEventListener('keydown', firstInput, true); }
+  if (me) { addEventListener('pointerdown', firstInput, true); addEventListener('keydown', firstInput, true); }
 
   // ---------- level reviews --------------------------------------------------------------------
   // A game announces a finished level with

@@ -1,24 +1,29 @@
-// Search engine set-up. Run `node seo/build.mjs` after adding a game or changing seo/games.json.
+// Search engine set-up. Run `node seo/build.mjs` after adding a game or changing seo/games.json or seo/pages.json.
 // It rewrites the <!-- seo --> block in the head of each game page and of the home page (title, description,
-// canonical, social cards, structured data), adds a short readable description of each game for search engines
-// and screen readers, and writes sitemap.xml, robots.txt and 404.html. Running it twice changes nothing.
+// canonical, social cards, structured data), writes each game's "About & how to play" section into its page
+// (the menu's About button opens it; search engines read it), and writes sitemap.xml, robots.txt and 404.html.
+// Mohalla Match is a Next.js page: its section is written to seo/mohalla-about.html, to copy into that project.
+// Running it twice changes nothing.
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://playyourgame.online', BRAND = 'Play Your Game';
 const LANGS = ['en-IN', 'hi', 'bn', 'or', 'ta', 'te', 'kn'];
 const games = JSON.parse(fs.readFileSync(path.join(ROOT, 'seo', 'games.json'), 'utf8'));
+const pages = JSON.parse(fs.readFileSync(path.join(ROOT, 'seo', 'pages.json'), 'utf8')); // the About section of each game
+// the games menu's list (nav.js): the short category and the moods that decide which games are similar
+const menu = {}; for (const m of fs.readFileSync(path.join(ROOT, 'nav.js'), 'utf8').matchAll(/\{ slug: '([^']+)', name: '([^']+)', tag: '([^']+)', acc: '[^']+', m: '([^']*)' \}/g)) menu[m[1]] = { tag: m[3], m: m[4].split(' ').filter(Boolean) };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const ld = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), write = (f, s) => fs.writeFileSync(path.join(ROOT, f), s);
 let warn = 0; const say = m => { warn++; console.log('  ! ' + m); };
 
 const publisher = { '@type': 'Organization', '@id': SITE + '/#org', name: BRAND, url: SITE + '/', logo: SITE + '/img/icon-512.png' };
-function headBlock({ title, desc, url, image, alt, data }) {
+function headBlock({ title, desc, url, image, alt, data, w = 640, h = 360 }) {
   return ['<!-- seo -->', `<title>${esc(title)}</title>`, `<meta name="description" content="${esc(desc)}">`, `<link rel="canonical" href="${url}">`,
     `<meta property="og:site_name" content="${BRAND}">`, '<meta property="og:type" content="website">', '<meta property="og:locale" content="en_IN">',
     `<meta property="og:url" content="${url}">`, `<meta property="og:title" content="${esc(title)}">`, `<meta property="og:description" content="${esc(desc)}">`,
-    `<meta property="og:image" content="${image}">`, '<meta property="og:image:width" content="640">', '<meta property="og:image:height" content="360">', `<meta property="og:image:alt" content="${esc(alt)}">`,
-    '<meta name="twitter:card" content="summary_large_image">', `<meta name="twitter:title" content="${esc(title)}">`, `<meta name="twitter:description" content="${esc(desc)}">`, `<meta name="twitter:image" content="${image}">`,
+    `<meta property="og:image" content="${image}">`, `<meta property="og:image:width" content="${w}">`, `<meta property="og:image:height" content="${h}">`, `<meta property="og:image:alt" content="${esc(alt)}">`,
+    '<meta name="twitter:card" content="summary_large_image">', `<meta name="twitter:title" content="${esc(title)}">`, `<meta name="twitter:description" content="${esc(desc)}">`, `<meta name="twitter:image" content="${image}">`, `<meta name="twitter:image:alt" content="${esc(alt)}">`,
     ld(data), '<!-- /seo -->'].join('\n');
 }
 // Takes out what the block replaces, wherever an earlier version or the game's own build put it.
@@ -47,7 +52,37 @@ function nextPage(html, block, title, desc, f) {
   const at = html.indexOf('</head>'); if (at < 0) { say(`${f}: no </head>`); return html; }
   return html.slice(0, at) + rest + html.slice(at);
 }
-const hide ='position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);border:0';
+// the share picture: a 1200 x 630 card in img/share/ when there is one, else the 640 x 360 picture of the game
+function picture(slug) {
+  return fs.existsSync(path.join(ROOT, 'img', 'share', slug + '.png')) ? { image: `${SITE}/img/share/${slug}.png`, w: 1200, h: 630 } : { image: `${SITE}/img/${slug}.jpg`, w: 640, h: 360 };
+}
+// other games most like this one: the most shared moods first, then the order of the menu
+function related(slug, n = 4) {
+  const mine = (menu[slug] || { m: [] }).m;
+  return games.filter(g => g.slug !== slug).map((g, i) => ({ g, i, sc: ((menu[g.slug] || { m: [] }).m).filter(x => mine.includes(x)).length }))
+    .sort((a, b) => b.sc - a.sc || a.i - b.i).slice(0, n).map(o => o.g);
+}
+const words = s => s.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(w => /[A-Za-z0-9]/.test(w)).length;
+// The About section: hidden until the menu's "About & how to play" (or a link to #about) opens it as a panel.
+function aboutSection(g) {
+  const c = pages[g.slug]; if (!c) { say(`${g.slug}: no entry in seo/pages.json`); return { html: '', n: 0 }; }
+  const sub = g.title.split(' – ')[1] || g.genre[0];
+  const more = related(g.slug).map(r => `<li><a href="/${r.slug}/" data-rec="${r.slug}"><img src="/img/${r.slug}.jpg" alt="${esc(r.name)}: ${esc(pages[r.slug] ? pages[r.slug].shot : r.genre[0])}" width="640" height="360" loading="lazy"><b>${esc(r.name)}</b><span>${esc((menu[r.slug] || {}).tag || r.genre[0])} game</span></a></li>`).join('');
+  const html = `<section id="about" class="pyg-about" hidden aria-labelledby="pyg-about-h"><div class="in">` +
+    `<h1 id="pyg-about-h" tabindex="-1">${esc(g.name)}: ${esc(sub)}</h1>` +
+    `<p class="pyg-lead">Free to play in your browser on a phone, tablet or computer. No sign-up, no download, no ads. Also in Hindi, Bengali, Odia, Tamil, Telugu and Kannada.</p>` +
+    `<div class="pyg-acts"><a class="pyg-play" href="/${g.slug}/">&#9654; Play ${esc(g.name)}</a><button type="button" class="pyg-share">Share</button></div>` +
+    `<h2>About ${esc(g.name)}</h2><p>${esc(c.about)}</p>` +
+    `<h2>How to play</h2><ol>${c.how.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` +
+    `<h2>Controls</h2><h3>Phone and tablet</h3><p>${esc(c.touch)}</p><h3>Keyboard and mouse</h3><p>${esc(c.keys)}</p>` +
+    `<h2>Why you&#8217;ll like it</h2><p>${esc(c.why)}</p>` +
+    `<h2>Play more games</h2><ul class="pyg-more">${more}</ul>` +
+    `<p><a href="/">All free games on ${BRAND}</a> &middot; <a href="/privacy.html">Privacy</a></p>` +
+    `</div></section>`;
+  const n = words(html.replace(/<ul class="pyg-more">[\s\S]*?<\/ul>/, ''));
+  if (n < 150 || n > 300) say(`${g.slug}: the About section has ${n} words`);
+  return { html, n };
+}
 
 // Last change of a folder or file, from git; today if it has changes not yet committed.
 const today = new Date().toISOString().slice(0, 10);
@@ -64,7 +99,7 @@ for (const g of games) {
   const full = g.title.length + 3 + BRAND.length <= 65 ? `${g.title} | ${BRAND}` : g.title;
   if (full.length > 65) say(`${g.slug}: title is ${full.length} characters`);
   if (g.desc.length > 160 || g.desc.length < 110) say(`${g.slug}: description is ${g.desc.length} characters`);
-  const url = `${SITE}/${g.slug}/`, image = `${SITE}/img/${g.slug}.jpg`;
+  const url = `${SITE}/${g.slug}/`, pic = picture(g.slug), image = pic.image, shot = pages[g.slug] ? pages[g.slug].shot : '';
   const data = { '@context': 'https://schema.org', '@graph': [
     { '@type': ['VideoGame', 'WebApplication'], '@id': url + '#game', name: g.name, url, description: g.desc, image, genre: g.genre,
       playMode: g.mode, gamePlatform: 'Web browser', applicationCategory: 'GameApplication', operatingSystem: 'Any (runs in a web browser)',
@@ -72,18 +107,19 @@ for (const g of games) {
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR', category: 'free' }, publisher: { '@id': SITE + '/#org' } },
     { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: BRAND, item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: g.name, item: url }] },
     publisher] };
-  const block = headBlock({ title: full, desc: g.desc, url, image, alt: `${g.name}, a free game on ${BRAND}`, data });
+  const block = headBlock({ title: full, desc: g.desc, url, image, w: pic.w, h: pic.h, alt: shot ? `${g.name}: ${shot}` : `${g.name}, a free game on ${BRAND}`, data });
+  const sec = aboutSection(g);
   let html = read(f);
-  if (html.includes('/_next/static/')) { // a Next.js page: React checks the page against its own copy, so add nothing to the body
-    write(f, nextPage(html, block, full, g.desc, f)); console.log(`${g.slug.padEnd(17)} ${String(full.length).padStart(2)} / ${g.desc.length}  ${full}  (Next.js page)`); continue;
+  if (html.includes('/_next/static/')) { // a Next.js page: React checks the page against its own copy, so its section is rendered by React
+    write('seo/mohalla-about.html', sec.html + '\n');
+    if (!html.includes(sec.html)) say(`${f}: its About section is out of date: copy seo/mohalla-about.html into the Next.js project (app/about.html) and rebuild it`);
+    write(f, nextPage(html, block, full, g.desc, f)); console.log(`${g.slug.padEnd(17)} ${String(full.length).padStart(2)} / ${g.desc.length}  ${String(sec.n).padStart(3)} words  ${full}  (Next.js page)`); continue;
   }
   html = putHead(clean(html), block, f);
-  const body = `<!-- seo-body --><div class="pyg-about" style="${hide}"><h1>${esc(g.name)}: ${esc(g.title.split(' – ')[1] || g.genre[0])}</h1><p>${esc(g.about)}</p>` +
-    `<p>Free to play in your browser on a phone, tablet or computer. No sign-up, no download, no ads. Also in Hindi, Bengali, Odia, Tamil, Telugu and Kannada.</p>` +
-    `<p><a href="/">More free games on ${BRAND}</a></p></div><!-- /seo-body -->`;
+  const body = `<!-- seo-body -->${sec.html}<!-- /seo-body -->`;
   const nav = html.indexOf('<script src="/nav.js"'), end = html.lastIndexOf('</body>');
   const at = nav >= 0 ? nav : end; if (at < 0) say(`${f}: no </body>`); else html = html.slice(0, at) + body + (nav >= 0 ? '\n' : '') + html.slice(at);
-  write(f, html); console.log(`${g.slug.padEnd(17)} ${String(full.length).padStart(2)} / ${g.desc.length}  ${full}`);
+  write(f, html); console.log(`${g.slug.padEnd(17)} ${String(full.length).padStart(2)} / ${g.desc.length}  ${String(sec.n).padStart(3)} words  ${full}`);
 }
 
 // 2. Home page: the site, who runs it, and the list of games
@@ -95,7 +131,10 @@ for (const g of games) {
     publisher,
     { '@type': 'ItemList', name: `Games on ${BRAND}`, numberOfItems: games.length, itemListElement: games.map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/${g.slug}/`, name: g.name })) }] };
   let html = clean(read('index.html'));
-  html = putHead(html, headBlock({ title, desc, url: SITE + '/', image: SITE + '/img/mohalla-match.jpg', alt: `${BRAND}: free games in your browser`, data }), 'index.html');
+  const pic = picture('mohalla-match');
+  html = putHead(html, headBlock({ title, desc, url: SITE + '/', image: pic.image, w: pic.w, h: pic.h, alt: `${BRAND}: free games in your browser`, data }), 'index.html');
+  // each game's picture on the home page says what it shows
+  for (const g of games) if (pages[g.slug]) html = html.replace(new RegExp(`(<img src="img/${g.slug}\\.jpg" alt=")[^"]*(")`, 'g'), (m, a, b) => a + esc(`${g.name}: ${pages[g.slug].shot}`) + b);
   write('index.html', html); console.log(`home              ${title.length} / ${desc.length}  ${title}`);
 }
 
@@ -108,7 +147,7 @@ for (const g of games) {
 
 // 4. sitemap.xml: only real pages, with the date each last changed (search engines ignore priority and changefreq)
 {
-  const urls = [{ loc: SITE + '/', mod: lastmod('index.html'), img: SITE + '/img/mohalla-match.jpg' }, ...games.map(g => ({ loc: `${SITE}/${g.slug}/`, mod: lastmod(g.slug), img: `${SITE}/img/${g.slug}.jpg`, cap: g.name })),
+  const urls = [{ loc: SITE + '/', mod: lastmod('index.html'), img: SITE + '/img/mohalla-match.jpg' }, ...games.map(g => ({ loc: `${SITE}/${g.slug}/`, mod: lastmod(g.slug), img: picture(g.slug).image, cap: g.name })),
     { loc: SITE + '/privacy.html', mod: lastmod('privacy.html') }];
   write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
     urls.map(u => `  <url><loc>${u.loc}</loc><lastmod>${u.mod}</lastmod>${u.img ? `<image:image><image:loc>${u.img}</image:loc></image:image>` : ''}</url>`).join('\n') + '\n</urlset>\n');
@@ -130,6 +169,7 @@ write('robots.txt', `# ${BRAND}\nUser-agent: *\nDisallow: /api/\nDisallow: /admi
 <title>Page not found · ${BRAND}</title>
 <meta name="theme-color" content="#080915">
 <link rel="icon" type="image/svg+xml" href="/img/pyg-mark.svg">
+<script src="/analytics.js" defer></script>
 <style>
   body{margin:0;background:#080915;color:#f4f1ff;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
   main{max-width:760px;margin:0 auto;padding:40px 20px 60px}

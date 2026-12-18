@@ -1,0 +1,327 @@
+{
+  "tuktuk-dash": {
+    "about": "Tuktuk Dash is an arcade racer seen from behind an auto rickshaw. Race three rival tuktuks over two laps through a village, a small town, a big city and the Himalayas, on light or busy streets full of buses, scooters, bullock carts and cows. A career of eight levels unlocks one race at a time, and a free race lets you pick any road.",
+    "how": [
+      "Hold the accelerator and steer into each curve; the road pushes you outward.",
+      "Watch the tilt bar: steering hard at speed leans the tuktuk, and past the limit it tips over and loses time. Ease off or tap-steer on tight bends.",
+      "Sound the horn to move vehicles and people aside. Cows do not move, so go around them.",
+      "Tuck in close behind a bus or truck to slipstream, then pull out and pass. Finish first to unlock the next level."
+    ],
+    "touch": "Hold the phone sideways. Left thumb: the ◀ ▶ pads steer. Right thumb: GAS, BRAKE and HORN. II pauses and CAM changes the view.",
+    "keys": "Up or W accelerates, Down or S brakes, Left/Right or A/D steer, Space or H honks, Z and X change the camera, P pauses, R restarts, M mutes.",
+    "why": "The tuktuk feels like a tuktuk: it leans, wobbles and squeezes through gaps a car never could. Each region has its own painted look and traffic, and a wedding-band tune speeds up on the last lap.",
+    "shot": "a yellow and green auto rickshaw racing down a busy city street"
+  },
+  "mohalla-match": {
+    "about": "Mohalla Match is gully cricket in 3D, played in your browser. Bat and bowl through a 4, 6 or 10-over match against a computer team, with live commentary on every ball. Each day there is also one Last Over to chase, the same for every player, and a scorecard you can send to your friends.",
+    "how": [
+      "Pick a match length, then bat or bowl first.",
+      "When batting, choose your shot as the ball reaches the ring: a drive, a cover drive, a pull, a loft, a sweep or a defensive block.",
+      "When bowling, pick a line (leg, stumps or off) and a delivery: good length, full and straight, a yorker, a bouncer, a slower ball or spin.",
+      "Score more runs than the computer to win, or chase the daily Last Over target."
+    ],
+    "touch": "Tap anywhere to play a drive. Swipe right for a cover drive, left for a pull, up for a loft and down to defend; the SWEEP button plays a sweep.",
+    "keys": "Space drives, D plays a cover drive, A a pull, W a loft, Q a sweep and S a defensive shot.",
+    "why": "A full match takes a few minutes, timing a lofted shot over the boundary feels great, and the commentary reacts to every ball. The daily Last Over gives everyone in your group the same target, so it is easy to compare scores.",
+    "shot": "a batter facing a delivery in a 3D gully cricket match"
+  },
+  "ludo-quest": {
+    "about": "Ludo Quest is classic Ludo on a wooden table. Climb a ladder of eight levels against computer players that get smarter and more numerous, or set up a table for two to four friends and computer players on one screen. Each computer player has a personality you can see: cautious, hunter or runner.",
+    "how": [
+      "Roll the die. A six brings a token out of your yard and gives you another roll.",
+      "Move a glowing token around the board. Landing on a rival sends it home and gives you an extra roll; star squares are safe.",
+      "Three sixes in a row lose your turn, and you need the exact number to reach home.",
+      "Get all your tokens home first to win. In Levels, a win unlocks the next table and earns stars."
+    ],
+    "touch": "Tap the die to roll, then tap a glowing token to move it. When only one move is possible, the token moves by itself.",
+    "keys": "Space rolls the die, keys 1 to 4 pick a token, P pauses, M mutes and Esc returns to the menu.",
+    "why": "It plays by the rules families already know, the computer players make sensible moves, and local play lets the whole family join on one phone or laptop, mixing people and computer players in any seat.",
+    "shot": "a Ludo board with red, green, yellow and blue tokens"
+  },
+  "striker-saga": {
+    "about": "Striker Saga is carrom, the board game from every Indian home. Each day brings one trick-shot board, the same for everyone: pocket every coin in as few strikes as you can and send your result to the family group. You can also play a full match against the computer on Easy or Hard, or against a friend on the same phone.",
+    "how": [
+      "Slide the striker along your baseline to place it.",
+      "Pull back from the striker like a slingshot. The pull length sets the power and a guide line shows your aim.",
+      "Let go to flick. Pocket a coin to shoot again in a match; pocketing the striker is a foul.",
+      "In the daily board, clear every coin within the strikes allowed. In a match, pocket all your coins first and make sure the queen is covered."
+    ],
+    "touch": "Drag the striker left or right, then pull back from it and let go to shoot.",
+    "keys": "Use the mouse the same way: drag to place, pull back and release to shoot. P pauses and M mutes.",
+    "why": "The physics feel like a real board: coins clack, rebound off the frame and drop with a satisfying thunk. The daily board takes a minute or two, keeps a streak going, and gives everyone the same puzzle to compare.",
+    "shot": "a wooden carrom board with coins and a striker"
+  },
+  "rangoli-drop": {
+    "about": "Rangoli Drop is a falling-block puzzle set in a festival courtyard at night. Drop blocks of coloured powder and clear full rows. Every cleared row becomes a ring of petals in a rangoli that grows beside the board, drawn in the colours you cleared, so each rangoli is a picture of how you played.",
+    "how": [
+      "Move and rotate each falling block, then drop it into place. A ghost outline shows where it will land.",
+      "Fill a whole row to clear it. Clearing two, three or four rows at once scores more.",
+      "Clear a row in a single colour for a pure row: three times the points and golden petals.",
+      "Every ten rows the rangoli is finished, the level goes up and blocks fall faster. The run ends when the stack reaches the top."
+    ],
+    "touch": "Hold the phone sideways. Left thumb: ◀ ▶ move and ▼ drops faster. Right thumb: ROTATE and DROP. II pauses.",
+    "keys": "Left and Right move, Up or X rotates right, Z rotates left, Down drops faster, Space drops straight down, P or Esc pauses, R restarts, M mutes.",
+    "why": "A round fits a short break, the speed climbs just enough to keep you focused, and chasing pure rows adds a second goal to every block. Watching your rangoli bloom ring by ring is a calm reward.",
+    "shot": "coloured powder blocks falling beside a growing rangoli"
+  },
+  "navratna": {
+    "about": "Navratna is a gem-matching puzzle. Swap the nine traditional gems on a jeweller's velvet tray, line up three or more, and fill each customer's jewellery order before your moves run out. Polish away spreading tarnish, bring gold bangles down to the bottom row, and keep going: there is no last level.",
+    "how": [
+      "Swap two neighbouring gems to make a line of three or more of the same gem.",
+      "Match four for a banded gem that clears a row or column, an L or T shape for a filigree gem, and five for a Navratna ring.",
+      "Fill the customer's order shown at the top before you run out of moves.",
+      "Clear tarnished squares and drop gold bangles to the bottom when a level asks for it."
+    ],
+    "touch": "Drag a gem onto its neighbour, or tap one gem and then the neighbour.",
+    "keys": "Arrow keys move the cursor, Space or Enter picks a gem up and an arrow swaps it. P or Esc pauses, M mutes.",
+    "why": "Each level is a short puzzle with a clear goal, the gems and jewellery are drawn in a warm, rich style, and new kinds of challenge keep appearing as you go.",
+    "shot": "rows of coloured gems on a jeweller's velvet tray"
+  },
+  "garma-garam": {
+    "about": "Garma Garam is a food delivery game on a scooter, seen from above, across eight painted Indian cities and 24 shifts. What is in your box decides how you ride: chai spills on sharp turns, cake breaks on bumps, kulfi melts and biryani goes cold if you are slow.",
+    "how": [
+      "Pick up an order from the restaurant marked on the map.",
+      "Ride through the city to the customer, choosing a route that suits the food.",
+      "Take corners gently with chai and avoid bumps with cake, but hurry with kulfi and biryani.",
+      "Deliver in good condition and on time to finish the shift."
+    ],
+    "touch": "Hold the phone sideways. A thumb stick steers, GENTLE rides carefully and HORN clears the way.",
+    "keys": "Arrow keys or WASD steer, Shift rides gently, Space sounds the horn, Q swaps which order you follow, P pauses, M mutes.",
+    "why": "Every order changes how you have to ride, so the same streets feel different each time, and each city has its own painted look.",
+    "shot": "a delivery scooter riding through a painted Indian city, seen from above"
+  },
+  "scooter-safar": {
+    "about": "Scooter Safar is a scooter race across India: twelve places, each in its own season, from monsoon roads to winter hills. The season changes how the road grips, and squeezing past traffic fills a Josh meter that you spend as a burst of speed.",
+    "how": [
+      "Hold the accelerator and steer around the traffic.",
+      "Pass vehicles close without touching them, or pick up drinks on the road, to fill the Josh meter.",
+      "Spend Josh as a boost to get past rivals.",
+      "Read the season: wet roads need early steering. Finish in the top three to open the next stop."
+    ],
+    "touch": "Hold the phone sideways. Steer with the left thumb; GAS, BOOST and HORN are under the right thumb.",
+    "keys": "Arrow keys steer and accelerate, Shift boosts, H sounds the horn, P pauses, M mutes.",
+    "why": "Each place looks and drives differently, close passes are risky and rewarding, and a full boost through a gap in the traffic feels fast.",
+    "shot": "a scooter racing through traffic on an Indian road"
+  },
+  "bokaata": {
+    "about": "Vo.. Kaatta is a rooftop kite fight from the Indian kite festival. Pappu flies the patang while his sister Munni holds the firki. Cross strings with rival kites in a pech, pull or let out string to cut them, and loot the cut kites as they flutter down, round after round from morning to the lantern-lit night.",
+    "how": [
+      "Steer your kite toward a rival kite and cross strings with it.",
+      "Pull the string (khencho) to cut fast, or let it out (dheel) to slip and cut from below.",
+      "When a rival kite is cut, everyone shouts \"Vo.. Kaatta!\". Catch the falling kite to loot it.",
+      "Keep your own kite flying as the day turns to night."
+    ],
+    "touch": "Hold the two turn buttons to steer and hold the big KHENCHO button to pull. Let go to give dheel.",
+    "keys": "Left and Right or A and D turn the kite, hold Space, Up or W to pull, let go to give dheel. P pauses, M mutes.",
+    "why": "It captures the noise and colour of a festival rooftop, and every pech is a short duel of timing between pulling and letting go.",
+    "shot": "kites flying over the rooftops at a kite festival"
+  },
+  "baoli": {
+    "about": "Baoli is a cinematic sword platformer. Veera, a young swordswoman thrown to the bottom of an old stepwell fort, climbs six storeys back to the daylight: catching ledges, climbing ropes, timing rising spears and swinging blades, and fighting the fort's guards with a talwar.",
+    "how": [
+      "Run, jump and catch ledges to climb each storey of the stepwell.",
+      "Time your moves past spears, blades and closing jaali gates.",
+      "Pull levers and race to the gates before they shut.",
+      "Parry a guard's blow, then strike while he reels."
+    ],
+    "touch": "Held arrow buttons run, with buttons for a careful step, Up, Strike and Parry.",
+    "keys": "Arrows or A/D run, Up, W or Space jumps, Up climbs, Down climbs down, hold Shift for a careful step, X strikes or pulls a lever, Z parries. P pauses, M mutes.",
+    "why": "Movement is deliberate and weighty, every storey is a puzzle of timing, and the sword fights reward patience over button-mashing.",
+    "shot": "a swordswoman climbing the walls of an old stepwell"
+  },
+  "chhalaang": {
+    "about": "Chhalaang is a side-scrolling run-and-jump game through an Indian village. Chhotu leaps across lanes, mustard fields, rooftops, river ghats, an orchard, a hill path, a night fair and an old fort, bopping monkeys and goats, breaking dahi handis and gliding on a kite.",
+    "how": [
+      "Run and jump across each place; hold jump to go higher.",
+      "Land on monkeys and goats to bop them out of the way.",
+      "Jump into dahi handis from below to break them.",
+      "Reach the temple bell at the end of each place and ring it."
+    ],
+    "touch": "Held arrow buttons run and a JUMP button jumps; SHOOT appears when you carry the gulel.",
+    "keys": "Arrows or A/D run, Space, Up, W or Z jump, Shift runs faster, Down drops through a plank, X shoots the gulel. P pauses, M mutes.",
+    "why": "It is quick to pick up, every place has its own scenery and surprises, and gliding on a kite over a level is a joy.",
+    "shot": "a boy in a saffron kurta jumping across a village scene"
+  },
+  "chhupan-chhupai": {
+    "about": "Chhupan Chhupai is hide and seek in Vrindavan, across eight places. As Krishna you count under the kadamba tree and find Radha's friends by the sound of their anklets before they sneak back for \"Dhappa!\". As Radha you hide and slip past Krishna's gaze to the base.",
+    "how": [
+      "As the seeker, listen for anklets and search the hiding places.",
+      "Play the flute to stir hidden friends.",
+      "As the hider, pick a hiding place and wait for your chance.",
+      "Slip back to the base without being seen to call \"Dhappa!\"."
+    ],
+    "touch": "Drag anywhere on the left side to move, further to run; the buttons on the right search, hide and play the flute.",
+    "keys": "Arrows or WASD move, Shift runs (it is loud), Space searches or hides, F plays the flute. P pauses, M mutes.",
+    "why": "It turns a childhood game into a gentle stealth game where sound matters as much as sight, in a warm, storybook Vrindavan.",
+    "shot": "hide and seek among the trees of Vrindavan"
+  },
+  "jyoti-daud": {
+    "about": "Jyoti Daud is a runner. On the darkest night of the age, a young temple messenger carries the last flame from the ghats of Kashi to the hidden kingdom of Shambhala, running through the lands of the epics with Andhkaar, a storm of darkness, at their back. 24 levels.",
+    "how": [
+      "Change lanes to avoid obstacles as you run.",
+      "Jump over low obstacles and slide under high ones.",
+      "At a fork, choose the path you want.",
+      "Light diya gates to push the darkness back."
+    ],
+    "touch": "Swipe left or right to change lane, up to jump and down to slide; tap DIYA to light a diya gate.",
+    "keys": "Left/Right or A/D change lane, Up, W or Space jump, Down or S slide, E lights a diya gate. P pauses, M mutes.",
+    "why": "It is fast, the story gives every run a purpose, and each level brings a new land from the epics.",
+    "shot": "a messenger running with a flame along a lit path at night"
+  },
+  "gyaan-yatra": {
+    "about": "Gyaan Yatra is a quiz journey of 25 stops. Answer timed questions on the Ramayana, the Mahabharata, festivals and scriptures, then Indian history from Harappa to the Republic and general knowledge of Bharat. Every answer teaches a fact that goes into your Gyaan Kosh.",
+    "how": [
+      "Read the question and pick one of four answers before the time runs out.",
+      "Use a lifeline when you are stuck: 50:50 removes two wrong answers, and +Samay adds time.",
+      "Read the fact shown after each answer.",
+      "Score well at a stop to move on to the next one."
+    ],
+    "touch": "Tap an answer, tap a lifeline, then tap Aage to go on.",
+    "keys": "1 to 4 or A to D answer, F uses 50:50, T adds time, Enter goes on. P pauses, M mutes.",
+    "why": "You learn something with every question, the journey gives a sense of progress, and your Gyaan Kosh keeps the facts you have collected.",
+    "shot": "a quiz question with four answers on a journey map"
+  },
+  "chhota-chef": {
+    "about": "Chhota Chef is a cooking game set in a home kitchen. Make eight real Indian dishes step by step: pour, boil, chop, stir, roll, flip, fry and garnish, each step with its own timing, for family and neighbours who each want it their way.",
+    "how": [
+      "Read the order: each guest wants the dish a little differently.",
+      "Do each step with its own action: hold to pour, tap to chop or flip, draw circles to stir.",
+      "Add spices from the masala dabba.",
+      "Say \"Bas\" when it is done and see how the guest likes it."
+    ],
+    "touch": "Hold to pour, tap to time a boil, flip or chop, drag circles to stir, drag to roll, and hold over the plate to sprinkle.",
+    "keys": "Space does each step's main action, arrows roll, 1 to 7 pick spices, Enter says Bas. P pauses, M mutes.",
+    "why": "Every step feels hands-on, the dishes are familiar home cooking, and pleasing a fussy relative is a small, sweet victory.",
+    "shot": "a home kitchen with a dish being cooked on the stove"
+  },
+  "gudiya-ghar": {
+    "about": "Gudiya Ghar is a dollhouse decorating game. Decorate eight rooms for each visitor and festival: drag in furniture, diyas, rangoli, torans, kites and lights, recolour them, and see whether Nani, the cousins or the Diwali guests love it.",
+    "how": [
+      "See who is visiting and what they like.",
+      "Drag furniture and decorations from the tray into the room.",
+      "Tap an item to change its colour, and drag it back to the tray to remove it.",
+      "Call the visitor in and see how they react."
+    ],
+    "touch": "Drag items into the room and around it, tap to recolour, and drag back to the tray to remove.",
+    "keys": "Arrows pick an item, Space places it, C recolours, Backspace removes, Enter calls the visitor. P pauses, M mutes.",
+    "why": "There is no wrong answer, only happy guests, and the festival decorations make every room feel like home.",
+    "shot": "a decorated dollhouse room with festive lights"
+  },
+  "gudiya-ki-shaadi": {
+    "about": "Gudiya Ki Shaadi is a dress-up game. Dress a desi doll for ten family functions of the year, from a puja to haldi, mehendi, garba, Diwali, Eid and Holi, up to her own shaadi: pick the outfit, dupatta, hair and jewellery, and the host judges the look.",
+    "how": [
+      "See which function is next and what suits it.",
+      "Choose an outfit, dupatta, hairstyle and jewellery from the tabs.",
+      "Tap an item again or a swatch to change its colour.",
+      "Press Taiyaar when the look is ready and hear what the host thinks."
+    ],
+    "touch": "Tap a tab, tap an item to wear it, tap again or a swatch to recolour, Hatao to take it off, Taiyaar when done.",
+    "keys": "Tab changes the tab, arrows pick, Space wears or recolours, Backspace takes off, Enter for Taiyaar. P pauses, M mutes.",
+    "why": "It celebrates the clothes and colours of Indian festivals, and building a look for each occasion is relaxing and creative.",
+    "shot": "a doll dressed in a festive Indian outfit"
+  },
+  "murga-jhapat": {
+    "about": "Murga Jhapat is the playground rooster fight. Hop on one leg, hold your ankle and shoulder-barge the toughest kids out of the chalk circle, across eight levels from the PE period to the inter-school final.",
+    "how": [
+      "Hop around the chalk circle on one leg.",
+      "Shove your rival at the right moment to knock them off balance.",
+      "Brace to dig in when they charge at you.",
+      "Push them out of the circle to win the bout."
+    ],
+    "touch": "Drag with the left thumb to hop, tap JHAPAT to shove and hold BRACE to dig in.",
+    "keys": "WASD or arrows hop, J or Space shove, K or Shift brace. P pauses, M mutes.",
+    "why": "It is a funny, quick duel that anyone who grew up in an Indian school will recognise.",
+    "shot": "two kids hopping on one leg inside a chalk circle"
+  },
+  "kanche": {
+    "about": "Kanche is the street marbles game. Place your big glass kancha on the line, pull back and flick it to knock marbles out of the ring and into the gucchi, across eight gali and maidan levels against the neighbourhood kids.",
+    "how": [
+      "Slide your shooter along the line to place it.",
+      "Pull back to aim and set the power.",
+      "Let go to flick and knock marbles out of the ring or into the gucchi.",
+      "Beat the neighbourhood kids to finish each level."
+    ],
+    "touch": "Slide the strip at the bottom to place the shooter, then drag back anywhere else to aim and let go to flick.",
+    "keys": "Left and Right slide the shooter, Space starts aiming, Left and Right aim, Up and Down set power, Space flicks. P pauses, M mutes.",
+    "why": "A classic street game with satisfying glass-on-glass physics, and short levels that are easy to replay.",
+    "shot": "glass marbles in a ring drawn on the ground"
+  },
+  "gulel": {
+    "about": "Gulel is a slingshot game. Pull back the gulel and arc pebbles to knock mangoes off the tree, tin cans off the school wall and matkas off their poles, across eight village and mela levels.",
+    "how": [
+      "Pull back to load the gulel.",
+      "Aim with the direction of your pull and set the power by how far you pull.",
+      "Let go to shoot and watch the pebble's arc.",
+      "Knock down the targets to clear the level."
+    ],
+    "touch": "Touch anywhere and drag back to pull, then let go to shoot.",
+    "keys": "Up and Down aim, Left and Right set power, Space shoots. P pauses, M mutes.",
+    "why": "Reading the arc is simple to learn and fun to master, and every target falls with a satisfying knock.",
+    "shot": "a slingshot aimed at mangoes on a tree"
+  },
+  "lakshya": {
+    "about": "Lakshya is an archery game. Draw the bow with one thumb, read the wind flag and the drop, and put arrows in the gold across eight ranges, up to the spinning fish of the swayamvar.",
+    "how": [
+      "Touch and hold to draw the bow.",
+      "Slide to aim; the sight sits above your thumb.",
+      "Watch the wind flag and allow for the drop over distance.",
+      "Let go to shoot and aim for the gold."
+    ],
+    "touch": "Touch and hold to draw, slide to aim and let go to shoot.",
+    "keys": "Arrows aim, hold Space to draw and let go to shoot. P pauses, M mutes.",
+    "why": "Each shot is a calm moment of focus, and hitting the spinning fish at the end feels earned.",
+    "shot": "an archer aiming at a target on an outdoor range"
+  },
+  "mela-darts": {
+    "about": "Mela Darts is a darts game. Pop balloons at the mela stall, then move on to real dartboards and a 301 match against the dhaba champion, across eight levels.",
+    "how": [
+      "Touch and hold to raise the dart.",
+      "Slide to aim; the sight sits above your thumb.",
+      "Let go to throw.",
+      "Pop the balloons or score the points the level asks for."
+    ],
+    "touch": "Touch and hold to raise the dart, slide to aim and let go to throw.",
+    "keys": "Arrows aim, hold Space and let go to throw. P pauses, M mutes.",
+    "why": "It starts as a light fairground game and grows into a real darts match, with a steady hand as the only thing you need.",
+    "shot": "darts and balloons at a fairground stall"
+  },
+  "drone-rush": {
+    "about": "Drone Rush is a drone racing game. Thread your drone through glowing gates at full throttle, beat three rival drones over a ladder of six tracks, and earn boost by flying each gate dead centre.",
+    "how": [
+      "Fly through each glowing gate in order.",
+      "Hit gates dead centre to earn boost.",
+      "Use the air-brake to turn tighter.",
+      "Finish ahead of the rival drones to open the next track."
+    ],
+    "touch": "A thumb stick flies the drone, with BOOST and BRAKE buttons.",
+    "keys": "W/S or Up/Down climb and dive, A/D or Left/Right turn, Shift boosts, Space air-brakes, R returns to the last gate. P pauses, M mutes.",
+    "why": "The speed is intense, the gates give a clear line to follow, and a perfect run through every centre feels great.",
+    "shot": "a racing drone flying through glowing gates"
+  },
+  "gully-rumble": {
+    "about": "Gully Rumble is a one-on-one street fighting game. Pick one of ten everyday heroes and one of ten big Indian cities, and win best of three rounds against a computer rival in front of a cheering crowd.",
+    "how": [
+      "Pick your fighter and a city.",
+      "Mix light and heavy attacks, and save your special for the right moment.",
+      "Block high or low, and sweep a rival off their feet.",
+      "Win two rounds to win the fight."
+    ],
+    "touch": "Hold the phone sideways: a four-way pad on the left, and LIGHT, HEAVY and SPECIAL on the right. II pauses.",
+    "keys": "A/D move, W jumps, S crouches, Q light, E heavy, Space special, Z blocks, X sweeps. P or Esc pauses, M mutes.",
+    "why": "Ten very different fighters and ten lively cities, with simple controls that still reward timing.",
+    "shot": "two street fighters facing each other in a city"
+  },
+  "last-light": {
+    "about": "Last Light is a calm fishing game. Fish off an old pier across five levels, one evening each. Common fish bite all afternoon, a catfish comes out at night, and two rare fish, the Duskfin and the Ember Pike, wait for the patient.",
+    "how": [
+      "Hold and release to cast your line.",
+      "Watch the float and strike when it dips.",
+      "Hold to reel the fish in without snapping the line.",
+      "Fast-forward time to wait for the evening's rare fish."
+    ],
+    "touch": "Hold and release Action to cast, tap Action on the dip to strike, and hold Action to reel.",
+    "keys": "Space casts, strikes and reels, F fast-forwards time, P or Esc pauses, M mutes, Enter starts, H shows how to play.",
+    "why": "It is the gentlest game on the site: a quiet pier, a changing sky and the small thrill of a rare bite.",
+    "shot": "a fishing line cast from an old pier at dusk"
+  }
+}

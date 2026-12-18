@@ -35,12 +35,12 @@ Plain static files, no build step. Vercel serves the repo as it is.
 4. Add the picture to `SHELL` in `sw.js` and bump `CACHE` (e.g. `pyg-v2`) so phones pick up the change.
 5. Add `<script src="/nav.js" defer></script>` before `</body>` in the game's `index.html`, and add the game to `GAMES` in `nav.js`.
    That is the in-game "Games" button (back to the hub or on to another game). It hides while `window.game.scene` is `play`, `race` or `vs`.
-6. Add the game to `seo/games.json` and run `node seo/build.mjs`: its search title, description, share card and sitemap entry. See `seo/README.md`.
+6. Add the game to `seo/games.json` and `seo/pages.json` and run `node seo/build.mjs`: its search title, description, share card, About & how to play section and sitemap entry. See `seo/README.md`.
 
 ## Updating a game
 
 Re-run step 1, replace the game's folder, re-add the `nav.js` script tag (step 5), run `node seo/build.mjs` (step 6), bump `CACHE` in `sw.js`.
-Mohalla Match is built from `d:/codebase/aakhri-over-3d` (`npx next build`, copy `out/` here as `mohalla-match/`); its layout already loads `nav.js`.
+Mohalla Match is built from `d:/codebase/aakhri-over-3d` (`npx next build`, copy `out/` here as `mohalla-match/`); its layout already loads `nav.js`, and its page renders the About section from `app/about.html` (a copy of `seo/mohalla-about.html`).
 
 ## Try it locally
 
@@ -75,6 +75,19 @@ Last Light have no hook, so `nav.js` treats their results screen as the end of a
 ## Player feedback
 
 Every game's menu (through `nav.js`) and the home page footer have **Send feedback**. In another language the home page also asks for better wording. `feedback.js` opens the box; `api/feedback.js` checks and stores the note (the newest 2000 are kept, 8 an hour from one network, 500 a day in all). Notes show on `/admin/` under **Player feedback**: mark them done or delete them, and **Copy translation fixes** gives `Game | Language | Shown | Better` lines ready to apply to `lang/src/*.txt`. It uses the same Upstash database as the play counts.
+
+## Usage events (analytics)
+
+`analytics.js` sends anonymous product-usage events to an analytics service, **once one is set up**. Until then it loads nothing and sends nothing; games never wait for it.
+
+- **To switch it on**, edit `PROVIDER` near the top of `analytics.js` (the comment above it shows both forms), bump `CACHE` in `sw.js` and deploy:
+  - Plausible, no cookies (recommended): `{ name: 'plausible', domain: 'playyourgame.online' }`
+  - Google Analytics 4: `{ name: 'ga4', id: 'G-XXXXXXXXXX' }`, the Measurement ID from GA4 → Admin → Data streams. It runs with analytics and advertising cookies denied, Google signals and ad personalisation off.
+- **Events:** `page_view`, `game_page_view`, `game_start`, `game_complete`, `game_restart`, `game_pause`, `game_share`, `game_recommendation_click`, `returning_player`, `pwa_install_prompt_shown`, `pwa_install_accepted`, `pwa_install_dismissed`.
+- **Properties, and only these:** `game_id`, `game_title`, `game_category`, `level_or_mode`, `device_type` (phone, tablet or computer), `source_page` (for the two views: where the visitor came from, `direct`, `external`, `app` or a page of the site; for every other event: the page it happened on), `result` (one word, such as `finished`, `ended`, `play_again`, `copy_link`). Anything else passed in is dropped, and values are cut to short plain words.
+- **Where they come from:** `nav.js` sends the game events by watching `window.game.scene` (the scene every game already reports): entering `play`/`race`/`vs` is a start (a restart when it comes straight after a results screen), `pause` a pause, `results`/`result`/`over`/`photo` a completion (`finished` when the game also announced a finished level or round with `pyg:level`, else `ended`). Games that report no scene count their first tap or key press as the start. The menu's Restart, its game suggestions, the card after a round, the About panel's links and Share button, and the install button add the rest. The home page sends its own install events and the clicks on its "Continue playing" and "Start your first game" rows.
+- **Never sent:** names, emails, typed text, exact location or the visitor's id. Nothing at all with Do Not Track, Global Privacy Control, or the privacy page's "Don't count me" switch.
+- **Testing:** add `?pyg-debug` to any address to see each event in the console; `PYGA.log` keeps the last 50 either way, and `PYGA.enabled` says whether a provider is on.
 
 ## Languages
 
