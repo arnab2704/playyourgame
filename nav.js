@@ -95,6 +95,7 @@
     '#pyg-nav a:focus-visible,#pyg-nav button:focus-visible{outline:3px solid #49e7ff;outline-offset:2px}' +
     '#pyg-nav .p>a img{width:72px;height:40px;object-fit:cover;border-radius:8px;border:2px solid var(--acc)}' +
     '#pyg-nav .p>a b{display:block;font:900 15px/1.1 "Arial Black","Segoe UI Black",system-ui,sans-serif}#pyg-nav .p>a small{color:rgba(255,244,224,.75);font-size:12px}' +
+    '#pyg-nav .fbk{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:2px 0 6px;border-radius:12px;border:1px solid rgba(169,255,69,.45);background:rgba(169,255,69,.1);color:#a9ff45;font:800 14px/1.1 system-ui,sans-serif;cursor:pointer}#pyg-nav .fbk:hover{background:rgba(169,255,69,.18)}' +
     '#pyg-nav .h{margin:8px 8px 4px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,244,224,.7)}' +
     '#pyg-rec{position:fixed;z-index:2147483100;right:calc(10px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));width:min(318px,calc(100vw - 20px));padding:10px 10px 10px;border-radius:16px;background:rgba(8,10,30,.95);border:2px solid rgba(169,255,69,.55);box-shadow:0 10px 30px rgba(0,0,0,.5);color:#fff4e0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;opacity:0;transform:translateY(16px);transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1)}' +
     '#pyg-rec.in{opacity:1;transform:none}' +
@@ -115,6 +116,7 @@
   var html = '<button class="b" type="button" aria-haspopup="true" aria-expanded="false"><span class="g"><i></i><i></i><i></i><i></i></span>GAMES</button><div class="p" role="menu" aria-label="Games menu">' +
     '<div class="acts"><a class="home" href="/" role="menuitem">Home</a><button type="button" data-act="restart" role="menuitem">Restart</button><button type="button" data-act="resume" role="menuitem">Continue</button></div>' +
     (window.PYG ? '<label class="lg">Language <select translate="no">' + Object.keys(PYG.LANGS).map(function (k) { return '<option value="' + k + '"' + (k === PYG.lang ? ' selected' : '') + '>' + PYG.LANGS[k] + '</option>'; }).join('') + '</select></label>' : '') +
+    '<button type="button" class="fbk" data-act="feedback" role="menuitem">Send feedback</button>' +
     '<div class="h">Play another game</div>';
   similar().forEach(function (g) {
     html += '<a href="/' + g.slug + '/" role="menuitem" style="--acc:' + g.acc + '"><img src="/img/' + g.slug + '.jpg" alt="" loading="lazy"><span><b>' + g.name + '</b><small>' + g.tag + '</small></span></a>';
@@ -132,6 +134,13 @@
   btn.addEventListener('click', function () { setOpen(!nav.classList.contains('open')); });
   nav.querySelector('[data-act="restart"]').addEventListener('click', function () { location.reload(); });
   nav.querySelector('[data-act="resume"]').addEventListener('click', function () { setOpen(false); btn.focus(); });
+  // the feedback box: loaded on first use; in a language other than English it opens on "Translation fix"
+  nav.querySelector('[data-act="feedback"]').addEventListener('click', function () {
+    setOpen(false);
+    var go = function () { window.PYGFeedback.open({ game: me ? here : 'other', kind: window.PYG && PYG.lang !== 'en' ? 'translation' : 'bug' }); };
+    if (window.PYGFeedback) return go();
+    var s = document.createElement('script'); s.src = '/feedback.js'; s.onload = go; document.head.appendChild(s);
+  });
   document.addEventListener('pointerdown', function (e) { if (!nav.contains(e.target)) setOpen(false); }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('open')) { setOpen(false); } }, true);
   function add() { document.body.appendChild(nav); }

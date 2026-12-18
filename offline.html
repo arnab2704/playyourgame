@@ -63,7 +63,7 @@
         if ([...files.get(path.replace(/index\.html$/, ''))].filter(f => !/\/(index\.html)?$/.test(f)).length === 0) continue; // only its page: fetched ahead, not played
         const dir = path.replace(/index\.html$/, ''); if (seen.has(dir)) continue;
         const res = await store.match(req), m = res && (await res.text()).match(/<title>([^<]*)<\/title>/);
-        if (m && !/offline/i.test(m[1])) seen.set(dir, m[1].split(/ [·|-] /)[0].trim());
+        if (m && !/offline/i.test(m[1])) seen.set(dir, m[1].split(/ [·|–-] /)[0].trim());
       }
     }
     if (!seen.size) return;

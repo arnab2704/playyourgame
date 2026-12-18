@@ -7,7 +7,7 @@ for (const k of ['KV_REST_API_URL', 'UPSTASH_REDIS_REST_URL', 'BLOB_READ_WRITE_T
 process.env.ADMIN_PASSWORD = 'try-it-on-my-computer'; // works only here; the live site has its own
 process.env.PLAYS_FILE = path.join(ROOT, 'data', demo ? 'plays-demo.json' : 'plays.json');
 if (demo) await makeDemo();
-const api = {}; for (const n of ['reviews', 'play', 'admin']) api[n] = (await import(pathToFileURL(path.join(ROOT, 'api', n + '.js')))).default;
+const api = {}; for (const n of ['reviews', 'play', 'admin', 'feedback']) api[n] = (await import(pathToFileURL(path.join(ROOT, 'api', n + '.js')))).default;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.json': 'application/json',
   '.webmanifest': 'application/manifest+json', '.txt': 'text/plain', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.glb': 'model/gltf-binary', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav' };
 http.createServer(async (req, res) => {

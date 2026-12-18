@@ -1,8 +1,10 @@
 // The numbers behind /admin/. Sign in with ADMIN_PASSWORD (12 characters or more, set in Vercel's project settings).
 // POST { password } signs in, POST { out: true } signs out, GET ?days=7 gives the numbers, GET ?live=1 only who is playing now.
+// GET ?notes=1 gives players' feedback; POST { note: id, set: 'done' | 'open' | 'delete' } changes one (signed in).
 import { createHmac } from 'node:crypto';
 import { GAMES, LIVE_MS, P, bodyOf, india, ipOf, ownPage, passwordSet, ready, run, same, sign, signedIn, table } from './_store.js';
 import { hasStore, readDoc } from './reviews.js';
+import { changeNote, listNotes } from './feedback.js';
 const HOURS = 12, TRIES = 10, DAYS = new Set([1, 7, 30, 90]);
 
 async function playing() {
@@ -40,6 +42,11 @@ export default async function handler(req, res) {
       if (!ownPage(req)) return res.status(403).json({ error: 'other site' });
       const b = bodyOf(req) || {};
       if (b.out) { cookie('', 0); return res.status(200).json({ ok: true }); }
+      if (b.note !== undefined) {
+        if (!signedIn(req)) return res.status(401).json({ error: 'sign in' });
+        if (!['done', 'open', 'delete'].includes(b.set)) return res.status(400).json({ error: 'bad change' });
+        return (await changeNote(b.note, b.set)) ? res.status(200).json({ ok: true }) : res.status(404).json({ error: 'no such note' });
+      }
       // ten tries per network address in a quarter of an hour; the address is scrambled and forgotten after that
       const key = P() + 'try:' + createHmac('sha256', process.env.ADMIN_PASSWORD).update(ipOf(req)).digest('hex').slice(0, 24);
       const [n] = await run([['INCR', key]]); if (n === 1) await run([['EXPIRE', key, 900]]);
@@ -51,6 +58,7 @@ export default async function handler(req, res) {
     if (req.method !== 'GET') { res.setHeader('Allow', 'GET, POST'); return res.status(405).json({ error: 'method' }); }
     if (!signedIn(req)) return res.status(401).json({ error: 'sign in' });
     if (req.query.live) return res.status(200).json({ now: await playing() });
+    if (req.query.notes) return res.status(200).json({ notes: await listNotes() });
     const days = DAYS.has(Number(req.query.days)) ? Number(req.query.days) : 7;
     const [now, n, r] = await Promise.all([playing(), numbers(days), ratings()]);
     return res.status(200).json({ now, ...n, ratings: r });

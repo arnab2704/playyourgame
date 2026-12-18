@@ -1,6 +1,6 @@
 # Play Your Game
 
-Free little browser games for a quick break: https://playyourgame.vercel.app
+Free little browser games for a quick break: https://playyourgame.online
 
 | Game | Folder | |
 |---|---|---|
@@ -35,10 +35,11 @@ Plain static files, no build step. Vercel serves the repo as it is.
 4. Add the picture to `SHELL` in `sw.js` and bump `CACHE` (e.g. `pyg-v2`) so phones pick up the change.
 5. Add `<script src="/nav.js" defer></script>` before `</body>` in the game's `index.html`, and add the game to `GAMES` in `nav.js`.
    That is the in-game "Games" button (back to the hub or on to another game). It hides while `window.game.scene` is `play`, `race` or `vs`.
+6. Add the game to `seo/games.json` and run `node seo/build.mjs`: its search title, description, share card and sitemap entry. See `seo/README.md`.
 
 ## Updating a game
 
-Re-run step 1, replace the game's folder, re-add the `nav.js` script tag (step 5), bump `CACHE` in `sw.js`.
+Re-run step 1, replace the game's folder, re-add the `nav.js` script tag (step 5), run `node seo/build.mjs` (step 6), bump `CACHE` in `sw.js`.
 Mohalla Match is built from `d:/codebase/aakhri-over-3d` (`npx next build`, copy `out/` here as `mohalla-match/`); its layout already loads `nav.js`.
 
 ## Try it locally
@@ -70,6 +71,10 @@ Last Light have no hook, so `nav.js` treats their results screen as the end of a
 - Days and hours are India time. Visitor numbers are estimates (within about 1%). Preview copies on Vercel keep separate counts.
 - **On your computer:** `node dev.mjs` (real counts from your own play) or `node dev.mjs --demo` (made-up numbers), then open http://localhost:8000/admin/. The local password is near the top of `dev.mjs`.
 - If what is counted changes, change `privacy.html` in the same release.
+
+## Player feedback
+
+Every game's menu (through `nav.js`) and the home page footer have **Send feedback**. In another language the home page also asks for better wording. `feedback.js` opens the box; `api/feedback.js` checks and stores the note (the newest 2000 are kept, 8 an hour from one network, 500 a day in all). Notes show on `/admin/` under **Player feedback**: mark them done or delete them, and **Copy translation fixes** gives `Game | Language | Shown | Better` lines ready to apply to `lang/src/*.txt`. It uses the same Upstash database as the play counts.
 
 ## Languages
 

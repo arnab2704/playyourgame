@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Player numbers · Play Your Game</title>
+<title>Player numbers and feedback · Play Your Game</title>
 <link rel="icon" type="image/svg+xml" href="/img/pyg-mark.svg">
 <style>
   @font-face { font-family: "Baloo 2"; font-weight: 400 800; src: url(/fonts/baloo2-latin.woff2) format("woff2"); }
@@ -46,6 +46,11 @@
   #hours { display: flex; gap: 2px; align-items: flex-end; height: 130px; border-bottom: 1px solid var(--soft); } #hours div { flex: 1; background: var(--lime); min-height: 1px; border-radius: 2px 2px 0 0; }
   footer { padding: 24px 0 40px; display: grid; gap: 10px; }
   label.sw { display: inline-flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer; } label.sw input { width: 22px; height: 22px; min-height: 0; accent-color: var(--lime); }
+  .notes { display: grid; gap: 10px; } .note { border: 1.5px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 8px; } .note.done { opacity: .55; }
+  .note .hd { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .tag { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: var(--line); }
+  .tag.translation { background: #173a4a; color: #a6ecff; } .tag.bug { background: #4a1730; color: #ffc0dc; } .tag.idea { background: #2e4a17; color: #d4ffa6; }
+  .note .msg { white-space: pre-wrap; overflow-wrap: anywhere; } .note .fix { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; font-size: 15px; } .note .fix b { color: var(--soft); font-weight: 600; }
+  .note .row button { min-height: 38px; font-size: 14px; } #nfilter [aria-pressed=true] { background: var(--ink); color: #080915; }
   [hidden] { display: none !important; }
   @media (max-width: 860px) { #top, .three { grid-template-columns: minmax(0, 1fr); } .kpi { grid-template-columns: 1fr 1fr; } td:first-child { white-space: normal; } }
 </style>
@@ -71,6 +76,7 @@
     <div class="box"><h2>Devices</h2><div id="devs"></div><div id="apps" style="margin-top:14px"></div><p class="soft">Share of daily visitors</p></div>
     <div class="box"><h2>Busy hours</h2><div id="hours" role="img"></div><div class="ends soft"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span><span>11 pm</span></div><p class="soft">Rounds started, India time</p></div>
   </section>
+  <section class="box"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">Player feedback</h2><div class="row"><div class="row" id="nfilter" role="group" aria-label="Show"><button data-f="open">To do</button><button data-f="translation">Translations</button><button data-f="bug">Problems</button><button data-f="idea">Ideas</button><button data-f="done">Done</button><button data-f="all">All</button></div><button id="ncopy">Copy translation fixes</button></div></div><p class="soft" id="nmsg" role="status" style="margin-bottom:10px"></p><div class="notes" id="notes"></div></section>
   <section class="box"><h2>Ratings since launch</h2><div id="rates"></div></section>
   <footer class="soft"><p id="stamp"></p><p>A visitor is one browser: the same person on a phone and a laptop counts as two. Visitor numbers are estimates. Offline play and browsers that ask not to be tracked are not counted.</p>
     <label class="sw"><input type="checkbox" id="me"> <span>Don't count this device (for your own visits)</span></label></footer>
@@ -100,7 +106,7 @@
     if (a.d.error === 'setup') return signIn(WHY[a.d.need]);
     $('login').hidden = true; $('app').hidden = false;
     if (a.code !== 200) { $('msg').textContent = 'The numbers did not load. Press Refresh to try again.' + (data ? ' What you see below is from before.' : ''); return; }
-    $('msg').textContent = ''; data = a.d; draw(); clearInterval(timer); timer = setInterval(tick, 60e3);
+    $('msg').textContent = ''; data = a.d; draw(); clearInterval(timer); timer = setInterval(tick, 60e3); loadNotes();
   }
   async function tick() { // only "playing now" renews itself, to spare the database
     if (document.hidden || !data) return;
@@ -158,6 +164,44 @@
     cols($('hours'), Array.from({ length: 24 }, (_, i) => [(i % 12 || 12) + (i < 12 ? ' am' : ' pm'), data.hours[String(i).padStart(2, '0')] || 0]));
     $('rates').replaceChildren(ratings(data.ratings));
   }
+  // ---- players' feedback ----
+  const KIND = { translation: 'Translation', bug: 'Problem', idea: 'Idea', other: 'Other' };
+  let notes = [], nf = 'open';
+  async function loadNotes() {
+    let a; try { a = await ask('?notes=1'); } catch { a = { code: 0, d: {} }; }
+    if (a.code === 200) { notes = a.d.notes || []; drawNotes(); } else $('nmsg').textContent = 'Feedback did not load. Press Refresh to try again.';
+  }
+  function shown() { return notes.filter(n => nf === 'all' || (nf === 'done' ? n.done : !n.done && (nf === 'open' || n.kind === nf))); }
+  function drawNotes() {
+    for (const b of $('nfilter').children) b.setAttribute('aria-pressed', b.dataset.f === nf);
+    const list = shown(), open = notes.filter(n => !n.done).length;
+    $('nmsg').textContent = notes.length ? open + ' to do, ' + (notes.length - open) + ' done.' : 'No feedback yet. Players send it from the Games menu in any game, or from the footer of the home page.';
+    $('notes').replaceChildren(...list.map(n => {
+      const d = el('div', null, 'note' + (n.done ? ' done' : '')), hd = el('div', null, 'hd');
+      hd.append(el('span', KIND[n.kind] || n.kind, 'tag ' + n.kind), el('b', n.game === 'home' ? 'Home page' : n.game === 'other' ? 'Other page' : name(n.game)),
+        el('span', [LANG[n.lang] || n.lang, DEV[n.dev] || n.dev, n.app ? 'installed app' : 'browser', new Date(n.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })].join(' · '), 'soft'));
+      d.append(hd);
+      if (n.shown || n.better) { const f = el('div', null, 'fix'); if (n.shown) f.append(el('b', 'Shown'), el('span', n.shown)); if (n.better) f.append(el('b', 'Better'), el('span', n.better)); d.append(f); }
+      if (n.msg) d.append(el('p', n.msg, 'msg'));
+      if (n.contact) d.append(el('p', 'Reply to: ' + n.contact, 'soft'));
+      const r = el('div', null, 'row'), done = el('button', n.done ? 'Mark to do' : 'Mark done'), del = el('button', 'Delete');
+      done.onclick = () => change(n, n.done ? 'open' : 'done'); del.onclick = () => { if (confirm('Delete this feedback for good?')) change(n, 'delete'); };
+      r.append(done, del); d.append(r); return d;
+    }));
+  }
+  async function change(n, set) {
+    let a; try { a = await ask('', { note: n.id, set }); } catch { a = { code: 0 }; }
+    if (a.code === 401) return signIn();
+    if (a.code !== 200) { $('nmsg').textContent = 'That change was not saved. Try again.'; return; }
+    if (set === 'delete') notes = notes.filter(x => x !== n); else n.done = set === 'done';
+    drawNotes();
+  }
+  $('nfilter').onclick = e => { if (e.target.dataset.f) { nf = e.target.dataset.f; drawNotes(); } };
+  $('ncopy').onclick = async () => {
+    const t = notes.filter(n => n.kind === 'translation' && !n.done).map(n => [name(n.game), LANG[n.lang] || n.lang, 'Shown: ' + (n.shown || '-'), 'Better: ' + (n.better || '-'), n.msg ? 'Note: ' + n.msg.replace(/\n/g, ' ') : ''].filter(Boolean).join(' | ')).join('\n');
+    if (!t) { $('nmsg').textContent = 'No translation fixes to do.'; return; }
+    try { await navigator.clipboard.writeText(t); $('nmsg').textContent = 'Copied. Paste them to Claude to apply.'; } catch { $('nmsg').textContent = 'Could not copy on this browser.'; }
+  };
   $('days').onclick = e => { if (e.target.dataset.d) { days = +e.target.dataset.d; load(); } };
   $('re').onclick = load;
   $('out').onclick = async () => { let a = {}; try { a = await ask('', { out: true }); } catch {} if (a.code !== 200) { $('msg').textContent = 'Could not sign out. Check the connection and try again.'; return; } data = null; signIn('You are signed out.'); };

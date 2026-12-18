@@ -38,9 +38,25 @@
   ],
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "playyourgame.vercel.app"
+        }
+      ],
+      "destination": "https://playyourgame.online/:path*",
+      "permanent": true
+    },
+    {
       "source": "/aakhri-over",
       "destination": "/mohalla-match/",
-      "permanent": false
+      "permanent": true
+    },
+    {
+      "source": "/aakhri-over/",
+      "destination": "/mohalla-match/",
+      "permanent": true
     }
   ]
 }

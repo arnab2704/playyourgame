@@ -57,7 +57,13 @@ async function local(cmds) {
       case 'PFADD': { const h = at(k, 1).v, had = h[a[0]]; h[a[0]] = 1; return had ? 0 : 1; }
       case 'PFCOUNT': return new Set([k, ...a].flatMap(x => Object.keys(at(x).v))).size;
       case 'ZADD': at(k, 1).v[a[1]] = Number(a[0]); return 1;
-      case 'ZREM': delete at(k).v[a[0]]; return 1;
+      case 'ZREM': { const h = at(k).v; a.forEach(m => delete h[m]); return a.length; }
+      case 'ZCARD': return Object.keys(at(k).v).length;
+      case 'ZRANGE': case 'ZREVRANGE': { const l = Object.entries(at(k).v).sort((x, y) => x[1] - y[1]).map(([m]) => m); if (c === 'ZREVRANGE') l.reverse(); const e = Number(a[1]); return l.slice(Number(a[0]), e < 0 ? l.length + e + 1 : e + 1); }
+      case 'HSET': { const h = at(k, 1).v; for (let i = 0; i < a.length; i += 2) h[a[i]] = String(a[i + 1]); return a.length / 2; }
+      case 'HGET': { const v = at(k).v[a[0]]; return v == null ? null : String(v); }
+      case 'HMGET': { const h = at(k).v; return a.map(f => (h[f] == null ? null : String(h[f]))); }
+      case 'HDEL': { const h = at(k).v; a.forEach(f => delete h[f]); return a.length; }
       case 'ZREMRANGEBYSCORE': { const h = at(k).v; for (const m in h) if (h[m] <= Number(a[1])) delete h[m]; return 0; }
       case 'ZRANGEBYSCORE': return Object.entries(at(k).v).filter(([, s]) => s >= Number(a[0])).map(([m]) => m);
       case 'INCR': { const h = at(k, 1).v; return (h.n = (h.n || 0) + 1); }

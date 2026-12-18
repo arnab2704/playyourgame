@@ -1,0 +1,7 @@
+# Play Your Game
+User-agent: *
+Disallow: /api/
+Disallow: /admin/
+Allow: /
+
+Sitemap: https://playyourgame.online/sitemap.xml
