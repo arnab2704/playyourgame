@@ -39,6 +39,7 @@
   // m: the moods used by the home page filters; similar games share them
   var GAMES = [
     { slug: 'mohalla-match', name: 'Mohalla Match', tag: 'Cricket', acc: '#7dff6a', m: 'cricket quick friends' },
+    { slug: 'ek-tappa', name: 'Ek Tappa', tag: 'Gully cricket', acc: '#f2b33d', m: 'cricket quick' },
     { slug: 'striker-saga', name: 'Striker Saga', tag: 'Carrom', acc: '#ffb347', m: 'friends classic quick' },
     { slug: 'chhota-chef', name: 'Chhota Chef', tag: 'Cooking', acc: '#ff9f1c', m: 'chill quick' },
     { slug: 'gudiya-ghar', name: 'Gudiya Ghar', tag: 'Dollhouse', acc: '#ff4d8a', m: 'chill' },

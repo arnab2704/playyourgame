@@ -5,7 +5,7 @@
 (function () {
   if (window.PYG) return;
   var LANGS = { en: 'English', hi: 'हिन्दी', bn: 'বাংলা', or: 'ଓଡ଼ିଆ', ta: 'தமிழ்', te: 'తెలుగు', kn: 'ಕನ್ನಡ' };
-  var DONE = ['baoli', 'bokaata', 'chhalaang', 'chhota-chef', 'chhupan-chhupai', 'drone-rush', 'garma-garam', 'gudiya-ghar', 'gudiya-ki-shaadi', 'gulel', 'gully-rumble', 'gyaan-yatra', 'jyoti-daud', 'kanche', 'lakshya', 'last-light', 'ludo-quest', 'mela-darts', 'mohalla-match', 'murga-jhapat', 'navratna', 'rangoli-drop', 'scooter-safar', 'striker-saga', 'tuktuk-dash']; // games with a dictionary of their own; filled in by the build
+  var DONE = ['baoli', 'bokaata', 'chhalaang', 'chhota-chef', 'chhupan-chhupai', 'drone-rush', 'ek-tappa', 'garma-garam', 'gudiya-ghar', 'gudiya-ki-shaadi', 'gulel', 'gully-rumble', 'gyaan-yatra', 'jyoti-daud', 'kanche', 'lakshya', 'last-light', 'ludo-quest', 'mela-darts', 'mohalla-match', 'murga-jhapat', 'navratna', 'rangoli-drop', 'scooter-safar', 'striker-saga', 'tuktuk-dash']; // games with a dictionary of their own; filled in by the build
   var KEY = 'pyg-lang', lang = 'en', chosen = null;
   try { chosen = localStorage.getItem(KEY); } catch (e) {}
   var asked = /[?&]lang=([a-z]{2})\b/.exec(location.search);

@@ -12,6 +12,19 @@
     "why": "The tuktuk feels like a tuktuk: it leans, wobbles and squeezes through gaps a car never could. Each region has its own painted look and traffic, and a wedding-band tune speeds up on the last lap.",
     "shot": "a yellow and green auto rickshaw racing down a busy city street"
   },
+  "ek-tappa": {
+    "about": "Ek Tappa is gully cricket as it is played in the lane outside: you bat, a friend bowls a taped tennis ball, and the wall at the end of the street is the scoreboard. Chase a target across eight streets, from a mohalla lane and a chawl courtyard to a market galli full of scooters, a rooftop terrace and a final against Pappu Bhaiya.",
+    "how": [
+      "Tap DRIVE or LOFT as the ball reaches the dashed circle in front of you. The timing bar shows when.",
+      "A drive stays low: one bounce into the wall is 2 runs, a roller is 1. Late, it rises to the fielders.",
+      "A loft flies at the painted 4. Late, it hits the window, and over the wall is out too. So is a catch on the full, or after one bounce with one hand.",
+      "Reach the target before the balls or wickets run out. Win with no wicket lost and four balls to spare for three stars."
+    ],
+    "touch": "Hold the phone sideways. Tap DRIVE (left) or LOFT (right), or tap the left or right half of the screen. II pauses.",
+    "keys": "Space or Right arrow drives, Up arrow or W lofts. P or Esc pauses, M mutes.",
+    "why": "One tap a ball keeps it quick, but the street rules make every shot a choice: play safe for 2 or go for the 4 and risk the window.",
+    "shot": "a batter in a narrow Indian lane hitting a tennis ball towards a painted wall"
+  },
   "mohalla-match": {
     "about": "Mohalla Match is gully cricket in 3D, played in your browser. Bat and bowl through a 4, 6 or 10-over match against a computer team, with live commentary on every ball. Each day there is also one Last Over to chase, the same for every player, and a scorecard you can send to your friends.",
     "how": [

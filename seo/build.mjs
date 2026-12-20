@@ -147,7 +147,7 @@ for (const g of games) {
 
 // 4. sitemap.xml: only real pages, with the date each last changed (search engines ignore priority and changefreq)
 {
-  const urls = [{ loc: SITE + '/', mod: lastmod('index.html'), img: SITE + '/img/mohalla-match.jpg' }, ...games.map(g => ({ loc: `${SITE}/${g.slug}/`, mod: lastmod(g.slug), img: picture(g.slug).image, cap: g.name })),
+  const urls = [{ loc: SITE + '/', mod: lastmod('index.html'), img: picture('mohalla-match').image }, ...games.map(g => ({ loc: `${SITE}/${g.slug}/`, mod: lastmod(g.slug), img: picture(g.slug).image, cap: g.name })),
     { loc: SITE + '/privacy.html', mod: lastmod('privacy.html') }];
   write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
     urls.map(u => `  <url><loc>${u.loc}</loc><lastmod>${u.mod}</lastmod>${u.img ? `<image:image><image:loc>${u.img}</image:loc></image:image>` : ''}</url>`).join('\n') + '\n</urlset>\n');
