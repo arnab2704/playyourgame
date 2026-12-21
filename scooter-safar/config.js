@@ -13,6 +13,8 @@ window.CONFIG = {
   offroad_limit:   { value: 0.35, min: 0.1,  max: 1,   step: 0.05 },  // top speed off the road, share of max
   steer:           { value: 2.3,  min: 0.5,  max: 4,   step: 0.1 },
   steer_response:  { value: 11,   min: 2,    max: 30,  step: 0.5 },   // how fast the scooter answers the bars on a dry road, per second
+  touch_steer_range: { value: 80, min: 30, max: 200, step: 5 },  // phone slider: px of slide (on the 540-high canvas) for full lock
+  touch_steer_dead:  { value: 0.1, min: 0, max: 0.4, step: 0.02 }, // phone slider: the share of that slide that still rides straight
   centrifugal:     { value: 0.24, min: 0,    max: 1,   step: 0.02 },  // push to the outside of a bend
   hill_drag:       { value: 0.8,  min: 0,    max: 3,   step: 0.05 },
   // wobble and falls
@@ -62,6 +64,21 @@ window.CONFIG = {
   police_time:     { value: 15, min: 5, max: 60, step: 1 }, // s before it gives up
   police_stop:     { value: 2, min: 0.5, max: 8, step: 0.1 }, // s pulled over
   police_rest:     { value: 10, min: 0, max: 60, step: 1 }, // s before another chase can start
+  wanted_delay:    { value: 2.5, min: 0, max: 20, step: 0.5 }, // Police: Wanted, s after GO (and after each chase) before a patrol comes
+  // the Chase mode: no rivals, patrols one after another, reach the finish to escape
+  chase_laps:      { value: 2, min: 1, max: 3, step: 1 },
+  chase_start:     { value: 12, min: 3, max: 30, step: 1 }, // segments behind you where each patrol starts
+  chase_delay:     { value: 3, min: 0, max: 10, step: 0.1 }, // s after GO before the first patrol
+  chase_rest:      { value: 3, min: 0, max: 20, step: 0.5 }, // s of quiet after you shake one off
+  chase_pace:      { value: -0.07, min: -0.3, max: 0.3, step: 0.01 }, // added to police_speed in the first chase
+  chase_pace_end:  { value: 0.02, min: -0.3, max: 0.3, step: 0.01 }, // and in the last
+  chase_rest_caught: { value: 5, min: 0, max: 20, step: 0.5 }, // s of quiet after a challan, to get going again
+  chase_fine:      { value: 100, min: 0, max: 2000, step: 10 }, // rupees each time a chase or Wanted patrol catches you, never more
+  chase_heat_step: { value: 0.02, min: 0, max: 0.1, step: 0.005 }, // each new patrol is this much quicker
+  chase_heat_max:  { value: 4, min: 0, max: 10, step: 1 }, // the heat stops rising here
+  chase_catch:     { value: 1.8, min: 0.3, max: 5, step: 0.1 }, // s beside you before a chase or Wanted patrol catches you
+  chase_strikes:   { value: 3, min: 1, max: 6, step: 1 }, // caught this many times and you are busted
+  chase_prize:     { value: 350, min: 0, max: 3000, step: 50 }, // rupees for each star
   fine_speed:      { value: 200, min: 0, max: 2000, step: 10 }, // rupees for overspeeding
   fine_knock:      { value: 300, min: 0, max: 2000, step: 10 }, // rupees for knocking someone
   prize_1:         { value: 1000, min: 0, max: 9000, step: 50 }, // rupees for 1st

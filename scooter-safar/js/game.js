@@ -18,7 +18,7 @@ const PNT = window.PAINT;
 
 // ---------------- input ----------------
 const held = new Set(), pressed = new Set(), taps = new Set();
-const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'horn', KeyH: 'horn', ShiftLeft: 'boost', ShiftRight: 'boost', KeyB: 'boost', Enter: 'enter', KeyP: 'pause', Escape: 'pause', KeyM: 'mute', KeyR: 'restart', KeyZ: 'zoomin', KeyX: 'zoomout', KeyL: 'detail', KeyF: 'mode', KeyQ: 'prevS', KeyE: 'nextS', KeyG: 'shop', KeyT: 'traffic' };
+const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'horn', KeyH: 'horn', ShiftLeft: 'boost', ShiftRight: 'boost', KeyB: 'boost', Enter: 'enter', KeyP: 'pause', Escape: 'pause', KeyM: 'mute', KeyR: 'restart', KeyZ: 'zoomin', KeyX: 'zoomout', KeyL: 'detail', KeyF: 'mode', KeyQ: 'prevS', KeyE: 'nextS', KeyG: 'shop', KeyT: 'traffic', KeyC: 'police' };
 addEventListener('keydown', e => { const k = KEYS[e.code]; if (!k || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); if (!e.repeat) pressed.add(k); held.add(k); audioInit(); });
 addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) held.delete(k); });
 addEventListener('blur', () => held.clear());
@@ -93,7 +93,7 @@ function playStep(k, t, e) {
   if (i === 0 || i === 3 || i === 4) voice('sine', i === 4 ? 105 : 145, t, 0.2, 0.4 * v, { f2: 60 }); if (i === 2 || i === 5 || i === 6 || (bar === 7 && i > 3)) hit(t, 0.07, 0.2 * v, 'bandpass', 1900, 2); hit(t, 0.025, (i % 2 ? 0.07 : 0.035) * v, 'highpass', 7500);
 }
 function musicTick() {
-  if (!ac || !music.on) return; const fast = scene === 'race' && state && state.lap === tune.laps && state.countdown <= 0, e = 60 / (tune.music_bpm * (fast ? tune.music_final_lap_speedup : 1)) / 2;
+  if (!ac || !music.on) return; const fast = scene === 'race' && state && state.lap === LAPS() && state.countdown <= 0, e = 60 / (tune.music_bpm * (fast ? tune.music_final_lap_speedup : 1)) / 2;
   if (music.next < ac.currentTime - 0.1) music.next = ac.currentTime + 0.05; while (music.next < ac.currentTime + 0.15) { playStep(music.step, music.next, e); music.next += e; music.step++; }
 }
 function musicSet(on, restart = false) { if (!ac) return; if (on && (!music.on || restart)) { music.on = true; music.step = 0; music.next = ac.currentTime + 0.08; } else if (!on) music.on = false; }
@@ -138,6 +138,10 @@ const TRAFFIC_KEY = 'scootersafar.traffic', TRAFFIC = ['Light', 'Normal', 'Busy'
 let TR = (() => { const q = TRAFFIC.findIndex(n => n.toLowerCase() === (params.get('traffic') || '').toLowerCase()); if (q >= 0) return q; try { const v = TRAFFIC.indexOf(localStorage.getItem(TRAFFIC_KEY)); if (v >= 0) return v; } catch (e) { /* no storage */ } return 0; })();
 function setTraffic(i) { TR = (i + TRAFFIC.length) % TRAFFIC.length; try { localStorage.setItem(TRAFFIC_KEY, TRAFFIC[TR]); } catch (e) { /* ignore */ } sfx.click(); }
 const trafficMul = () => [tune.traffic_light, 1, tune.traffic_busy][TR];
+// the police in a race: Off (no checkposts, no chases), Normal (checkposts), Wanted (a patrol comes after you from the start)
+const POLICE_KEY = 'scootersafar.police', POLICE = ['Off', 'Normal', 'Wanted'];
+let PO = (() => { const q = POLICE.findIndex(n => n.toLowerCase() === (params.get('police') || '').toLowerCase()); if (q >= 0) return q; try { const v = POLICE.indexOf(localStorage.getItem(POLICE_KEY)); if (v >= 0) return v; } catch (e) { /* no storage */ } return 1; })();
+function setPolice(i) { PO = (i + POLICE.length) % POLICE.length; try { localStorage.setItem(POLICE_KEY, POLICE[PO]); } catch (e) { /* ignore */ } sfx.click(); }
 function setLite(v, auto) { LITE = v; PNT.setLite(v); if (!auto) try { localStorage.setItem(LITE_KEY, v ? 'low' : 'high'); } catch (e) { /* ignore */ } paintKey = null; fit(); if (state) say('Detail: ' + (v ? 'Low' : 'High'), 1); }
 
 // ---------------- track ----------------
@@ -169,7 +173,7 @@ function buildTrack() {
   // drinks by the racing line
   for (let d = 0; d < tune.drinks_per_lap; d++) { const i = Math.floor(70 + (d + 0.2 + rng() * 0.6) * (segments.length - 100) / tune.drinks_per_lap); if (segments[i]) segments[i].item = { kind: PL.drink, x: (rng() * 2 - 1) * 0.7, got: 0, k: d }; }
   // police checkposts, from their own random so the rest of the road stays the same: a warning board, then a post
-  posts = []; const pr = mulberry32(SEED + PID[PL.id] * 57 + 3), side = seaOn(1) ? -1 : seaOn(-1) ? 1 : pr() < 0.5 ? -1 : 1, nP = Math.round(careerLvl !== null && careerLvl < 4 ? Math.min(1, tune.police_posts) : tune.police_posts);
+  posts = []; const pr = mulberry32(SEED + PID[PL.id] * 57 + 3), side = seaOn(1) ? -1 : seaOn(-1) ? 1 : pr() < 0.5 ? -1 : 1, nP = chaseLvl !== null || PO === 0 ? 0 : Math.round(careerLvl !== null && careerLvl < 4 ? Math.min(1, tune.police_posts) : tune.police_posts);
   for (let k = 0; k < nP; k++) { let best = null; for (let t = 0; t < 30; t++) { const i = Math.floor((k + 0.35 + pr() * 0.5) * segments.length / nP); let q = i < 130 || i > segments.length - 40 ? 50 : 0; for (let j = -tune.police_zone; j < 4; j++) { const e = segments[(i + j + segments.length) % segments.length]; q += Math.abs(e.curve) * 0.2 + (e.breaker || e.patch ? 2 : 0); } if (!best || q < best.q) best = { i, q }; }
     const i = best.i; posts.push({ i, id: k }); const put = (n, type, w, s = side, gap = 1.2) => segments[(n + segments.length) % segments.length].sprites.push({ type, offset: s * (gap + w / PL.roadWidth * 0.5), k, text: String(tune.police_limit) }); put(i, 'naka', 1500); put(i - 1, 'officer', 420, side, 1.06); put(i - Math.round(tune.police_warn * 0.6), 'copsign', 560); put(i - Math.round(tune.police_warn * 0.6), 'copsign', 560, -side); }
   PNT.decorate(segments, rid); PNT.warm(segments, rid);
@@ -182,11 +186,12 @@ function setColours() {
 }
 
 // ---------------- the race ----------------
-let state = null, scene = 'menu', sel = 0, mode = 0, freeS = 2, pauseSel = 0, careerLvl = null, raceArgs = null;
-const SAVE_KEY = 'scootersafar.v1', save = { stars: [], best: {}, cash: 0, own: [], paint: 'orange', hat: 'sunny' };
-try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && Array.isArray(s.stars)) { save.stars = s.stars.slice(0, PLACES.length); save.best = s.best || {}; save.cash = Math.max(0, Number(s.cash) || 0); if (Array.isArray(s.own)) save.own = s.own.map(String); save.paint = s.paint || 'orange'; save.hat = s.hat || 'sunny'; } } catch (e) { /* no storage: progress lasts this visit */ }
+let state = null, scene = 'menu', sel = 0, mode = 0, freeS = 2, pauseSel = 0, careerLvl = null, chaseLvl = null, raceArgs = null;
+const LAPS = () => chaseLvl !== null ? tune.chase_laps : tune.laps, chasing = () => chaseLvl !== null, wanted = () => chaseLvl !== null || PO === 2;
+const SAVE_KEY = 'scootersafar.v1', save = { stars: [], chase: [], best: {}, cash: 0, own: [], paint: 'orange', hat: 'sunny' };
+try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && Array.isArray(s.stars)) { save.stars = s.stars.slice(0, PLACES.length); if (Array.isArray(s.chase)) save.chase = s.chase.slice(0, PLACES.length); save.best = s.best || {}; save.cash = Math.max(0, Number(s.cash) || 0); if (Array.isArray(s.own)) save.own = s.own.map(String); save.paint = s.paint || 'orange'; save.hat = s.hat || 'sunny'; } } catch (e) { /* no storage: progress lasts this visit */ }
 const writeSave = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* ignore */ } };
-const unlocked = () => { let n = 0; while (n < PLACES.length - 1 && save.stars[n] > 0) n++; return n; }; // index of the furthest open stop
+const furthest = a => { let n = 0; while (n < PLACES.length - 1 && a[n] > 0) n++; return n; }, unlocked = () => furthest(save.stars), chaseOpen = () => furthest(save.chase); // index of the furthest open stop, and chase
 sel = unlocked();
 const ZOOMS = ['Close', 'Normal', 'Far', 'High'];
 let zoomIdx = clamp(Math.round(tune.camera_zoom), 0, 3), zoomCur = zoomIdx;
@@ -237,11 +242,11 @@ const RIDERS = [
   { name: 'Jojo & Nani', color: '#f2c20d', top: '#2a6a4a', shirt: '#f2f2f2', helmet: '#2a8a5a', load: 'pillion', plate: 'JN 60', scarf: '#8a3a8a', rivalCoat: '#e87ab0' },
 ];
 function addCar(car) { car.seg = findSegment(car.z); car.seg.cars.push(car); state.cars.push(car); }
-function newRace(pid, sid, lvl = null) {
-  PL = PLACES[PID[pid]]; SN = seasonAt(PL, sid); rid = pid + ':' + sid; careerLvl = lvl; raceArgs = [pid, sid, lvl]; GRIP = typeof SN.grip === 'string' ? tune[SN.grip] : SN.grip; setColours(); buildTrack();
-  const u = lvl === null ? tune.free_level : lvl / (PLACES.length - 1), pace = lerp(tune.rival_pace_start, tune.rival_pace_end, u), amount = lerp(tune.traffic_start, tune.traffic_end, u) * trafficMul();
-  state = { upT: -9, t: 0, position: 0, playerX: 0, vx: 0, speed: 0, wobble: 0, dir: 1, down: 0, hop: 0, josh: 0.3, boosting: false, lap: 1, lapStart: 0, lapTimes: [], raceTime: 0, countdown: 3.5, hornCd: 0, honks: 0, falls: 0, bumps: 0, passes: 0, combo: 0, comboT: 0, slip: 0, shake: 0, gustT: tune.gust_every * 0.7, gust: null, cars: [], rivals: [], cop: null, copRest: 0, challans: [], escapes: 0, limit: 0, slip2: null, finished: false, finishOrder: [], msg: '', msgT: 0, skyOff: 0, hillOff: 0, treeOff: 0, steer: 0, lastZ: 0, grace: 0 };
-  RIDERS.forEach((rv, i) => { const off = (i % 2 ? 0.42 : -0.42) * (PL.lanes === 1 ? 0.8 : 1), r = Object.assign({}, rv, { rival: true, type: 'scooty', season: sid, k: i * 1.7, z: (5 + i * 3.4) * SEG + PLAYER_Z, offset: off, targetOffset: off, speed: 0, skill: pace * (1 - tune.rival_spread / 2 + tune.rival_spread * i / (RIDERS.length - 1)) * (1 - (1 - GRIP) * 0.1), lap: 1, done: false, time: 0, w: 300 }); addCar(r); state.rivals.push(r); });
+function newRace(pid, sid, lvl = null, chase = null) {
+  PL = PLACES[PID[pid]]; SN = seasonAt(PL, sid); rid = pid + ':' + sid; careerLvl = lvl; chaseLvl = chase; raceArgs = [pid, sid, lvl, chase]; GRIP = typeof SN.grip === 'string' ? tune[SN.grip] : SN.grip; setColours(); buildTrack();
+  const u = chase !== null ? chase / (PLACES.length - 1) : lvl === null ? tune.free_level : lvl / (PLACES.length - 1), pace = lerp(tune.rival_pace_start, tune.rival_pace_end, u), amount = lerp(tune.traffic_start, tune.traffic_end, u) * trafficMul();
+  state = { upT: -9, t: 0, position: 0, playerX: 0, vx: 0, speed: 0, wobble: 0, dir: 1, down: 0, hop: 0, josh: 0.3, boosting: false, lap: 1, lapStart: 0, lapTimes: [], raceTime: 0, countdown: 3.5, hornCd: 0, honks: 0, falls: 0, bumps: 0, passes: 0, combo: 0, comboT: 0, slip: 0, shake: 0, gustT: tune.gust_every * 0.7, gust: null, cars: [], rivals: [], cop: null, copRest: 0, challans: [], escapes: 0, heat: 0, wantT: chase !== null ? tune.chase_delay : tune.wanted_delay, busted: false, limit: 0, slip2: null, finished: false, finishOrder: [], msg: '', msgT: 0, skyOff: 0, hillOff: 0, treeOff: 0, steer: 0, lastZ: 0, grace: 0 };
+  if (chase === null) RIDERS.forEach((rv, i) => { const off = (i % 2 ? 0.42 : -0.42) * (PL.lanes === 1 ? 0.8 : 1), r = Object.assign({}, rv, { rival: true, type: 'scooty', season: sid, k: i * 1.7, z: (5 + i * 3.4) * SEG + PLAYER_Z, offset: off, targetOffset: off, speed: 0, skill: pace * (1 - tune.rival_spread / 2 + tune.rival_spread * i / (RIDERS.length - 1)) * (1 - (1 - GRIP) * 0.1), lap: 1, done: false, time: 0, w: 300 }); addCar(r); state.rivals.push(r); });
   const minZ = 45 * SEG;
   for (const [type, n] of PL.traffic) for (let i = 0; i < Math.round(n * amount); i++) {
     const kerb = type === 'cycle' || type === 'rickshaw', lane = kerb ? (PL.lanes === 1 ? -0.55 : -0.75) + (rng() - 0.5) * 0.1 : laneOffset(Math.floor(rng() * PL.lanes)) + (PL.lanes === 1 ? (rng() < 0.5 ? -0.35 : 0.35) : 0);
@@ -255,38 +260,39 @@ function newRace(pid, sid, lvl = null) {
   const used = []; for (const [type, n] of PL.animals) for (let i = 0; i < Math.round(n * amount); i++) { let z, tries = 0; do z = 60 * SEG + rng() * (trackLength - 80 * SEG); while (used.some(o => Math.abs(o - z) < 18 * SEG) && ++tries < 20); used.push(z); addCar({ type, obstacle: true, beast: true, z, offset: (rng() * 2 - 1) * 0.8, speed: 0, w: SPR[type].w, k: i, face: rng() < 0.5 ? -1 : 1 }); }
   scene = 'race'; held.delete('enter'); engineSet(true, 0); musicSet(true, true);
 }
-const startStop = i => newRace(PLACES[i].id, PLACES[i].home, i), restartRace = () => newRace(...raceArgs);
+const startStop = i => newRace(PLACES[i].id, PLACES[i].home, i), startChaseStop = i => newRace(PLACES[i].id, PLACES[i].home, null, i), restartRace = () => newRace(...raceArgs);
+const goNext = () => chasing() ? startChaseStop(state.nextLvl) : startStop(state.nextLvl);
 const overlap = (x1, w1, x2, w2, pct = 1) => Math.abs(x1 - x2) < (w1 + w2) / 2 * pct;
 function say(m, t = 1.8) { state.msg = m; state.msgT = t; }
 
 function update(dt) {
   if (pressed.has('mute')) muted = !muted; if (pressed.has('detail')) setLite(!LITE); if (pressed.has('zoomin') || pressed.has('zoomout')) setZoom(zoomIdx + (pressed.has('zoomout') ? 1 : -1));
   zoomCur += (zoomIdx - zoomCur) * Math.min(1, dt * 6); musicSet(scene === 'menu' || scene === 'shop' || scene === 'race'); weatherSet();
-  if (scene === 'menu') { if (pressed.has('traffic')) setTraffic(TR + 1); updateMenu(); } else if (scene === 'shop') updateShop(dt);
+  if (scene === 'menu') { if (pressed.has('traffic')) setTraffic(TR + 1); if (pressed.has('police')) setPolice(PO + 1); updateMenu(); } else if (scene === 'shop') updateShop(dt);
   else if (scene === 'pause') { if (pressed.has('up')) { pauseSel = (pauseSel + 2) % 3; sfx.click(); } if (pressed.has('down')) { pauseSel = (pauseSel + 1) % 3; sfx.click(); } if (pressed.has('pause')) scene = 'race'; else if (pressed.has('restart')) restartRace(); else if (pressed.has('enter') || pressed.has('horn')) pauseAction(pauseSel); }
-  else if (scene === 'results') { state.anim += dt; if (pressed.has('enter')) { if (state.nextLvl != null) startStop(state.nextLvl); else restartRace(); } else if (pressed.has('restart')) restartRace(); else if (pressed.has('pause')) toMenu(); }
+  else if (scene === 'results') { state.anim += dt; if (pressed.has('enter')) { if (state.nextLvl != null) goNext(); else restartRace(); } else if (pressed.has('restart')) restartRace(); else if (pressed.has('pause')) toMenu(); }
   else if (scene === 'race') { if (pressed.has('restart')) restartRace(); else if (pressed.has('pause')) pauseRace(); else updateRace(dt); }
   pressed.clear(); for (const k of taps) held.delete(k); taps.clear();
 }
 function setZoom(z) { z = clamp(z, 0, 3); if (z === zoomIdx) return; zoomIdx = z; sfx.click(); if (state && scene === 'race') say('Camera: ' + ZOOMS[z], 1); }
 function pauseRace() { if (scene !== 'race') return; scene = 'pause'; pauseSel = 0; engineSet(false); }
-function toMenu() { scene = 'menu'; engineSet(false); if (careerLvl !== null) { mode = 0; sel = state && state.nextLvl != null ? state.nextLvl : careerLvl; } }
+function toMenu() { scene = 'menu'; engineSet(false); const L = careerLvl !== null ? careerLvl : chaseLvl; if (L !== null) { mode = chasing() ? 2 : 0; sel = state && state.nextLvl != null ? state.nextLvl : L; } }
 function pauseAction(i) { if (i === 0) scene = 'race'; else if (i === 1) restartRace(); else toMenu(); }
-const cols = () => PORT ? 3 : 6, openStop = i => mode === 1 || i <= unlocked();
-function ride() { if (!openStop(sel)) { sfx.click(); return; } if (mode === 0) startStop(sel); else newRace(PLACES[sel].id, SEASON_IDS[freeS]); }
-function setMode(m) { if (mode !== m) { mode = m; sfx.click(); if (m === 1) freeS = SEASON_IDS.indexOf(PLACES[sel].home); else sel = Math.min(sel, unlocked()); } }
+const cols = () => PORT ? 3 : 6, openStop = i => mode === 1 || i <= (mode === 2 ? chaseOpen() : unlocked());
+function ride() { if (!openStop(sel)) { sfx.click(); return; } if (mode === 0) startStop(sel); else if (mode === 2) startChaseStop(sel); else newRace(PLACES[sel].id, SEASON_IDS[freeS]); }
+function setMode(m) { if (mode !== m) { mode = m; sfx.click(); if (m === 1) freeS = SEASON_IDS.indexOf(PLACES[sel].home); else sel = Math.min(sel, m === 2 ? chaseOpen() : unlocked()); } }
 function updateMenu() {
   const n = PLACES.length, d = pressed.has('left') ? -1 : pressed.has('right') ? 1 : pressed.has('up') ? -cols() : pressed.has('down') ? cols() : 0;
   if (d) { const k = cols(), row = Math.floor(sel / k), col = row % 2 ? k - 1 - sel % k : sel % k, rows = n / k; let r = row, q = col; if (Math.abs(d) > 1) r = (row + Math.sign(d) + rows) % rows; else { q += d; if (q < 0 || q >= k) { sel = (sel + (row % 2 ? -d : d) + n) % n; q = -1; } } if (q >= 0) sel = r * k + (r % 2 ? k - 1 - q : q); sfx.click(); } // the stops wind back and forth, so move by what is on screen
   if (pressed.has('shop')) { openShop(); return; }
-  if (pressed.has('mode')) setMode(1 - mode);
+  if (pressed.has('mode')) setMode((mode + 1) % 3);
   const q = pressed.has('prevS') ? -1 : pressed.has('nextS') ? 1 : 0; if (q) { if (mode === 0) setMode(1); freeS = (freeS + q + 5) % 5; sfx.click(); }
   if (pressed.has('enter') || pressed.has('horn')) ride();
 }
 function updateRace(dt) {
   const s = state, max = tune.max_speed; s.t += dt; if (s.msgT > 0) s.msgT -= dt; if (s.shake > 0) s.shake -= dt;
-  if (s.countdown > 0) { s.steer = (held.has('right') ? 1 : 0) - (held.has('left') ? 1 : 0); s.rev = held.has('up'); const a = Math.ceil(s.countdown - 0.5); s.countdown -= dt; const b = Math.ceil(s.countdown - 0.5); if (b !== a) sfx.beep(b <= 0); engineSet(true, held.has('up') ? 0.5 : 0.05); if (s.countdown <= 0) say(firstHint(), 3.2); return; }
-  s.raceTime += dt; const pSeg = findSegment(s.position + PLAYER_Z), sp = s.speed / max, steerIn = (held.has('right') ? 1 : 0) - (held.has('left') ? 1 : 0); s.steer = steerIn;
+  if (s.countdown > 0) { s.steer = steerNow(); s.rev = held.has('up'); const a = Math.ceil(s.countdown - 0.5); s.countdown -= dt; const b = Math.ceil(s.countdown - 0.5); if (b !== a) sfx.beep(b <= 0); engineSet(true, held.has('up') ? 0.5 : 0.05); if (s.countdown <= 0) say(firstHint(), 3.2); return; }
+  s.raceTime += dt; const pSeg = findSegment(s.position + PLAYER_Z), sp = s.speed / max, steerIn = steerNow(), hard = Math.abs(steerIn); s.steer = steerIn;
   // grip: the season's, and much less on a slick patch
   const pa = pSeg.patch, on = pa && s.hop <= 0 && Math.abs(s.playerX - pa.x) < pa.w + 0.04, grip = GRIP * (on ? tune.grip_patch : 1);
   if (on && s.patchId !== pa.id + s.lap * 1e5) { s.patchId = pa.id + s.lap * 1e5; if (sp > 0.25) { if (SN.patch === 'puddle') sfx.splash(); else noise(0.25, 0.14, 1200, 'bandpass'); s.patchFx = true; if (s.msgT <= 0 && !s.toldPatch) { s.toldPatch = true; say({ puddle: 'Puddle! Hold the bars straight.', ice: 'Ice! Hold the bars straight.', leaves: 'Slippery leaves! Hold straight.', sand: 'Sand! Hold the bars straight.', gravel: 'Loose gravel! Hold straight.' }[SN.patch]); } } }
@@ -303,7 +309,7 @@ function updateRace(dt) {
     s.braking = held.has('down') && !held.has('up'); s.speed -= (pSeg.p2.world.y - pSeg.p1.world.y) / SEG * tune.hill_drag * max * 0.25 * dt;
     if (on && (SN.patch === 'sand' || SN.patch === 'gravel') && sp > 0.35) s.speed -= max * tune.sand_drag * dt;
     const over = clamp((sp - tune.wobble_start) / (1 - tune.wobble_start), 0, 1.4); let dw = -tune.wobble_fall;
-    if (steerIn && over > 0) { dw = tune.wobble_rise * over / Math.sqrt(GRIP); s.dir = steerIn; } if (on && sp > 0.35) dw = steerIn ? Math.max(0, dw) + tune.wobble_patch * sp : 0.15;
+    if (steerIn && over > 0) { dw = tune.wobble_rise * over * hard / Math.sqrt(GRIP); s.dir = Math.sign(steerIn); } if (on && sp > 0.35) dw = steerIn ? Math.max(0, dw) + tune.wobble_patch * sp * hard : 0.15; // a gentle slide wobbles less than full lock
     s.wobble = clamp(s.wobble + dw * dt, 0, 1.2);
     if (pSeg.breaker && s.hop <= 0 && s.breakSeg !== pSeg.index - 1) { s.breakSeg = pSeg.index; if (sp > tune.breaker_speed) { s.hop = tune.hop_time; s.wobble += tune.breaker_wobble; sfx.hop(); s.shake = 0.15; if (!s.toldBump) { s.toldBump = true; say('Speed breaker! Slow down or fly.'); } } }
     updateGust(dt);
@@ -327,41 +333,43 @@ function updateRace(dt) {
 }
 function lapCheck(sp) {
   const s = state, pz = increase(s.position, PLAYER_Z, trackLength);
-  if (pz < s.lastZ - trackLength / 2) { s.lapTimes.push(s.raceTime - s.lapStart); s.lapStart = s.raceTime; if (s.lap >= tune.laps) { s.finished = true; s.finishOrder.push('You'); finishRace(); return; } s.lap++; say(s.lap === tune.laps ? 'Final lap!' : 'Lap ' + s.lap); sfx.lap(); }
+  if (pz < s.lastZ - trackLength / 2) { s.lapTimes.push(s.raceTime - s.lapStart); s.lapStart = s.raceTime; if (s.lap >= LAPS()) { s.finished = true; s.finishOrder.push('You'); finishRace(); return; } s.lap++; say(s.lap === LAPS() ? 'Final lap!' : 'Lap ' + s.lap); sfx.lap(); }
   s.lastZ = pz; const seg = findSegment(s.position + PLAYER_Z); for (const [k, v] of [['skyOff', 0.001], ['hillOff', 0.002], ['treeOff', 0.003]]) s[k] = (s[k] + v * seg.curve * sp + 1) % 1;
   engineSet(true, Math.min(1.2, sp), s.boosting);
 }
-const firstHint = () => careerLvl === 0 || careerLvl === null ? 'Squeeze past traffic to fill Boost, then ' + (touchMode ? 'hold BOOST' : 'hold Shift') : { rain: 'Wet road: steer early, brake early', snow: 'Snow: gentle on the bars', dust: 'Watch for the hot wind', leaf: 'Leaf piles are slippery', petal: 'Narrow road: find the gaps', mote: SN.foggy ? 'Thick fog: watch for tail lights' : 'Squeeze past traffic for Boost' }[SN.weather] || 'Ride well!';
+const firstHint = () => chasing() ? 'Police behind you! Squeeze through traffic to lose them' : careerLvl === 0 || careerLvl === null ? 'Squeeze past traffic to fill Boost, then ' + (touchMode ? 'hold BOOST' : 'hold Shift') : { rain: 'Wet road: steer early, brake early', snow: 'Snow: gentle on the bars', dust: 'Watch for the hot wind', leaf: 'Leaf piles are slippery', petal: 'Narrow road: find the gaps', mote: SN.foggy ? 'Thick fog: watch for tail lights' : 'Squeeze past traffic for Boost' }[SN.weather] || 'Ride well!';
 // ---------------- police: break the limit at a checkpost, or knock someone down, and a patrol bike comes after you ----------------
 const kmh = v => v / tune.max_speed * tune.top_kmh, rupees = n => '₹' + Math.round(n).toLocaleString('en-IN'), gapTo = (a, b) => { let d = a - b; if (d > trackLength / 2) d -= trackLength; if (d < -trackLength / 2) d += trackLength; return d; };
-function startChase(why, fine) {
-  const s = state; if (s.cop || s.copRest > 0 || s.down > 0 && why === 'Overspeeding') return; const me = increase(s.position, PLAYER_Z, trackLength), x = s.playerX > 0 ? -0.4 : 0.4;
-  const cop = { police: true, type: 'copbike', z: increase(me, -tune.police_start * SEG, trackLength), offset: x, targetOffset: x, speed: tune.max_speed * 0.9, w: 300, k: 1, color: '#f4f4f0', shirt: '#b89a62', helmet: '#f6f6f2', plate: 'POLICE', leg: '#8a7046', why, fine, t: 0, nab: 0, seg: null };
-  addCar(cop); s.cop = cop; say('Police! ' + why + '. Outrun them or pull over!', 2.4); sfx.whistle();
+function startChase(why, fine, force = false) {
+  const s = state; if (s.cop || (!force && s.copRest > 0) || s.down > 0 && why === 'Overspeeding' || PO === 0 && !chasing()) return; const me = increase(s.position, PLAYER_Z, trackLength), x = s.playerX > 0 ? -0.4 : 0.4;
+  const cop = { police: true, type: 'copbike', z: increase(me, -(chasing() ? tune.chase_start : tune.police_start) * SEG, trackLength), offset: x, targetOffset: x, speed: tune.max_speed * 0.9, w: 300, k: 1, color: '#f4f4f0', shirt: '#b89a62', helmet: '#f6f6f2', plate: 'POLICE', leg: '#8a7046', why, fine, t: 0, nab: 0, seg: null, hunt: chasing() || why === 'Wanted' }; // a hunt: a chase, or Police: Wanted, rides by fairer rules
+  addCar(cop); s.cop = cop; say(chasing() ? (s.heat ? 'Another patrol, and quicker!' : 'Police! Lose them in the traffic!') : why === 'Wanted' ? 'Police! You are wanted. Outrun them!' : 'Police! ' + why + '. Outrun them or pull over!', 2.4); sfx.whistle();
 }
-function endChase() { const s = state, i = s.cars.indexOf(s.cop); if (i >= 0) s.cars.splice(i, 1); const q = s.cop.seg.cars.indexOf(s.cop); if (q >= 0) s.cop.seg.cars.splice(q, 1); s.cop = null; s.copRest = tune.police_rest; }
+function endChase() { const s = state, i = s.cars.indexOf(s.cop); if (i >= 0) s.cars.splice(i, 1); const q = s.cop.seg.cars.indexOf(s.cop); if (q >= 0) s.cop.seg.cars.splice(q, 1); s.cop = null; s.copRest = tune.police_rest; s.wantT = chasing() ? tune.chase_rest : tune.police_rest; }
 function updatePolice(dt) {
   const s = state, max = tune.max_speed, me = increase(s.position, PLAYER_Z, trackLength); s.copRest = Math.max(0, s.copRest - dt); s.limit = 0;
   for (const p of posts) { const d = gapTo(p.i * SEG, me) / SEG; if (d > 0 && d < tune.police_warn) { s.limit = tune.police_limit; s.limitIn = d; if (d < tune.police_warn - 1 && s.told !== p.id + s.lap * 10) { s.told = p.id + s.lap * 10; if (!s.cop) say('Police check ahead: ' + tune.police_limit + ' km/h', 2); }
     if (d < tune.police_zone && s.seen !== p.id + s.lap * 10 && s.down <= 0 && kmh(s.speed) > tune.police_limit + 2 && !s.cop) { s.seen = p.id + s.lap * 10; if (slipCheck()) pop('Hidden by the truck!'); else startChase('Overspeeding', tune.fine_speed); } } }
+  if (wanted() && !s.cop && !s.finished) { s.wantT -= dt; if (s.wantT <= 0) startChase(chasing() ? 'Escaping' : 'Wanted', tune.fine_speed, true); } // Wanted, or a chase: the next patrol is never far away
   const c0 = s.cop; if (!c0) return; c0.t += dt; const gap = gapTo(me, c0.z), dx = s.playerX - c0.offset; c0.gap = gap; c0.hold = Math.max(0, (c0.hold || 0) - dt);
   // it rides a little quicker than you can without Josh, but must also find its way through the traffic
-  let target = max * (tune.police_speed + clamp(gap / SEG / 30, 0, 1) * 0.1) * (c0.hold > 0 ? tune.police_held : 1); if (gap < 1.5 * SEG) target = Math.min(target, s.speed + clamp(gap / SEG + 0.4, -1, 1) * max * 0.12);
+  let target = max * (tune.police_speed + (chasing() ? lerp(tune.chase_pace, tune.chase_pace_end, chaseLvl / (PLACES.length - 1)) + Math.min(s.heat, tune.chase_heat_max) * tune.chase_heat_step : 0) + clamp(gap / SEG / 30, 0, 1) * 0.1) * (c0.hold > 0 ? tune.police_held : 1); if (c0.hunt) { let worst = 0; for (let n = 2; n < 16; n++) worst = Math.max(worst, Math.abs(segments[(c0.seg.index + n) % segments.length].curve)); if (worst > 0) target *= Math.min(1, 0.95 / (tune.centrifugal * worst)) * (1 - (1 - GRIP) * 0.5); } // in a chase it takes the bends like everyone else
+  if (gap < 1.5 * SEG) target = Math.min(target, s.speed + clamp(gap / SEG + 0.4, -1, 1) * max * 0.12);
   if (gap > 0) target = Math.min(target, s.speed + Math.sqrt(2.4 * max * gap) * 0.9 + max * 0.03); // brakes in time when you pull over
   const b = carAhead(c0, 14); let want = clamp(s.playerX + (s.playerX > 0 ? -0.42 : 0.42), -0.95, 0.95); if (gap > 5 * SEG && Math.abs(want) > 0.8) want *= 0.7; if (b && b !== c0) { const o = b.offset > 0 ? b.offset - 0.75 : b.offset + 0.75; want = clamp(o, -1.05, 1.05); if (Math.abs(b.offset - c0.offset) < 0.3 && gapTo(b.z, c0.z) < 5 * SEG) target = Math.min(target, (b.speed || 0) + max * 0.45); }
   c0.targetOffset = want; c0.lean = clamp((want - c0.offset) * 0.35, -0.2, 0.2); c0.speed = Math.max(0, c0.speed + clamp(target - c0.speed, -max * 1.6 * dt, max * 0.5 * dt));
-  if (Math.abs(gap) < (s.speed < max * 0.2 ? 12 : 2.4) * SEG && Math.abs(dx) < (s.speed < max * 0.2 ? 2 : 0.75)) c0.nab = Math.min(1, c0.nab + dt / tune.police_catch * (s.speed < max * 0.25 ? 3 : 1)); else c0.nab = Math.max(0, c0.nab - dt * 0.5);
+  if (Math.abs(gap) < (s.speed < max * 0.2 ? 12 : 2.4) * SEG && Math.abs(dx) < (s.speed < max * 0.2 ? 2 : 0.75)) c0.nab = Math.min(1, c0.nab + dt / (c0.hunt ? tune.chase_catch : tune.police_catch) * (s.speed < max * 0.25 ? 3 : 1)); else c0.nab = Math.max(0, c0.nab - dt * 0.5);
   if (c0.nab >= 1) return caught();
-  if (gap > tune.police_lose * SEG || c0.t > tune.police_time) { endChase(); s.escapes++; s.josh = Math.min(1, s.josh + 0.25); s.msgT = 0; pop('Got away!'); sfx.lap(); }
+  if (gap > tune.police_lose * SEG || c0.t > tune.police_time) { endChase(); s.escapes++; if (chasing()) s.heat++; s.josh = Math.min(1, s.josh + 0.25); s.msgT = 0; pop(chasing() ? 'Shook them off!' : 'Got away!'); sfx.lap(); }
 }
 function caught() {
-  const s = state, c0 = s.cop, own = s.speed < tune.max_speed * 0.25 && s.down <= 0 && s.braking, n = s.challans.length, fine = Math.round(c0.fine * Math.min(3, 1 + n * 0.5) * (own ? 0.5 : 1) / 10) * 10; s.challans.push({ why: c0.why, fine });
+  const s = state, c0 = s.cop, own = s.speed < tune.max_speed * 0.25 && s.down <= 0 && s.braking, n = s.challans.length, fine = c0.hunt ? tune.chase_fine : Math.round(c0.fine * Math.min(3, 1 + n * 0.5) * (own ? 0.5 : 1) / 10) * 10; s.challans.push({ why: c0.why, fine });
   s.held = tune.police_stop * (own ? 0.6 : 1); s.heldFor = s.held; s.slip2 = { why: c0.why, fine, own, n: n + 1 }; s.boosting = false; s.combo = 0; s.msgT = 0; s.wobble = 0; s.hop = 0; s.down = 0; c0.parked = true; sfx.caught();
 }
 function updateHeld(dt) { // pulled over: both roll to the kerb, the challan is written, then you go
   const s = state, max = tune.max_speed, side = s.playerX > 0 ? 1 : -1; s.held -= dt; s.speed = Math.max(0, s.speed - max * 1.4 * dt); s.position = increase(s.position, dt * s.speed, trackLength); s.vx = 0; s.playerX += clamp(side * 0.78 - s.playerX, -0.9 * dt, 0.9 * dt); s.steer = 0; s.braking = true;
   const c0 = s.cop, me = increase(s.position, PLAYER_Z, trackLength); c0.speed = clamp(s.speed + gapTo(me + 1.6 * SEG, c0.z) * 1.5, 0, max); c0.targetOffset = clamp(s.playerX - side * 0.5, -0.9, 0.9); c0.lean = 0;
-  if (s.held <= 0) { endChase(); s.slip2 = null; s.grace = 1.4; s.upT = s.t; s.braking = false; say('Paid. Off you go, and ride safe!', 1.6); }
+  if (s.held <= 0) { endChase(); if (chasing()) s.wantT = tune.chase_rest_caught; s.slip2 = null; s.grace = 1.4; s.upT = s.t; s.braking = false; if (chasing() && s.challans.length >= tune.chase_strikes) { s.busted = true; finishRace(); return; } say(chasing() ? 'Caught ' + s.challans.length + ' of ' + tune.chase_strikes + '. Go!' : 'Paid. Off you go, and ride safe!', 1.6); }
 }
 function pop(t) { state.pops = (state.pops || []).filter(p => p.t < 0.9).slice(-2); state.pops.push({ s: t, t: 0 }); }
 function updateGust(dt) { // a warning, then a push from one side
@@ -407,11 +415,20 @@ function updateRival(r, dt) {
   const b = carAhead(r, 18), pd = increase(s.position + PLAYER_Z, -r.z, trackLength), pa = pd > 0 && pd < 12 * SEG && Math.abs(s.playerX - r.offset) < 0.3;
   if (b || pa) { const bx = b ? b.offset : s.playerX, n = PL.lanes, opts = n === 1 ? [-0.72, 0.72] : [...Array(n * 2 - 1).keys()].map(i => laneOffset(i / 2)); let best = r.targetOffset, bd = -9; for (const o of opts) { const d = Math.min(0.75, Math.abs(o - bx)) - Math.abs(o - r.offset) * 0.3; if (d > bd) { bd = d; best = o; } } r.targetOffset = best; if (b && Math.abs(b.offset - r.offset) < 0.28) target = Math.min(target, (b.speed || 0) + max * 0.12); }
   r.lean = clamp((r.targetOffset - r.offset) * 0.35, -0.2, 0.2); r.offset += clamp(r.targetOffset - r.offset, -dt * 1.2, dt * 1.2); r.speed += clamp(target - r.speed, -max * 1.2 * dt, max * tune.accel * 0.95 * dt);
-  const before = r.z; r.z = increase(r.z, dt * r.speed, trackLength); if (r.z < before - trackLength / 2) { r.lap++; if (r.lap > tune.laps) { r.done = true; r.time = s.raceTime; s.finishOrder.push(r.name); } }
+  const before = r.z; r.z = increase(r.z, dt * r.speed, trackLength); if (r.z < before - trackLength / 2) { r.lap++; if (r.lap > LAPS()) { r.done = true; r.time = s.raceTime; s.finishOrder.push(r.name); } }
 }
 const progressOf = e => e === 'player' ? (state.lap - 1) * trackLength + increase(state.position, PLAYER_Z, trackLength) : (e.lap - 1) * trackLength + e.z;
 function placeNow() { const s = state; if (s.finished) return s.finishOrder.indexOf('You') + 1; const me = progressOf('player'); return s.finishOrder.length + 1 + s.rivals.filter(r => !r.done && progressOf(r) > me).length; }
+function finishChase() { // reach the finish to escape; caught too often and you are busted
+  const s = state, n = s.challans.length; s.place = 0; s.bestLap = s.lapTimes.length ? Math.min(...s.lapTimes) : s.raceTime; s.nextLvl = null; s.anim = 0; s.msgT = 0; s.stars = s.busted ? 0 : Math.max(1, 3 - n);
+  const key = 'chase:' + rid, o = save.best[key]; if (!s.busted && (!o || s.raceTime < o)) { save.best[key] = Math.round(s.raceTime * 100) / 100; s.record = !!o; }
+  if (s.stars) { const was = chaseOpen(); save.chase[chaseLvl] = Math.max(save.chase[chaseLvl] || 0, s.stars); for (let i = 0; i < save.chase.length; i++) save.chase[i] = save.chase[i] || 0; s.unlockedNew = chaseOpen() > was; if (chaseLvl + 1 < PLACES.length) s.nextLvl = chaseLvl + 1; }
+  s.prize = s.stars * tune.chase_prize; s.passPay = s.passes * tune.pass_pay; s.fines = s.challans.reduce((a, q) => a + q.fine, 0); s.net = s.prize + s.passPay - s.fines; save.cash = Math.max(0, save.cash + s.net); s.cop = null;
+  writeSave(); scene = 'results'; engineSet(false); s.stars ? sfx.win() : sfx.lose();
+  try { dispatchEvent(new CustomEvent('pyg:level', { detail: { level: 'chase-' + (chaseLvl + 1), label: PL.name + ' chase' } })); } catch (_) { /* the site's review box is optional */ }
+}
 function finishRace() {
+  if (chasing()) return finishChase();
   const s = state; s.place = s.finishOrder.indexOf('You') + 1; s.bestLap = Math.min(...s.lapTimes); s.nextLvl = null; s.anim = 0; s.stars = s.place === 1 ? 3 : s.place === 2 ? 2 : s.place <= tune.podium ? 1 : 0; s.msgT = 0;
   const o = save.best[rid]; if (!o || s.raceTime < o) { save.best[rid] = Math.round(s.raceTime * 100) / 100; s.record = !!o; }
   if (careerLvl !== null && s.stars) { const was = unlocked(); save.stars[careerLvl] = Math.max(save.stars[careerLvl] || 0, s.stars); for (let i = 0; i < save.stars.length; i++) save.stars[i] = save.stars[i] || 0; s.unlockedNew = unlocked() > was; if (careerLvl + 1 < PLACES.length) s.nextLvl = careerLvl + 1; }
@@ -498,9 +515,10 @@ function tri(x, y, r, dir, col) { c.fillStyle = col; c.beginPath(); c.moveTo(x +
 function star(x, y, r, full) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); if (full) { c.fillStyle = '#ffcf4a'; c.fill(); c.strokeStyle = '#8a5a14'; c.lineWidth = Math.max(1, r * 0.09); c.stroke(); } else { c.fillStyle = 'rgba(246,236,214,0.14)'; c.fill(); c.strokeStyle = 'rgba(246,236,214,0.6)'; c.lineWidth = 1.2; c.stroke(); } }
 function meter(label, x, y, w, v, col, note) { txt(label, x, y + 6, 13, CREAM, 'left', 800); c.fillStyle = 'rgba(246,236,214,0.18)'; rr(x + 66, y, w - 66, 12, 6); c.fill(); if (v > 0.01) { c.fillStyle = col; rr(x + 66, y, Math.max(12, (w - 66) * Math.min(1, v)), 12, 6); c.fill(); } if (note) txt(note, x + 66 + (w - 66) / 2, y + 6.5, 10.5, INK, 'center', 900); }
 function drawHUD() {
-  const s = state, pw = 166; panel(12, 12, pw, 74); txt(ord(placeNow()), 24, 40, 34, GOLD, 'left', 800); txt('of 6', 96, 46, 14, SOFT, 'left', 600); txt('Lap ' + Math.min(s.lap, tune.laps) + '/' + tune.laps + '   ' + fmtT(s.raceTime), 24, 71, 14, CREAM, 'left', 600);
+  const s = state, pw = 166; panel(12, 12, pw, 74); if (chasing()) { const lv = Math.min(5, s.heat + (s.cop ? 1 : 0)); txt('WANTED', 24, 36, 16, lv ? '#ff8a76' : CREAM, 'left', 900); for (let k = 0; k < 5; k++) star(116 + k * 12, 35, 5.5, k < lv); txt('Caught ' + s.challans.length + '/' + tune.chase_strikes + '   ' + fmtT(s.raceTime), 24, 71, 14, CREAM, 'left', 600); }
+  else { txt(ord(placeNow()), 24, 40, 34, GOLD, 'left', 800); txt('of 6', 96, 46, 14, SOFT, 'left', 600); txt('Lap ' + Math.min(s.lap, LAPS()) + '/' + LAPS() + '   ' + fmtT(s.raceTime), 24, 71, 14, CREAM, 'left', 600); }
   panel(W - pw - 12, 12, pw, 74); txt(Math.round(s.speed / tune.max_speed * tune.top_kmh), W - 76, 40, 34, CREAM, 'right', 800); txt('km/h', W - 70, 46, 14, SOFT, 'left', 600); txt(PL.name + ' · ' + SN.name, W - 22, 71, 14, SOFT, 'right', 600);
-  const px = PORT ? 24 : 200, w = PORT ? W - 48 : W - 400, py = PORT ? 100 : 22, total = tune.laps * trackLength; c.fillStyle = 'rgba(22,18,32,0.5)'; rr(px, py, w, 8, 4); c.fill(); c.strokeStyle = 'rgba(246,236,214,0.3)'; c.lineWidth = 1; c.stroke();
+  const px = PORT ? 24 : 200, w = PORT ? W - 48 : W - 400, py = PORT ? 100 : 22, total = LAPS() * trackLength; c.fillStyle = 'rgba(22,18,32,0.5)'; rr(px, py, w, 8, 4); c.fill(); c.strokeStyle = 'rgba(246,236,214,0.3)'; c.lineWidth = 1; c.stroke();
   const dot = (p, col, r) => { c.fillStyle = col; c.beginPath(); c.arc(px + w * clamp(p / total, 0, 1), py + 4, r, 0, 7); c.fill(); c.strokeStyle = 'rgba(30,16,20,0.6)'; c.stroke(); }; for (const r of s.rivals) dot(r.done ? total : progressOf(r), r.color, 5); dot(progressOf('player'), GOLD, 7);
   const mw = 270, mx = W / 2 - mw / 2, my = PORT ? 124 : H - 62; panel(mx - 12, my - 9, mw + 24, 50, 0.5);
   meter('BOOST', mx, my, mw, s.josh, s.boosting ? '#ff9a3a' : s.josh > 0.12 ? GOLD : '#b89a5a', s.josh > 0.5 && !s.boosting ? (touchMode ? 'hold BOOST' : 'hold Shift') : ''); meter('WOBBLE', mx, my + 19, mw, s.wobble, s.wobble > 0.7 ? '#ff5a46' : s.wobble > 0.45 ? '#ffb43a' : LIME);
@@ -518,7 +536,7 @@ function drawPolice(s) {
     const w = 264, x = W / 2 - w / 2, y = PORT ? 236 : 86; panel(x, y, w, 32, 0.8); const m = Math.max(0, Math.round((k.gap || 0) / 100)); txt(k.hold > 0 ? 'POLICE · stuck in traffic' : m > 4 ? 'POLICE · ' + m + ' m behind' : 'POLICE · right beside you!', W / 2, y + 13, 14, k.nab > 0 ? '#ff8a76' : CREAM, 'center', 800); c.fillStyle = 'rgba(246,236,214,0.18)'; c.fillRect(x + 12, y + 23, w - 24, 4); c.fillStyle = '#ff5a46'; c.fillRect(x + 12, y + 23, (w - 24) * k.nab, 4); return; }
   // the challan
   const q = s.slip2, u = clamp((s.heldFor - s.held - 0.35) / 0.25, 0, 1); if (!q || u <= 0) return; const w = 290, h = 188, x = W / 2, y = (PORT ? H * 0.36 : 222) - (1 - u) * 60; c.save(); c.globalAlpha = u; c.translate(x, y); c.rotate(-0.035); c.fillStyle = 'rgba(20,10,20,0.4)'; rr(-w / 2 + 4, -h / 2 + 6, w, h, 6); c.fill(); c.fillStyle = '#fbf3df'; rr(-w / 2, -h / 2, w, h, 6); c.fill(); c.fillStyle = '#2f4a8a'; c.fillRect(-w / 2, -h / 2 + 8, w, 34); txt('TRAFFIC FINE', 0, -h / 2 + 26, 19, '#fbf3df', 'center', 900);
-  txt(q.why, 0, -32, 18, INK, 'center', 800); txt(rupees(q.fine), 0, 2, 36, '#c22f24', 'center', 900); txt(q.own ? 'Half fine: you pulled over yourself' : q.n > 1 ? 'Fine number ' + q.n + ' today: it costs more' : 'Comes out of your race money', 0, 34, 13, '#5a4a42', 'center', 700); if (s.heldFor - s.held > 1.1) { c.translate(100, 66); c.rotate(-0.2); c.strokeStyle = 'rgba(194,47,36,0.8)'; c.lineWidth = 3; rr(-34, -14, 68, 28, 5); c.stroke(); txt('PAID', 0, 1, 17, 'rgba(194,47,36,0.9)', 'center', 900); } c.restore();
+  txt(q.why, 0, -32, 18, INK, 'center', 800); txt(rupees(q.fine), 0, 2, 36, '#c22f24', 'center', 900); txt(chasing() ? 'Caught ' + q.n + ' of ' + tune.chase_strikes + (q.n >= tune.chase_strikes ? ': busted!' : '') : q.own ? 'Half fine: you pulled over yourself' : q.n > 1 ? 'Fine number ' + q.n + ' today: it costs more' : 'Comes out of your race money', 0, 34, 13, '#5a4a42', 'center', 700); if (s.heldFor - s.held > 1.1) { c.translate(100, 66); c.rotate(-0.2); c.strokeStyle = 'rgba(194,47,36,0.8)'; c.lineWidth = 3; rr(-34, -14, 68, 28, 5); c.stroke(); txt('PAID', 0, 1, 17, 'rgba(194,47,36,0.9)', 'center', 900); } c.restore();
 }
 // menu: twelve painted postcards along one road
 const thumbs = {};
@@ -539,9 +557,10 @@ drawMenu.back = () => {
 function drawMenu() {
   drawMenu.back(); const t = performance.now() / 1000, m = PNT.RM ? 0 : t;
   c.save(); c.shadowColor = 'rgba(30,18,30,0.6)'; c.shadowBlur = 12; c.shadowOffsetY = 3; txt('SCOOTER SAFAR', W / 2, PORT ? 62 : 40, PORT ? 50 : 46, CREAM, 'center', 900); c.restore();
-  ['Journey', 'Free ride'].forEach((l, i) => { const w = 130, x = W / 2 - w - 6 + i * (w + 12), y = PORT ? 94 : 72, on = mode === i; if (on) { c.fillStyle = GOLD; rr(x, y, w, 32, 16); c.fill(); } else panel(x, y, w, 32, 0.55, 16); txt(l, x + w / 2, y + 17, 16, on ? INK : CREAM, 'center', 800); zone(x, y - 6, w, 44, () => setMode(i)); });
+  ['Journey', 'Free ride', 'Chase'].forEach((l, i) => { const w = 124, x = W / 2 - (w * 3 + 24) / 2 + i * (w + 12), y = PORT ? 94 : 72, on = mode === i; if (on) { c.fillStyle = GOLD; rr(x, y, w, 32, 16); c.fill(); } else panel(x, y, w, 32, 0.55, 16); txt(l, x + w / 2, y + 17, 16, on ? INK : CREAM, 'center', 800); zone(x, y - 6, w, 44, () => setMode(i)); });
   { const w = 168, x = PORT ? W / 2 - w - 6 : W - w - 20, y = PORT ? H - 82 : 18, hot = canBuyAny(); button(x, y, w, 40, '', openShop, hot ? GOLD : null, CREAM, 16); txt('Shop  ' + rupees(save.cash), x + w / 2, y + 21, 16, hot ? INK : GOLD, 'center', 900); }
   { const w = 168, x = PORT ? W / 2 + 6 : W - w - 20, y = PORT ? H - 82 : 66; button(x, y, w, PORT ? 40 : 34, 'Traffic: ' + TRAFFIC[TR], () => setTraffic(TR + 1), null, CREAM, 15); }
+  { const w = 168, x = PORT ? W / 2 - w / 2 : 20, y = PORT ? H - 130 : 84; button(x, y, w, PORT ? 40 : 34, 'Police: ' + POLICE[PO], () => setPolice(PO + 1), PO === 2 && mode !== 2 ? '#ff8a76' : null, PO === 2 && mode !== 2 ? INK : CREAM, 15); }
   const R = cardRects(), un = unlocked();
   // the road that joins the stops
   c.lineJoin = 'round'; for (const [w, col, dash] of [[15, 'rgba(60,44,50,0.85)', []], [2, '#f2e2b8', [9, 8]]]) { c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash); c.beginPath(); R.forEach((r, i) => { const x = r.x + r.w / 2, y = r.y + r.h / 2; i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); } c.setLineDash([]);
@@ -550,32 +569,33 @@ function drawMenu() {
     c.fillStyle = 'rgba(20,10,20,0.35)'; rr(r.x + 2, r.y + 4, r.w, r.h, 7); c.fill(); c.fillStyle = '#fbf3e0'; rr(r.x, r.y, r.w, r.h, 7); c.fill(); if (on) { c.strokeStyle = GOLD; c.lineWidth = 4; c.stroke(); }
     c.save(); rr(r.x + 5, r.y + 5, r.w - 10, r.h - 32, 4); c.clip(); if (tc) { const z = Math.max((r.w - 10) / 340, (r.h - 32) / 190); c.drawImage(tc, r.x + r.w / 2 - 170 * z, r.y + r.h - 27 - 190 * z, 340 * z, 190 * z); } else { c.fillStyle = PNT.look(keyFor(i)).sky[1]; c.fillRect(r.x, r.y, r.w, r.h); }
     if (!open) { c.fillStyle = 'rgba(30,22,36,0.62)'; c.fillRect(r.x, r.y, r.w, r.h); lock(r.x + r.w / 2, r.y + (r.h - 24) / 2, 13); } c.restore();
-    txt((i + 1) + '. ' + p.name, r.x + 8, r.y + r.h - 13, p.name.length > 9 ? 13.5 : 15, INK, 'left', 800); if (mode === 0 && open && save.stars[i]) for (let q = 0; q < save.stars[i]; q++) star(r.x + r.w - 13 - q * 15, r.y + r.h - 14, 7.5, true); c.restore();
+    txt((i + 1) + '. ' + p.name, r.x + 8, r.y + r.h - 13, p.name.length > 9 ? 13.5 : 15, INK, 'left', 800); const got = mode === 2 ? save.chase[i] : mode === 0 ? save.stars[i] : 0; if (open && got) for (let q = 0; q < got; q++) star(r.x + r.w - 13 - q * 15, r.y + r.h - 14, 7.5, true); c.restore();
     zone(r.x, r.y, r.w, r.h, () => { if (sel === i) ride(); else { sel = i; sfx.click(); } });
   });
   // what waits at the chosen stop
-  const p = PLACES[sel], sid = mode === 0 ? p.home : SEASON_IDS[freeS], S = seasonAt(p, sid), last = R[R.length - 1], y = R[6] && !PORT ? R[6].y + R[6].h + 12 : last.y + last.h + 12, pw = Math.min(W - 36, 740), x = W / 2 - pw / 2, ph = PORT ? 150 : 84; panel(x, y, pw, ph, 0.72, 14);
+  const p = PLACES[sel], sid = mode === 1 ? SEASON_IDS[freeS] : p.home, S = seasonAt(p, sid), last = R[R.length - 1], y = R[6] && !PORT ? R[6].y + R[6].h + 12 : last.y + last.h + 12, pw = Math.min(W - 36, 740), x = W / 2 - pw / 2, ph = PORT ? 150 : 84; panel(x, y, pw, ph, 0.72, 14);
   const a = PORT ? 'center' : 'left', tx = PORT ? W / 2 : x + 20; txt(p.name + ' · ' + p.area, tx, y + 24, PORT ? 20 : 21, GOLD, a, 900); txt(S.name + '  ·  ' + ['one narrow lane', 'two lanes', 'three lanes'][p.lanes - 1], tx, y + 48, 15, CREAM, a, 700);
   const watch = [{ puddle: 'puddles', ice: 'ice', leaves: 'leaf piles', sand: 'sand', gravel: 'loose gravel' }[S.patch], S.gust && S.gust.toLowerCase() + ' gusts', S.foggy && 'thick fog', { camel: 'camels', yak: 'yaks', cow: 'cows' }[p.animals[0][0]]].filter(Boolean); txt('Watch for ' + watch.slice(0, -1).join(', ') + (watch.length > 1 ? ' and ' : '') + watch[watch.length - 1], tx, y + 68, 14, SOFT, a, 600);
-  const open = openStop(sel), bt = save.best[p.id + ':' + sid]; if (PORT) { if (bt) txt('Your best ' + fmtT(bt), W / 2, y + 90, 14, LIME, 'center', 700); } else if (bt) txt('Best ' + fmtT(bt), x + pw - 204, y + 24, 14, LIME, 'right', 700);
-  const bw = PORT ? 220 : 176, bx = PORT ? W / 2 - 110 : x + pw - bw - 12, by = PORT ? y + 102 : y + 18; if (open) button(bx, by, bw, PORT ? 40 : 48, 'GO!', ride, GOLD, INK, 22); else { panel(bx, by, bw, PORT ? 40 : 48, 0.6, 14); txt('Finish top 3 at stop ' + (un + 1), bx + bw / 2, by + (PORT ? 20 : 24), 14, SOFT, 'center', 700); }
+  const open = openStop(sel), bt = save.best[(mode === 2 ? 'chase:' : '') + p.id + ':' + sid]; if (PORT) { if (bt) txt('Your best ' + fmtT(bt), W / 2, y + 90, 14, LIME, 'center', 700); } else if (bt) txt('Best ' + fmtT(bt), x + pw - 204, y + 24, 14, LIME, 'right', 700);
+  const bw = PORT ? 220 : 176, bx = PORT ? W / 2 - 110 : x + pw - bw - 12, by = PORT ? y + 102 : y + 18; if (open) button(bx, by, bw, PORT ? 40 : 48, 'GO!', ride, GOLD, INK, 22); else { panel(bx, by, bw, PORT ? 40 : 48, 0.6, 14); txt(mode === 2 ? 'Escape at chase ' + (chaseOpen() + 1) : 'Finish top 3 at stop ' + (un + 1), bx + bw / 2, by + (PORT ? 20 : 24), 14, SOFT, 'center', 700); }
   if (mode === 1) { const n = 5, cw = PORT ? (W - 36 - 24) / 5 : 108, X = W / 2 - (cw * n + 6 * 4) / 2, Y = y + ph + 10; SEASON_IDS.forEach((id, i) => { const on = i === freeS; if (on) { c.fillStyle = LIME; rr(X + i * (cw + 6), Y, cw, 34, 10); c.fill(); } else panel(X + i * (cw + 6), Y, cw, 34, 0.6, 10); txt(SEASONS[id].name, X + i * (cw + 6) + cw / 2, Y + 18, 15, on ? INK : CREAM, 'center', 800); zone(X + i * (cw + 6), Y - 4, cw, 42, () => { freeS = i; sfx.click(); }); }); }
-  else txt('Finish in the top 3 to open the next stop', W / 2, y + ph + 22, 15, CREAM, 'center', 700);
+  else txt(mode === 2 ? 'Lose the police and reach the finish. Caught ' + tune.chase_strikes + ' times and you are out' : 'Finish in the top 3 to open the next stop', W / 2, y + ph + 22, 15, CREAM, 'center', 700);
   const fy = H - 22; if (touchMode) { button(TURN ? 92 : 14, H - 48, 124, 36, muted ? 'Sound: off' : 'Sound: on', () => { muted = !muted; }, null, CREAM, 14); button(W - 138, H - 48, 124, 36, 'Detail: ' + (LITE ? 'low' : 'high'), () => setLite(!LITE), null, CREAM, 14); }
-  else if (PORT) { txt('Arrows pick · Enter rides · F free ride · Q/E season · G shop · T traffic', W / 2, fy, 14, SOFT, 'center', 600); } else txt('Arrows pick a stop · Enter rides · F free ride · Q/E season · G shop · T traffic · Race: arrows ride, Space horn, Shift boost', W / 2, fy, 14, SOFT, 'center', 600);
+  else if (PORT) { txt('Arrows pick · Enter rides · F mode · Q/E season · G shop · T traffic · C police', W / 2, fy, 14, SOFT, 'center', 600); } else txt('Arrows pick a stop · Enter rides · F mode · Q/E season · G shop · T traffic · C police · Race: arrows, Space horn, Shift boost', W / 2, fy, 14, SOFT, 'center', 600);
 }
 function lock(x, y, r) { c.strokeStyle = CREAM; c.lineWidth = r * 0.3; c.beginPath(); c.arc(x, y - r * 0.35, r * 0.55, Math.PI, 0); c.lineTo(x + r * 0.55, y); c.moveTo(x - r * 0.55, y - r * 0.35); c.lineTo(x - r * 0.55, y); c.stroke(); c.fillStyle = CREAM; rr(x - r * 0.85, y - r * 0.1, r * 1.7, r * 1.25, r * 0.25); c.fill(); c.fillStyle = INK; c.beginPath(); c.arc(x, y + r * 0.4, r * 0.2, 0, 7); c.fill(); }
 function drawResults() {
-  render(); const s = state, a = s.anim || 0, good = s.stars > 0, done = good && careerLvl === PLACES.length - 1; c.fillStyle = good ? 'rgba(30,14,24,0.5)' : 'rgba(16,12,32,0.66)'; c.fillRect(0, 0, W, H);
+  render(); const s = state, a = s.anim || 0, good = s.stars > 0, ch = chasing(), done = good && (ch ? chaseLvl : careerLvl) === PLACES.length - 1; c.fillStyle = good ? 'rgba(30,14,24,0.5)' : 'rgba(16,12,32,0.66)'; c.fillRect(0, 0, W, H);
   const w = Math.min(W - 36, 560), h = PORT ? 548 : 448, x = W / 2 - w / 2, y = Math.max(16, H / 2 - h / 2), T = H / 2 - h / 2 < 16 ? 16 : y; panel(x, T, w, h, 0.78, 18);
-  txt(done ? 'JOURNEY COMPLETE!' : s.place === 1 ? 'WELL DONE!' : good ? ord(s.place) + ' place' : ord(s.place) + ' place', W / 2, T + 44, 42, good ? GOLD : CREAM, 'center', 900); txt(PL.name + ' · ' + SN.name, W / 2, T + 78, 16, SOFT, 'center', 700);
+  txt(ch ? (done ? 'EVERY CHASE WON!' : s.busted ? 'BUSTED!' : 'ESCAPED!') : done ? 'JOURNEY COMPLETE!' : s.place === 1 ? 'WELL DONE!' : ord(s.place) + ' place', W / 2, T + 44, 42, good ? GOLD : CREAM, 'center', 900); txt(PL.name + ' · ' + SN.name + (ch ? ' · Police chase' : ''), W / 2, T + 78, 16, SOFT, 'center', 700);
   for (let k = 0; k < 3; k++) { const u = clamp((a - 0.3 - k * 0.25) / 0.3, 0, 1), got = s.stars > k, z = got ? (u > 0 ? 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2) : 0.01) : 1; c.save(); c.translate(W / 2 - 62 + k * 62, T + 122); c.scale(z, z); if (got) { const g = c.createRadialGradient(0, 0, 4, 0, 0, 46); g.addColorStop(0, 'rgba(255,214,110,0.5)'); g.addColorStop(1, 'rgba(255,190,80,0)'); c.fillStyle = g; c.fillRect(-46, -46, 92, 92); } star(0, 0, 25, got); c.restore(); }
   const order = [...s.finishOrder]; for (const r of [...s.rivals].sort((p, q) => progressOf(q) - progressOf(p))) if (!order.includes(r.name)) order.push(r.name); const lx = x + 34, rx = x + w - 34, y0 = T + 172;
-  order.forEach((n, i) => { const me = n === 'You', r = RIDERS.find(q => q.name === n), yy = y0 + i * 25; c.fillStyle = me ? HERO.color : r.color; c.beginPath(); c.arc(lx + 6, yy, 6, 0, 7); c.fill(); txt(ord(i + 1) + '  ' + n, lx + 22, yy, 17, me ? GOLD : CREAM, 'left', me ? 900 : 700); });
-  [['Time', fmtT(s.raceTime) + (s.record ? ' (best!)' : '')], ['Best lap', fmtT(s.bestLap)], ['Close passes', s.passes], ['Falls', s.falls], ['Bumps', s.bumps], ['Fines', s.challans.length]].forEach(([k, v], i) => txt(k + '  ' + v, rx, y0 + i * 25, 16, CREAM, 'right', 600));
+  if (ch) [['Patrols shaken', s.escapes], ['Times caught', s.challans.length + '/' + tune.chase_strikes], ['Top wanted level', Math.min(5, s.heat + 1)]].forEach(([k, v], i) => txt(k + '  ' + v, lx, y0 + i * 25, 17, i === 1 && s.busted ? '#ff8a76' : CREAM, 'left', 700));
+  else order.forEach((n, i) => { const me = n === 'You', r = RIDERS.find(q => q.name === n), yy = y0 + i * 25; c.fillStyle = me ? HERO.color : r.color; c.beginPath(); c.arc(lx + 6, yy, 6, 0, 7); c.fill(); txt(ord(i + 1) + '  ' + n, lx + 22, yy, 17, me ? GOLD : CREAM, 'left', me ? 900 : 700); });
+  [['Time', fmtT(s.raceTime) + (s.record ? ' (best!)' : '')], ...(ch ? [] : [['Best lap', fmtT(s.bestLap)]]), ['Close passes', s.passes], ['Falls', s.falls], ['Bumps', s.bumps], ['Fines', s.challans.length]].forEach(([k, v], i) => txt(k + '  ' + v, rx, y0 + i * 25, 16, CREAM, 'right', 600));
   { const big = !PORT, line = 'Prize ' + rupees(s.prize) + '  +  passes ' + rupees(s.passPay) + (s.fines ? '  −  fines ' + rupees(s.fines) : ''); txt(line + '  =  ' + (s.net < 0 ? '−' : '') + rupees(Math.abs(s.net)), W / 2, y0 + 160, big ? 16 : 14, s.net < 0 ? '#ff8a76' : GOLD, 'center', 800); }
-  if (s.unlockedNew) txt('New stop: ' + PLACES[s.nextLvl].name + ', in ' + SEASONS[PLACES[s.nextLvl].home].name, W / 2, y0 + 190, 18, LIME, 'center', 800); else if (careerLvl !== null && !good) txt('Finish in the top 3 to open the next stop', W / 2, y0 + 190, 16, SOFT, 'center', 600);
-  const opts = (s.nextLvl != null ? [['Next stop', () => startStop(s.nextLvl)]] : []).concat([['Ride again', restartRace], ['All stops', toMenu]]), n = opts.length, bw = PORT ? w - 68 : 156; opts.forEach(([l, fn], i) => PORT ? button(x + 34, T + h - 12 - (n - i) * 48, bw, 42, l, fn, i ? null : GOLD, i ? CREAM : INK, 18) : button(W / 2 - (n * bw + (n - 1) * 14) / 2 + i * (bw + 14), T + h - 62, bw, 46, l, fn, i ? null : GOLD, i ? CREAM : INK, 18));
+  if (s.unlockedNew) txt((ch ? 'New chase: ' : 'New stop: ') + PLACES[s.nextLvl].name + ', in ' + SEASONS[PLACES[s.nextLvl].home].name, W / 2, y0 + 190, 18, LIME, 'center', 800); else if (ch && !good) txt('Escape the police to open the next chase', W / 2, y0 + 190, 16, SOFT, 'center', 600); else if (careerLvl !== null && !good) txt('Finish in the top 3 to open the next stop', W / 2, y0 + 190, 16, SOFT, 'center', 600);
+  const opts = (s.nextLvl != null ? [[ch ? 'Next chase' : 'Next stop', goNext]] : []).concat([['Ride again', restartRace], ['All stops', toMenu]]), n = opts.length, bw = PORT ? w - 68 : 156; opts.forEach(([l, fn], i) => PORT ? button(x + 34, T + h - 12 - (n - i) * 48, bw, 42, l, fn, i ? null : GOLD, i ? CREAM : INK, 18) : button(W / 2 - (n * bw + (n - 1) * 14) / 2 + i * (bw + 14), T + h - 62, bw, 46, l, fn, i ? null : GOLD, i ? CREAM : INK, 18));
 }
 function drawPause() { c.fillStyle = 'rgba(18,14,28,0.55)'; c.fillRect(0, 0, W, H); const y0 = H / 2 - 170; panel(W / 2 - 170, y0, 340, 340, 0.76, 16); txt('Paused', W / 2, y0 + 44, 42, CREAM, 'center', 900); ['Resume', 'Restart race', 'All stops'].forEach((l, i) => { const y = y0 + 90 + i * 56, on = i === pauseSel; zone(W / 2 - 130, y - 4, 260, 52, () => pauseAction(i)); c.fillStyle = on ? GOLD : 'rgba(246,236,214,0.12)'; rr(W / 2 - 130, y, 260, 44, 12); c.fill(); txt(l, W / 2, y + 23, 19, on ? INK : CREAM, 'center', 800); }); button(W / 2 - 130, y0 + 268, 124, 44, muted ? 'Sound: off' : 'Sound: on', () => { muted = !muted; }, null, CREAM, 15); button(W / 2 + 6, y0 + 268, 124, 44, 'Camera: ' + ZOOMS[zoomIdx], () => setZoom((zoomIdx + 1) % 4), null, CREAM, 14); }
 function drawFigures() {
@@ -593,12 +613,18 @@ function turnHint() { // readable while the phone is still upright, gone after a
 let TURN = false, turnT = 0, asked = false, touchMode = matchMedia('(pointer: coarse)').matches || params.get('touch') === '1', zones = [];
 const zone = (x, y, w, h, fn) => zones.push({ x, y, w, h, fn });
 function button(x, y, w, h, label, fn, bg, fg, size) { if (bg) { c.fillStyle = bg; rr(x, y, w, h, 14); c.fill(); } else panel(x, y, w, h, 0.6, 14); txt(label, x + w / 2, y + h / 2 + 1, size, fg, 'center', 900); zone(x - 4, y - 4, w + 8, h + 8, fn); }
-let PADS = {};
+let PADS = {}, SLIDER = [0, 0, 0, 0]; // SLIDER: the steering pad's centre x, y and half width, height
+// phones steer with a slider: put a thumb down anywhere on it and slide; how far from where it landed sets how hard you steer
+let steerPtr = null, steerX0 = 0, touchSteer = null;
+const keySteer = () => (held.has('right') ? 1 : 0) - (held.has('left') ? 1 : 0), steerNow = () => touchSteer !== null ? touchSteer : keySteer();
+const onSlider = p => { const [x, y, hw, hh] = SLIDER; return Math.abs(p.x - x) < hw + 24 && p.y > y - hh - 44 && p.y < H + 10; };
+function slideTo(px) { const d = (px - steerX0) / tune.touch_steer_range, m = Math.abs(d), dz = tune.touch_steer_dead; touchSteer = Math.sign(d) * clamp((m - dz) / (1 - dz), 0, 1); }
+function slideEnd() { steerPtr = null; touchSteer = null; }
 function fit() { // fills the window either way up; the road keeps its shape
   let iw = Math.max(1, innerWidth), ih = Math.max(1, innerHeight); const was = PORT; TURN = touchMode && ih > iw * 1.05; if (TURN) [iw, ih] = [ih, iw]; // a phone held upright shows the game sideways
   PORT = ih > iw * 1.05;
-  if (PORT) { W = 540; H = clamp(Math.round(540 * ih / iw), 760, 1240); XS = 340; YS = 400; CY = Math.round(H * 0.45); PADS = { left: [72, H - 122, 62], right: [212, H - 122, 62], down: [340, H - 74, 44], up: [462, H - 122, 70], boost: [466, H - 268, 50], horn: [346, H - 190, 42] }; }
-  else { H = 540; W = clamp(Math.round(540 * iw / ih), 860, 1260); XS = 480; YS = 270; CY = 262; PADS = { left: [86, H - 88, 64], right: [230, H - 88, 64], down: [W - 218, H - 62, 48], up: [W - 88, H - 104, 72], horn: [W - 190, H - 176, 42], boost: [W - 70, H - 244, 50] }; }
+  if (PORT) { W = 540; H = clamp(Math.round(540 * ih / iw), 760, 1240); XS = 340; YS = 400; CY = Math.round(H * 0.45); SLIDER = [146, H - 122, 124, 56]; PADS = { down: [340, H - 74, 44], up: [462, H - 122, 70], boost: [466, H - 268, 50], horn: [346, H - 190, 42] }; }
+  else { H = 540; W = clamp(Math.round(540 * iw / ih), 860, 1260); XS = 480; YS = 270; CY = 262; SLIDER = [164, H - 84, 140, 54]; PADS = { down: [W - 218, H - 62, 48], up: [W - 88, H - 104, 72], horn: [W - 190, H - 176, 42], boost: [W - 70, H - 244, 50] }; }
   const z = Math.min(iw / W, ih / H); cv.style.width = W * z + 'px'; cv.style.height = H * z + 'px'; cv.style.transform = 'translate(-50%,-50%)' + (TURN ? ' rotate(90deg)' : ''); RES = LITE ? 1 : Math.min(sharp, Math.max(1, z * (devicePixelRatio || 1))); cv.width = Math.round(W * RES); cv.height = Math.round(H * RES); if (was !== PORT) paintKey = null;
 }
 const ptrs = new Map(); let touchHeld = new Set();
@@ -608,20 +634,23 @@ function goWide() { // where the browser allows it, the first ride goes full scr
   try { const el = document.documentElement; if (document.fullscreenElement || !el.requestFullscreen) return lock(); el.requestFullscreen({ navigationUI: 'hide' }).then(lock, () => {}); } catch (e) { /* ignore */ }
 }
 function padAt(p) { let best = null, bd = 1.3; for (const k in PADS) { const [x, y, r] = PADS[k], d = Math.hypot(p.x - x, p.y - y) / r; if (d < bd) { bd = d; best = k; } } return best; }
-function syncTouch() { const now = new Set(); if (scene === 'race' && touchMode) for (const p of ptrs.values()) { const k = padAt(p); if (k && k !== 'horn') now.add(k); } for (const k of touchHeld) if (!now.has(k)) held.delete(k); for (const k of now) held.add(k); touchHeld = now; }
+function syncTouch() { const now = new Set(); if (scene !== 'race') slideEnd(); if (scene === 'race' && touchMode) for (const [id, p] of ptrs) { if (id === steerPtr) continue; const k = padAt(p); if (k && k !== 'horn') now.add(k); } for (const k of touchHeld) if (!now.has(k)) held.delete(k); for (const k of now) held.add(k); touchHeld = now; }
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); if (e.pointerType !== 'mouse' && !touchMode) { touchMode = true; fit(); } audioInit(); if (ac && ac.state === 'suspended') ac.resume(); const p = toCanvas(e);
   for (let i = zones.length - 1; i >= 0; i--) { const z = zones[i]; if (p.x >= z.x && p.x <= z.x + z.w && p.y >= z.y && p.y <= z.y + z.h) { z.fn(); return; } } // a tap on a button never also steers
-  ptrs.set(e.pointerId, p); if (scene === 'race' && touchMode && padAt(p) === 'horn') pressed.add('horn'); syncTouch();
+  if (scene === 'race' && touchMode && steerPtr === null && onSlider(p)) { steerPtr = e.pointerId; steerX0 = p.x; touchSteer = 0; }
+  ptrs.set(e.pointerId, p); if (scene === 'race' && touchMode && e.pointerId !== steerPtr && padAt(p) === 'horn') pressed.add('horn'); syncTouch();
 });
-cv.addEventListener('pointermove', e => { if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, toCanvas(e)); syncTouch(); });
-for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { ptrs.delete(e.pointerId); syncTouch(); if (t === 'pointerup') goWide(); });
+cv.addEventListener('pointermove', e => { if (!ptrs.has(e.pointerId)) return; const p = toCanvas(e); ptrs.set(e.pointerId, p); if (e.pointerId === steerPtr) slideTo(p.x); syncTouch(); });
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { ptrs.delete(e.pointerId); if (e.pointerId === steerPtr) slideEnd(); syncTouch(); if (t === 'pointerup') goWide(); });
 cv.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseRace(); if (ac) ac.suspend(); } else if (ac) ac.resume(); });
 addEventListener('resize', () => { fit(); if (MANUAL) draw(); });
 function drawTouchPads() {
   const s = state, pad = (k, on, fn, dim) => { const [x, y, r] = PADS[k]; c.globalAlpha = dim ? 0.5 : 1; c.fillStyle = on ? 'rgba(255,214,107,0.62)' : 'rgba(22,18,32,0.42)'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = on ? GOLD : 'rgba(246,236,214,0.7)'; c.lineWidth = 3; c.stroke(); fn(x, y, on ? INK : CREAM); c.globalAlpha = 1; };
-  pad('left', held.has('left'), (x, y, q) => tri(x, y, 30, -1, q)); pad('right', held.has('right'), (x, y, q) => tri(x, y, 30, 1, q)); pad('down', held.has('down'), (x, y, q) => txt('BRAKE', x, y + 1, 15, q, 'center', 900)); pad('up', held.has('up'), (x, y, q) => txt('GAS', x, y + 1, 28, q, 'center', 900)); pad('horn', s.hornCd > tune.horn_cooldown - 0.25, (x, y, q) => txt('HORN', x, y + 1, 15, q, 'center', 900));
+  { const [x, y, hw, hh] = SLIDER, on = touchSteer !== null, v = on ? touchSteer : keySteer(), kx = x + v * (hw - hh * 0.62), kr = hh * 0.62; c.fillStyle = 'rgba(22,18,32,0.42)'; rr(x - hw, y - hh * 0.5, hw * 2, hh, hh * 0.5); c.fill(); c.strokeStyle = on ? GOLD : 'rgba(246,236,214,0.7)'; c.lineWidth = 3; c.stroke();
+    for (const m of [-1, 1]) { c.globalAlpha = v * m > 0.05 ? 1 : 0.55; tri(x + m * (hw - 22), y, 18, m, CREAM); } c.globalAlpha = 1; c.fillStyle = 'rgba(246,236,214,0.35)'; for (let i = -3; i <= 3; i++) if (i) { c.beginPath(); c.arc(x + i * (hw - 50) / 3, y, 2.4, 0, 7); c.fill(); }
+    c.fillStyle = on ? 'rgba(255,214,107,0.9)' : 'rgba(246,236,214,0.85)'; c.beginPath(); c.arc(kx, y, kr, 0, 7); c.fill(); c.strokeStyle = on ? '#8a5a14' : 'rgba(30,16,20,0.45)'; c.lineWidth = 2; c.stroke(); txt(on ? '' : 'STEER', kx, y + 1, 12, INK, 'center', 900); if (!on && s.t < 6) txt('slide to steer', x, y - hh * 0.5 - 14, 13, CREAM, 'center', 800); } pad('down', held.has('down'), (x, y, q) => txt('BRAKE', x, y + 1, 15, q, 'center', 900)); pad('up', held.has('up'), (x, y, q) => txt('GAS', x, y + 1, 28, q, 'center', 900)); pad('horn', s.hornCd > tune.horn_cooldown - 0.25, (x, y, q) => txt('HORN', x, y + 1, 15, q, 'center', 900));
   pad('boost', s.boosting, (x, y, q) => txt('BOOST', x, y + 1, 19, q, 'center', 900), s.josh < 0.12); const [bx, by, br] = PADS.boost; c.strokeStyle = GOLD; c.lineWidth = 6; c.beginPath(); c.arc(bx, by, br + 1, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * s.josh); c.stroke();
   const b = PORT ? [W / 2 - 24, 22] : [W / 2 - 24, 40]; button(b[0], b[1], 48, 42, '', pauseRace, null, CREAM, 18); c.fillStyle = CREAM; c.fillRect(b[0] + 16, b[1] + 12, 5, 18); c.fillRect(b[0] + 27, b[1] + 12, 5, 18);
 }
@@ -629,7 +658,7 @@ function drawTouchPads() {
 // ---------------- boot ----------------
 const MANUAL = params.get('manual') === '1'; applyLook(); sharp = tune.sharpness; fit();
 const qP = params.get('place'), qS = params.get('season'), qSc = params.get('scene');
-if (qSc === 'figures') scene = 'figures'; else if (qSc === 'play' || qP) { const i = qP in PID ? PID[qP] : 0; sel = i; if (qS && SEASONS[qS]) newRace(PLACES[i].id, qS); else startStop(i); }
+if (qSc === 'figures') scene = 'figures'; else if (params.has('chase')) { const i = params.get('chase') in PID ? PID[params.get('chase')] : 0; sel = i; mode = 2; startChaseStop(i); } else if (qSc === 'play' || qP) { const i = qP in PID ? PID[qP] : 0; sel = i; if (qS && SEASONS[qS]) newRace(PLACES[i].id, qS); else startStop(i); }
 const now = () => (typeof window.GAME_CLOCK === 'function' ? window.GAME_CLOCK() : performance.now());
 let last = now(), slowAvg = 0, slowN = 0, slowWas = 0, slowOff = false, workAvg = 0;
 const AUTO_LITE = !MANUAL && !params.get('lite') && typeof window.GAME_CLOCK !== 'function';
@@ -641,10 +670,10 @@ function watchSpeed(ms) { // a device that draws slowly first gets a softer pict
 }
 function frame() { const t = now(), w0 = performance.now(); watchSpeed(t - last); let dt = Math.min(0.1, (t - last) / 1000); last = t; const near = Math.round(dt / STEP); if (typeof window.GAME_CLOCK !== 'function' && near > 0 && Math.abs(dt - near * STEP) < 0.0025) { dt = near * STEP; if (acc < 0.004 || acc > STEP - 0.001) acc = 0; } /* a 60 Hz screen gets exactly one step a frame */ acc += dt; while (acc >= STEP - 1e-6) { update(STEP); acc = Math.max(0, acc - STEP); } draw(); workAvg += (performance.now() - w0 - workAvg) * 0.05; if (!MANUAL) requestAnimationFrame(frame); }
 window.game = {
-  chase(why = 'Overspeeding') { startChase(why, tune.fine_speed); }, get posts() { return posts; }, SEG, PLAYER_Z, get trackLength() { return trackLength; },
+  chase(why = 'Overspeeding', force = false) { startChase(why, tune.fine_speed, force); }, get posts() { return posts; }, SEG, PLAYER_Z, get trackLength() { return trackLength; },
   shop: openShop, get save() { return save; },
   get scene() { return scene === 'race' ? 'play' : scene; }, get state() { return state; }, get place() { return PL; },
-  start(p, s) { newRace(p, s); }, level(i) { startStop(i); }, menu(m, i, f) { scene = 'menu'; mode = m; sel = i; if (f != null) freeS = f; }, placeNow,
+  start(p, s) { newRace(p, s); }, level(i) { startStop(i); }, chaseStop(i) { startChaseStop(i); }, police(i) { if (i != null) PO = i; return POLICE[PO]; }, get chasing() { return chasing(); }, menu(m, i, f) { scene = 'menu'; mode = m; sel = i; if (f != null) freeS = f; }, placeNow,
   press(k) { const q = KEYS[k] || k; pressed.add(q); held.add(q); taps.add(q); }, hold(k, down = true) { const q = KEYS[k] || k; down ? held.add(q) : held.delete(q); },
   step(n = 1) { for (let i = 0; i < n; i++) update(STEP); draw(); }, sim(n = 1) { for (let i = 0; i < n; i++) update(STEP); },
   segAhead(n) { return segments[(findSegment(state.position + PLAYER_Z).index + n) % segments.length]; },
