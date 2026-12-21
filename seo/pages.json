@@ -25,6 +25,32 @@
     "why": "One tap a ball keeps it quick, but the street rules make every shot a choice: play safe for 2 or go for the 4 and risk the window.",
     "shot": "a batter in a narrow Indian lane hitting a tennis ball towards a painted wall"
   },
+  "barf-ladai": {
+    "about": "Barf Ladai is a snowball fight in the Indian hills, played from behind a wall of packed snow. Pop up, aim and throw, then duck before the other side's snowballs land. Fight through eight winter places, from the Ridge in Shimla to Gangtok, where Bunty Bhaiya waits. A short tutorial shows every move.",
+    "how": [
+      "Hold Duck to hide behind your wall and scoop up to three snowballs.",
+      "Stand up, aim at a rival and hold to charge. Let go to throw: a full charge flies fast and straight.",
+      "A red ! means a snowball is coming. Duck before it lands and your wall takes the hit.",
+      "Win when every rival is out. Keep three hearts and hit half your throws for three stars."
+    ],
+    "touch": "Hold the phone sideways. Hold the DUCK button to hide and scoop. Touch and hold anywhere on the field to aim and charge, then let go to throw. II pauses.",
+    "keys": "Hold Space (or right-click) to duck. Aim with the mouse or the arrow keys, hold the mouse button or F to charge and let go to throw. Esc pauses, R restarts, M mutes, L changes the detail.",
+    "why": "Every throw is a small gamble: stay up for a full-power shot, or duck now and stay safe.",
+    "shot": "kids throwing snowballs from behind snow walls in a Himalayan town"
+  },
+  "hariyali": {
+    "about": "Hariyali means greenery. In this calm planting game you grow eight bare places in India green, one tree at a time, from a village school ground to the edge of the Thar desert. Neem is tough on dry soil, peepal gives wide shade and mango trees give mangoes to sell. A short tutorial shows how.",
+    "how": [
+      "Pick a tree from the bar and tap a patch of soil to plant it. Seeds cost coins, and grown trees earn coins every morning.",
+      "Water thirsty saplings: a blue drop shows which. Rain waters every tree.",
+      "Shoo goats away before they eat your young trees, or put a fence round them.",
+      "Turn enough of the place green before the last day. Lose no tree and finish early for three stars."
+    ],
+    "touch": "Hold the phone sideways. Tap a tree, Water or Fence in the bar, then tap the map. Tap a goat to shoo it. The arrow button speeds up time and II pauses.",
+    "keys": "Click to plant, water or fence, and click goats away. Keys 1 to 8 pick a tool, the arrow keys and Enter work the map, Space speeds up time. Esc pauses, M mutes, L changes the detail.",
+    "why": "Heatwaves, monsoon rain and goats make you plan which tree goes where, and the map slowly turns green.",
+    "shot": "a top-down Indian village with young trees, a temple and a pond"
+  },
   "mohalla-match": {
     "about": "Mohalla Match is gully cricket in 3D, played in your browser. Bat and bowl through a 4, 6 or 10-over match against a computer team, with live commentary on every ball. Each day there is also one Last Over to chase, the same for every player, and a scorecard you can send to your friends.",
     "how": [

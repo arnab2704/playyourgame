@@ -12,7 +12,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
-const GAMES = new Set(['mohalla-match', 'ek-tappa', 'striker-saga', 'chhota-chef', 'gudiya-ghar', 'gyaan-yatra', 'jyoti-daud', 'gudiya-ki-shaadi',
+const GAMES = new Set(['mohalla-match', 'ek-tappa', 'barf-ladai', 'hariyali', 'striker-saga', 'chhota-chef', 'gudiya-ghar', 'gyaan-yatra', 'jyoti-daud', 'gudiya-ki-shaadi',
   'murga-jhapat', 'kanche', 'gulel', 'lakshya', 'mela-darts', 'ludo-quest', 'drone-rush', 'gully-rumble', 'rangoli-drop',
   'tuktuk-dash', 'last-light', 'chhupan-chhupai', 'chhalaang', 'baoli', 'bokaata', 'scooter-safar', 'garma-garam', 'navratna']);
 const TAGS = new Set(['fun', 'addictive', 'just-right', 'too-easy', 'too-hard', 'boring']);
