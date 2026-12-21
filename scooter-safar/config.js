@@ -82,6 +82,8 @@ window.CONFIG = {
   rival_spread:       { value: 0.1,  min: 0,   max: 0.4, step: 0.01 }, // gap between the slowest and the quickest rider
   traffic_start:      { value: 0.5,  min: 0,   max: 3,   step: 0.05 },
   traffic_end:        { value: 1.0,  min: 0,   max: 3,   step: 0.05 },
+  traffic_light:      { value: 0.55, min: 0,   max: 1,   step: 0.05 }, // the Traffic: Light setting (the default), times the tour's traffic; Normal is 1
+  traffic_busy:       { value: 1.35, min: 1,   max: 3,   step: 0.05 }, // Traffic: Busy
   free_level:         { value: 0.5,  min: 0,   max: 1,   step: 0.05 }, // how far up the tour's ramp a free ride sits
   bike_weave:         { value: 3.5,  min: 0.5, max: 10,  step: 0.5 },
   podium:             { value: 3,    min: 1,   max: 6,   step: 1 },    // place that opens the next stop

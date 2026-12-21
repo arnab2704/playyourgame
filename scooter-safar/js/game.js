@@ -18,7 +18,7 @@ const PNT = window.PAINT;
 
 // ---------------- input ----------------
 const held = new Set(), pressed = new Set(), taps = new Set();
-const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'horn', KeyH: 'horn', ShiftLeft: 'boost', ShiftRight: 'boost', KeyB: 'boost', Enter: 'enter', KeyP: 'pause', Escape: 'pause', KeyM: 'mute', KeyR: 'restart', KeyZ: 'zoomin', KeyX: 'zoomout', KeyL: 'detail', KeyF: 'mode', KeyQ: 'prevS', KeyE: 'nextS', KeyG: 'shop' };
+const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'horn', KeyH: 'horn', ShiftLeft: 'boost', ShiftRight: 'boost', KeyB: 'boost', Enter: 'enter', KeyP: 'pause', Escape: 'pause', KeyM: 'mute', KeyR: 'restart', KeyZ: 'zoomin', KeyX: 'zoomout', KeyL: 'detail', KeyF: 'mode', KeyQ: 'prevS', KeyE: 'nextS', KeyG: 'shop', KeyT: 'traffic' };
 addEventListener('keydown', e => { const k = KEYS[e.code]; if (!k || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); if (!e.repeat) pressed.add(k); held.add(k); audioInit(); });
 addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) held.delete(k); });
 addEventListener('blur', () => held.clear());
@@ -133,6 +133,11 @@ function drawThing(type, x, y, w, s) {
 const LITE_KEY = 'scootersafar.detail';
 let LITE = (() => { if (params.get('lite') === '1') return true; if (params.get('lite') === '0') return false; try { const v = localStorage.getItem(LITE_KEY); if (v) return v === 'low'; } catch (e) { /* no storage */ } return matchMedia('(pointer: coarse)').matches && ((navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4); })();
 PNT.setLite(LITE);
+// how full the roads are: players found the full roads too crowded, so Light (fewer vehicles, people and animals) is the default
+const TRAFFIC_KEY = 'scootersafar.traffic', TRAFFIC = ['Light', 'Normal', 'Busy'];
+let TR = (() => { const q = TRAFFIC.findIndex(n => n.toLowerCase() === (params.get('traffic') || '').toLowerCase()); if (q >= 0) return q; try { const v = TRAFFIC.indexOf(localStorage.getItem(TRAFFIC_KEY)); if (v >= 0) return v; } catch (e) { /* no storage */ } return 0; })();
+function setTraffic(i) { TR = (i + TRAFFIC.length) % TRAFFIC.length; try { localStorage.setItem(TRAFFIC_KEY, TRAFFIC[TR]); } catch (e) { /* ignore */ } sfx.click(); }
+const trafficMul = () => [tune.traffic_light, 1, tune.traffic_busy][TR];
 function setLite(v, auto) { LITE = v; PNT.setLite(v); if (!auto) try { localStorage.setItem(LITE_KEY, v ? 'low' : 'high'); } catch (e) { /* ignore */ } paintKey = null; fit(); if (state) say('Detail: ' + (v ? 'Low' : 'High'), 1); }
 
 // ---------------- track ----------------
@@ -234,7 +239,7 @@ const RIDERS = [
 function addCar(car) { car.seg = findSegment(car.z); car.seg.cars.push(car); state.cars.push(car); }
 function newRace(pid, sid, lvl = null) {
   PL = PLACES[PID[pid]]; SN = seasonAt(PL, sid); rid = pid + ':' + sid; careerLvl = lvl; raceArgs = [pid, sid, lvl]; GRIP = typeof SN.grip === 'string' ? tune[SN.grip] : SN.grip; setColours(); buildTrack();
-  const u = lvl === null ? tune.free_level : lvl / (PLACES.length - 1), pace = lerp(tune.rival_pace_start, tune.rival_pace_end, u), amount = lerp(tune.traffic_start, tune.traffic_end, u);
+  const u = lvl === null ? tune.free_level : lvl / (PLACES.length - 1), pace = lerp(tune.rival_pace_start, tune.rival_pace_end, u), amount = lerp(tune.traffic_start, tune.traffic_end, u) * trafficMul();
   state = { upT: -9, t: 0, position: 0, playerX: 0, vx: 0, speed: 0, wobble: 0, dir: 1, down: 0, hop: 0, josh: 0.3, boosting: false, lap: 1, lapStart: 0, lapTimes: [], raceTime: 0, countdown: 3.5, hornCd: 0, honks: 0, falls: 0, bumps: 0, passes: 0, combo: 0, comboT: 0, slip: 0, shake: 0, gustT: tune.gust_every * 0.7, gust: null, cars: [], rivals: [], cop: null, copRest: 0, challans: [], escapes: 0, limit: 0, slip2: null, finished: false, finishOrder: [], msg: '', msgT: 0, skyOff: 0, hillOff: 0, treeOff: 0, steer: 0, lastZ: 0, grace: 0 };
   RIDERS.forEach((rv, i) => { const off = (i % 2 ? 0.42 : -0.42) * (PL.lanes === 1 ? 0.8 : 1), r = Object.assign({}, rv, { rival: true, type: 'scooty', season: sid, k: i * 1.7, z: (5 + i * 3.4) * SEG + PLAYER_Z, offset: off, targetOffset: off, speed: 0, skill: pace * (1 - tune.rival_spread / 2 + tune.rival_spread * i / (RIDERS.length - 1)) * (1 - (1 - GRIP) * 0.1), lap: 1, done: false, time: 0, w: 300 }); addCar(r); state.rivals.push(r); });
   const minZ = 45 * SEG;
@@ -257,7 +262,7 @@ function say(m, t = 1.8) { state.msg = m; state.msgT = t; }
 function update(dt) {
   if (pressed.has('mute')) muted = !muted; if (pressed.has('detail')) setLite(!LITE); if (pressed.has('zoomin') || pressed.has('zoomout')) setZoom(zoomIdx + (pressed.has('zoomout') ? 1 : -1));
   zoomCur += (zoomIdx - zoomCur) * Math.min(1, dt * 6); musicSet(scene === 'menu' || scene === 'shop' || scene === 'race'); weatherSet();
-  if (scene === 'menu') updateMenu(); else if (scene === 'shop') updateShop(dt);
+  if (scene === 'menu') { if (pressed.has('traffic')) setTraffic(TR + 1); updateMenu(); } else if (scene === 'shop') updateShop(dt);
   else if (scene === 'pause') { if (pressed.has('up')) { pauseSel = (pauseSel + 2) % 3; sfx.click(); } if (pressed.has('down')) { pauseSel = (pauseSel + 1) % 3; sfx.click(); } if (pressed.has('pause')) scene = 'race'; else if (pressed.has('restart')) restartRace(); else if (pressed.has('enter') || pressed.has('horn')) pauseAction(pauseSel); }
   else if (scene === 'results') { state.anim += dt; if (pressed.has('enter')) { if (state.nextLvl != null) startStop(state.nextLvl); else restartRace(); } else if (pressed.has('restart')) restartRace(); else if (pressed.has('pause')) toMenu(); }
   else if (scene === 'race') { if (pressed.has('restart')) restartRace(); else if (pressed.has('pause')) pauseRace(); else updateRace(dt); }
@@ -535,7 +540,8 @@ function drawMenu() {
   drawMenu.back(); const t = performance.now() / 1000, m = PNT.RM ? 0 : t;
   c.save(); c.shadowColor = 'rgba(30,18,30,0.6)'; c.shadowBlur = 12; c.shadowOffsetY = 3; txt('SCOOTER SAFAR', W / 2, PORT ? 62 : 40, PORT ? 50 : 46, CREAM, 'center', 900); c.restore();
   ['Journey', 'Free ride'].forEach((l, i) => { const w = 130, x = W / 2 - w - 6 + i * (w + 12), y = PORT ? 94 : 72, on = mode === i; if (on) { c.fillStyle = GOLD; rr(x, y, w, 32, 16); c.fill(); } else panel(x, y, w, 32, 0.55, 16); txt(l, x + w / 2, y + 17, 16, on ? INK : CREAM, 'center', 800); zone(x, y - 6, w, 44, () => setMode(i)); });
-  { const w = 168, x = PORT ? W / 2 - w / 2 : W - w - 20, y = PORT ? H - 82 : 18, hot = canBuyAny(); button(x, y, w, 40, '', openShop, hot ? GOLD : null, CREAM, 16); txt('Shop  ' + rupees(save.cash), x + w / 2, y + 21, 16, hot ? INK : GOLD, 'center', 900); }
+  { const w = 168, x = PORT ? W / 2 - w - 6 : W - w - 20, y = PORT ? H - 82 : 18, hot = canBuyAny(); button(x, y, w, 40, '', openShop, hot ? GOLD : null, CREAM, 16); txt('Shop  ' + rupees(save.cash), x + w / 2, y + 21, 16, hot ? INK : GOLD, 'center', 900); }
+  { const w = 168, x = PORT ? W / 2 + 6 : W - w - 20, y = PORT ? H - 82 : 66; button(x, y, w, PORT ? 40 : 34, 'Traffic: ' + TRAFFIC[TR], () => setTraffic(TR + 1), null, CREAM, 15); }
   const R = cardRects(), un = unlocked();
   // the road that joins the stops
   c.lineJoin = 'round'; for (const [w, col, dash] of [[15, 'rgba(60,44,50,0.85)', []], [2, '#f2e2b8', [9, 8]]]) { c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash); c.beginPath(); R.forEach((r, i) => { const x = r.x + r.w / 2, y = r.y + r.h / 2; i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); } c.setLineDash([]);
@@ -556,7 +562,7 @@ function drawMenu() {
   if (mode === 1) { const n = 5, cw = PORT ? (W - 36 - 24) / 5 : 108, X = W / 2 - (cw * n + 6 * 4) / 2, Y = y + ph + 10; SEASON_IDS.forEach((id, i) => { const on = i === freeS; if (on) { c.fillStyle = LIME; rr(X + i * (cw + 6), Y, cw, 34, 10); c.fill(); } else panel(X + i * (cw + 6), Y, cw, 34, 0.6, 10); txt(SEASONS[id].name, X + i * (cw + 6) + cw / 2, Y + 18, 15, on ? INK : CREAM, 'center', 800); zone(X + i * (cw + 6), Y - 4, cw, 42, () => { freeS = i; sfx.click(); }); }); }
   else txt('Finish in the top 3 to open the next stop', W / 2, y + ph + 22, 15, CREAM, 'center', 700);
   const fy = H - 22; if (touchMode) { button(TURN ? 92 : 14, H - 48, 124, 36, muted ? 'Sound: off' : 'Sound: on', () => { muted = !muted; }, null, CREAM, 14); button(W - 138, H - 48, 124, 36, 'Detail: ' + (LITE ? 'low' : 'high'), () => setLite(!LITE), null, CREAM, 14); }
-  else if (PORT) { txt('Arrows pick · Enter rides · F free ride · Q/E season · G shop', W / 2, fy, 14, SOFT, 'center', 600); } else txt('Arrows pick a stop · Enter rides · F free ride · Q/E season · G shop · Race: arrows ride, Space horn, Shift boost', W / 2, fy, 14, SOFT, 'center', 600);
+  else if (PORT) { txt('Arrows pick · Enter rides · F free ride · Q/E season · G shop · T traffic', W / 2, fy, 14, SOFT, 'center', 600); } else txt('Arrows pick a stop · Enter rides · F free ride · Q/E season · G shop · T traffic · Race: arrows ride, Space horn, Shift boost', W / 2, fy, 14, SOFT, 'center', 600);
 }
 function lock(x, y, r) { c.strokeStyle = CREAM; c.lineWidth = r * 0.3; c.beginPath(); c.arc(x, y - r * 0.35, r * 0.55, Math.PI, 0); c.lineTo(x + r * 0.55, y); c.moveTo(x - r * 0.55, y - r * 0.35); c.lineTo(x - r * 0.55, y); c.stroke(); c.fillStyle = CREAM; rr(x - r * 0.85, y - r * 0.1, r * 1.7, r * 1.25, r * 0.25); c.fill(); c.fillStyle = INK; c.beginPath(); c.arc(x, y + r * 0.4, r * 0.2, 0, 7); c.fill(); }
 function drawResults() {
