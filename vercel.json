@@ -57,6 +57,16 @@
       "source": "/aakhri-over/",
       "destination": "/mohalla-match/",
       "permanent": true
+    },
+    {
+      "source": "/:slug([a-z0-9-]+)",
+      "destination": "/:slug/",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(hi|bn|or|ta|te|kn)/:slug([a-z0-9-]+)",
+      "destination": "/:lang/:slug/",
+      "permanent": true
     }
   ]
 }

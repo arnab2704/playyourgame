@@ -10,7 +10,7 @@
   var BEAT = 60, IDLE = 120e3, REOPEN = 30 * 60e3; // seconds between messages; no touch for this long is not playing; a reload within this time is the same visit
   var PLAY = { play: 1, race: 1, ride: 1, vs: 1 }, END = { results: 1, result: 1, over: 1, mresult: 1 },
     MENU = { title: 1, menu: 1, map: 1, levels: 1, tracks: 1, select: 1, setup: 1, city: 1, shop: 1, prep: 1, brief: 1, kosh: 1 };
-  var game = location.pathname.split('/').filter(Boolean)[0] || 'home'; if (game === 'index.html') game = 'home';
+  var game = location.pathname.replace(/^\/(hi|bn|or|ta|te|kn)(?=\/)/, '').split('/').filter(Boolean)[0] || 'home'; if (game === 'index.html') game = 'home'; // /hi/ek-tappa/ counts as Ek Tappa
   function rid() { var a = new Uint8Array(12); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
   var id, first = false;
   try { id = localStorage.getItem('pyg-vid'); if (!/^[0-9a-f]{24}$/.test(id || '')) { id = rid(); first = true; localStorage.setItem('pyg-vid', id); if (localStorage.getItem('pyg-vid') !== id) return; } } catch (e) { return; }

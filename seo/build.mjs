@@ -14,13 +14,24 @@ const pages = JSON.parse(fs.readFileSync(path.join(ROOT, 'seo', 'pages.json'), '
 const menu = {}; for (const m of fs.readFileSync(path.join(ROOT, 'nav.js'), 'utf8').matchAll(/\{ slug: '([^']+)', name: '([^']+)', tag: '([^']+)', acc: '[^']+', m: '([^']*)' \}/g)) menu[m[1]] = { tag: m[3], m: m[4].split(' ').filter(Boolean) };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const ld = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
-const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), write = (f, s) => fs.writeFileSync(path.join(ROOT, f), s);
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), write = (f, s) => { fs.mkdirSync(path.dirname(path.join(ROOT, f)), { recursive: true }); fs.writeFileSync(path.join(ROOT, f), s); };
 let warn = 0; const say = m => { warn++; console.log('  ! ' + m); };
+// Languages with pages of their own (/hi/<game>/): one file each in seo/lang/, named by its code. A game there with
+// no "about" (Mohalla Match, whose About section its Next.js project renders) keeps only its English page.
+const L = {}; for (const f of fs.readdirSync(path.join(ROOT, 'seo', 'lang')).filter(f => f.endsWith('.json'))) L[f.slice(0, -5)] = JSON.parse(read('seo/lang/' + f));
+const PAGE_LANGS = Object.keys(L), hasPage = (c, slug) => !!(L[c] && L[c].games[slug] && L[c].games[slug].about);
+const fill = (s, v) => s.replace('{}', v);
+// the hreflang links of a page that has other language versions: every version, and English as the default
+function alternates(enUrl, langUrl, langs) {
+  if (!langs.length) return [];
+  return [{ hl: 'en', href: enUrl }, ...langs.map(c => ({ hl: c, href: langUrl(c) })), { hl: 'x-default', href: enUrl }];
+}
 
 const publisher = { '@type': 'Organization', '@id': SITE + '/#org', name: BRAND, url: SITE + '/', logo: SITE + '/img/icon-512.png' };
-function headBlock({ title, desc, url, image, alt, data, w = 640, h = 360 }) {
+function headBlock({ title, desc, url, image, alt, data, w = 640, h = 360, locale = 'en_IN', alts = [] }) {
   return ['<!-- seo -->', `<title>${esc(title)}</title>`, `<meta name="description" content="${esc(desc)}">`, `<link rel="canonical" href="${url}">`,
-    `<meta property="og:site_name" content="${BRAND}">`, '<meta property="og:type" content="website">', '<meta property="og:locale" content="en_IN">',
+    ...alts.map(a => `<link rel="alternate" hreflang="${a.hl}" href="${a.href}">`),
+    `<meta property="og:site_name" content="${BRAND}">`, '<meta property="og:type" content="website">', `<meta property="og:locale" content="${locale}">`,
     `<meta property="og:url" content="${url}">`, `<meta property="og:title" content="${esc(title)}">`, `<meta property="og:description" content="${esc(desc)}">`,
     `<meta property="og:image" content="${image}">`, `<meta property="og:image:width" content="${w}">`, `<meta property="og:image:height" content="${h}">`, `<meta property="og:image:alt" content="${esc(alt)}">`,
     '<meta name="twitter:card" content="summary_large_image">', `<meta name="twitter:title" content="${esc(title)}">`, `<meta name="twitter:description" content="${esc(desc)}">`, `<meta name="twitter:image" content="${image}">`, `<meta name="twitter:image:alt" content="${esc(alt)}">`,
@@ -62,26 +73,50 @@ function related(slug, n = 4) {
   return games.filter(g => g.slug !== slug).map((g, i) => ({ g, i, sc: ((menu[g.slug] || { m: [] }).m).filter(x => mine.includes(x)).length }))
     .sort((a, b) => b.sc - a.sc || a.i - b.i).slice(0, n).map(o => o.g);
 }
-const words = s => s.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(w => /[A-Za-z0-9]/.test(w)).length;
+const words = s => s.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
 // The About section: hidden until the menu's "About & how to play" (or a link to #about) opens it as a panel.
-function aboutSection(g) {
-  const c = pages[g.slug]; if (!c) { say(`${g.slug}: no entry in seo/pages.json`); return { html: '', n: 0 }; }
-  const sub = g.title.split(' – ')[1] || g.genre[0];
-  const more = related(g.slug).map(r => `<li><a href="/${r.slug}/" data-rec="${r.slug}"><img src="/img/${r.slug}.jpg" alt="${esc(r.name)}: ${esc(pages[r.slug] ? pages[r.slug].shot : r.genre[0])}" width="640" height="360" loading="lazy"><b>${esc(r.name)}</b><span>${esc((menu[r.slug] || {}).tag || r.genre[0])} game</span></a></li>`).join('');
+// With a language code, the same section in that language, linking to that language's pages where they exist.
+function aboutSection(g, lc) {
+  const c = lc ? L[lc].games[g.slug] : pages[g.slug]; if (!c) { say(`${g.slug}: no entry in seo/${lc ? 'lang/' + lc + '.json' : 'pages.json'}`); return { html: '', n: 0 }; }
+  const U = lc ? L[lc].ui : null, name = r => lc ? (L[lc].games[r.slug] || {}).name || r.name : r.name;
+  const shot = r => lc ? (L[lc].games[r.slug] || {}).shot || r.genre[0] : pages[r.slug] ? pages[r.slug].shot : r.genre[0];
+  const tag = r => { const t = (menu[r.slug] || {}).tag || r.genre[0]; return lc ? fill(U.tag, L[lc].tags[t] || t) : t + ' game'; };
+  const href = r => lc && hasPage(lc, r.slug) ? `/${lc}/${r.slug}/` : `/${r.slug}/`;
+  const sub = (lc ? c.title : g.title).split(' – ')[1] || g.genre[0];
+  const more = related(g.slug).map(r => `<li><a href="${href(r)}" data-rec="${r.slug}"><img src="/img/${r.slug}.jpg" alt="${esc(name(r))}: ${esc(shot(r))}" width="640" height="360" loading="lazy"><b>${esc(name(r))}</b><span>${esc(tag(r))}</span></a></li>`).join('');
   const html = `<section id="about" class="pyg-about" hidden aria-labelledby="pyg-about-h"><div class="in">` +
-    `<h1 id="pyg-about-h" tabindex="-1">${esc(g.name)}: ${esc(sub)}</h1>` +
-    `<p class="pyg-lead">Free to play in your browser on a phone, tablet or computer. No sign-up, no download, no ads. Also in Hindi, Bengali, Odia, Tamil, Telugu and Kannada.</p>` +
-    `<div class="pyg-acts"><a class="pyg-play" href="/${g.slug}/">&#9654; Play ${esc(g.name)}</a><button type="button" class="pyg-share">Share</button></div>` +
-    `<h2>About ${esc(g.name)}</h2><p>${esc(c.about)}</p>` +
-    `<h2>How to play</h2><ol>${c.how.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` +
-    `<h2>Controls</h2><h3>Phone and tablet</h3><p>${esc(c.touch)}</p><h3>Keyboard and mouse</h3><p>${esc(c.keys)}</p>` +
-    `<h2>Why you&#8217;ll like it</h2><p>${esc(c.why)}</p>` +
-    `<h2>Play more games</h2><ul class="pyg-more">${more}</ul>` +
-    `<p><a href="/">All free games on ${BRAND}</a> &middot; <a href="/privacy.html">Privacy</a></p>` +
+    (lc ? `<h1 id="pyg-about-h" tabindex="-1">${esc(c.name)} (${esc(g.name)}): ${esc(sub)}</h1>` +
+      `<p class="pyg-lead">${esc(U.lead)}</p>` +
+      `<div class="pyg-acts"><a class="pyg-play" href="${href(g)}">&#9654; ${esc(fill(U.play, c.name))}</a><button type="button" class="pyg-share">${esc(U.share)}</button></div>` +
+      `<h2>${esc(fill(U.about, c.name))}</h2><p>${esc(c.about)}</p>` +
+      `<h2>${esc(U.how)}</h2><ol>${c.how.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` +
+      `<h2>${esc(U.controls)}</h2><h3>${esc(U.touch)}</h3><p>${esc(c.touch)}</p><h3>${esc(U.keys)}</h3><p>${esc(c.keys)}</p>` +
+      `<h2>${esc(U.why)}</h2><p>${esc(c.why)}</p>` +
+      `<h2>${esc(U.more)}</h2><ul class="pyg-more">${more}</ul>` +
+      `<p><a href="/${lc}/">${esc(U.all)}</a> &middot; <a href="/privacy.html">${esc(U.privacy)}</a></p>`
+    : `<h1 id="pyg-about-h" tabindex="-1">${esc(g.name)}: ${esc(sub)}</h1>` +
+      `<p class="pyg-lead">Free to play in your browser on a phone, tablet or computer. No sign-up, no download, no ads. Also in Hindi, Bengali, Odia, Tamil, Telugu and Kannada.</p>` +
+      `<div class="pyg-acts"><a class="pyg-play" href="/${g.slug}/">&#9654; Play ${esc(g.name)}</a><button type="button" class="pyg-share">Share</button></div>` +
+      `<h2>About ${esc(g.name)}</h2><p>${esc(c.about)}</p>` +
+      `<h2>How to play</h2><ol>${c.how.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` +
+      `<h2>Controls</h2><h3>Phone and tablet</h3><p>${esc(c.touch)}</p><h3>Keyboard and mouse</h3><p>${esc(c.keys)}</p>` +
+      `<h2>Why you&#8217;ll like it</h2><p>${esc(c.why)}</p>` +
+      `<h2>Play more games</h2><ul class="pyg-more">${more}</ul>` +
+      `<p><a href="/">All free games on ${BRAND}</a> &middot; <a href="/privacy.html">Privacy</a></p>`) +
     `</div></section>`;
   const n = words(html.replace(/<ul class="pyg-more">[\s\S]*?<\/ul>/, ''));
-  if (n < 150 || n > 300) say(`${g.slug}: the About section has ${n} words`);
+  // Hindi and the other Indian languages write more, shorter words for the same text than English does
+  if (n < 150 || n > (lc ? 420 : 300)) say(`${lc ? lc + '/' : ''}${g.slug}: the About section has ${n} words`);
   return { html, n };
+}
+// A page in another language: a copy of the finished English page with that language's head and About section.
+// It lives at /<lang>/<game>/, so <base> points the page's own files (config.js, js/..., audio) at the game's folder.
+function langPage(html, lc, base, block, body) {
+  if (/<base\s/i.test(html)) say(`${base}: already has a <base>, ${lc} page not made`);
+  html = html.replace(/\n?<!-- seo -->[\s\S]*?<!-- \/seo -->/, '\n' + block);
+  if (body != null) html = html.replace(/<!-- seo-body -->[\s\S]*?<!-- \/seo-body -->/, `<!-- seo-body -->${body}<!-- /seo-body -->`);
+  html = /<html[^>]*\slang="[^"]*"/i.test(html) ? html.replace(/(<html[^>]*\s)lang="[^"]*"/i, `$1lang="${lc}"`) : html.replace(/<html/i, `<html lang="${lc}"`);
+  return html.replace(/<head([^>]*)>/i, `<head$1>\n<!-- made by seo/build.mjs from ${base}index.html: change that page or seo/lang/${lc}.json, not this file -->\n<base href="${base}">`);
 }
 
 // Last change of a folder or file, from git; today if it has changes not yet committed.
@@ -107,7 +142,8 @@ for (const g of games) {
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR', category: 'free' }, publisher: { '@id': SITE + '/#org' } },
     { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: BRAND, item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: g.name, item: url }] },
     publisher] };
-  const block = headBlock({ title: full, desc: g.desc, url, image, w: pic.w, h: pic.h, alt: shot ? `${g.name}: ${shot}` : `${g.name}, a free game on ${BRAND}`, data });
+  const langs = PAGE_LANGS.filter(c => hasPage(c, g.slug)), alts = alternates(url, c => `${SITE}/${c}/${g.slug}/`, langs);
+  const block = headBlock({ title: full, desc: g.desc, url, image, w: pic.w, h: pic.h, alt: shot ? `${g.name}: ${shot}` : `${g.name}, a free game on ${BRAND}`, data, alts });
   const sec = aboutSection(g);
   let html = read(f);
   if (html.includes('/_next/static/')) { // a Next.js page: React checks the page against its own copy, so its section is rendered by React
@@ -120,6 +156,18 @@ for (const g of games) {
   const nav = html.indexOf('<script src="/nav.js"'), end = html.lastIndexOf('</body>');
   const at = nav >= 0 ? nav : end; if (at < 0) say(`${f}: no </body>`); else html = html.slice(0, at) + body + (nav >= 0 ? '\n' : '') + html.slice(at);
   write(f, html); console.log(`${g.slug.padEnd(17)} ${String(full.length).padStart(2)} / ${g.desc.length}  ${String(sec.n).padStart(3)} words  ${full}`);
+  for (const lc of langs) { // the same game in another language, at /<lang>/<game>/
+    const T = L[lc].games[g.slug], lurl = `${SITE}/${lc}/${g.slug}/`;
+    const lfull = T.title.length + 3 + BRAND.length <= 70 ? `${T.title} | ${BRAND}` : T.title;
+    if (T.desc.length > 170 || T.desc.length < 100) say(`${lc}/${g.slug}: description is ${T.desc.length} characters`);
+    const ldata = { '@context': 'https://schema.org', '@graph': [
+      { ...data['@graph'][0], '@id': lurl + '#game', name: T.name, alternateName: g.name, url: lurl, description: T.desc, inLanguage: lc },
+      { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: BRAND, item: `${SITE}/${lc}/` }, { '@type': 'ListItem', position: 2, name: T.name, item: lurl }] },
+      publisher] };
+    const lsec = aboutSection(g, lc);
+    write(`${lc}/${g.slug}/index.html`, langPage(html, lc, `/${g.slug}/`, headBlock({ title: lfull, desc: T.desc, url: lurl, image, w: pic.w, h: pic.h, alt: `${T.name}: ${T.shot}`, data: ldata, locale: L[lc].locale, alts }), lsec.html));
+    console.log(`${(lc + '/' + g.slug).padEnd(17)} ${String(lfull.length).padStart(2)} / ${T.desc.length}  ${String(lsec.n).padStart(3)} words  ${lfull}`);
+  }
 }
 
 // 2. Home page: the site, who runs it, and the list of games
@@ -131,11 +179,25 @@ for (const g of games) {
     publisher,
     { '@type': 'ItemList', name: `Games on ${BRAND}`, numberOfItems: games.length, itemListElement: games.map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/${g.slug}/`, name: g.name })) }] };
   let html = clean(read('index.html'));
-  const pic = picture('mohalla-match');
-  html = putHead(html, headBlock({ title, desc, url: SITE + '/', image: pic.image, w: pic.w, h: pic.h, alt: `${BRAND}: free games in your browser`, data }), 'index.html');
+  const pic = picture('mohalla-match'), alts = alternates(SITE + '/', c => `${SITE}/${c}/`, PAGE_LANGS);
+  html = putHead(html, headBlock({ title, desc, url: SITE + '/', image: pic.image, w: pic.w, h: pic.h, alt: `${BRAND}: free games in your browser`, data, alts }), 'index.html');
   // each game's picture on the home page says what it shows
   for (const g of games) if (pages[g.slug]) html = html.replace(new RegExp(`(<img src="img/${g.slug}\\.jpg" alt=")[^"]*(")`, 'g'), (m, a, b) => a + esc(`${g.name}: ${pages[g.slug].shot}`) + b);
   write('index.html', html); console.log(`home              ${title.length} / ${desc.length}  ${title}`);
+  // the home page in another language, at /<lang>/: its game cards lead to that language's pages
+  for (const lc of PAGE_LANGS) {
+    const H = L[lc].home, lurl = `${SITE}/${lc}/`, href = g => hasPage(lc, g.slug) ? `${lc}/${g.slug}/` : `${g.slug}/`;
+    const ldata = { '@context': 'https://schema.org', '@graph': [
+      { ...data['@graph'][0], '@id': lurl + '#site', url: lurl, description: H.desc, inLanguage: lc }, publisher,
+      { ...data['@graph'][2], itemListElement: games.map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/${href(g)}`, name: (L[lc].games[g.slug] || {}).name || g.name })) }] };
+    let h = langPage(html, lc, '/', headBlock({ title: H.title, desc: H.desc, url: lurl, image: pic.image, w: pic.w, h: pic.h, alt: H.alt, data: ldata, locale: L[lc].locale, alts }), null);
+    for (const g of games) {
+      const T = L[lc].games[g.slug]; if (!T) continue;
+      h = h.replace(new RegExp(`href="/?${g.slug}/"`, 'g'), `href="/${href(g)}"`)
+        .replace(new RegExp(`(<img src="img/${g.slug}\\.jpg" alt=")[^"]*(")`, 'g'), (m, a, b) => a + esc(`${T.name}: ${T.shot}`) + b);
+    }
+    write(`${lc}/index.html`, h); console.log(`${lc}/ home          ${H.title.length} / ${H.desc.length}  ${H.title}`);
+  }
 }
 
 // 3. Privacy page: its own title and description, nothing more
@@ -148,7 +210,9 @@ for (const g of games) {
 // 4. sitemap.xml: only real pages, with the date each last changed (search engines ignore priority and changefreq)
 {
   const urls = [{ loc: SITE + '/', mod: lastmod('index.html'), img: picture('mohalla-match').image }, ...games.map(g => ({ loc: `${SITE}/${g.slug}/`, mod: lastmod(g.slug), img: picture(g.slug).image, cap: g.name })),
-    { loc: SITE + '/privacy.html', mod: lastmod('privacy.html') }];
+    { loc: SITE + '/privacy.html', mod: lastmod('privacy.html') },
+    ...PAGE_LANGS.flatMap(lc => [{ loc: `${SITE}/${lc}/`, mod: lastmod('index.html'), img: picture('mohalla-match').image },
+      ...games.filter(g => hasPage(lc, g.slug)).map(g => ({ loc: `${SITE}/${lc}/${g.slug}/`, mod: [lastmod(g.slug), lastmod(`seo/lang/${lc}.json`)].sort().pop(), img: picture(g.slug).image }))])];
   write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' +
     urls.map(u => `  <url><loc>${u.loc}</loc><lastmod>${u.mod}</lastmod>${u.img ? `<image:image><image:loc>${u.img}</image:loc></image:image>` : ''}</url>`).join('\n') + '\n</urlset>\n');
 }
@@ -192,4 +256,4 @@ write('robots.txt', `# ${BRAND}\nUser-agent: *\nDisallow: /api/\nDisallow: /admi
 </html>
 `);
 }
-console.log(`\nsitemap.xml ${games.length + 2} pages, robots.txt, 404.html written.${warn ? ` ${warn} warnings above.` : ''}`);
+console.log(`\nsitemap.xml ${(read('sitemap.xml').match(/<url>/g) || []).length} pages, robots.txt, 404.html written.${warn ? ` ${warn} warnings above.` : ''}`);

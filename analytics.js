@@ -36,7 +36,7 @@
 
   var ua = n.userAgent || '';
   var device = /iPad|Tablet|PlayBook|Silk|Android(?!.*Mobile)/i.test(ua) || (/Macintosh/.test(ua) && n.maxTouchPoints > 1) ? 'tablet' : /Mobi|iPhone|Android/i.test(ua) ? 'phone' : 'computer';
-  function pageOf(path) { var p = String(path || '').split('/').filter(Boolean)[0] || 'home'; return p === 'index.html' ? 'home' : p.replace(/\.html$/, ''); }
+  function pageOf(path) { var p = String(path || '').replace(/^\/(hi|bn|or|ta|te|kn)(?=\/)/, '').split('/').filter(Boolean)[0] || 'home'; return p === 'index.html' ? 'home' : p.replace(/\.html$/, ''); }
   var page = pageOf(location.pathname);
   // where this visit came from: another page of the site, another site, or nowhere (typed, app icon, bookmark)
   var from = 'direct';

@@ -69,7 +69,7 @@
   ];
   var ACTIVE = { play: 1, race: 1, vs: 1 }; // scenes where the button hides
   var RESULTS = { results: 1, result: 1, over: 1 }; // scenes where a round has just ended
-  var here = location.pathname.split('/').filter(Boolean)[0] || '';
+  var here = location.pathname.replace(/^\/(hi|bn|or|ta|te|kn)(?=\/)/, '').split('/').filter(Boolean)[0] || ''; // /hi/ek-tappa/ is Ek Tappa too
   var me = null; GAMES.forEach(function (g) { if (g.slug === here) me = g; });
   function gameProps(g) { return g ? { game_id: g.slug, game_title: g.name, game_category: g.tag } : {}; }
   if (me) window.PYGA_PAGE = gameProps(me);
@@ -185,7 +185,7 @@
   var about = document.getElementById('about'), aboutFrom = null;
   function openAbout() {
     if (!about) return; aboutFrom = document.activeElement; about.hidden = false; about.scrollTop = 0;
-    if (location.hash !== '#about') try { history.replaceState(null, '', '#about'); } catch (e) {}
+    if (location.hash !== '#about') try { history.replaceState(null, '', location.pathname + location.search + '#about'); } catch (e) {}
     var h = about.querySelector('h1'); if (h) h.focus({ preventScroll: true });
   }
   function closeAbout() {

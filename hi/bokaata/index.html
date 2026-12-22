@@ -1,0 +1,257 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Is a rooftop kite fight (pech), pulling and letting out string to cut rivals' kites, fun round after round without end? -->
+<!-- Date: 2026-12-15 -->
+<html lang="hi">
+<head>
+<!-- made by seo/build.mjs from /bokaata/index.html: change that page or seo/lang/hi.json, not this file -->
+<base href="/bokaata/">
+<script src="/lang.js"></script>
+<meta charset="utf-8">
+<!-- seo -->
+<title>वो.. काटा – पतंगबाज़ी का मुफ़्त गेम (पतंग) | Play Your Game</title>
+<meta name="description" content="छत से पतंग उड़ाएँ, पेच लड़ाएँ और दूसरों की पतंग काटें। डोर खींचें या ढील दें, वो काटा चिल्लाएँ और कटी पतंगें लूटें। ऑनलाइन मुफ़्त।">
+<link rel="canonical" href="https://playyourgame.online/hi/bokaata/">
+<link rel="alternate" hreflang="en" href="https://playyourgame.online/bokaata/">
+<link rel="alternate" hreflang="hi" href="https://playyourgame.online/hi/bokaata/">
+<link rel="alternate" hreflang="x-default" href="https://playyourgame.online/bokaata/">
+<meta property="og:site_name" content="Play Your Game">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="hi_IN">
+<meta property="og:url" content="https://playyourgame.online/hi/bokaata/">
+<meta property="og:title" content="वो.. काटा – पतंगबाज़ी का मुफ़्त गेम (पतंग) | Play Your Game">
+<meta property="og:description" content="छत से पतंग उड़ाएँ, पेच लड़ाएँ और दूसरों की पतंग काटें। डोर खींचें या ढील दें, वो काटा चिल्लाएँ और कटी पतंगें लूटें। ऑनलाइन मुफ़्त।">
+<meta property="og:image" content="https://playyourgame.online/img/bokaata.jpg">
+<meta property="og:image:width" content="640">
+<meta property="og:image:height" content="360">
+<meta property="og:image:alt" content="वो.. काटा: पतंग उत्सव में छतों के ऊपर उड़ती पतंगें">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="वो.. काटा – पतंगबाज़ी का मुफ़्त गेम (पतंग) | Play Your Game">
+<meta name="twitter:description" content="छत से पतंग उड़ाएँ, पेच लड़ाएँ और दूसरों की पतंग काटें। डोर खींचें या ढील दें, वो काटा चिल्लाएँ और कटी पतंगें लूटें। ऑनलाइन मुफ़्त।">
+<meta name="twitter:image" content="https://playyourgame.online/img/bokaata.jpg">
+<meta name="twitter:image:alt" content="वो.. काटा: पतंग उत्सव में छतों के ऊपर उड़ती पतंगें">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["VideoGame","WebApplication"],"@id":"https://playyourgame.online/hi/bokaata/#game","name":"वो.. काटा","url":"https://playyourgame.online/hi/bokaata/","description":"छत से पतंग उड़ाएँ, पेच लड़ाएँ और दूसरों की पतंग काटें। डोर खींचें या ढील दें, वो काटा चिल्लाएँ और कटी पतंगें लूटें। ऑनलाइन मुफ़्त।","image":"https://playyourgame.online/img/bokaata.jpg","genre":["Arcade","Kite fighting"],"playMode":"SinglePlayer","gamePlatform":"Web browser","applicationCategory":"GameApplication","operatingSystem":"Any (runs in a web browser)","browserRequirements":"Requires JavaScript and a modern browser","inLanguage":"hi","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR","category":"free"},"publisher":{"@id":"https://playyourgame.online/#org"},"alternateName":"Vo.. Kaatta"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Play Your Game","item":"https://playyourgame.online/hi/"},{"@type":"ListItem","position":2,"name":"वो.. काटा","item":"https://playyourgame.online/hi/bokaata/"}]},{"@type":"Organization","@id":"https://playyourgame.online/#org","name":"Play Your Game","url":"https://playyourgame.online/","logo":"https://playyourgame.online/img/icon-512.png"}]}</script>
+<!-- /seo -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a1c3a">
+
+<style>
+  html, body { margin: 0; height: 100%; background: #2a1c3a; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
+  body { font-variant-numeric: tabular-nums; }
+  canvas { display: block; margin: 0 auto; touch-action: none; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script src="config.js"></script>
+<script>
+'use strict';
+// The one-shot's starter: the fixed step, the clock hook, window.game and the play and figures scenes.
+// ---- Built to be checked ----------------------------------------------------------------
+const params = new URLSearchParams(location.search);
+const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value }); // live: tune.walk_speed is CONFIG.walk_speed.value
+const STEP = 1 / 60;            // simulation step in seconds; motion is per second, never per frame
+let W = 1280, H = 720;          // logical size: the short side is 720, the long side follows the window
+const TITLE = 'Vo.. Kaatta';
+const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 }; // a check may inject one
+const CHEAP = params.get('render') === 'cheap';
+let seed = 1;
+function rng() { // mulberry32; every gameplay random call reads this, never Math.random
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const events = []; // window.game.events: anything the game wants a run to see
+
+// ---- Screen: upright or sideways, the short side is 720 logical pixels ----------------------
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+function fit() {
+  const iw = innerWidth, ih = innerHeight, a = iw / ih;
+  if (a >= 1) { H = 720; W = Math.round(Math.max(960, Math.min(1600, 720 * a))); }
+  else { W = 720; H = Math.round(Math.max(960, Math.min(1600, 720 / a))); }
+  const s = Math.min(iw / W, ih / H), r = s * Math.min(CHEAP ? 1 : 2, devicePixelRatio || 1);
+  canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
+  canvas.style.width = Math.round(W * s) + 'px'; canvas.style.height = Math.round(H * s) + 'px';
+  canvas.style.marginTop = Math.max(0, Math.floor((ih - H * s) / 2)) + 'px';
+  ctx.setTransform(r, 0, 0, r, 0, 0); ctx.imageSmoothingEnabled = true; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  fit.r = r;
+}
+fit();
+</script>
+<script src="js/kit.js"></script>
+<script src="js/art.js"></script>
+<script src="js/play.js"></script>
+<script src="js/draw.js"></script>
+<script>
+'use strict';
+addEventListener('resize', () => { fit(); if (state && state.lay) { const l = layout(); state.lay = l; state.anchor = { x: l.ax, y: l.ay }; } if (manual) drawFrame(); });
+
+// ---- Input: keys by position (event.code), OS key repeat ignored; touch buttons that are held ----
+const down = new Set(), hit = new Set();
+const pressed = code => hit.has(code); // true for one step after the key goes down
+addEventListener('keydown', e => {
+  startAudio();
+  if (!e.repeat) { down.add(e.code); hit.add(e.code); }
+  if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+});
+addEventListener('keyup', e => down.delete(e.code));
+addEventListener('blur', () => { down.clear(); vhold.clear(); held.clear(); mouseHold = false; });
+function toLogical(e) { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
+const held = new Map(); // pointer id -> the touch button it holds
+function uiAt(q) { return ui.slice().reverse().find(u => q.x >= u.x && q.x <= u.x + u.w && q.y >= u.y && q.y <= u.y + u.h); }
+canvas.addEventListener('pointerdown', e => {
+  startAudio(); if (e.pointerType === 'touch') touchMode = true;
+  const b = uiAt(toLogical(e));
+  if (!b) { if (e.pointerType !== 'touch' && scene === 'play') { mouseHold = true; held.set(e.pointerId, '_mouse'); } return; }
+  e.preventDefault();
+  if (b.hold) { held.set(e.pointerId, b.id); vhold.add(b.id); vhit.add(b.id); try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } }
+  else uiAction(b.id);
+});
+canvas.addEventListener('pointermove', e => { // sliding a thumb from one arrow to the other
+  if (!held.has(e.pointerId)) return; const b = uiAt(toLogical(e)), was = held.get(e.pointerId);
+  if (b && b.hold && b.id !== was && (b.id === 'left' || b.id === 'right') && (was === 'left' || was === 'right')) { vhold.delete(was); held.set(e.pointerId, b.id); vhold.add(b.id); }
+});
+const lift = e => { const id = held.get(e.pointerId); if (id === '_mouse') { mouseHold = false; held.delete(e.pointerId); return; } if (id) { held.delete(e.pointerId); if (![...held.values()].includes(id)) vhold.delete(id); } };
+canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
+let mapSel = 0;
+function uiAction(id) {
+  click(); mouseHold = false;
+  if (id === 'play') { scene = 'map'; mapSel = SAVE.unlocked(); }
+  else if (id === 'rprev') mapSel = Math.max(0, mapSel - 1);
+  else if (id === 'rnext') mapSel = Math.min(SAVE.unlocked(), mapSel + 1);
+  else if (id === 'latest') mapSel = SAVE.unlocked();
+  else if (id === 'go') { if (mapSel <= SAVE.unlocked()) { startLevel(mapSel); scene = 'play'; } }
+  else if (id === 'back') scene = 'title';
+  else if (id === 'pause') scene = 'pause';
+  else if (id === 'resume') scene = 'play';
+  else if (id === 'retry') { startLevel(state.lv.i); scene = 'play'; }
+  else if (id === 'next') { mapSel = state.lv.i + 1; startLevel(mapSel); scene = 'play'; }
+  else if (id === 'map') { scene = 'map'; mapSel = state.lv ? Math.min(state.lv.i, SAVE.unlocked()) : 0; }
+}
+
+// ---- Audio: Web Audio only, started on first input, mute on M ---------------------------------
+let audio = null, muted = false;
+function startAudio() {
+  if (!audio) {
+    const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)(); // a check may inject one
+    const out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume;
+    out.connect(ac.destination); audio = { ac, out };
+  }
+  if (audio.ac.state === 'suspended') audio.ac.resume();
+}
+function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
+addEventListener('tune', () => setMuted(muted));
+function tone(freq, dur, type = 'sine', vol = 0.3, at = 0, slide = 0) {
+  if (!audio || muted) return;
+  const ac = audio.ac, t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.exponentialRampToValueAtTime(freq * slide, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(audio.out); o.start(t); o.stop(t + dur + 0.05);
+}
+let noiseBuf = null;
+function noise(dur, vol, freq = 1200, at = 0) {
+  if (!audio || muted) return; const ac = audio.ac;
+  if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = hrand(i) * 2 - 1; }
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + at;
+  s.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f).connect(g).connect(audio.out); s.start(t); s.stop(t + dur);
+}
+const SA = 261.63, SW = [1, 9 / 8, 5 / 4, 4 / 3, 3 / 2, 5 / 3, 15 / 8, 2]; // Sa Re Ga Ma Pa Dha Ni Sa'
+function pullS() { noise(0.05, 0.05, 3200); }
+function launchS() { tone(SA * 2, 0.25, 'sine', 0.08, 0, 2); noise(0.2, 0.05, 2400); }
+function pechS() { noise(0.12, 0.12, 2600); tone(SA * 3 * SW[1], 0.12, 'square', 0.03); }
+function sawS(k) { noise(0.06, 0.02 + 0.06 * k, 2800 + k * 1600); }
+function kaataS() { tone(700, 0.5, 'sawtooth', 0.06, 0, 0.45); noise(0.5, 0.1, 900); [0, 4, 7].forEach((k, i) => tone(SA * 2 * SW[k], 0.35, 'triangle', 0.12, 0.15 + i * 0.09)); }
+function lostS() { tone(420, 0.5, 'triangle', 0.1, 0, 0.4); noise(0.3, 0.06, 1200); }
+function lootS() { [0, 2, 4, 7].forEach((k, i) => tone(SA * 4 * SW[k], 0.12, 'sine', 0.09, i * 0.05)); }
+function flapS() { for (let i = 0; i < 4; i++) noise(0.04, 0.06, 700, i * 0.07); }
+function click() { tone(660, 0.05, 'triangle', 0.08); }
+function winTune() { [0, 2, 4, 5, 7].forEach((k, i) => tone(SA * 2 * SW[k], 0.3, 'sine', 0.14, 0.9 + i * 0.13)); }
+function sadTune() { [4, 2, 1, 0].forEach((k, i) => tone(SA * 2 * SW[k], 0.3, 'triangle', 0.12, i * 0.18)); }
+
+// ---- Scenes: title, map, play, pause, results, and figures for the outline check ----------------
+let scene, state;
+function reset() { // a fresh first round (the checks start here)
+  seed = Number(params.get('seed')) || CONFIG.seed;
+  startLevel(Math.max(0, (Number(params.get('level')) || 1) - 1));
+}
+const scenes = {
+  figures: { update(dt) { state.tf = (state.tf || 0) + dt; }, draw() { ui = []; drawFigures(state.tf || 0); } },
+  title: {
+    update(dt) { state.tt = (state.tt || 0) + dt; motesStep(dt); if (pressed('Enter') || pressed('Space')) { scene = 'map'; mapSel = SAVE.unlocked(); } },
+    draw() { ui = []; drawTitle(state.tt || 0); },
+  },
+  map: {
+    update(dt) {
+      state.tt = (state.tt || 0) + dt; motesStep(dt);
+      if (pressed('ArrowRight') || pressed('ArrowUp') || pressed('KeyD')) mapSel = Math.min(SAVE.unlocked(), mapSel + 1);
+      if (pressed('ArrowLeft') || pressed('ArrowDown') || pressed('KeyA')) mapSel = Math.max(0, mapSel - 1);
+      if ((pressed('Enter') || pressed('Space')) && mapSel <= SAVE.unlocked()) { startLevel(mapSel); scene = 'play'; }
+      if (pressed('Escape')) scene = 'title';
+    },
+    draw() { ui = []; drawMap(state.tt || 0, mapSel); },
+  },
+  play: {
+    update(dt) { if (pressed('KeyP') || pressed('Escape')) { scene = 'pause'; mouseHold = false; return; } updatePlay(dt); },
+    draw() { ui = []; drawWorld(state); paperOverlay(!!TODS[state.R.tod].night); drawHUD(state); },
+  },
+  pause: {
+    update() { if (pressed('KeyP') || pressed('Escape') || pressed('Enter')) scene = 'play'; if (pressed('KeyR')) { startLevel(state.lv.i); scene = 'play'; } },
+    draw() { ui = []; drawWorld(state); paperOverlay(!!TODS[state.R.tod].night); drawPaused(); },
+  },
+  results: {
+    update(dt) {
+      updatePlay(dt); state.result.anim = (state.result.anim || 0) + dt;
+      if (pressed('Enter') || pressed('Space')) uiAction(state.result.win ? 'next' : 'retry');
+      else if (pressed('KeyR')) uiAction('retry'); else if (pressed('Escape')) uiAction('map');
+    },
+    draw() { ui = []; drawWorld(state, true); paperOverlay(!!TODS[state.R.tod].night); drawResults(state); },
+  },
+};
+
+// ---- Loop: fixed step, frame time clamped ---------------------------------------------
+function step() {
+  if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
+  scenes[scene].update(STEP); hit.clear(); vhit.clear();
+}
+let last, acc = 0, ALPHA = 1;
+function tick() {
+  const now = clock.now();
+  acc += Math.min(now - last, 0.25); last = now;
+  while (acc >= STEP) { step(); acc -= STEP; }
+  ALPHA = acc / STEP;
+  drawFrame();
+}
+function drawFrame() {
+  scenes[scene].draw();
+  if (muted) { ctx.font = `700 13px ${SANS}`; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(246,236,214,.8)'; ctx.fillText('muted (M)', W - 14, H - 12); }
+}
+function frame() { tick(); requestAnimationFrame(frame); }
+function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
+
+// ---- What a check can read and drive (?manual=1 stops the loop; players never see it) ----
+window.game = {
+  get scene() { return scene; },
+  get state() { return state; },
+  press(code) { hit.add(code); },
+  hold(code, on) { on ? down.add(code) : down.delete(code); },
+  get events() { return events; },
+  step(n = 1, draw = true, alpha = 1) {
+    for (let i = 0; i < n; i++) step();
+    if (draw) { ALPHA = alpha; drawFrame(); }
+  },
+};
+
+const manual = params.get('manual') === '1';
+reset();
+scene = params.get('scene') || 'title';
+last = clock.now();
+if (manual) drawFrame();
+else { requestAnimationFrame(frame); setInterval(timer, 50); }
+</script>
+<!-- seo-body --><section id="about" class="pyg-about" hidden aria-labelledby="pyg-about-h"><div class="in"><h1 id="pyg-about-h" tabindex="-1">वो.. काटा (Vo.. Kaatta): पतंगबाज़ी का मुफ़्त गेम (पतंग)</h1><p class="pyg-lead">फ़ोन, टैबलेट या कंप्यूटर के ब्राउज़र में मुफ़्त खेलें। न साइन-अप, न डाउनलोड, न विज्ञापन। अंग्रेज़ी, बांग्ला, ओड़िया, तमिल, तेलुगु और कन्नड़ में भी।</p><div class="pyg-acts"><a class="pyg-play" href="/hi/bokaata/">&#9654; वो.. काटा खेलें</a><button type="button" class="pyg-share">शेयर करें</button></div><h2>वो.. काटा के बारे में</h2><p>वो.. काटा भारत के पतंग उत्सव की छत वाली पतंगबाज़ी है। पप्पू पतंग उड़ाता है और उसकी बहन मुन्नी फिरकी पकड़ती है। विरोधी पतंगों से पेच लड़ाएँ, उन्हें काटने के लिए डोर खींचें या ढील दें, और कटी पतंगें नीचे लहराते हुए आएँ तो लूट लें, सुबह से लेकर लालटेनों से जगमगाती रात तक, एक के बाद एक राउंड।</p><h2>कैसे खेलें</h2><ol><li>अपनी पतंग को किसी विरोधी पतंग की ओर ले जाएँ और उससे पेच लड़ाएँ।</li><li>तेज़ी से काटने के लिए डोर खींचें (खेंचो), या ढील देकर नीचे से फिसलकर काटें।</li><li>जब विरोधी पतंग कटती है, सब चिल्लाते हैं “वो.. काटा!”। गिरती पतंग पकड़कर लूट लें।</li><li>दिन ढलकर रात होने तक अपनी पतंग उड़ती रहने दें।</li></ol><h2>कंट्रोल</h2><h3>फ़ोन और टैबलेट</h3><p>पतंग मोड़ने के लिए दोनों मोड़ वाले बटन दबाए रखें और खींचने के लिए बड़ा KHENCHO बटन दबाए रखें। ढील देने के लिए छोड़ दें।</p><h3>कीबोर्ड और माउस</h3><p>बायाँ और दायाँ तीर या A और D पतंग मोड़ते हैं, खींचने के लिए Space, ऊपर वाला तीर या W दबाए रखें, ढील के लिए छोड़ दें। P से गेम रुकता है, M से आवाज़ बंद।</p><h2>आपको यह क्यों पसंद आएगा</h2><p>इसमें त्योहार वाली छत का शोर और रंग है, और हर पेच खींचने और ढील देने की टाइमिंग का एक छोटा मुक़ाबला है।</p><h2>और गेम खेलें</h2><ul class="pyg-more"><li><a href="/hi/chhupan-chhupai/" data-rec="chhupan-chhupai"><img src="/img/chhupan-chhupai.jpg" alt="छुपन छुपाई: वृंदावन के पेड़ों के बीच लुका-छिपी" width="640" height="360" loading="lazy"><b>छुपन छुपाई</b><span>लुका-छिपी गेम</span></a></li><li><a href="/hi/jyoti-daud/" data-rec="jyoti-daud"><img src="/img/jyoti-daud.jpg" alt="ज्योति दौड़: रात में जगमगाते रास्ते पर ज्योति लेकर दौड़ता संदेशवाहक" width="640" height="360" loading="lazy"><b>ज्योति दौड़</b><span>रनर गेम</span></a></li><li><a href="/hi/striker-saga/" data-rec="striker-saga"><img src="/img/striker-saga.jpg" alt="स्ट्राइकर सागा: गोटियों और स्ट्राइकर के साथ लकड़ी का कैरम बोर्ड" width="640" height="360" loading="lazy"><b>स्ट्राइकर सागा</b><span>कैरम गेम</span></a></li><li><a href="/hi/murga-jhapat/" data-rec="murga-jhapat"><img src="/img/murga-jhapat.jpg" alt="मुर्गा झपट: चॉक के घेरे में एक पैर पर कूदते दो बच्चे" width="640" height="360" loading="lazy"><b>मुर्गा झपट</b><span>देसी लड़ाई गेम</span></a></li></ul><p><a href="/hi/">Play Your Game पर सारे मुफ़्त गेम</a> &middot; <a href="/privacy.html">प्राइवेसी</a></p></div></section><!-- /seo-body -->
+<script src="/nav.js" defer></script>
+</body>
+</html>

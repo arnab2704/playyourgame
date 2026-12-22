@@ -1,0 +1,711 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Does a steady-your-hand dart throw on a phone, across balloon stalls and real dartboards, keep people throwing for three stars? -->
+<!-- Date: 2026-12-14 -->
+<html lang="hi">
+<head>
+<!-- made by seo/build.mjs from /mela-darts/index.html: change that page or seo/lang/hi.json, not this file -->
+<base href="/mela-darts/">
+<script src="/lang.js"></script>
+<meta charset="utf-8">
+<!-- seo -->
+<title>मेला डार्ट्स – ऑनलाइन मुफ़्त डार्ट्स गेम, 8 लेवल | Play Your Game</title>
+<meta name="description" content="हाथ स्थिर रखें और फेंकें: मेले के स्टॉल पर गुब्बारे फोड़ें, फिर असली डार्टबोर्ड पर खेलें और ढाबे के चैंपियन से 301 का मैच लड़ें। ऑनलाइन मुफ़्त।">
+<link rel="canonical" href="https://playyourgame.online/hi/mela-darts/">
+<link rel="alternate" hreflang="en" href="https://playyourgame.online/mela-darts/">
+<link rel="alternate" hreflang="hi" href="https://playyourgame.online/hi/mela-darts/">
+<link rel="alternate" hreflang="x-default" href="https://playyourgame.online/mela-darts/">
+<meta property="og:site_name" content="Play Your Game">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="hi_IN">
+<meta property="og:url" content="https://playyourgame.online/hi/mela-darts/">
+<meta property="og:title" content="मेला डार्ट्स – ऑनलाइन मुफ़्त डार्ट्स गेम, 8 लेवल | Play Your Game">
+<meta property="og:description" content="हाथ स्थिर रखें और फेंकें: मेले के स्टॉल पर गुब्बारे फोड़ें, फिर असली डार्टबोर्ड पर खेलें और ढाबे के चैंपियन से 301 का मैच लड़ें। ऑनलाइन मुफ़्त।">
+<meta property="og:image" content="https://playyourgame.online/img/mela-darts.jpg">
+<meta property="og:image:width" content="640">
+<meta property="og:image:height" content="360">
+<meta property="og:image:alt" content="मेला डार्ट्स: मेले के स्टॉल पर डार्ट्स और गुब्बारे">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="मेला डार्ट्स – ऑनलाइन मुफ़्त डार्ट्स गेम, 8 लेवल | Play Your Game">
+<meta name="twitter:description" content="हाथ स्थिर रखें और फेंकें: मेले के स्टॉल पर गुब्बारे फोड़ें, फिर असली डार्टबोर्ड पर खेलें और ढाबे के चैंपियन से 301 का मैच लड़ें। ऑनलाइन मुफ़्त।">
+<meta name="twitter:image" content="https://playyourgame.online/img/mela-darts.jpg">
+<meta name="twitter:image:alt" content="मेला डार्ट्स: मेले के स्टॉल पर डार्ट्स और गुब्बारे">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["VideoGame","WebApplication"],"@id":"https://playyourgame.online/hi/mela-darts/#game","name":"मेला डार्ट्स","url":"https://playyourgame.online/hi/mela-darts/","description":"हाथ स्थिर रखें और फेंकें: मेले के स्टॉल पर गुब्बारे फोड़ें, फिर असली डार्टबोर्ड पर खेलें और ढाबे के चैंपियन से 301 का मैच लड़ें। ऑनलाइन मुफ़्त।","image":"https://playyourgame.online/img/mela-darts.jpg","genre":["Sports","Darts"],"playMode":"SinglePlayer","gamePlatform":"Web browser","applicationCategory":"GameApplication","operatingSystem":"Any (runs in a web browser)","browserRequirements":"Requires JavaScript and a modern browser","inLanguage":"hi","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR","category":"free"},"publisher":{"@id":"https://playyourgame.online/#org"},"alternateName":"Mela Darts"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Play Your Game","item":"https://playyourgame.online/hi/"},{"@type":"ListItem","position":2,"name":"मेला डार्ट्स","item":"https://playyourgame.online/hi/mela-darts/"}]},{"@type":"Organization","@id":"https://playyourgame.online/#org","name":"Play Your Game","url":"https://playyourgame.online/","logo":"https://playyourgame.online/img/icon-512.png"}]}</script>
+<!-- /seo -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2a0f1e">
+
+<style>
+  html, body { margin: 0; height: 100%; background: #1e0b16; overflow: hidden; overscroll-behavior: none; }
+  body { font-variant-numeric: tabular-nums; }
+  canvas { display: block; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  #rotate { display: none; position: fixed; inset: 0; z-index: 5; background: #ff4f8b; color: #2a0f1e; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; padding: 24px; font: 800 24px system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="rotate">Turn your phone sideways to throw</div>
+<script src="portrait.js"></script>
+<script src="portrait-layout.js"></script>
+<script src="config.js"></script>
+<script>
+'use strict';
+// PROTOTYPE - NOT FOR PRODUCTION
+// Question: Does a steady-your-hand dart throw on a phone, across balloon stalls and real dartboards, keep people throwing for three stars?
+// Date: 2026-12-14
+
+// ---- Built to be checked ----------------------------------------------------------------
+const params = new URLSearchParams(location.search);
+const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value });
+const STEP = 1 / 60;
+const H = 720;
+let W = 1280, OX = 0; // W grows to fill a wide phone (up to 20:9); OX centres the 1280-wide scene
+const FONT = '"Trebuchet MS", "Segoe UI", system-ui, sans-serif';
+const TITLE = 'Mela Darts';
+const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 };
+const CHEAP = params.get('render') === 'cheap';
+const AUTO = params.get('autoplay') === '1'; // test hook: holds and throws at the sight by itself
+let seed;
+function rng() {
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function gauss() { const u = Math.max(1e-6, rng()), v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(Math.PI * 2 * v); }
+const events = [];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+
+// ---- Screen -------------------------------------------------------------------------------
+const canvas = document.getElementById('game');
+const ctx = PORT.off.getContext('2d');
+function fit() {
+  // upright on a phone the frame stays 1280 wide and portrait.js lays its parts out down the tall screen
+  W = PORT.UPRIGHT.matches ? 1280 : clamp(Math.round(H * innerWidth / Math.max(1, innerHeight)), 1280, 1600); OX = (W - 1280) / 2;
+  const r = PORT.fit(W, H);
+  ctx.setTransform(r, 0, 0, r, 0, 0);
+}
+addEventListener('resize', fit); PORT.UPRIGHT.addEventListener('change', () => { fit(); if (scene === 'play') hit.add('KeyP'); }); fit();
+function text(s, x, y, size, c, align = 'center', weight = '800') {
+  ctx.fillStyle = c; ctx.font = `${weight} ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function outlineText(s, x, y, size, c, stroke = '#22091a', align = 'center', lw = 6) {
+  ctx.font = `900 ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.strokeText(s, x, y); ctx.fillStyle = c; ctx.fillText(s, x, y);
+}
+function rrect(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function drawStar(x, y, r, fill, stroke) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+}
+
+// ---- Input: one pointer or the keys does everything ----------------------------------------
+const down = new Set(), hit = new Set();
+const pressed = code => hit.has(code);
+const held = (...c) => c.some(k => down.has(k));
+addEventListener('keydown', e => {
+  startAudio();
+  if (!e.repeat) { down.add(e.code); hit.add(e.code); }
+  if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+});
+addEventListener('keyup', e => down.delete(e.code));
+addEventListener('blur', () => down.clear());
+let clickAt = null, touchMode = matchMedia('(pointer: coarse)').matches || params.get('touch') === '1';
+const ptr = { id: null, x: 0, y: 0, down: false, up: false, dx: 0, dy: 0 };
+const PAUSE_BTN = { get x() { return W - 46; }, y: 150, r: 26 };
+function logical(e) { return PORT.toLogical(e); }
+// On a phone the first touch goes fullscreen and stays put, so the browser's bars don't shrink the game
+function goFullscreen() {
+  const el = document.documentElement;
+  if (document.fullscreenElement || document.webkitFullscreenElement) return;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req) return;
+  try { const r = req.call(el, { navigationUI: 'hide' }); if (r && r.then) r.catch(() => {}); } catch (err) {}
+}
+canvas.addEventListener('pointerdown', e => {
+  startAudio(); const p = logical(e); clickAt = p;
+  if (e.pointerType === 'touch') { touchMode = true; goFullscreen(); }
+  if (ptr.id !== null) return;
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  ptr.id = e.pointerId; ptr.x = p.x; ptr.y = p.y; ptr.down = true;
+});
+canvas.addEventListener('pointermove', e => { if (e.pointerId !== ptr.id) return; const p = logical(e); ptr.dx += p.x - ptr.x; ptr.dy += p.y - ptr.y; ptr.x = p.x; ptr.y = p.y; });
+function ptrUp(e) { if (e.pointerId !== ptr.id) return; ptr.id = null; ptr.up = true; }
+canvas.addEventListener('pointerup', ptrUp); canvas.addEventListener('pointercancel', ptrUp);
+
+// ---- Audio --------------------------------------------------------------------------------
+let audio = null, muted = false, noise = null;
+function startAudio() {
+  if (!audio) {
+    try {
+      const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)();
+      const out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume; out.connect(ac.destination);
+      noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; // audio texture only, not gameplay
+      audio = { ac, out };
+    } catch (e) { return; }
+  }
+  if (audio.ac.state === 'suspended') audio.ac.resume();
+}
+function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
+addEventListener('tune', () => setMuted(muted));
+function tone(freq, dur, type = 'square', vol = 0.3, freq2 = null, delay = 0) {
+  if (!audio || muted) return;
+  const t = audio.ac.currentTime + delay, o = audio.ac.createOscillator(), g = audio.ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t); if (freq2) o.frequency.exponentialRampToValueAtTime(freq2, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(audio.out); o.start(t); o.stop(t + dur + 0.02);
+}
+function hiss(dur, vol, f = 1200, q = 0.8, delay = 0) {
+  if (!audio || muted || !noise) return;
+  const t = audio.ac.currentTime + delay, s = audio.ac.createBufferSource(), b = audio.ac.createBiquadFilter(), g = audio.ac.createGain();
+  s.buffer = noise; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  s.connect(b).connect(g).connect(audio.out); s.start(t); s.stop(t + dur + 0.02);
+}
+const sfx = {
+  throw: () => hiss(0.15, 0.12, 2400, 0.8),
+  thunk: () => { tone(220, 0.08, 'square', 0.25, 110); hiss(0.05, 0.2, 700, 1); },
+  pop: () => { hiss(0.12, 0.6, 1600, 0.4); tone(900, 0.05, 'square', 0.15, 200); },
+  pullout: () => { tone(900, 0.04, 'triangle', 0.08, 500); hiss(0.05, 0.08, 2400, 1); },
+  bounce: () => tone(1400, 0.06, 'triangle', 0.15, 700),
+  great: () => [784, 988, 1319].forEach((f, i) => tone(f, 0.16, 'triangle', 0.22, null, i * 0.07)),
+  bust: () => tone(200, 0.4, 'sawtooth', 0.2, 90),
+  cheer: () => { hiss(0.9, 0.2, 1500, 0.4); hiss(0.6, 0.12, 2600, 0.6, 0.15); },
+  click: () => tone(880, 0.05, 'square', 0.1),
+  lose: () => [392, 330, 262].forEach((f, i) => tone(f, 0.3, 'triangle', 0.2, null, i * 0.16)),
+};
+
+// ---- The dartboard (real proportions, mm) ------------------------------------------------
+const ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+const R_IB = 6.35, R_OB = 15.9, R_TI = 99, R_TO = 107, R_DI = 162, R_DO = 170;
+const PXMM = 1.32; // screen px per mm
+const BC = () => [OX + 640, 392]; // board centre
+function boardScore(mx, my) { // mm from the centre
+  const r = Math.hypot(mx, my);
+  if (r <= R_IB) return { pts: 50, label: 'BULL 50', num: 25, mult: 2 };
+  if (r <= R_OB) return { pts: 25, label: '25', num: 25, mult: 1 };
+  if (r > R_DO) return { pts: 0, label: 'Miss', num: 0, mult: 0 };
+  const a = Math.atan2(my, mx) * 180 / Math.PI;
+  const idx = ((Math.round((a + 90) / 18) % 20) + 20) % 20, num = ORDER[idx];
+  const mult = r >= R_DI ? 2 : r >= R_TI && r <= R_TO ? 3 : 1;
+  return { pts: num * mult, label: (mult === 3 ? 'T' : mult === 2 ? 'D' : '') + num + (mult > 1 ? ` = ${num * mult}` : ''), num, mult };
+}
+function aimPoint(num, mult) { // mm point at the middle of a bed
+  if (num === 25) return [0, 0];
+  const i = ORDER.indexOf(num), a = (-90 + i * 18) * Math.PI / 180, r = mult === 3 ? (R_TI + R_TO) / 2 : mult === 2 ? (R_DI + R_DO) / 2 : (R_OB + R_TI) / 2 + 18;
+  return [Math.cos(a) * r, Math.sin(a) * r];
+}
+function drawBoard(cx, cy, k, highlight) {
+  ctx.save(); ctx.translate(cx, cy);
+  ctx.fillStyle = '#121212'; ctx.beginPath(); ctx.arc(0, 0, (R_DO + 46) * k, 0, 7); ctx.fill(); // number ring
+  ctx.strokeStyle = '#555'; ctx.lineWidth = 3; ctx.stroke();
+  const seg = (r0, r1, a0, a1, c) => { ctx.beginPath(); ctx.arc(0, 0, r1 * k, a0, a1); ctx.arc(0, 0, r0 * k, a1, a0, true); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); };
+  for (let i = 0; i < 20; i++) {
+    const a0 = (-90 + i * 18 - 9) * Math.PI / 180, a1 = a0 + 18 * Math.PI / 180, even = i % 2 === 0;
+    const lit = highlight && highlight.num === ORDER[i];
+    seg(R_OB, R_TI, a0, a1, lit ? '#ffe680' : even ? '#151515' : '#f1e3c0');
+    seg(R_TI, R_TO, a0, a1, even ? '#d22a2a' : '#1f8a3a');
+    seg(R_TO, R_DI, a0, a1, lit ? '#ffe680' : even ? '#151515' : '#f1e3c0');
+    seg(R_DI, R_DO, a0, a1, even ? '#d22a2a' : '#1f8a3a');
+    const an = (-90 + i * 18) * Math.PI / 180;
+    text(String(ORDER[i]), Math.cos(an) * (R_DO + 24) * k, Math.sin(an) * (R_DO + 24) * k + 1, 22 * k / 1.32, lit ? '#ffe680' : '#fff', 'center', '900');
+  }
+  ctx.beginPath(); ctx.arc(0, 0, R_OB * k, 0, 7); ctx.fillStyle = '#1f8a3a'; ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 0, R_IB * k, 0, 7); ctx.fillStyle = '#d22a2a'; ctx.fill();
+  if (!CHEAP) { // the sisal fibres, and a soft light from above
+    for (let i = 0; i < 500; i++) { const a = i * 2.39996, r = Math.sqrt(i / 500) * R_DO * k; ctx.fillStyle = i % 2 ? 'rgba(255,240,200,0.10)' : 'rgba(0,0,0,0.14)'; ctx.fillRect(Math.cos(a) * r, Math.sin(a) * r, 2, 2); }
+    const g = ctx.createRadialGradient(-R_DO * k * 0.3, -R_DO * k * 0.4, 10, 0, 0, R_DO * k * 1.1); g.addColorStop(0, 'rgba(255,255,255,0.10)'); g.addColorStop(1, 'rgba(0,0,0,0.22)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R_DO * k, 0, 7); ctx.fill();
+  }
+  for (const [c, w, o] of [['rgba(40,40,40,0.6)', 2, 0.8], ['rgba(225,228,235,0.85)', 1, 0]]) { // the wire spider: a dark edge, then a bright wire
+    ctx.strokeStyle = c; ctx.lineWidth = w;
+    for (const r of [R_OB, R_TI, R_TO, R_DI, R_DO]) { ctx.beginPath(); ctx.arc(o, o, r * k, 0, 7); ctx.stroke(); }
+    for (let i = 0; i < 20; i++) { const a = (-90 + i * 18 - 9) * Math.PI / 180; ctx.beginPath(); ctx.moveTo(Math.cos(a) * R_OB * k + o, Math.sin(a) * R_OB * k + o); ctx.lineTo(Math.cos(a) * R_DO * k + o, Math.sin(a) * R_DO * k + o); ctx.stroke(); }
+  }
+  ctx.restore();
+}
+
+// ---- Levels -------------------------------------------------------------------------------
+const BOTS = { pappu: { name: 'Pappu', sigma: 34, shirt: '#3fae4f' }, bablu: { name: 'Bablu', sigma: 15, shirt: '#2f6fd6' } };
+const LEVELS = [
+  { name: 'Balloon Stall',    place: 'stall', kind: 'balloons', n: 8,  darts: 10, move: null,    stars: [6, 7, 8] },
+  { name: 'Dhaba Board',      place: 'dhaba', kind: 'score',    darts: 9, stars: [100, 150, 200] },
+  { name: 'Bobbing Balloons', place: 'stall', kind: 'balloons', n: 10, darts: 12, move: 'bob',   stars: [7, 9, 10] },
+  { name: 'Around the Clock', place: 'dhaba', kind: 'clock',    upto: 5, darts: 15, stars: [15, 10, 7] },
+  { name: '301 vs Pappu',     place: 'dhaba', kind: '301',      bot: 'pappu', stars: [0, 60, 150] },
+  { name: 'Balloon Wheel',    place: 'stall2', kind: 'balloons', n: 12, darts: 12, move: 'wheel', stars: [8, 10, 12] },
+  { name: 'Treble Trouble',   place: 'dhaba', kind: 'score',    darts: 9, stars: [180, 240, 300] },
+  { name: 'Dhaba Champion',   place: 'night', kind: '301',      bot: 'bablu', stars: [0, 60, 150] },
+];
+let progress = { unlocked: 1, stars: [] };
+try { const p = JSON.parse(localStorage.getItem('mela-darts-progress') || 'null'); if (p && p.stars) progress = p; } catch (e) {}
+if (params.get('unlock') === 'all') progress.unlocked = LEVELS.length;
+function saveProgress() { try { localStorage.setItem('mela-darts-progress', JSON.stringify(progress)); } catch (e) {} }
+const BALLOON_COLS = ['#ff3d6e', '#ffd23f', '#3fb6ff', '#7dff6a', '#ff8a1e', '#c77dff', '#ff5fd2', '#2ee6c8'];
+
+// ---- Places -------------------------------------------------------------------------------
+function drawPlace(place, t) {
+  if (place === 'stall' || place === 'stall2') {
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a1030'); g.addColorStop(1, '#1e0b16'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // awning stripes
+    for (let x = -40; x < W + 40; x += 64) { ctx.fillStyle = Math.round(x / 64) % 2 ? '#ff3d6e' : '#fff3e0'; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 64, 0); ctx.lineTo(x + 64, 70); ctx.quadraticCurveTo(x + 32, 100, x, 70); ctx.fill(); }
+    for (let i = 0; i < W / 40; i++) { ctx.fillStyle = (i + Math.floor(t * 3)) % 3 ? '#ffe07a' : '#ff7ab8'; ctx.beginPath(); ctx.arc(20 + i * 40, 108, 5, 0, 7); ctx.fill(); }
+    // wooden backboard with posts
+    ctx.fillStyle = '#6b3f22'; ctx.fillRect(OX + 300, 140, 680, 520); ctx.fillStyle = '#7d4a28'; for (let i = 0; i < 8; i++) ctx.fillRect(OX + 300, 140 + i * 65, 680, 4);
+    ctx.fillStyle = '#4a2a14'; ctx.fillRect(OX + 280, 120, 26, 600); ctx.fillRect(OX + 974, 120, 26, 600);
+    // stall side shelves with prizes (drawn teddy shapes and boxes)
+    for (const sx of [OX + 120, OX + 1160]) { ctx.fillStyle = '#4a2a14'; ctx.fillRect(sx - 90, 320, 180, 10); ctx.fillRect(sx - 90, 480, 180, 10);
+      for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) { const x = sx - 60 + i * 60, y = 320 + j * 160; ctx.fillStyle = ['#ffb020', '#c77dff', '#3fb6ff'][(i + j) % 3]; ctx.beginPath(); ctx.arc(x, y - 36, 18, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(x, y - 62, 13, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(x - 10, y - 72, 5, 0, 7); ctx.arc(x + 10, y - 72, 5, 0, 7); ctx.fill(); } }
+  } else {
+    const night = place === 'night';
+    ctx.fillStyle = night ? '#3a2018' : '#9a4a30'; ctx.fillRect(0, 0, W, H);
+    for (let y = 0; y < H; y += 26) for (let x = ((y / 26) % 2) * 30 - 60; x < W; x += 60) { ctx.fillStyle = night ? '#4a2a20' : '#b0583a'; ctx.fillRect(x + 2, y + 2, 56, 22); }
+    ctx.fillStyle = night ? 'rgba(10,5,20,0.45)' : 'rgba(255,220,160,0.08)'; ctx.fillRect(0, 0, W, H);
+    // sign and string lights
+    rrect(OX + 1010, 210, 230, 70, 10); ctx.fillStyle = '#ffd23f'; ctx.fill(); ctx.strokeStyle = '#22091a'; ctx.lineWidth = 3; ctx.stroke(); text('DHABA', OX + 1125, 238, 36, '#b3202a', 'center', '900'); text('chai · paratha', OX + 1125, 268, 14, '#22091a', 'center', '800');
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, 150); ctx.quadraticCurveTo(W / 2, 200, W, 150); ctx.stroke();
+    for (let i = 0; i < W / 50; i++) { const x = i * 50 + 25, y = 150 + 50 * (1 - Math.pow((x - W / 2) / (W / 2), 2)) * 0.5; ctx.fillStyle = (i + Math.floor(t * 2)) % 2 ? '#ffe07a' : '#fff4c0'; ctx.beginPath(); ctx.arc(x, y + 6, night ? 6 : 4, 0, 7); ctx.fill(); }
+    // chai counter on the right with kettle and glasses
+    ctx.fillStyle = '#5a3a22'; ctx.fillRect(OX + 1060, 560, 260, 160); ctx.fillStyle = '#7a5032'; ctx.fillRect(OX + 1050, 550, 280, 16);
+    ctx.fillStyle = '#c0c4c8'; ctx.beginPath(); ctx.ellipse(OX + 1130, 520, 34, 30, 0, 0, 7); ctx.fill(); ctx.fillRect(OX + 1160, 500, 26, 8);
+    for (let i = 0; i < 3; i++) { ctx.fillStyle = 'rgba(230,240,255,0.7)'; ctx.fillRect(OX + 1200 + i * 26, 518, 18, 30); ctx.fillStyle = '#c47a3a'; ctx.fillRect(OX + 1200 + i * 26, 528, 18, 20); }
+    // a cork surround for the board
+    const [cx, cy] = BC(); ctx.fillStyle = '#7a5a3a'; ctx.beginPath(); ctx.arc(cx, cy, (R_DO + 70) * PXMM, 0, 7); ctx.fill();
+  }
+}
+function balloonsAt(L, t) {
+  const out = [], R = tune.balloon_r;
+  if (L.move === 'wheel') {
+    const [cx, cy] = [OX + 640, 400], a0 = t * tune.wheel_speed;
+    for (let i = 0; i < L.n; i++) { const ring = i < 8 ? 0 : 1, k = ring ? i - 8 : i, n = ring ? 4 : 8, a = a0 * (ring ? -1.3 : 1) + k / n * Math.PI * 2, rr = ring ? 95 : 205; out.push({ i, x: cx + Math.cos(a) * rr, y: cy + Math.sin(a) * rr, r: R }); }
+    return out;
+  }
+  const cols = L.n <= 8 ? 4 : 5, rows = Math.ceil(L.n / cols);
+  for (let i = 0; i < L.n; i++) {
+    const c = i % cols, r = Math.floor(i / cols), x = OX + 640 + (c - (cols - 1) / 2) * 130, y0 = 400 + (r - (rows - 1) / 2) * 140;
+    const y = L.move === 'bob' ? y0 + Math.sin(t * (1.4 + (i % 3) * 0.35) + i * 1.9) * tune.bob_amp : y0;
+    out.push({ i, x, y, r: R });
+  }
+  return out;
+}
+function drawBalloon(x, y, r, c, t, i) {
+  ctx.strokeStyle = '#e8e0d0'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y + r * 1.15); ctx.quadraticCurveTo(x + 6 * Math.sin(t * 3 + i), y + r * 1.6, x, y + r * 2.1); ctx.stroke();
+  ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, r * 0.88, r, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x - 5, y + r + 6); ctx.lineTo(x + 5, y + r + 6); ctx.lineTo(x, y + r - 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(30,10,20,0.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, r * 0.88, r, 0, 0, 7); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.ellipse(x - r * 0.35, y - r * 0.4, r * 0.17, r * 0.28, -0.5, 0, 7); ctx.fill();
+}
+function drawThrowHand(x, y, s, withDart, follow = 0) { // forearm from the bottom right, fingers pinching the barrel
+  ctx.save(); ctx.globalAlpha = follow ? follow : 1;
+  ctx.fillStyle = '#c98a5a'; ctx.strokeStyle = '#8a5a34'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(x + 60, y + 10); ctx.lineTo(x + 190, H + 60); ctx.lineTo(x + 110, H + 60); ctx.lineTo(x + 28, y + 26); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#e8c39a'; ctx.beginPath(); ctx.moveTo(x + 150, H - 10); ctx.lineTo(x + 200, H + 60); ctx.lineTo(x + 100, H + 60); ctx.lineTo(x + 92, H - 4); ctx.closePath(); ctx.fill(); // kurta sleeve
+  if (withDart) drawDart(x, y, s, '#ff3d6e');
+  ctx.fillStyle = '#c98a5a'; ctx.beginPath(); ctx.ellipse(x + 50, y - 6, 26, 20, -0.7, 0, 7); ctx.fill(); ctx.stroke(); // the hand
+  ctx.beginPath(); ctx.ellipse(x + 30, y - 30, 11, 7, -0.8, 0, 7); ctx.fill(); ctx.stroke(); // thumb and finger on the barrel
+  ctx.beginPath(); ctx.ellipse(x + 44, y - 36, 10, 6, -0.6, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+function drawDart(x, y, s, col, flying, rot = 0, shadow = false) { // a dart seen nearly head-on, tilted a little up and right
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  if (shadow) { ctx.strokeStyle = col; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(4, -4); ctx.lineTo(40, -40); ctx.stroke(); ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(38, -38); ctx.lineTo(56, -38); ctx.lineTo(38, -56); ctx.fill(); ctx.restore(); return; }
+  ctx.strokeStyle = '#8a8f98'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(10, -10); ctx.stroke(); // point
+  ctx.strokeStyle = '#3a3f48'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(10, -10); ctx.lineTo(30, -30); ctx.stroke(); // barrel
+  ctx.strokeStyle = '#c0c4cc'; ctx.lineWidth = 2; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(14 + i * 5, -16 - i * 5); ctx.lineTo(18 + i * 5, -12 - i * 5); ctx.stroke(); }
+  ctx.strokeStyle = '#555'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(30, -30); ctx.lineTo(40, -40); ctx.stroke(); // shaft
+  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(38, -38); ctx.lineTo(56, -38); ctx.lineTo(50, -50); ctx.closePath(); ctx.fill(); // flights
+  ctx.beginPath(); ctx.moveTo(38, -38); ctx.lineTo(38, -56); ctx.lineTo(50, -50); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#22091a'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.restore();
+}
+
+// ---- State --------------------------------------------------------------------------------
+let scene, state;
+function reset() { seed = Number(params.get('seed')) || CONFIG.seed; const keep = state ? { sel: state.sel, menuSel: state.menuSel } : {}; state = Object.assign({ t: 0, sel: Math.min(progress.unlocked - 1, 7), menuSel: 0, popped: [], stuck: [] }, keep); }
+function startLevel(li) {
+  reset(); const L = LEVELS[li];
+  Object.assign(state, { level: li, L, thrown: 0, score: 0, popped: [], pops: 0, stuck: [], fx: [], labels: [], jig: [], follow: 0, phase: 'ready', holdT: 0, sight: [OX + 640, 392], fly: null, clock: 1, hint: '', turnDarts: 0 });
+  if (L.kind === '301') Object.assign(state, { you: 301, botLeft: 301, turnStart: 301, whose: 'you', bot: BOTS[L.bot] });
+  scene = 'play'; events.push({ type: 'start', level: li });
+}
+function swayMM() { // slow drift, breathing (held while steady) and a fast tremor that grows as the hand tires
+  let amp = tune.sway_min, breathK = 1, trem = tune.tremor;
+  if (state.phase === 'hold') { const over = Math.max(0, state.holdT - tune.steady_time); amp = Math.min(tune.sway_max, tune.sway_min + over * tune.sway_grow); breathK = over > 0 ? Math.min(2.5, 1 + over) : 0.25; trem = tune.tremor * (1 + over * 2); }
+  const t = state.t;
+  return [amp * (Math.sin(t * 2.3) * 0.6 + Math.sin(t * 4.1 + 1) * 0.4) + trem * (Math.sin(t * 29) * 0.5 + Math.sin(t * 43 + 1) * 0.5),
+    amp * (Math.cos(t * 1.9) * 0.6 + Math.sin(t * 3.3 + 2) * 0.4) + tune.breath * breathK * Math.sin(t * 1.8) + trem * (Math.sin(t * 33 + 2) * 0.5 + Math.sin(t * 51) * 0.5)];
+}
+function onWire(mx, my) { // is a strike within wire_mm of the spider's wires?
+  const r = Math.hypot(mx, my), w = tune.wire_mm;
+  if ([R_IB, R_OB, R_TI, R_TO, R_DI, R_DO].some(R => Math.abs(r - R) < w)) return true;
+  if (r < R_OB || r > R_DO) return false;
+  const a = (Math.atan2(my, mx) * 180 / Math.PI + 90 + 9 + 360) % 18; return Math.min(a, 18 - a) * Math.PI / 180 * r < w;
+}
+function quiver(t0) { const d = state.t - t0; return d < 0 || d > 1.2 ? 0 : Math.sin(d * 60) * Math.exp(-d * 6) * 0.18; }
+function throwDart(fromBot, target) {
+  const s = fromBot ? [0, 0] : swayMM();
+  let p;
+  if (fromBot) { const [cx, cy] = BC(); const sg = state.bot.sigma; p = [cx + (target[0] + gauss() * sg) * PXMM, cy + (target[1] + gauss() * sg) * PXMM]; }
+  else p = [state.sight[0] + s[0] * PXMM + gauss() * tune.scatter * PXMM, state.sight[1] + s[1] * PXMM + gauss() * tune.scatter * PXMM];
+  state.fly = { t: 0, from: fromBot ? [W - 200, H + 40] : [state.sight[0] + 80, H - 40], to: p, bot: fromBot };
+  state.phase = 'fly'; state.follow = 1; sfx.throw();
+}
+function landDart() {
+  const L = state.L, f = state.fly, p = f.to, col = f.bot ? '#3fb6ff' : '#ff3d6e';
+  state.thrown += f.bot ? 0 : 1;
+  if (L.kind === 'balloons') {
+    const b = balloonsAt(L, state.t).find(b => !state.popped[b.i] && Math.hypot((p[0] - b.x) / 0.88, p[1] - b.y) < b.r);
+    if (b) { state.popped[b.i] = true; state.pops++; sfx.pop(); for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2 + rng() * 0.3; state.fx.push({ x: b.x + Math.cos(a) * b.r * 0.6, y: b.y + Math.sin(a) * b.r * 0.6, vx: Math.cos(a) * (180 + rng() * 160), vy: Math.sin(a) * (180 + rng() * 160) - 60, t: 0.9, rot: a, vr: (rng() - 0.5) * 20, g: 700, c: BALLOON_COLS[b.i % 8] }); } state.fx.push({ str: true, x: b.x, y: b.y + b.r * 1.15, vx: 0, vy: 40, t: 1.2, g: 900, c: '#e8e0d0' }); label('POP!', p, '#ffd23f'); }
+    else { sfx.thunk(); state.stuck.push(stuckDart(p, col)); label('Miss', p, '#ff9aa8'); for (const n of balloonsAt(L, state.t)) if (!state.popped[n.i] && Math.hypot(p[0] - n.x, p[1] - n.y) < n.r * 1.8) state.jig[n.i] = state.t; }
+    state.phase = 'ready';
+    if (state.pops === L.n || state.thrown >= L.darts) { state.phase = 'done'; state.doneT = 0.8; }
+    return;
+  }
+  const [cx, cy] = BC(), mx = (p[0] - cx) / PXMM, my = (p[1] - cy) / PXMM; let sc = boardScore(mx, my);
+  const onBoard = Math.hypot(p[0] - cx, p[1] - cy) < (R_DO + 46) * PXMM;
+  if (onBoard && sc.pts > 0 && onWire(mx, my) && rng() < tune.bounce_chance) { // hit a wire: the dart bounces out and scores nothing
+    sc = { pts: 0, label: 'Bounce out!', num: 0, mult: 0 }; sfx.bounce();
+    state.fx.push({ dart: true, x: p[0], y: p[1], vx: (rng() - 0.5) * 160, vy: -120, t: 1.4, rot: 0, vr: (rng() - 0.5) * 12, g: 1400, c: col });
+  } else if (onBoard) { state.stuck.push(stuckDart(p, col)); sfx.thunk(); } else sfx.bounce();
+  if (sc.mult === 3 || sc.pts >= 50) sfx.great();
+  if (L.kind === 'score') {
+    state.score += sc.pts; label(sc.label, p, sc.pts >= 40 ? '#ffd23f' : '#fff');
+    state.turnDarts++;
+    endOfThrow(state.thrown >= L.darts);
+  } else if (L.kind === 'clock') {
+    if (sc.num === state.clock) { label(`${state.clock} ✓`, p, '#7dff6a'); state.clock++; sfx.great(); } else label(sc.label, p, '#ff9aa8');
+    state.turnDarts++;
+    endOfThrow(state.clock > L.upto || state.thrown >= L.darts);
+  } else { // 301, straight out, bust if below zero
+    const who = f.bot ? 'botLeft' : 'you', left = state[who] - sc.pts;
+    state.turnDarts++;
+    if (left < 0) { label('BUST', p, '#ff7a6e'); sfx.bust(); state[who] = state.turnStart; state.turnDarts = 3; }
+    else { state[who] = left; label(sc.label, p, sc.pts >= 40 ? '#ffd23f' : '#fff'); }
+    endOfThrow(state[who] === 0);
+  }
+}
+function stuckDart(p, col) { return { x: p[0], y: p[1], col, rot: (rng() - 0.5) * 0.35, t0: state.t }; }
+function label(s, p, c) { state.labels.push({ s, x: p[0], y: p[1], t: 1, c }); }
+function endOfThrow(finished) {
+  if (finished) { state.phase = 'done'; state.doneT = tune.turn_pause; return; }
+  if (state.turnDarts >= 3) { state.phase = 'pull'; state.pullT = tune.turn_pause; state.turnLen = state.stuck.length; return; }
+  state.phase = state.L.kind === '301' && state.whose === 'bot' ? 'bot' : 'ready'; state.botT = tune.bot_pause;
+}
+function nextTurn() {
+  state.stuck = []; state.turnDarts = 0;
+  if (state.L.kind === '301') { state.whose = state.whose === 'you' ? 'bot' : 'you'; state.turnStart = state.whose === 'you' ? state.you : state.botLeft; state.phase = state.whose === 'bot' ? 'bot' : 'ready'; state.botT = tune.bot_pause; }
+  else state.phase = 'ready';
+}
+function botTarget(rem) {
+  if (rem > 60) return aimPoint(20, 3);
+  if (rem === 50) return [0, 0];
+  if (rem <= 20) return aimPoint(rem, 1);
+  if (rem <= 40 && rem % 2 === 0) return aimPoint(rem / 2, 2);
+  if (rem % 3 === 0 && rem / 3 <= 20) return aimPoint(rem / 3, 3);
+  return aimPoint(Math.min(20, rem - 20 > 0 ? 20 : rem), 1);
+}
+function starsNow() {
+  const L = state.L;
+  if (L.kind === 'balloons') return L.stars.filter(v => state.pops >= v).length;
+  if (L.kind === 'score') return L.stars.filter(v => state.score >= v).length;
+  if (L.kind === 'clock') return state.clock > L.upto ? L.stars.filter(v => state.thrown <= v).length : 0;
+  return state.you === 0 ? L.stars.filter(v => state.botLeft >= v).length : 0;
+}
+
+// ---- Play drawing -------------------------------------------------------------------------
+function drawPlay() {
+  const L = state.L, t = state.t;
+  drawPlace(L.place, t);
+  if (L.kind === 'balloons') { for (const b of balloonsAt(L, t)) if (!state.popped[b.i]) { const j = state.jig[b.i] === undefined ? 0 : Math.sin((t - state.jig[b.i]) * 28) * Math.exp(-(t - state.jig[b.i]) * 4) * 5; drawBalloon(b.x + j, b.y, b.r, BALLOON_COLS[b.i % 8], t, b.i); } if (L.move === 'wheel') { ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(OX + 640, 400, 16, 0, 7); ctx.fill(); } }
+  else { const [cx, cy] = BC(); drawBoard(cx, cy, PXMM, L.kind === 'clock' && state.clock <= L.upto ? { num: state.clock } : null); }
+  for (const d of state.stuck) { ctx.globalAlpha = 0.28; drawDart(d.x + 7, d.y + 9, 1, '#000', false, d.rot, true); ctx.globalAlpha = 1; drawDart(d.x, d.y, 1, d.col, false, (d.rot || 0) + quiver(d.t0 || 0)); }
+  for (const f of state.fx) {
+    ctx.globalAlpha = clamp(f.t * 2, 0, 1);
+    if (f.dart) drawDart(f.x, f.y, 1, f.c, false, f.rot);
+    else if (f.str) { ctx.strokeStyle = f.c; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.quadraticCurveTo(f.x + 8, f.y + 20, f.x - 4, f.y + 40); ctx.stroke(); }
+    else if (f.rot !== undefined) { ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot); ctx.fillStyle = f.c; ctx.beginPath(); ctx.moveTo(-7, -3); ctx.quadraticCurveTo(0, -7, 7, -2); ctx.lineTo(5, 3); ctx.quadraticCurveTo(0, 0, -6, 3); ctx.fill(); ctx.restore(); }
+    else { ctx.fillStyle = f.c; ctx.fillRect(f.x - 4, f.y - 4, 8, 8); }
+    ctx.globalAlpha = 1;
+  }
+  if (state.phase === 'fly') { // an arc in perspective: quick off the hand, slowing as it shrinks toward the board
+    const f = state.fly, u = clamp(f.t / tune.flight_time, 0, 1), zr = 8, pos = uu => { const sz = 1 / (1 + uu * (zr - 1)), e = (1 - sz) / (1 - 1 / zr); return [lerp(f.from[0], f.to[0], e), lerp(f.from[1], f.to[1], e) - tune.arc_height * 4 * e * (1 - e), e]; };
+    const a = pos(u), b = pos(Math.min(1, u + 0.03)), pitch = clamp((b[1] - a[1]) / 60, -0.5, 0.5);
+    drawDart(a[0], a[1], lerp(2.6, 1, a[2]), f.bot ? '#3fb6ff' : '#ff3d6e', true, pitch);
+  }
+  if (state.phase === 'ready' || state.phase === 'hold') {
+    const s = swayMM(), x = state.sight[0] + s[0] * PXMM, y = state.sight[1] + s[1] * PXMM, steady = state.phase === 'hold' && state.holdT < tune.steady_time;
+    ctx.save(); ctx.strokeStyle = steady ? '#7dff6a' : '#fff'; ctx.lineWidth = 3; ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 4;
+    ctx.beginPath(); ctx.arc(x, y, 12, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - 22, y); ctx.lineTo(x - 15, y); ctx.moveTo(x + 15, y); ctx.lineTo(x + 22, y); ctx.moveTo(x, y - 22); ctx.lineTo(x, y - 15); ctx.moveTo(x, y + 15); ctx.lineTo(x, y + 22); ctx.stroke();
+    ctx.fillStyle = steady ? '#7dff6a' : '#fff'; ctx.beginPath(); ctx.arc(x, y, 2.5, 0, 7); ctx.fill(); ctx.restore();
+    // the dart in hand at the bottom
+    const cock = state.phase === 'hold' ? Math.min(1, state.holdT / 0.25) : 0; drawThrowHand(state.sight[0] + 80, H - 40 + cock * 26, 2.4 + cock * 0.3, true);
+  }
+  if (state.follow > 0 && state.fly && !state.fly.bot) drawThrowHand(state.fly.from[0] - 20, state.fly.from[1] - 30 * state.follow, 2.2, false, state.follow);
+  if (state.phase === 'bot') { const [cx, cy] = BC(), tg = state.botAim || [0, 0]; ctx.strokeStyle = 'rgba(63,182,255,0.9)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx + tg[0] * PXMM, cy + tg[1] * PXMM, 14, 0, 7); ctx.stroke(); }
+  for (const l of state.labels) outlineText(l.s, l.x, l.y - 46 - (1 - l.t) * 30, 34, l.c, '#22091a', 'center', 6);
+  drawHUD();
+  if (state.hint) outlineText(state.hint, W / 2, H - 30, 26, '#fff', '#22091a', 'center', 6);
+}
+function dartIcons(x, y, n, used, col) { for (let i = 0; i < n; i++) { ctx.globalAlpha = i < used ? 0.25 : 1; drawDart(x + i * 26, y + 16, 0.55, col); ctx.globalAlpha = 1; } }
+function drawHUD() {
+  const L = state.L;
+  rrect(14, 12, 330, 134, 14); ctx.fillStyle = 'rgba(25,8,18,0.92)'; ctx.fill();
+  text(`Level ${state.level + 1}: ${L.name}`, 30, 34, 20, '#fff', 'left', '900');
+  if (L.kind === 'balloons') { text(`Popped ${state.pops} / ${L.n}`, 30, 68, 26, '#ffd23f', 'left', '900'); dartIcons(36, 108, Math.min(L.darts, 12), state.thrown, '#ff3d6e'); }
+  else if (L.kind === 'score') { text(`Score ${state.score}`, 30, 68, 26, '#ffd23f', 'left', '900'); dartIcons(36, 108, L.darts, state.thrown, '#ff3d6e'); }
+  else if (L.kind === 'clock') { text(state.clock <= L.upto ? `Hit the ${state.clock}` : 'Done!', 30, 68, 26, '#ffd23f', 'left', '900'); text(`${L.darts - state.thrown} darts left`, 30, 104, 18, '#fff', 'left', '800'); }
+  else {
+    text(`You ${state.you}`, 30, 68, 28, state.whose === 'you' ? '#ffd23f' : '#fff', 'left', '900');
+    text(`${state.bot.name} ${state.botLeft}`, 190, 68, 28, state.whose === 'bot' ? '#3fb6ff' : '#fff', 'left', '900');
+    text(state.whose === 'you' ? `Your throw · dart ${Math.min(3, state.turnDarts + 1)} of 3` : `${state.bot.name} is throwing`, 30, 104, 17, '#ffe9f0', 'left', '800');
+  }
+  if (L.kind !== '301') {
+    rrect(W / 2 - 100, 8, 200, 74, 14); ctx.fillStyle = 'rgba(25,8,18,0.7)'; ctx.fill();
+    const have = starsNow();
+    for (let i = 0; i < 3; i++) { drawStar(W / 2 - 60 + i * 60, 34, 18, i < have ? '#ffd23f' : 'rgba(255,255,255,0.25)', '#22091a'); text(L.kind === 'clock' ? `≤${L.stars[i]}` : String(L.stars[i]), W / 2 - 60 + i * 60, 68, 15, '#fff', 'center', '900'); }
+  }
+  if (touchMode) { ctx.beginPath(); ctx.arc(PAUSE_BTN.x, PAUSE_BTN.y, PAUSE_BTN.r, 0, 7); ctx.fillStyle = 'rgba(25,8,18,0.6)'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke(); text('II', PAUSE_BTN.x, PAUSE_BTN.y + 1, 18, '#fff', 'center', '900'); }
+}
+
+// ---- Menus --------------------------------------------------------------------------------
+let ui = [];
+function button(id, x, y, w, h, label, sel, disabled, size = 26) {
+  rrect(x, y + 5, w, h, 14); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
+  rrect(x, y, w, h, 14); ctx.fillStyle = disabled ? '#8a7080' : sel ? '#ffb020' : '#fff0f4'; ctx.fill();
+  ctx.lineWidth = sel ? 4 : 3; ctx.strokeStyle = '#22091a'; ctx.stroke();
+  text(label, x + w / 2, y + h / 2 + 1, size, '#22091a', 'center', '900');
+  ui.push({ id, x, y, w, h, disabled });
+}
+function hitUI(p) { for (const b of ui) if (!b.disabled && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) return b.id; return null; }
+function drawLock(x, y, s) {
+  ctx.save(); ctx.translate(x, y); ctx.strokeStyle = '#f3e3c3'; ctx.lineWidth = s * 0.14; ctx.beginPath(); ctx.arc(0, -s * 0.15, s * 0.28, Math.PI, 0); ctx.stroke();
+  rrect(-s * 0.42, -s * 0.15, s * 0.84, s * 0.65, s * 0.1); ctx.fillStyle = '#f3e3c3'; ctx.fill(); ctx.fillStyle = '#5a4524'; ctx.beginPath(); ctx.arc(0, s * 0.1, s * 0.09, 0, 7); ctx.fill(); ctx.restore();
+}
+function drawFigure(x, y, s, shirt) { // a computer player: a person with a dart raised
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round';
+  ctx.fillStyle = '#2b2b3a'; ctx.fillRect(-16, -50, 13, 50); ctx.fillRect(3, -50, 13, 50);
+  ctx.fillStyle = shirt; rrect(-22, -112, 44, 66, 10); ctx.fill(); ctx.strokeStyle = '#22091a'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.strokeStyle = '#b97a4a'; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(18, -104); ctx.lineTo(36, -128); ctx.lineTo(26, -150); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-18, -104); ctx.lineTo(-30, -70); ctx.stroke();
+  ctx.fillStyle = '#b97a4a'; ctx.beginPath(); ctx.arc(0, -132, 18, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#1a0f08'; ctx.beginPath(); ctx.arc(0, -138, 18, Math.PI, 0); ctx.fill();
+  ctx.restore(); drawDart(x + 26 * s, y - 154 * s, s * 0.7, '#3fb6ff');
+}
+const scenes = {
+  figures: {
+    update(dt) { state.t += dt; },
+    draw() {
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a1030'); g.addColorStop(1, '#1e0b16'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      outlineText('Mela Darts: board, balloons and players', W / 2, 40, 32, '#fff');
+      drawBoard(OX + 300, 330, 0.95, { num: 20 }); text('Dartboard (20 lit)', OX + 300, 590, 20, '#fff');
+      for (let i = 0; i < 4; i++) drawBalloon(OX + 640 + (i % 2) * 90 - 45, 230 + Math.floor(i / 2) * 140, 36, BALLOON_COLS[i], 0, i);
+      text('Balloons', OX + 640, 460, 20, '#fff');
+      drawDart(OX + 860, 300, 2, '#ff3d6e'); text('Your dart', OX + 900, 340, 20, '#fff');
+      drawDart(OX + 860, 440, 2, '#3fb6ff'); text('Computer dart', OX + 900, 480, 20, '#fff');
+      drawFigure(OX + 1080, 420, 1.1, BOTS.pappu.shirt); text('Pappu', OX + 1080, 450, 20, '#fff');
+      drawFigure(OX + 1200, 420, 1.1, BOTS.bablu.shirt); text('Bablu', OX + 1200, 450, 20, '#fff');
+      drawStar(OX + 700, 620, 24, '#ffd23f', '#22091a'); text('Star', OX + 700, 660, 18, '#fff');
+      drawLock(OX + 840, 620, 46); text('Locked', OX + 840, 670, 18, '#fff');
+    },
+  },
+  title: {
+    update(dt) {
+      state.t += dt;
+      if (pressed('ArrowDown') || pressed('ArrowUp') || pressed('KeyS') || pressed('KeyW')) state.menuSel = 1 - state.menuSel;
+      let pick = (pressed('Enter') || pressed('Space')) ? (state.menuSel ? 'levels' : 'play') : null;
+      if (clickAt) pick = hitUI(clickAt) || pick;
+      if (pick === 'play') { sfx.click(); startLevel(Math.min(progress.unlocked - 1, 7)); }
+      if (pick === 'levels') { sfx.click(); scene = 'levels'; }
+    },
+    draw() {
+      ui = []; const t = state.t;
+      drawPlace('stall', t);
+      for (let i = 0; i < 8; i++) drawBalloon(OX + 640 + ((i % 4) - 1.5) * 130, 300 + Math.floor(i / 4) * 140 + Math.sin(t * 1.6 + i) * 8, 34, BALLOON_COLS[i], t, i);
+      ctx.fillStyle = 'rgba(25,8,18,0.35)'; ctx.fillRect(0, 0, W, H);
+      drawDart(OX + 640 + Math.sin(t) * 30, 400, 3, '#ff3d6e');
+      outlineText(TITLE, W / 2, 180, 96, '#ffd23f', '#22091a', 'center', 10);
+      outlineText('Pop balloons at the mela, then beat the dhaba champion.', W / 2, 248, 24, '#fff', '#22091a', 'center', 5);
+      const done = progress.stars.reduce((a, b) => a + (b || 0), 0);
+      button('play', W / 2 - 330, 520, 260, 64, progress.unlocked > 1 ? `Play level ${progress.unlocked}` : 'Play', state.menuSel === 0);
+      button('levels', W / 2 + 70, 520, 260, 64, `Levels (${done}/24 stars)`, state.menuSel === 1, false, 22);
+      outlineText(touchMode ? 'Touch and hold, slide to aim, let go to throw' : 'Hold the mouse (or Space), move to aim (or arrows), let go to throw', W / 2, 630, 22, '#fff', '#22091a', 'center', 5);
+    },
+  },
+  levels: {
+    update(dt) {
+      state.t += dt;
+      if (pressed('ArrowRight') || pressed('KeyD')) state.sel = Math.min(7, state.sel + 1);
+      if (pressed('ArrowLeft') || pressed('KeyA')) state.sel = Math.max(0, state.sel - 1);
+      if (pressed('ArrowDown') || pressed('KeyS')) state.sel = Math.min(7, state.sel + 4);
+      if (pressed('ArrowUp') || pressed('KeyW')) state.sel = Math.max(0, state.sel - 4);
+      if (pressed('Escape')) { scene = 'title'; return; }
+      let pick = (pressed('Enter') || pressed('Space')) ? 'L' + state.sel : null;
+      if (clickAt) pick = hitUI(clickAt) || pick;
+      if (pick === 'back') { scene = 'title'; return; }
+      if (pick && pick[0] === 'L') { const i = +pick.slice(1); if (i < progress.unlocked) { sfx.click(); state.sel = i; startLevel(i); } }
+    },
+    draw() {
+      ui = [];
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#4a1238'); g.addColorStop(1, '#1e0b16'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      outlineText('Levels', W / 2, 50, 48, '#ffd23f', '#22091a', 'center', 8);
+      text('Earn a star to open the next level.', W / 2, 94, 20, '#ffe9f0', 'center', '700');
+      const what = L => L.kind === 'balloons' ? `Pop ${L.stars[0]}+ of ${L.n} in ${L.darts} darts` : L.kind === 'score' ? `Score ${L.stars[0]}+ in ${L.darts} darts` : L.kind === 'clock' ? `Hit 1 to ${L.upto} in order` : `Win 301 vs ${BOTS[L.bot].name}`;
+      LEVELS.forEach((L, i) => {
+        const x = OX + 50 + (i % 4) * 300, y = 120 + Math.floor(i / 4) * 270, w = 280, h = 255, open = i < progress.unlocked, sel = i === state.sel;
+        rrect(x, y + 5, w, h, 18); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
+        rrect(x, y, w, h, 18); ctx.fillStyle = open ? (sel ? '#ffe08a' : '#fff0f4') : '#7a6070'; ctx.fill(); ctx.lineWidth = sel ? 5 : 3; ctx.strokeStyle = sel ? '#fff' : '#22091a'; ctx.stroke();
+        ui.push({ id: 'L' + i, x, y, w, h, disabled: !open });
+        text(`${i + 1}. ${L.name}`, x + w / 2, y + 26, 21, '#22091a', 'center', '900');
+        if (!open) { drawLock(x + w / 2, y + 140, 70); return; }
+        ctx.save(); rrect(x + 16, y + 46, w - 32, 140, 10); ctx.clip(); ctx.fillStyle = L.kind === 'balloons' ? '#6b3f22' : '#7a5a3a'; ctx.fillRect(x, y, w, h);
+        if (L.kind === 'balloons') for (let j = 0; j < 6; j++) drawBalloon(x + 60 + (j % 3) * 80, y + 86 + Math.floor(j / 3) * 62, 20, BALLOON_COLS[(j + i) % 8], state.t, j);
+        else { drawBoard(x + w / 2, y + 116, 0.36, L.kind === 'clock' ? { num: 1 } : null); if (L.kind === '301') drawFigure(x + w - 50, y + 186, 0.75, BOTS[L.bot].shirt); }
+        ctx.restore();
+        text(what(L), x + w / 2, y + 206, 15, '#5a3a4a', 'center', '800');
+        for (let s = 0; s < 3; s++) drawStar(x + w / 2 - 40 + s * 40, y + 234, 15, (progress.stars[i] || 0) > s ? '#ffd23f' : 'rgba(0,0,0,0.15)', '#22091a');
+      });
+      button('back', 40, 652, 150, 50, 'Back', false, false, 22);
+      text(touchMode ? 'Tap a level to play' : 'Arrows choose · Enter play · Esc back', W / 2, 680, 18, '#ffe9f0', 'center', '700');
+    },
+  },
+  play: {
+    update(dt) {
+      const tapPause = touchMode && ptr.down && Math.hypot(ptr.x - PAUSE_BTN.x, ptr.y - PAUSE_BTN.y) < PAUSE_BTN.r * 1.4;
+      if (pressed('KeyP') || pressed('Escape') || tapPause) { if (tapPause) { ptr.id = null; } if (state.phase === 'hold') state.phase = 'ready'; scene = 'pause'; return; }
+      state.t += dt;
+      state.labels = state.labels.filter(l => (l.t -= dt) > 0);
+      state.fx = state.fx.filter(f => { if (f.g) f.vy += f.g * dt; f.x += f.vx * dt; f.y += f.vy * dt; if (f.rot !== undefined) f.rot += f.vr * dt; return (f.t -= dt) > 0 && f.y < H + 80; });
+      state.follow = Math.max(0, state.follow - dt * 4);
+      if (state.phase === 'pull') { const keep = Math.ceil(state.turnLen * Math.max(0, state.pullT - 0.2) / Math.max(0.01, tune.turn_pause - 0.2)); if (state.stuck.length > keep) { state.stuck.pop(); sfx.pullout(); } }
+      const mine = state.phase === 'ready' || state.phase === 'hold';
+      if (mine) {
+        const ks = tune.key_aim_speed * dt;
+        state.sight[0] += ((held('ArrowRight', 'KeyD') ? 1 : 0) - (held('ArrowLeft', 'KeyA') ? 1 : 0)) * ks;
+        state.sight[1] += ((held('ArrowDown', 'KeyS') ? 1 : 0) - (held('ArrowUp', 'KeyW') ? 1 : 0)) * ks;
+        if (ptr.id !== null || ptr.up) { state.sight[0] += ptr.dx * tune.aim_sens; state.sight[1] += ptr.dy * tune.aim_sens; }
+        state.sight[0] = clamp(state.sight[0], OX + 200, OX + 1080); state.sight[1] = clamp(state.sight[1], 110, H - 70);
+      }
+      ptr.dx = ptr.dy = 0;
+      if (state.phase === 'ready' && AUTO && (state.autoT = (state.autoT || 0) + dt) > 0.5) { state.autoT = 0; state.phase = 'hold'; state.holdT = 0; state.by = 'auto'; }
+      else if (state.phase === 'ready') { if (pressed('Space') || ptr.down) { state.phase = 'hold'; state.holdT = 0; state.by = ptr.down ? 'ptr' : 'key'; } }
+      else if (state.phase === 'hold') { state.holdT += dt; if (state.by === 'auto' ? state.holdT > 0.35 : state.by === 'key' ? !held('Space') : ptr.id === null) throwDart(false); }
+      else if (state.phase === 'fly') { state.fly.t += dt; if (state.fly.t >= tune.flight_time) landDart(); }
+      else if (state.phase === 'pull') { state.pullT -= dt; if (state.pullT <= 0) nextTurn(); }
+      else if (state.phase === 'bot') {
+        if (!state.botAim) state.botAim = botTarget(state.botLeft);
+        state.botT -= dt; if (state.botT <= 0) { const a = state.botAim; state.botAim = null; throwDart(true, a); }
+      } else if (state.phase === 'done') { state.doneT -= dt; if (state.doneT <= 0) toResults(); }
+      if (state.level === 0 && state.thrown < 2) state.hint = state.phase === 'ready' ? (touchMode ? 'Touch and hold anywhere, slide to aim' : 'Hold the mouse button or Space, move to aim') : state.phase === 'hold' ? (state.holdT < tune.steady_time ? 'Let go while the sight is green!' : 'Your hand is drifting: let go soon') : '';
+      else if (state.L.kind === 'clock' && state.thrown === 0 && state.phase === 'ready') state.hint = 'Hit 1, then 2, then 3... any ring of that number counts';
+      else if (state.L.kind === '301' && state.thrown === 0 && state.phase === 'ready') state.hint = 'First to exactly 0 wins. Going below 0 is a bust.';
+      else if (state.L.kind === 'score' && state.thrown === 0 && state.phase === 'ready') state.hint = 'The thin red and green rings: inner triples, outer doubles';
+      else state.hint = '';
+    },
+    draw() { drawPlay(); },
+  },
+  pause: {
+    update() {
+      const pick = clickAt ? hitUI(clickAt) : null;
+      if (pressed('KeyP') || pressed('Escape') || pick === 'resume') scene = 'play';
+      else if (pressed('Enter') || pick === 'restart') startLevel(state.level);
+      else if (pressed('KeyQ') || pick === 'levels') scene = 'levels';
+    },
+    draw() {
+      drawPlay(); ui = [];
+      ctx.fillStyle = 'rgba(15,5,12,0.7)'; ctx.fillRect(0, 0, W, H);
+      outlineText('Paused', W / 2, 200, 64, '#fff', '#22091a', 'center', 8);
+      button('resume', W / 2 - 330, 270, 210, 64, 'Resume', true);
+      button('restart', W / 2 - 105, 270, 210, 64, 'Restart');
+      button('levels', W / 2 + 120, 270, 210, 64, 'Levels');
+      ['Hold, aim, let go. The sight is green while your hand is steady.', 'Inner thin ring: triple. Outer thin ring: double. Centre: 25 and 50.', '301: first to exactly zero. Below zero is a bust and the turn is lost.'].forEach((m, i) => text(m, W / 2, 410 + i * 34, 20, '#ffe9f0', 'center', '700'));
+    },
+  },
+  results: {
+    update(dt) {
+      state.t += dt;
+      const canNext = state.stars > 0 && state.level < LEVELS.length - 1;
+      let pick = null;
+      if (pressed('Enter') || pressed('Space')) pick = canNext ? 'next' : 'again';
+      if (pressed('KeyR')) pick = 'again';
+      if (pressed('Escape')) pick = 'levels';
+      if (clickAt) pick = hitUI(clickAt) || pick;
+      if (pick === 'next') { state.sel = state.level + 1; startLevel(state.level + 1); }
+      else if (pick === 'again') startLevel(state.level);
+      else if (pick === 'levels') { state.sel = Math.min(progress.unlocked - 1, 7); scene = 'levels'; }
+    },
+    draw() {
+      drawPlace(state.L.place, state.t); ui = [];
+      ctx.fillStyle = 'rgba(15,5,12,0.6)'; ctx.fillRect(0, 0, W, H);
+      const L = state.L, st = state.stars;
+      rrect(W / 2 - 360, 70, 720, 560, 24); ctx.fillStyle = '#fff0f4'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#22091a'; ctx.stroke();
+      const head = L.kind === '301' ? (state.you === 0 ? 'You win the match!' : `${state.bot.name} wins`) : st ? (st === 3 ? 'Perfect throwing!' : 'Level cleared!') : 'Not this time';
+      outlineText(head, W / 2, 130, 50, st ? '#ffb020' : '#ff7a6e', '#22091a', 'center', 8);
+      text(L.name, W / 2, 180, 22, '#5a3a4a', 'center', '800');
+      const big = L.kind === 'balloons' ? `${state.pops} / ${L.n}` : L.kind === 'score' ? String(state.score) : L.kind === 'clock' ? (state.clock > L.upto ? `${state.thrown} darts` : `reached ${state.clock - 1}`) : `${state.you} – ${state.botLeft}`;
+      const sub = L.kind === 'balloons' ? 'balloons popped' : L.kind === 'score' ? 'points' : L.kind === 'clock' ? (state.clock > L.upto ? 'to go round' : 'of ' + L.upto) : 'left: you – them';
+      text(big, W / 2, 260, 80, '#22091a', 'center', '900'); text(sub, W / 2, 318, 20, '#5a3a4a', 'center', '800');
+      for (let s = 0; s < 3; s++) { const x = W / 2 - 90 + s * 90; drawStar(x, 390, 34, s < st ? '#ffd23f' : 'rgba(0,0,0,0.15)', '#22091a'); text(L.kind === '301' ? ['win', 'by 60', 'by 150'][s] : L.kind === 'clock' ? `≤${L.stars[s]}` : String(L.stars[s]), x, 440, 18, '#22091a', 'center', '900'); }
+      const canNext = st > 0 && state.level < LEVELS.length - 1;
+      if (canNext) { button('next', W / 2 - 330, 490, 210, 64, 'Next level', true); button('again', W / 2 - 105, 490, 210, 64, 'Again'); }
+      else button('again', W / 2 - 330, 490, 435, 64, st ? 'Play again' : 'Try again', true);
+      button('levels', W / 2 + 120, 490, 210, 64, 'Levels');
+      text(canNext ? `Next: ${LEVELS[state.level + 1].name}` : st ? 'Every level done!' : 'Tip: let go while the sight is green', W / 2, 595, 18, '#7a4a5a', 'center', '800');
+    },
+  },
+};
+function toResults() {
+  const st = starsNow();
+  state.stars = st;
+  if (st > (progress.stars[state.level] || 0)) progress.stars[state.level] = st;
+  if (st > 0) progress.unlocked = Math.max(progress.unlocked, Math.min(LEVELS.length, state.level + 2));
+  saveProgress();
+  if (st) sfx.cheer(); else sfx.lose();
+  events.push({ type: 'end', stars: st });
+  try { dispatchEvent(new CustomEvent('pyg:level', { detail: { level: state.level + 1, label: LEVELS[state.level].name } })); } catch (_) {} // ask for a level review (site nav.js)
+  scene = 'results';
+}
+
+// ---- Loop -----------------------------------------------------------------------------
+function step() {
+  if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
+  scenes[scene].update(STEP); hit.clear(); clickAt = null; ptr.down = false; ptr.up = false;
+  if (scene !== 'play') { ptr.dx = ptr.dy = 0; }
+}
+let last, acc = 0, ALPHA = 1;
+function tick() {
+  const now = clock.now();
+  acc += Math.min(now - last, 0.25); last = now;
+  while (acc >= STEP) { step(); acc -= STEP; }
+  ALPHA = acc / STEP;
+  drawFrame();
+}
+function drawFrame() { scenes[scene].draw(); if (muted) text('Muted', W - 16, H - 14, 14, '#fff', 'right'); PORT.present(scene); }
+function frame() { tick(); requestAnimationFrame(frame); }
+function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
+
+window.game = {
+  get scene() { return scene; },
+  get state() { return state; },
+  press(code) { hit.add(code); },
+  hold(code, on) { on ? down.add(code) : down.delete(code); },
+  get events() { return events; },
+  step(n = 1, draw = true, alpha = 1) { for (let i = 0; i < n; i++) step(); if (draw) { ALPHA = alpha; drawFrame(); } },
+};
+
+reset();
+scene = params.get('scene') || 'title';
+if (scene === 'play') startLevel(clamp((Number(params.get('level')) || 1) - 1, 0, LEVELS.length - 1));
+last = clock.now();
+if (params.get('manual') === '1') drawFrame();
+else { requestAnimationFrame(frame); setInterval(timer, 50); }
+</script>
+<!-- seo-body --><section id="about" class="pyg-about" hidden aria-labelledby="pyg-about-h"><div class="in"><h1 id="pyg-about-h" tabindex="-1">मेला डार्ट्स (Mela Darts): ऑनलाइन मुफ़्त डार्ट्स गेम, 8 लेवल</h1><p class="pyg-lead">फ़ोन, टैबलेट या कंप्यूटर के ब्राउज़र में मुफ़्त खेलें। न साइन-अप, न डाउनलोड, न विज्ञापन। अंग्रेज़ी, बांग्ला, ओड़िया, तमिल, तेलुगु और कन्नड़ में भी।</p><div class="pyg-acts"><a class="pyg-play" href="/hi/mela-darts/">&#9654; मेला डार्ट्स खेलें</a><button type="button" class="pyg-share">शेयर करें</button></div><h2>मेला डार्ट्स के बारे में</h2><p>मेला डार्ट्स डार्ट्स का गेम है। मेले के स्टॉल पर गुब्बारे फोड़ें, फिर असली डार्टबोर्ड पर खेलें और आठ लेवल में आगे बढ़ते हुए ढाबे के चैंपियन से 301 का मैच लड़ें।</p><h2>कैसे खेलें</h2><ol><li>डार्ट उठाने के लिए छूकर दबाए रखें।</li><li>निशाना लगाने के लिए सरकाएँ; निशाने का चिह्न आपके अँगूठे के ऊपर रहता है।</li><li>छोड़कर डार्ट फेंकें।</li><li>लेवल जितने कहे, उतने गुब्बारे फोड़ें या पॉइंट बनाएँ।</li></ol><h2>कंट्रोल</h2><h3>फ़ोन और टैबलेट</h3><p>डार्ट उठाने के लिए छूकर दबाए रखें, निशाने के लिए सरकाएँ और छोड़कर फेंकें।</p><h3>कीबोर्ड और माउस</h3><p>तीर वाली कुंजियों से निशाना लगाएँ, Space दबाए रखें और छोड़कर फेंकें। P से गेम रुकता है, M से आवाज़ बंद।</p><h2>आपको यह क्यों पसंद आएगा</h2><p>यह मेले के हल्के-फुल्के खेल से शुरू होकर असली डार्ट्स मैच तक पहुँचता है, और इसमें बस एक स्थिर हाथ चाहिए।</p><h2>और गेम खेलें</h2><ul class="pyg-more"><li><a href="/hi/bokaata/" data-rec="bokaata"><img src="/img/bokaata.jpg" alt="वो.. काटा: पतंग उत्सव में छतों के ऊपर उड़ती पतंगें" width="640" height="360" loading="lazy"><b>वो.. काटा</b><span>पतंगबाज़ी गेम</span></a></li><li><a href="/hi/chhupan-chhupai/" data-rec="chhupan-chhupai"><img src="/img/chhupan-chhupai.jpg" alt="छुपन छुपाई: वृंदावन के पेड़ों के बीच लुका-छिपी" width="640" height="360" loading="lazy"><b>छुपन छुपाई</b><span>लुका-छिपी गेम</span></a></li><li><a href="/hi/jyoti-daud/" data-rec="jyoti-daud"><img src="/img/jyoti-daud.jpg" alt="ज्योति दौड़: रात में जगमगाते रास्ते पर ज्योति लेकर दौड़ता संदेशवाहक" width="640" height="360" loading="lazy"><b>ज्योति दौड़</b><span>रनर गेम</span></a></li><li><a href="/hi/striker-saga/" data-rec="striker-saga"><img src="/img/striker-saga.jpg" alt="स्ट्राइकर सागा: गोटियों और स्ट्राइकर के साथ लकड़ी का कैरम बोर्ड" width="640" height="360" loading="lazy"><b>स्ट्राइकर सागा</b><span>कैरम गेम</span></a></li></ul><p><a href="/hi/">Play Your Game पर सारे मुफ़्त गेम</a> &middot; <a href="/privacy.html">प्राइवेसी</a></p></div></section><!-- /seo-body -->
+<script src="/nav.js" defer></script>
+</body>
+</html>

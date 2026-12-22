@@ -1,0 +1,668 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Is ducking behind a snow wall, then popping up to throw a charged snowball, a duel kids want to play again and again? -->
+<!-- Date: 2026-12-21 -->
+<html lang="hi">
+<head>
+<!-- made by seo/build.mjs from /barf-ladai/index.html: change that page or seo/lang/hi.json, not this file -->
+<base href="/barf-ladai/">
+<script src="/lang.js"></script>
+<meta charset="utf-8">
+<!-- seo -->
+<title>बर्फ़ लड़ाई – पहाड़ों में मुफ़्त स्नोबॉल फ़ाइट गेम | Play Your Game</title>
+<meta name="description" content="बर्फ़ की दीवार के पीछे छिपें, गोले बनाएँ और उठकर फेंकें। शिमला और मनाली से गुलमर्ग और गंगटोक तक बर्फ़ की लड़ाई जीतें, फिर बंटी भैया को हराएँ।">
+<link rel="canonical" href="https://playyourgame.online/hi/barf-ladai/">
+<link rel="alternate" hreflang="en" href="https://playyourgame.online/barf-ladai/">
+<link rel="alternate" hreflang="hi" href="https://playyourgame.online/hi/barf-ladai/">
+<link rel="alternate" hreflang="x-default" href="https://playyourgame.online/barf-ladai/">
+<meta property="og:site_name" content="Play Your Game">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="hi_IN">
+<meta property="og:url" content="https://playyourgame.online/hi/barf-ladai/">
+<meta property="og:title" content="बर्फ़ लड़ाई – पहाड़ों में मुफ़्त स्नोबॉल फ़ाइट गेम | Play Your Game">
+<meta property="og:description" content="बर्फ़ की दीवार के पीछे छिपें, गोले बनाएँ और उठकर फेंकें। शिमला और मनाली से गुलमर्ग और गंगटोक तक बर्फ़ की लड़ाई जीतें, फिर बंटी भैया को हराएँ।">
+<meta property="og:image" content="https://playyourgame.online/img/share/barf-ladai.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="बर्फ़ लड़ाई: पहाड़ी शहर में बर्फ़ की दीवारों के पीछे से बर्फ़ के गोले फेंकते बच्चे">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="बर्फ़ लड़ाई – पहाड़ों में मुफ़्त स्नोबॉल फ़ाइट गेम | Play Your Game">
+<meta name="twitter:description" content="बर्फ़ की दीवार के पीछे छिपें, गोले बनाएँ और उठकर फेंकें। शिमला और मनाली से गुलमर्ग और गंगटोक तक बर्फ़ की लड़ाई जीतें, फिर बंटी भैया को हराएँ।">
+<meta name="twitter:image" content="https://playyourgame.online/img/share/barf-ladai.png">
+<meta name="twitter:image:alt" content="बर्फ़ लड़ाई: पहाड़ी शहर में बर्फ़ की दीवारों के पीछे से बर्फ़ के गोले फेंकते बच्चे">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["VideoGame","WebApplication"],"@id":"https://playyourgame.online/hi/barf-ladai/#game","name":"बर्फ़ लड़ाई","url":"https://playyourgame.online/hi/barf-ladai/","description":"बर्फ़ की दीवार के पीछे छिपें, गोले बनाएँ और उठकर फेंकें। शिमला और मनाली से गुलमर्ग और गंगटोक तक बर्फ़ की लड़ाई जीतें, फिर बंटी भैया को हराएँ।","image":"https://playyourgame.online/img/share/barf-ladai.png","genre":["Action","Casual"],"playMode":"SinglePlayer","gamePlatform":"Web browser","applicationCategory":"GameApplication","operatingSystem":"Any (runs in a web browser)","browserRequirements":"Requires JavaScript and a modern browser","inLanguage":"hi","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR","category":"free"},"publisher":{"@id":"https://playyourgame.online/#org"},"alternateName":"Barf Ladai"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Play Your Game","item":"https://playyourgame.online/hi/"},{"@type":"ListItem","position":2,"name":"बर्फ़ लड़ाई","item":"https://playyourgame.online/hi/barf-ladai/"}]},{"@type":"Organization","@id":"https://playyourgame.online/#org","name":"Play Your Game","url":"https://playyourgame.online/","logo":"https://playyourgame.online/img/icon-512.png"}]}</script>
+<!-- /seo -->
+
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1c1830">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #14111f; overscroll-behavior: none; }
+  body { user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: block; touch-action: none; cursor: crosshair; }
+  #rotate { display: none; position: fixed; inset: 0; z-index: 5; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px;
+    background: rgba(14,12,22,0.9); color: #f6ecd6; font: 800 20px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #rotate .card { background: rgba(22,18,30,0.72); border: 1px solid rgba(246,236,214,0.35); border-radius: 18px; padding: 28px 26px; max-width: 300px; }
+  #rotate span { font-size: 60px; display: block; margin-bottom: 10px; color: #ffd66b; }
+  #rotate small { display: block; margin-top: 10px; font: 600 14px system-ui, sans-serif; color: #c8e86a; }
+  @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
+</style>
+<script>
+﻿// PROTOTYPE - NOT FOR PRODUCTION
+// Question: Is ducking behind a snow wall, then popping up to throw a charged snowball, a duel kids want to play again and again?
+// Date: 2026-12-21
+window.CONFIG = {
+  seed: 5,
+  // you
+  player_hearts:  { value: 5,    min: 1,    max: 10,  step: 1 },
+  ammo_max:       { value: 3,    min: 1,    max: 8,   step: 1 },
+  reload_time:    { value: 0.45, min: 0.1,  max: 2,   step: 0.05 }, // s to scoop one snowball while ducked
+  duck_speed:     { value: 7,    min: 2,    max: 20,  step: 0.5 },  // how fast you duck and stand, per second
+  charge_time:    { value: 0.5, min: 0.2,  max: 2,   step: 0.05 }, // s to a full-power throw
+  flight_slow:    { value: 0.95, min: 0.3,  max: 2,   step: 0.05 }, // s in the air for an uncharged throw
+  flight_fast:    { value: 0.4, min: 0.15, max: 1.5, step: 0.05 }, // s for a full-power throw
+  spread_max:     { value: 46,   min: 0,    max: 150, step: 2 },    // px of wobble on an uncharged throw
+  aim_keys_speed: { value: 520,  min: 100,  max: 1500, step: 20 },  // px per second when aiming with the arrow keys
+  wall_hp:        { value: 10,    min: 1,    max: 20,  step: 1 },    // snowballs your wall can stop
+  wall_repair:    { value: 1.0,  min: 0.2,  max: 10,  step: 0.1 },  // seconds ducked with full hands to pack one block back on
+  // rivals
+  rival_wall_hp:  { value: 5,    min: 1,    max: 20,  step: 1 },
+  boss_wall_hp:   { value: 9,    min: 1,    max: 30,  step: 1 },
+  boss_hearts:    { value: 6,    min: 1,    max: 20,  step: 1 },
+  boss_volley:    { value: 3,    min: 1,    max: 6,   step: 1 },
+  rival_hide_min: { value: 1.3,  min: 0.2,  max: 5,   step: 0.1 },  // s hidden before popping up, at level 1
+  rival_hide_max: { value: 3.0,  min: 0.5,  max: 8,   step: 0.1 },
+  rival_aim:      { value: 0.85, min: 0.2,  max: 3,   step: 0.05 }, // s of warning between popping up and throwing, at level 1
+  rival_flight:   { value: 1.2,  min: 0.4,  max: 3,   step: 0.05 }, // s their snowball takes to reach you
+  rival_accuracy: { value: 0.5,  min: 0,    max: 1,   step: 0.05 }, // share of their throws aimed at you, at level 1
+  rival_react:    { value: 0.25, min: 0,    max: 1,   step: 0.05 }, // chance they duck when your snowball comes, at level 1
+  level_step:     { value: 0.035, min: 0,    max: 0.2, step: 0.005 }, // how much sharper the rivals get each level
+  stun_time:      { value: 0.7,  min: 0.1,  max: 3,   step: 0.05 },
+  rival_linger:   { value: 0.5,  min: 0,    max: 3,   step: 0.05 }, // seconds a rival stays up after throwing
+  rival_gap:      { value: 0.6,  min: 0,    max: 3,   step: 0.05 }, // least time between any two rival throws
+  rivals_at_once: { value: 2,    min: 1,    max: 4,   step: 1 },    // most rivals up and throwing together (levels 1-4 allow one)
+  // the weather
+  wind_push:      { value: 70,   min: 0,    max: 300, step: 5 },    // px per second of drift on a snowball at wind 1
+  // stars
+  star_hearts:    { value: 3,    min: 1,    max: 10,  step: 1 },    // hearts left for the second star
+  star_accuracy:  { value: 0.5,  min: 0,    max: 1,   step: 0.05 }, // hit share for the third star
+  // sound and paint
+  volume:         { value: 0.5,  min: 0,    max: 1,   step: 0.05 },
+  music_volume:   { value: 0.35, min: 0,    max: 1,   step: 0.05 },
+  snowflakes:     { value: 130,  min: 0,    max: 400, step: 10 },
+  paint_grain:    { value: 0.07, min: 0,    max: 0.3, step: 0.01 },
+};
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="rotate"><div class="card"><span>&#x21bb;</span>Turn your phone sideways to play Barf Ladai<small>The fight pauses while the phone is upright</small></div></div>
+<script>
+// PROTOTYPE - NOT FOR PRODUCTION
+(() => {
+'use strict';
+const tune = new Proxy({}, { get: (_, k) => { const v = window.CONFIG[k]; return v && typeof v === 'object' ? v.value : v; } });
+const params = new URLSearchParams(location.search), MANUAL = params.get('manual') === '1';
+const W = 960, H = 540, STEP = 1 / 60;
+const cv = document.getElementById('c'), c = cv.getContext('2d');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const mulberry32 = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+let rng = mulberry32(tune.seed); const rngVis = mulberry32(991);
+const rr2 = (a, b) => a + (b - a) * rng(), pick = a => a[Math.floor(rng() * a.length)];
+
+// ---------------- canvas: a 960 x 540 picture, scaled to the window ----------------
+let LITE = (() => { try { const v = localStorage.getItem('barfladai.detail'); if (v) return v === 'low'; } catch (e) {} return false; })();
+function fit() {
+  const k = Math.min(innerWidth / W, innerHeight / H), dpr = Math.min(devicePixelRatio || 1, LITE ? 1 : 2);
+  cv.style.width = Math.round(W * k) + 'px'; cv.style.height = Math.round(H * k) + 'px';
+  cv.width = Math.round(W * k * dpr); cv.height = Math.round(H * k * dpr);
+  c.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); bgKey = null;
+}
+addEventListener('resize', fit);
+
+// ---------------- the Play Your Game painted-glass kit (as in Tuktuk Dash) ----------------
+const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const CREAM = '#f6ecd6', GOLD = '#ffd66b', LIME = '#c8e86a', SOFT = 'rgba(246,236,214,0.78)', INK = '#2a1c1a', RED = '#ff5a46';
+function rr(x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function txt(t, x, y, size, col, align = 'center', weight = 700) { c.font = `${weight} ${Math.round(size)}px ${FONT}`; c.fillStyle = col; c.textAlign = align; c.textBaseline = 'middle'; c.fillText(t, x, y); }
+function panel(x, y, w, h, a = 0.55, rad = 10) {
+  c.fillStyle = `rgba(22,18,32,${a})`; rr(x, y, w, h, rad); c.fill();
+  const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, 'rgba(255,248,230,0.13)'); g.addColorStop(0.45, 'rgba(255,248,230,0)'); c.fillStyle = g; c.fill();
+  c.strokeStyle = 'rgba(246,236,214,0.26)'; c.lineWidth = 1; c.stroke();
+}
+let zones = [];
+const zone = (x, y, w, h, fn) => zones.push({ x, y, w, h, fn });
+function button(x, y, w, h, label, fn, bg, fg, size) { if (bg) { c.fillStyle = bg; rr(x, y, w, h, Math.min(14, h / 2)); c.fill(); } else panel(x, y, w, h, 0.6, Math.min(14, h / 2)); txt(label, x + w / 2, y + h / 2 + 1, size, fg, 'center', 900); zone(x - 4, y - 4, w + 8, h + 8, fn); }
+let grainC = null;
+function grain() { if (!grainC) { grainC = document.createElement('canvas'); grainC.width = grainC.height = 256; const g = grainC.getContext('2d'), d = g.createImageData(256, 256), r = mulberry32(77); for (let i = 0; i < d.data.length; i += 4) { const v = 110 + r() * 145; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); } return c.createPattern(grainC, 'repeat'); }
+function paper() { if (LITE || tune.paint_grain <= 0) return; c.save(); c.globalAlpha = tune.paint_grain; c.globalCompositeOperation = 'overlay'; c.fillStyle = grain(); c.fillRect(0, 0, W, H); c.restore(); }
+
+// ---------------- the places ----------------
+// Each look is a painted winter scene: a sky, two ranges of mountains, a row of things on the horizon, and the snow field.
+const LOOKS = {
+  shimla:   { name: 'Shimla', sub: 'The Ridge, after school', skyA: '#7fb4e4', skyB: '#e6f1fb', far: '#a9b9d6', near: '#8296bd', cap: '#f6f9ff', field: '#f4f8fd', fieldB: '#d6e2f1', set: ['pine', 'house', 'church', 'house', 'pine', 'house', 'pine'], roofs: ['#c8322a', '#2f7a4a', '#3a5ac8'], sun: [790, 96] },
+  manali:   { name: 'Manali', sub: 'Old Manali lane', skyA: '#8db8de', skyB: '#eef4fa', far: '#b1bcd4', near: '#6f87a8', cap: '#f8fbff', field: '#f5f8fc', fieldB: '#d9e3ef', set: ['pine', 'pine', 'house', 'flags', 'house', 'pine', 'pine'], roofs: ['#6a4a3a', '#8a5a3a', '#4a6a8a'], sun: [180, 90] },
+  kufri:    { name: 'Kufri', sub: 'The snow slope', skyA: '#9cc4e6', skyB: '#f2f6fb', far: '#bcc6dc', near: '#90a2c2', cap: '#ffffff', field: '#f7f9fd', fieldB: '#dce5f2', set: ['pine', 'pine', 'pine', 'house', 'pine', 'pine', 'pine'], roofs: ['#c8322a'], sun: [700, 80] },
+  gulmarg:  { name: 'Gulmarg', sub: 'The meadow under snow', skyA: '#6d9fd4', skyB: '#e2eefa', far: '#9fb0d2', near: '#7488b4', cap: '#f6f9ff', field: '#f3f7fd', fieldB: '#d3dff0', set: ['pine', 'cable', 'pine', 'house', 'pine', 'cable', 'pine'], roofs: ['#2f7a4a', '#c8322a'], sun: [840, 110] },
+  auli:     { name: 'Auli', sub: 'The ski slope', skyA: '#5f95d0', skyB: '#dfeaf8', far: '#a6b6d8', near: '#7a8fbf', cap: '#ffffff', field: '#f6f9fe', fieldB: '#d4e0f2', set: ['poles', 'pine', 'poles', 'house', 'pine', 'poles', 'pine'], roofs: ['#3a5ac8', '#c8322a'], sun: [150, 100] },
+  tawang:   { name: 'Tawang', sub: 'The monastery yard', skyA: '#8aa6cc', skyB: '#e8edf5', far: '#b9c2d6', near: '#8e9bb8', cap: '#f3f6fb', field: '#f1f4f9', fieldB: '#d6dce8', set: ['flags', 'monastery', 'flags', 'house', 'flags', 'pine'], roofs: ['#b0302a', '#d8a030'], sun: [760, 120], fog: 0.35 },
+  sonamarg: { name: 'Sonamarg', sub: 'The glacier camp', skyA: '#5c8fcc', skyB: '#e0ecfa', far: '#c2cfe6', near: '#7c94c4', cap: '#ffffff', field: '#f3f7fe', fieldB: '#cfdcf0', set: ['tent', 'pine', 'tent', 'tent', 'pine', 'tent'], roofs: ['#e8a030', '#c8322a', '#3a8a5a'], sun: [480, 84] },
+  gangtok:  { name: 'Gangtok', sub: 'Evening on the hill', skyA: '#5a5a9a', skyB: '#f2b8a0', far: '#8a86b4', near: '#5e6496', cap: '#f6e6f0', field: '#eef0f8', fieldB: '#cbd0e4', set: ['house', 'flags', 'house', 'house', 'flags', 'house', 'house'], roofs: ['#c8322a', '#3a8a5a', '#e8a030', '#3a5ac8'], sun: [820, 150], evening: true },
+};
+const COATS = ['#e8622a', '#3a8ad8', '#d6409a', '#2fa36b', '#8a5ac0', '#f2b41a', '#c8322a', '#2fa39a'];
+const NAMES = ['Pinky', 'Golu', 'Chintu', 'Minnie', 'Rocky', 'Tashi', 'Dolma', 'Sonu', 'Guddu', 'Rinku'];
+// rivals: x on the picture, z depth (0 near, 1 far), hearts; boss: big brother Bunty
+const LEVELS = [
+  { look: 'shimla', rivals: [[480, 0.42, 2]], wind: 0, snow: 0.3 },
+  { look: 'manali', rivals: [[340, 0.5, 2], [640, 0.38, 2]], wind: 0, snow: 0.5 },
+  { look: 'kufri', rivals: [[300, 0.35, 2], [660, 0.5, 3]], wind: 0.6, snow: 0.6 },
+  { look: 'gulmarg', rivals: [[260, 0.55, 2], [500, 0.3, 2], [740, 0.5, 2]], wind: -0.4, snow: 1 },
+  { look: 'auli', rivals: [[300, 0.45, 3], [560, 0.6, 2], [780, 0.35, 2]], wind: 1, snow: 0.6 },
+  { look: 'tawang', rivals: [[280, 0.4, 3], [520, 0.62, 3], [760, 0.45, 2]], wind: -0.5, snow: 0.8 },
+  { look: 'sonamarg', rivals: [[220, 0.5, 2], [420, 0.32, 2], [620, 0.6, 3], [820, 0.42, 2]], wind: -0.8, snow: 0.7 },
+  { look: 'gangtok', rivals: [[300, 0.55, 2], [540, 0.4, 0, 'boss'], [790, 0.55, 2]], wind: 0.5, snow: 1 },
+];
+const HZ = 238; // the horizon
+const depthS = z => lerp(0.64, 0.3, z), depthY = z => lerp(H - 140, HZ + 34, z);
+const KH = 230, KW = 110, WH = 104, WW = 172; // a rival kid and a rival wall at scale 1
+const ME = { x: 292, feet: H + 46, standH: 300, duckH: 172 }; // you, seen from behind
+const MYWALL = { x0: 70, x1: 540, top: 392 };
+
+// ---------------- the save ----------------
+const SAVE_KEY = 'barfladai.v1', save = { stars: [], best: {} };
+try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && Array.isArray(s.stars)) { save.stars = s.stars; save.best = s.best || {}; save.tut = !!s.tut; } } catch (e) {}
+const writeSave = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
+const unlocked = () => { let n = 0; while (n < LEVELS.length - 1 && save.stars[n] > 0) n++; return n; };
+
+// ---------------- sound: everything made on the spot ----------------
+let ac = null, master = null, muted = (() => { try { return localStorage.getItem('barfladai.mute') === '1'; } catch (e) { return false; } })();
+function audioInit() { if (ac) return; try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.connect(ac.destination); } catch (e) {} }
+function out(v) { const g = ac.createGain(); g.gain.value = v * tune.volume; g.connect(master); return g; }
+function tone(f, d, type = 'sine', v = 0.2, f2) { if (!ac || muted) return; const t = ac.currentTime, o = ac.createOscillator(), g = out(v); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(v * tune.volume, t); g.gain.exponentialRampToValueAtTime(0.0008, t + d); o.connect(g); o.start(t); o.stop(t + d + 0.02); }
+function noise(d, v = 0.2, type = 'lowpass', f = 900) { if (!ac || muted) return; const n = Math.floor(ac.sampleRate * d), b = ac.createBuffer(1, n, ac.sampleRate), a = b.getChannelData(0); for (let i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2); const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = out(v); fl.type = type; fl.frequency.value = f; s.buffer = b; s.connect(fl); fl.connect(g); s.start(); }
+const sfx = {
+  click() { tone(880, 0.05, 'triangle', 0.12); },
+  throw_() { noise(0.18, 0.25, 'highpass', 1800); },
+  splat() { noise(0.22, 0.5, 'lowpass', 700); tone(160, 0.12, 'sine', 0.2, 70); },
+  thud() { noise(0.16, 0.35, 'lowpass', 400); },
+  scoop() { noise(0.09, 0.18, 'bandpass', 2400); },
+  ouch() { tone(420, 0.25, 'triangle', 0.22, 180); noise(0.2, 0.4, 'lowpass', 600); },
+  win() { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 0.22, 'triangle', 0.2), i * 110)); },
+  lose() { [392, 330, 262].forEach((f, i) => setTimeout(() => tone(f, 0.3, 'triangle', 0.2), i * 160)); },
+  beep(f) { tone(f, 0.14, 'triangle', 0.18); },
+};
+// a small mountain tune: pentatonic bells over a soft drone, on the audio clock
+let musicOn = false, musicNext = 0, musicStep = 0;
+const TUNE = [0, 2, 4, 7, 4, 2, 0, -1, 0, 4, 7, 9, 7, 4, 2, 4];
+function musicTick() {
+  if (!ac || muted || !musicOn) return; const beat = 60 / 104 / 2;
+  if (musicNext < ac.currentTime) musicNext = ac.currentTime + 0.05;
+  while (musicNext < ac.currentTime + 0.2) {
+    const n = TUNE[musicStep % TUNE.length], f = 392 * Math.pow(2, n / 12); // n is in semitones above G
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, musicNext); g.gain.exponentialRampToValueAtTime(0.05 * tune.music_volume, musicNext + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, musicNext + beat * 1.6); o.connect(g); g.connect(master); o.start(musicNext); o.stop(musicNext + beat * 1.7);
+    if (musicStep % 8 === 0) { const d = ac.createOscillator(), dg = ac.createGain(); d.type = 'sine'; d.frequency.value = 98; dg.gain.setValueAtTime(0.0001, musicNext); dg.gain.exponentialRampToValueAtTime(0.04 * tune.music_volume, musicNext + 0.3); dg.gain.exponentialRampToValueAtTime(0.0001, musicNext + beat * 8); d.connect(dg); dg.connect(master); d.start(musicNext); d.stop(musicNext + beat * 8.1); }
+    musicNext += beat; musicStep++;
+  }
+}
+
+// ---------------- painting the winter scene ----------------
+function mountains(g, col, cap, base, amp, seed, peaks) {
+  const r = mulberry32(seed), pts = []; for (let i = 0; i <= peaks; i++) pts.push([i / peaks * (W + 120) - 60, base - amp * (0.45 + r() * 0.55)]);
+  g.fillStyle = col; g.beginPath(); g.moveTo(-60, base + 40); for (let i = 0; i < pts.length; i++) { const [x, y] = pts[i]; if (i === 0) g.lineTo(x, y); else { const [px, py] = pts[i - 1], mx = (px + x) / 2, my = Math.max(py, y) + amp * (0.18 + r() * 0.2); g.lineTo(mx, my); g.lineTo(x, y); } } g.lineTo(W + 60, base + 40); g.closePath(); g.fill();
+  g.fillStyle = cap; for (let i = 0; i < pts.length; i++) { const [x, y] = pts[i], d = amp * 0.22; g.beginPath(); g.moveTo(x, y); g.lineTo(x - d * 0.9, y + d); g.lineTo(x - d * 0.3, y + d * 0.75); g.lineTo(x, y + d * 1.05); g.lineTo(x + d * 0.4, y + d * 0.7); g.lineTo(x + d * 0.9, y + d); g.closePath(); g.fill(); }
+}
+function pine(g, x, y, s, col = '#2f5a4a') {
+  g.fillStyle = '#5a3a2a'; g.fillRect(x - 3 * s, y - 10 * s, 6 * s, 12 * s);
+  for (let k = 0; k < 3; k++) { const w = (26 - k * 6) * s, top = y - (18 + k * 16) * s - 18 * s; g.fillStyle = col; g.beginPath(); g.moveTo(x, top); g.lineTo(x + w, top + 26 * s); g.lineTo(x - w, top + 26 * s); g.closePath(); g.fill(); g.fillStyle = '#f6f9ff'; g.beginPath(); g.moveTo(x, top); g.lineTo(x + w * 0.45, top + 12 * s); g.lineTo(x - w * 0.45, top + 12 * s); g.closePath(); g.fill(); }
+}
+function house(g, x, y, s, roof, wall = '#f0e2c8') {
+  const w = 54 * s, h = 34 * s; g.fillStyle = wall; g.fillRect(x - w / 2, y - h, w, h);
+  g.fillStyle = '#4a3a5a'; g.fillRect(x - w * 0.3, y - h * 0.7, w * 0.16, h * 0.3); g.fillRect(x + w * 0.12, y - h * 0.7, w * 0.16, h * 0.3); g.fillStyle = '#ffd88a'; g.fillRect(x - w * 0.28, y - h * 0.68, w * 0.12, h * 0.26);
+  g.fillStyle = roof; g.beginPath(); g.moveTo(x - w * 0.62, y - h); g.lineTo(x, y - h - 26 * s); g.lineTo(x + w * 0.62, y - h); g.closePath(); g.fill();
+  g.fillStyle = '#f8fbff'; g.beginPath(); g.moveTo(x - w * 0.62, y - h); g.lineTo(x, y - h - 26 * s); g.lineTo(x + w * 0.62, y - h); g.lineTo(x + w * 0.5, y - h - 4 * s); g.lineTo(x, y - h - 20 * s); g.lineTo(x - w * 0.5, y - h - 4 * s); g.closePath(); g.fill();
+}
+function flags(g, x, y, s) { const cols = ['#3a6ad8', '#f6f6f6', '#d8402e', '#2fa36b', '#f2c20d']; g.strokeStyle = '#5a4a3a'; g.lineWidth = 2 * s; g.beginPath(); g.moveTo(x - 60 * s, y - 60 * s); g.quadraticCurveTo(x, y - 40 * s, x + 60 * s, y - 64 * s); g.stroke(); for (let i = 0; i < 9; i++) { const t = i / 8, fx = lerp(x - 56 * s, x + 56 * s, t), fy = (1 - t) * (1 - t) * (y - 60 * s) + 2 * (1 - t) * t * (y - 40 * s) + t * t * (y - 64 * s); g.fillStyle = cols[i % 5]; g.fillRect(fx - 5 * s, fy, 10 * s, 12 * s); } g.fillStyle = '#5a4a3a'; g.fillRect(x - 62 * s, y - 62 * s, 3 * s, 62 * s); g.fillRect(x + 59 * s, y - 66 * s, 3 * s, 66 * s); }
+function church(g, x, y, s) { house(g, x, y, s * 1.1, '#6a6a7a', '#f2e8d0'); g.fillStyle = '#f2e8d0'; g.fillRect(x - 9 * s, y - 92 * s, 18 * s, 56 * s); g.fillStyle = '#6a6a7a'; g.beginPath(); g.moveTo(x - 12 * s, y - 92 * s); g.lineTo(x, y - 118 * s); g.lineTo(x + 12 * s, y - 92 * s); g.closePath(); g.fill(); g.fillStyle = '#ffd88a'; g.fillRect(x - 4 * s, y - 80 * s, 8 * s, 12 * s); }
+function monastery(g, x, y, s) { g.fillStyle = '#f4ecdc'; g.fillRect(x - 60 * s, y - 40 * s, 120 * s, 40 * s); g.fillStyle = '#b0302a'; g.fillRect(x - 60 * s, y - 46 * s, 120 * s, 8 * s); g.fillStyle = '#f4ecdc'; g.fillRect(x - 30 * s, y - 72 * s, 60 * s, 28 * s); g.fillStyle = '#d8a030'; g.beginPath(); g.moveTo(x - 40 * s, y - 72 * s); g.lineTo(x, y - 96 * s); g.lineTo(x + 40 * s, y - 72 * s); g.closePath(); g.fill(); g.fillStyle = '#5a3a2a'; for (let i = -2; i <= 2; i++) g.fillRect(x + i * 20 * s - 4 * s, y - 30 * s, 8 * s, 12 * s); }
+function cable(g, x, y, s) { g.strokeStyle = '#4a4a5a'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x - 140 * s, y - 120 * s); g.lineTo(x + 140 * s, y - 40 * s); g.stroke(); g.fillStyle = '#c8322a'; rrP(g, x - 10 * s, y - 92 * s, 20 * s, 16 * s, 3 * s); g.fill(); g.fillStyle = '#9fd0f0'; g.fillRect(x - 7 * s, y - 89 * s, 14 * s, 6 * s); }
+function poles(g, x, y, s) { for (let i = -1; i <= 1; i++) { g.fillStyle = i % 2 ? '#c8322a' : '#3a5ac8'; g.fillRect(x + i * 30 * s - 2 * s, y - 40 * s, 4 * s, 40 * s); g.beginPath(); g.moveTo(x + i * 30 * s + 2 * s, y - 40 * s); g.lineTo(x + i * 30 * s + 18 * s, y - 34 * s); g.lineTo(x + i * 30 * s + 2 * s, y - 28 * s); g.fill(); } }
+function tent(g, x, y, s, col) { g.fillStyle = col; g.beginPath(); g.moveTo(x - 34 * s, y); g.lineTo(x, y - 40 * s); g.lineTo(x + 34 * s, y); g.closePath(); g.fill(); g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.moveTo(x - 6 * s, y); g.lineTo(x, y - 24 * s); g.lineTo(x + 6 * s, y); g.fill(); }
+function rrP(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+// paints the still part of a place onto g, at 960 x 540
+function paintScene(g, L, seed) {
+  const r = mulberry32(seed);
+  const sky = g.createLinearGradient(0, 0, 0, HZ + 40); sky.addColorStop(0, L.skyA); sky.addColorStop(1, L.skyB); g.fillStyle = sky; g.fillRect(0, 0, W, HZ + 60);
+  const [sx, sy] = L.sun, sg = g.createRadialGradient(sx, sy, 4, sx, sy, 120); sg.addColorStop(0, L.evening ? 'rgba(255,220,170,0.95)' : 'rgba(255,252,236,0.95)'); sg.addColorStop(0.25, L.evening ? 'rgba(255,190,150,0.45)' : 'rgba(255,250,230,0.4)'); sg.addColorStop(1, 'rgba(255,250,230,0)'); g.fillStyle = sg; g.fillRect(sx - 130, sy - 130, 260, 260);
+  for (let i = 0; i < 4; i++) { const cx = r() * W, cy = 40 + r() * 90, cw = 70 + r() * 90; g.fillStyle = L.evening ? 'rgba(255,228,220,0.6)' : 'rgba(255,255,255,0.7)'; for (let k = 0; k < 4; k++) { g.beginPath(); g.ellipse(cx + (k - 1.5) * cw * 0.35, cy + (k % 2) * 6, cw * 0.32, 16 + (k % 2) * 6, 0, 0, 7); g.fill(); } }
+  mountains(g, L.far, L.cap, HZ - 10, 150, seed + 1, 6); mountains(g, L.near, L.cap, HZ + 8, 96, seed + 2, 8);
+  const field = g.createLinearGradient(0, HZ, 0, H); field.addColorStop(0, L.fieldB); field.addColorStop(0.35, L.field); field.addColorStop(1, L.field); g.fillStyle = field; g.fillRect(0, HZ, W, H - HZ);
+  // the horizon row
+  const n = L.set.length; for (let i = 0; i < n; i++) {
+    const x = (i + 0.5) / n * W + (r() - 0.5) * 60, y = HZ + 14 + r() * 10, s = 0.75 + r() * 0.35, t = L.set[i];
+    if (t === 'pine') { pine(g, x, y, s * 1.1); pine(g, x + 28 * s, y + 4, s * 0.8, '#3a6a54'); }
+    else if (t === 'house') house(g, x, y, s, L.roofs[Math.floor(r() * L.roofs.length)]);
+    else if (t === 'church') church(g, x, y, s); else if (t === 'flags') flags(g, x, y, s); else if (t === 'monastery') monastery(g, x, y, s); else if (t === 'cable') cable(g, x, y, s); else if (t === 'poles') poles(g, x, y, s); else if (t === 'tent') tent(g, x, y, s, L.roofs[i % L.roofs.length]);
+  }
+  // soft blue drifts in the snow
+  for (let i = 0; i < 9; i++) { const y = HZ + 40 + r() * (H - HZ - 60), x = r() * W, w = 120 + r() * 240; g.fillStyle = 'rgba(150,175,215,0.16)'; g.beginPath(); g.ellipse(x, y, w, 10 + r() * 10, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,0.5)'; g.beginPath(); g.ellipse(x - 10, y - 5, w * 0.8, 6, 0, 0, 7); g.fill(); }
+  if (L.fog) { const f = g.createLinearGradient(0, HZ - 120, 0, HZ + 120); f.addColorStop(0, 'rgba(240,244,250,0)'); f.addColorStop(0.5, `rgba(240,244,250,${L.fog})`); f.addColorStop(1, 'rgba(240,244,250,0)'); g.fillStyle = f; g.fillRect(0, HZ - 120, W, 240); }
+  if (L.evening) { g.fillStyle = 'rgba(60,40,90,0.12)'; g.fillRect(0, 0, W, H); }
+}
+let bgKey = null, bgC = null;
+function background(L, seed) {
+  const key = L.name + seed + cv.width; if (bgKey !== key) { bgKey = key; bgC = document.createElement('canvas'); bgC.width = cv.width; bgC.height = cv.height; const g = bgC.getContext('2d'); g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); paintScene(g, L, seed); }
+  c.drawImage(bgC, 0, 0, W, H);
+}
+const thumbs = {};
+function thumb(lvl) { if (!thumbs[lvl]) { const t = document.createElement('canvas'); t.width = 390; t.height = 220; const g = t.getContext('2d'); g.scale(390 / W, 220 / H); const L = LOOKS[LEVELS[lvl].look]; paintScene(g, L, 300 + lvl); LEVELS[lvl].rivals.forEach((rv, i) => { const z = rv[1], s = depthS(z), gy = depthY(z); kid(g, rv[0], gy, s * (rv[3] ? 1.25 : 1), { coat: rv[3] ? '#5a3a8a' : COATS[(lvl + i) % COATS.length], cap: COATS[(lvl + i + 3) % COATS.length], up: 0.9, face: 0 }); snowWall(g, rv[0], gy, s, 1, 1); }); thumbs[lvl] = t; } return thumbs[lvl]; }
+
+// a rival kid seen from the front: puffy jacket, woolly cap with a pompom, a muffler
+function kid(g, x, gy, s, o) {
+  const up = o.up ?? 1, crouch = (1 - up) * KH * 0.62 * s, y = gy + crouch, h = KH * s, w = KW * s;
+  g.save(); g.translate(x, y);
+  g.fillStyle = '#3b3b5a'; rrP(g, -w * 0.32, -h * 0.34, w * 0.26, h * 0.34, 6 * s); g.fill(); rrP(g, w * 0.06, -h * 0.34, w * 0.26, h * 0.34, 6 * s); g.fill();
+  g.fillStyle = o.coat; rrP(g, -w * 0.5, -h * 0.74, w, h * 0.46, 22 * s); g.fill(); g.fillStyle = 'rgba(255,255,255,0.18)'; rrP(g, -w * 0.42, -h * 0.72, w * 0.3, h * 0.38, 16 * s); g.fill();
+  g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(-1.5 * s, -h * 0.72, 3 * s, h * 0.44);
+  // arms: the throwing arm goes back and up while aiming
+  const arm = o.arm || 0; g.fillStyle = o.coat;
+  g.save(); g.translate(-w * 0.44, -h * 0.66); g.rotate(0.35); rrP(g, -9 * s, 0, 18 * s, h * 0.3, 9 * s); g.fill(); g.fillStyle = o.cap; g.beginPath(); g.arc(0, h * 0.3, 10 * s, 0, 7); g.fill(); g.restore();
+  g.save(); g.fillStyle = o.coat; g.translate(w * 0.44, -h * 0.66); g.rotate(-0.35 - arm * 2.6); rrP(g, -9 * s, 0, 18 * s, h * 0.3, 9 * s); g.fill(); g.fillStyle = o.cap; g.beginPath(); g.arc(0, h * 0.3, 10 * s, 0, 7); g.fill(); if (arm > 0.2) { g.fillStyle = '#ffffff'; g.beginPath(); g.arc(0, h * 0.34, 12 * s, 0, 7); g.fill(); g.strokeStyle = 'rgba(120,150,200,0.6)'; g.lineWidth = 1.5 * s; g.stroke(); } g.restore();
+  // muffler
+  g.fillStyle = o.cap; rrP(g, -w * 0.36, -h * 0.79, w * 0.72, h * 0.08, 6 * s); g.fill(); rrP(g, w * 0.12, -h * 0.76, w * 0.12, h * 0.2, 4 * s); g.fill();
+  // head
+  const hy = -h * 0.9, hr = w * 0.3; g.fillStyle = '#e8b088'; g.beginPath(); g.arc(0, hy, hr, 0, 7); g.fill();
+  g.fillStyle = 'rgba(232,90,90,0.35)'; g.beginPath(); g.arc(-hr * 0.55, hy + hr * 0.25, hr * 0.22, 0, 7); g.arc(hr * 0.55, hy + hr * 0.25, hr * 0.22, 0, 7); g.fill();
+  g.fillStyle = '#2a1c1a';
+  if (o.face === 2) { g.strokeStyle = '#2a1c1a'; g.lineWidth = 2.2 * s; for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(sx * hr * 0.42 - 4 * s, hy - 4 * s); g.lineTo(sx * hr * 0.42 + 4 * s, hy + 4 * s); g.moveTo(sx * hr * 0.42 + 4 * s, hy - 4 * s); g.lineTo(sx * hr * 0.42 - 4 * s, hy + 4 * s); g.stroke(); } }
+  else { g.beginPath(); g.arc(-hr * 0.38, hy - hr * 0.05, 3.6 * s, 0, 7); g.arc(hr * 0.38, hy - hr * 0.05, 3.6 * s, 0, 7); g.fill(); }
+  g.strokeStyle = '#2a1c1a'; g.lineWidth = 2 * s; g.beginPath(); if (o.face === 1) g.arc(0, hy + hr * 0.45, hr * 0.16, 0, 7); else g.arc(0, hy + hr * 0.25, hr * 0.32, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke();
+  // cap and pompom
+  g.fillStyle = o.cap; g.beginPath(); g.arc(0, hy - hr * 0.15, hr * 1.02, Math.PI, 0); g.fill(); g.fillStyle = 'rgba(255,255,255,0.85)'; rrP(g, -hr * 1.06, hy - hr * 0.3, hr * 2.12, hr * 0.32, 5 * s); g.fill();
+  g.fillStyle = '#ffffff'; g.beginPath(); g.arc(0, hy - hr * 1.2, hr * 0.3, 0, 7); g.fill();
+  if (o.boss) { g.fillStyle = '#2a1c1a'; g.fillRect(-hr * 0.7, hy - hr * 0.3, hr * 1.4, hr * 0.14); }
+  if (o.splat) { g.fillStyle = 'rgba(255,255,255,0.95)'; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(Math.cos(i) * hr * 0.4, hy + Math.sin(i * 1.7) * hr * 0.35, hr * (0.25 + (i % 3) * 0.08), 0, 7); g.fill(); } }
+  if (o.dizzy) { g.fillStyle = GOLD; for (let i = 0; i < 3; i++) { const a = o.dizzy + i * 2.1; star5(g, Math.cos(a) * hr * 1.3, hy - hr * 1.3 + Math.sin(a) * hr * 0.3, 6 * s); } }
+  if (o.alert) { g.fillStyle = RED; g.font = `900 ${Math.round(30 * s + 8)}px ${FONT}`; g.textAlign = 'center'; g.fillText('!', hr * 1.4, hy - hr * 1.1); }
+  g.restore();
+}
+function star5(g, x, y, r) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fill(); }
+// a wall of packed snow blocks; hp eats it from the top
+function snowWall(g, x, gy, s, frac, seed) {
+  if (frac <= 0) return; const w = WW * s, h = WH * s * (0.25 + 0.75 * frac), r = mulberry32(seed * 31 + 7);
+  g.fillStyle = 'rgba(120,145,190,0.25)'; g.beginPath(); g.ellipse(x, gy + 4 * s, w * 0.6, 9 * s, 0, 0, 7); g.fill();
+  const top = gy - h, bumps = 7; g.beginPath(); g.moveTo(x - w / 2, gy); g.lineTo(x - w / 2, top + 10 * s);
+  for (let i = 0; i <= bumps; i++) { const bx = x - w / 2 + i / bumps * w, by = top + (r() * (1 - frac) * 26 + r() * 6) * s; g.quadraticCurveTo(bx - w / bumps / 2, by - 8 * s, bx, by); }
+  g.lineTo(x + w / 2, gy); g.closePath();
+  const gr = g.createLinearGradient(0, top, 0, gy); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#cddbef'); g.fillStyle = gr; g.fill(); g.strokeStyle = 'rgba(110,135,180,0.55)'; g.lineWidth = 1.5; g.stroke();
+  g.strokeStyle = 'rgba(140,165,205,0.45)'; g.lineWidth = 1.2; for (let row = 1; row < 3; row++) { const yy = gy - h * row / 3; if (yy < top + 6 * s) continue; g.beginPath(); g.moveTo(x - w / 2 + 4, yy); g.lineTo(x + w / 2 - 4, yy); g.stroke(); for (let k = 0; k < 4; k++) { const bx = x - w / 2 + (k + (row % 2) * 0.5) * w / 4; g.beginPath(); g.moveTo(bx, yy); g.lineTo(bx, yy + h / 3); g.stroke(); } }
+}
+// you, from behind: orange puffer jacket, a hood, a woolly cap
+function drawMe(s) {
+  const up = s.up, top = lerp(ME.feet - ME.duckH, ME.feet - ME.standH, up), x = ME.x, k = s.charging ? clamp(s.charge / tune.charge_time, 0, 1) : 0;
+  c.save();
+  c.fillStyle = '#e8622a'; rr(x - 92, top + 70, 184, ME.feet - top, 46); c.fill(); c.fillStyle = 'rgba(255,255,255,0.16)'; rr(x - 80, top + 80, 60, 120, 30); c.fill(); c.fillStyle = 'rgba(0,0,0,0.12)'; c.fillRect(x - 2, top + 80, 4, ME.feet - top - 80);
+  c.fillStyle = '#c84a1e'; rr(x - 70, top + 52, 140, 44, 22); c.fill(); // hood
+  c.fillStyle = '#2fa39a'; rr(x - 64, top + 66, 128, 22, 10); c.fill(); rr(x + 30, top + 74, 22, 56, 8); c.fill(); // muffler
+  c.fillStyle = '#3a2a24'; c.beginPath(); c.arc(x, top + 44, 50, 0, 7); c.fill(); // hair, back of the head
+  c.fillStyle = '#3a5ac8'; c.beginPath(); c.arc(x, top + 36, 52, Math.PI * 1.02, Math.PI * 1.98); c.fill(); c.fillStyle = '#f6f6f6'; rr(x - 54, top + 30, 108, 16, 7); c.fill(); c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x, top - 20, 15, 0, 7); c.fill();
+  // the throwing arm reaches toward the aim; pulled back while charging
+  const ax = x + 78, ay = top + 104, dx = s.aimX - ax, dy = s.aimY - ay, a = Math.atan2(dy, dx), len = s.charging ? 70 - k * 30 : 58;
+  c.save(); c.translate(ax, ay); c.rotate(s.charging ? a + Math.PI * (0.9 + k * 0.35) : a + Math.PI * 0.55 * (1 - up) + 0.25); c.fillStyle = '#e8622a'; rr(0, -16, len, 32, 16); c.fill(); c.fillStyle = '#2fa39a'; c.beginPath(); c.arc(len, 0, 17, 0, 7); c.fill();
+  if (s.ammo > 0 && up > 0.5) { c.fillStyle = '#ffffff'; c.beginPath(); c.arc(len + 6, 0, 13 + k * 3, 0, 7); c.fill(); c.strokeStyle = 'rgba(120,150,200,0.6)'; c.lineWidth = 1.5; c.stroke(); }
+  c.restore();
+  c.save(); c.translate(x - 78, top + 104); c.rotate(Math.PI * 0.62); c.fillStyle = '#e8622a'; rr(0, -15, 52, 30, 15); c.fill(); c.fillStyle = '#2fa39a'; c.beginPath(); c.arc(52, 0, 16, 0, 7); c.fill(); c.restore();
+  c.restore();
+}
+function drawMyWall(frac) {
+  if (frac <= 0) return; const { x0, x1 } = MYWALL, gy = H + 10, h = (H - MYWALL.top) * (0.3 + 0.7 * frac) + 10, top = gy - h, r = mulberry32(42);
+  c.beginPath(); c.moveTo(x0 - 30, gy); c.lineTo(x0, top + 20); for (let i = 0; i <= 9; i++) { const bx = lerp(x0, x1, i / 9), by = top + r() * (1 - frac) * 40 + r() * 8; c.quadraticCurveTo(bx - 26, by - 14, bx, by); } c.lineTo(x1 + 30, gy); c.closePath();
+  const gr = c.createLinearGradient(0, top, 0, gy); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#c6d5ec'); c.fillStyle = gr; c.fill(); c.strokeStyle = 'rgba(110,135,180,0.6)'; c.lineWidth = 2; c.stroke();
+  c.strokeStyle = 'rgba(140,165,205,0.45)'; c.lineWidth = 1.5; for (let row = 1; row < 3; row++) { const yy = gy - h * row / 3; c.beginPath(); c.moveTo(x0 + 6, yy); c.lineTo(x1 - 6, yy); c.stroke(); for (let k = 0; k < 6; k++) { const bx = x0 + (k + (row % 2) * 0.5) * (x1 - x0) / 6; c.beginPath(); c.moveTo(bx, yy); c.lineTo(bx, yy + h / 3); c.stroke(); } }
+}
+
+// ---------------- the fight ----------------
+let scene = 'menu', state = null, level = 0, freeMode = 0, menuSel = 0, freeHard = 0, menuRow = 1, pauseSel = 0, freeSel = 0;
+const tlv = () => (state ? state.skill : 0);
+function newFight(i, free = false, hard = false, tut = false) {
+  const LV = LEVELS[i], L = LOOKS[LV.look]; level = i; rng = mulberry32(tune.seed + i * 101 + (free ? 55 : 0));
+  const skill = free ? (hard ? 7 : 1) : i;
+  const rivals = LV.rivals.map(([x, z, h, boss], k) => ({ x, z, s: depthS(z) * (boss ? 1.25 : 1), gy: depthY(z), boss: !!boss, hearts: boss ? tune.boss_hearts : h, max: boss ? tune.boss_hearts : h, name: boss ? 'Bunty Bhaiya' : NAMES[(i * 3 + k) % NAMES.length], coat: boss ? '#5a3a8a' : COATS[(i + k) % COATS.length], cap: COATS[(i + k + 3) % COATS.length],
+    wall: boss ? tune.boss_wall_hp : tune.rival_wall_hp, wallMax: boss ? tune.boss_wall_hp : tune.rival_wall_hp, st: 'hide', t: rr2(0.8, 2.2) + k * 0.6, up: 0, arm: 0, out: false, gone: 0, volley: 0, dizzy: 0, splat: 0 }));
+  state = { L, LV, free, hard, skill, rivals, t: 0, countdown: 3.5, cdShown: 0, hearts: tune.player_hearts, ammo: tune.ammo_max, reload: 0, up: 1, duck: false, charging: false, charge: 0, aimX: 600, aimY: 300,
+    balls: [], fx: [], throws: 0, hits: 0, blocks: 0, taken: 0, wall: tune.wall_hp, shake: 0, hurtT: 0, splats: [], msg: '', msgT: 0, done: false, wind: LV.wind, flakes: [] };
+  const N = LITE ? Math.round(tune.snowflakes * 0.35) : Math.round(tune.snowflakes * (0.4 + LV.snow * 0.6));
+  for (let k = 0; k < N; k++) state.flakes.push({ x: rngVis() * W, y: rngVis() * H, r: 1 + rngVis() * 2.6, v: 30 + rngVis() * 50, ph: rngVis() * 6 });
+  if (!free && i === 0 && (tut || !save.tut)) { state.tut = { step: 0, t: 0, ph: 0 }; state.rivals[0].st = 'tut'; }
+  scene = 'play'; musicOn = true; events.push({ type: 'start', level: i + 1, free, tut: !!state.tut });
+}
+// ---------------- the tutorial: four steps, each waits for the player to do it ----------------
+function tutNext() { const s = state, T = s.tut; if (!T) return; T.step++; T.t = 0; T.ph = 0; sfx.win();
+  if (T.step === 1) { s.ammo = 0; s.reload = 0; }
+  if (T.step >= 4) tutEnd(); }
+function tutEnd(skipped) { const s = state; if (!s.tut) return; s.tut = null; save.tut = true; writeSave(); for (const r of s.rivals) if (r.st === 'tut' || r.st === 'aim') { r.st = 'hide'; r.t = 1.2; r.arm = 0; } if (!skipped) say('Now win the fight!', 1.8); events.push({ type: 'tutorial', skipped: !!skipped }); }
+function tutRival(r, dt) { // the rival does only what the step needs
+  const T = state.tut, low = r.wall <= 0 ? 0.45 : 0;
+  if (r.st === 'hit') { r.arm = 0; r.t -= dt; if (r.t <= 0) { r.dizzy = 0; r.st = 'tut'; } return; }
+  if (T.step === 0) { r.st = 'tut'; r.up = Math.min(1, r.up + dt * 5); r.arm = 0; }
+  else if (T.step === 1) { r.st = 'tut'; r.up = Math.max(low, r.up - dt * 5); r.arm = 0; }
+  else if (T.step === 2) {
+    if (T.ph === 0) { r.st = 'tut'; r.up = Math.max(low, r.up - dt * 5); if (T.t > 1.4) { T.ph = 1; T.t = 0; } }
+    else if (T.ph === 1) { r.up = Math.min(1, r.up + dt * 5); if (r.up >= 1) { T.ph = 2; r.st = 'aim'; r.t = 1.5; r.arm = 0; } }
+    else if (T.ph === 2) { r.arm = Math.min(1, r.arm + dt * 1.5); r.t -= dt; if (r.t <= 0) { throwTheirs(r, 0, true); r.arm = 0; r.st = 'tut'; T.ph = 3; } }
+    else if (T.ph === 3) { r.up = Math.max(low, r.up - dt * 3); }
+  } else { r.st = 'tut'; r.up = Math.max(low, r.up - dt * 5); }
+}
+function tutUpdate(dt) { const s = state, T = s.tut; if (!T || s.countdown > 0) return; T.t += dt;
+  if (T.step === 0 && s.ammo === 0 && !s.balls.some(b => b.mine)) s.ammo = tune.ammo_max;
+  if (T.step === 1 && s.ammo >= tune.ammo_max) tutNext();
+  if (T.step === 3 && (T.t > 6 || pressed.has('enter'))) tutNext(); }
+const TUT_TEXT = () => { const s = state, T = s.tut; return [
+  ['Throw a snowball', touchMode ? ['Touch and hold on Pinky to aim and charge,', 'then let go to throw. Hit Pinky!'] : ['Point the mouse at Pinky. Hold the button to charge', '(the gold ring fills), then let go. Hit Pinky!']],
+  ['Scoop more snow', touchMode ? ['Your hands are empty. Hold the DUCK button', 'to hide behind your wall and scoop 3 snowballs.'] : ['Your hands are empty. Hold SPACE to duck', 'behind your wall and scoop 3 snowballs.']],
+  ['Duck when you see the !', [T.ph < 2 ? 'Pinky is getting ready to throw at you.' : 'There it is! A red ! means a snowball is coming.', touchMode ? 'Hold DUCK before it lands: your wall takes the hit.' : 'Hold SPACE before it lands: your wall takes the hit.']],
+  ['The ! is your chance too', ['A rival winding up cannot duck, so throw first!', 'Hit every rival until their hearts run out. Good luck!']],
+][T.step]; };
+function drawTut() {
+  const s = state, T = s.tut; if (!T || scene !== 'play' || s.countdown > 0) return; const [title, lines] = TUT_TEXT(), t = performance.now() / 1000, r = s.rivals[0];
+  // a pulsing ring round what the step is about
+  let px = null, py = null, pr = 0;
+  if ((T.step === 0 || (T.step === 2 && T.ph === 2)) && !r.out) { px = r.x; py = r.gy - KH * r.s * 0.75; pr = 70 * r.s + 18; }
+  if (T.step === 1 || (T.step === 2 && T.ph >= 2)) { if (touchMode) { px = PADS.duck[0]; py = PADS.duck[1]; pr = PADS.duck[2] + 10; } }
+  if (px != null) { c.strokeStyle = GOLD; c.lineWidth = 4; c.globalAlpha = 0.55 + 0.45 * Math.sin(t * 6); c.beginPath(); c.arc(px, py, pr + Math.sin(t * 6) * 5, 0, 7); c.stroke(); c.globalAlpha = 1; }
+  const x = W - 372, y = 98, w = 360, h = 112; panel(x, y, w, h, 0.86, 14); c.strokeStyle = 'rgba(255,214,107,0.7)'; c.lineWidth = 2; rr(x, y, w, h, 14); c.stroke();
+  txt('HOW TO PLAY · ' + (T.step + 1) + ' of 4', x + 16, y + 18, 11, GOLD, 'left', 900); txt(title, x + 16, y + 40, 19, CREAM, 'left', 900);
+  lines.forEach((l, i) => txt(l, x + 16, y + 64 + i * 18, 12.5, SOFT, 'left', 600));
+  if (!touchMode && T.step === 1) { const k = 0.6 + 0.4 * Math.sin(t * 5); c.globalAlpha = k; panel(W / 2 - 90, H / 2 + 10, 180, 40, 0.8, 10); txt('hold SPACE', W / 2, H / 2 + 31, 18, GOLD, 'center', 900); c.globalAlpha = 1; }
+  if (T.step === 3) button(x + w - 104, y + h - 34, 92, 26, 'Got it ▶', tutNext, GOLD, INK, 13);
+  else button(x + w - 84, y + 8, 72, 22, 'Skip', () => tutEnd(true), null, SOFT, 11);
+}
+function say(m, t = 1.8) { state.msg = m; state.msgT = t; }
+// how sharp the rivals are, from the level
+const sk = () => tlv() * tune.level_step;
+function rivalHide() { return rr2(tune.rival_hide_min, tune.rival_hide_max) * Math.max(0.35, 1 - sk()); }
+function rivalRect(r) { // the part of a kid that shows over its wall
+  const wallH = r.wall > 0 ? WH * r.s * (0.25 + 0.75 * r.wall / r.wallMax) : 0, top = r.gy - KH * r.s * (0.5 + 0.5 * r.up) - KW * r.s * 0.3;
+  return { x0: r.x - KW * r.s * 0.55, x1: r.x + KW * r.s * 0.55, y0: top, y1: r.gy - wallH, wallTop: r.gy - wallH };
+}
+function throwMine() {
+  const s = state, k = clamp(s.charge / tune.charge_time, 0, 1), spread = (1 - k) * tune.spread_max, a = rng() * Math.PI * 2, d = rng() * spread;
+  const tx = s.aimX + Math.cos(a) * d, ty = s.aimY + Math.sin(a) * d * 0.6, fromX = ME.x + 130, fromY = lerp(ME.feet - ME.duckH, ME.feet - ME.standH, s.up) + 60;
+  s.balls.push({ mine: true, x0: fromX, y0: fromY, x1: tx, y1: ty, t: 0, dur: lerp(tune.flight_slow, tune.flight_fast, k), drift: 0, arc: 150 * (1 - k * 0.55), r0: 16, r1: 6 });
+  s.ammo--; s.throws++; s.charging = false; s.charge = 0; sfx.throw_();
+  // rivals near the target may duck in time
+  // a rival winding up is committed and cannot duck: the '!' is your chance too
+  for (const r of s.rivals) { if (s.tut || r.out || r.up < 0.3 || r.st === 'aim') continue; const R = rivalRect(r); if (tx > R.x0 - 40 && tx < R.x1 + 40 && rng() < tune.rival_react + sk()) { r.st = 'down'; r.t = 0.2 + rng() * 0.3; } }
+}
+function throwTheirs(r, offset = 0, force = false) {
+  const s = state, aimed = force || rng() < clamp(tune.rival_accuracy + sk(), 0, 0.75), hx = r.x + KW * r.s * 0.5, hy = r.gy - KH * r.s * 0.9;
+  const tx = aimed ? ME.x + rr2(-60, 60) + offset : ME.x + (rng() < 0.5 ? -1 : 1) * rr2(250, 380) + offset, ty = aimed ? 330 + rr2(-40, 40) : rr2(220, 380);
+  s.balls.push({ mine: false, x0: hx, y0: hy, x1: tx, y1: ty, t: 0, dur: tune.rival_flight * (1 - sk() * 0.35) * (force ? 1.4 : 1), drift: force ? -s.wind * tune.wind_push * tune.rival_flight * 1.4 : 0, arc: 90, r0: 6, r1: 44, from: r });
+  sfx.throw_();
+}
+function landMine(b) {
+  const s = state, x = b.x1 + b.drift, y = b.y1;
+  const list = s.rivals.filter(r => !r.out).sort((p, q) => p.z - q.z);
+  for (const r of list) {
+    const R = rivalRect(r);
+    if (x > R.x0 && x < R.x1 && y > R.y0 && y < R.y1 && r.up > 0.25 && r.st !== 'hit') { // a hit
+      r.hearts--; s.hits++; r.st = 'hit'; r.t = tune.stun_time; r.dizzy = 0.01; r.splat = 1; sfx.splat(); shake(0.15); puff(x, y, 18, '#ffffff');
+      if (s.tut && s.tut.step === 0) { say('Great shot!', 1.2); tutNext(); }
+      if (r.hearts <= 0) { r.out = true; r.gone = 0; say(r.name + ' is out!', 1.6); events.push({ type: 'out', name: r.name }); if (s.tut) tutEnd(); }
+      else say(pick(['Splat!', 'Direct hit!', 'Got ' + r.name + '!', 'Bullseye!']), 1); return;
+    }
+    if (r.wall > 0 && x > r.x - WW * r.s / 2 && x < r.x + WW * r.s / 2 && y > R.wallTop - 4 && y < r.gy + 6) { r.wall--; sfx.thud(); puff(x, y, 12, '#e8f0fb'); if (r.wall <= 0) say(r.name + "'s wall is down!", 1.4); return; }
+  }
+  sfx.thud(); puff(x, y, 8, '#eef4fb');
+  if (s.tut && s.tut.step === 0) say('Missed! Aim right at Pinky and try again', 1.6);
+}
+function landTheirs(b) {
+  const s = state, x = b.x1 + b.drift, onMe = x > ME.x - 120 && x < ME.x + 130;
+  if (!onMe) { puff(x, b.y1, 10, '#ffffff'); if (s.tut && s.tut.step === 2) { s.tut.ph = 0; s.tut.t = 0.4; } return; }
+  if (s.tut && s.tut.step === 2) { if (s.up > 0.45) { s.hurtT = 0.5; shake(0.4); sfx.ouch(); s.splats.push({ x, y: b.y1, r: 90, t: 1.4 }); say('Splat! Duck sooner. Here comes another one', 2); s.tut.ph = 0; s.tut.t = 0; } else { s.wall--; s.blocks++; sfx.thud(); puff(x, MYWALL.top + 20, 22, '#ffffff'); say('Blocked! Your wall saved you', 1.6); tutNext(); } return; }
+  if (s.up > 0.45 || s.wall <= 0) { s.hearts--; s.taken++; s.hurtT = 0.5; shake(0.4); sfx.ouch(); s.splats.push({ x: x + rr2(-60, 60), y: b.y1 + rr2(-30, 60), r: rr2(70, 110), t: 1.6 }); say(pick(['Ouch!', 'Splat! Duck!', 'Brrr!']), 1); s.charging = false; if (s.hearts <= 0) finish(false); }
+  else { s.wall--; s.blocks++; sfx.thud(); puff(x, MYWALL.top + 20, 22, '#ffffff'); shake(0.12); if (s.wall <= 0) say('Your wall is gone! Stay up and fight!', 2); }
+}
+function shake(k) { state.shake = Math.max(state.shake, k); }
+function puff(x, y, n, col) { for (let i = 0; i < n; i++) { const a = rngVis() * Math.PI * 2, v = 60 + rngVis() * 160; state.fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, r: 2 + rngVis() * 4, t: 0.6 + rngVis() * 0.4, col }); } }
+
+function updateFight(dt) {
+  const s = state;
+  // aiming with the keys, and ducking
+  const ax = (held.has('right') ? 1 : 0) - (held.has('left') ? 1 : 0), ay = (held.has('down') ? 1 : 0) - (held.has('up') ? 1 : 0);
+  s.aimX = clamp(s.aimX + ax * tune.aim_keys_speed * dt, 20, W - 20); s.aimY = clamp(s.aimY + ay * tune.aim_keys_speed * dt, 120, 470);
+  if (s.countdown > 0) { s.countdown -= dt; const n = Math.ceil(s.countdown - 0.5); if (n !== s.cdShown) { s.cdShown = n; sfx.beep(n > 0 ? 660 : 990); } if (s.countdown <= 0 && !s.tut) say(s.LV.rivals.some(r => r[3]) ? 'Bunty Bhaiya wants a fight!' : 'Duck, scoop, throw!', 1.8); }
+  else s.t += dt;
+  const live = s.countdown <= 0;
+  s.duck = held.has('duck');
+  s.up = clamp(s.up + (s.duck ? -1 : 1) * tune.duck_speed * dt, 0, 1);
+  if (s.duck && s.charging) { s.charging = false; s.charge = 0; }
+  if (s.up < 0.2 && s.ammo < tune.ammo_max) { s.reload += dt; if (s.reload >= tune.reload_time) { s.reload = 0; s.ammo++; sfx.scoop(); } } else s.reload = 0;
+  if (live && s.up < 0.2 && s.ammo >= tune.ammo_max && s.wall < tune.wall_hp) { s.pack = (s.pack || 0) + dt; if (s.pack >= tune.wall_repair) { s.pack = 0; s.wall++; sfx.scoop(); puff(ME.x + rr2(-160, 200), MYWALL.top + 10, 6, '#ffffff'); } } else s.pack = 0;
+  if (live && held.has('throw') && !s.duck && s.up > 0.6 && s.ammo > 0) { if (!s.charging) { s.charging = true; s.charge = 0; } s.charge += dt; }
+  if (live && s.charging && !held.has('throw')) throwMine();
+  if (s.ammo === 0 && pressed.has('throw') && !s.duck && !s.tut) say('Out of snow! Duck to scoop more', 1.4);
+  tutUpdate(dt);
+  // the rivals
+  const busy = s.rivals.filter(r => !r.out && (r.st === 'rise' || r.st === 'aim' || r.st === 'after')).length, maxUp = s.skill < 4 ? 1 : tune.rivals_at_once;
+  let free = maxUp - busy;
+  for (const r of s.rivals) {
+    if (r.out) { r.gone += dt; r.up = Math.max(0, r.up - dt); continue; }
+    r.dizzy = r.dizzy ? r.dizzy + dt * 6 : 0; r.splat = Math.max(0, r.splat - dt * 0.6);
+    const wallGone = r.wall <= 0, low = wallGone ? 0.45 : 0;
+    if (!live) { r.up = Math.max(low, r.up - dt * 3); continue; }
+    if (s.tut) { tutRival(r, dt); continue; }
+    r.t -= dt;
+    if (r.st === 'hide') { r.up = Math.max(low, r.up - dt * 5); r.arm = 0; if (r.t <= 0) { if (free > 0) { free--; r.st = 'rise'; r.t = 0.22; } else r.t = 0.15 + rng() * 0.4; } }
+    else if (r.st === 'rise') { r.up = Math.min(1, r.up + dt * 5); if (r.t <= 0) { r.st = 'aim'; r.t = tune.rival_aim * Math.max(0.35, 1 - sk() * 0.8) * (r.boss ? 1.2 : 1); r.volley = r.boss ? tune.boss_volley : 1; } }
+    else if (r.st === 'aim') { r.up = 1; r.arm = Math.min(1, r.arm + dt * 3); if (r.t <= 0) { if (!r.boss && s.t - (s.lastThrow ?? -9) < tune.rival_gap) r.t = 0.05; else { throwTheirs(r, r.boss ? (r.volley - 2) * 90 : 0); s.lastThrow = s.t; r.volley--; r.arm = 0; if (r.volley > 0) { r.t = 0.28; } else { r.st = 'after'; r.t = tune.rival_linger; } } } }
+    else if (r.st === 'after') { if (r.t <= 0) { r.st = 'hide'; r.t = rivalHide(); } }
+    else if (r.st === 'down') { r.up = Math.max(low, r.up - dt * 7); r.arm = 0; if (r.t <= 0) { r.st = 'hide'; r.t = rivalHide() * 0.6; } }
+    else if (r.st === 'hit') { r.arm = 0; if (r.t <= 0) { r.dizzy = 0; r.st = 'hide'; r.t = rivalHide(); } }
+  }
+  // snowballs in the air
+  for (let i = s.balls.length - 1; i >= 0; i--) {
+    const b = s.balls[i]; b.t += dt / b.dur; b.drift += s.wind * tune.wind_push * dt;
+    if (b.t >= 1) { s.balls.splice(i, 1); b.mine ? landMine(b) : landTheirs(b); if (s.done) return; }
+  }
+  for (let i = s.fx.length - 1; i >= 0; i--) { const f = s.fx[i]; f.t -= dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 420 * dt; if (f.t <= 0) s.fx.splice(i, 1); }
+  for (let i = s.splats.length - 1; i >= 0; i--) { s.splats[i].t -= dt; if (s.splats[i].t <= 0) s.splats.splice(i, 1); }
+  s.shake = Math.max(0, s.shake - dt); s.hurtT = Math.max(0, s.hurtT - dt); s.msgT = Math.max(0, s.msgT - dt);
+  for (const f of s.flakes) { f.y += f.v * dt; f.x += (s.wind * 40 + Math.sin(s.t + f.ph) * 12) * dt; if (f.y > H) { f.y = -4; f.x = rngVis() * W; } if (f.x > W + 5) f.x = -5; if (f.x < -5) f.x = W + 5; }
+  if (live && s.rivals.every(r => r.out) && s.balls.length === 0 && !s.done) { s.winT = (s.winT || 0) + dt; if (s.winT > 0.9) finish(true); }
+}
+function finish(win) {
+  const s = state; if (s.done) return; s.done = true; s.win = win; scene = 'results'; musicOn = false; s.anim = 0;
+  const acc = s.throws ? s.hits / s.throws : 0;
+  s.stars = win ? 1 + (s.hearts >= tune.star_hearts ? 1 : 0) + (acc >= tune.star_accuracy ? 1 : 0) : 0; s.acc = acc;
+  if (!s.free) { const was = unlocked(); save.stars[level] = Math.max(save.stars[level] || 0, s.stars); for (let i = 0; i < LEVELS.length; i++) save.stars[i] = save.stars[i] || 0; s.unlockedNew = unlocked() > was; if (win && level + 1 < LEVELS.length) s.nextLvl = level + 1; }
+  const key = LEVELS[level].look; if (win && (!save.best[key] || s.t < save.best[key])) { s.record = !!save.best[key]; save.best[key] = Math.round(s.t * 10) / 10; }
+  writeSave(); win ? sfx.win() : sfx.lose();
+  events.push({ type: 'end', win, stars: s.stars, level: level + 1 });
+  try { dispatchEvent(new CustomEvent('pyg:level', { detail: s.free ? { level: 'free-fight', label: 'this fight' } : { level: level + 1, label: 'level ' + (level + 1) } })); } catch (e) {} // asks for a level review on the site (nav.js)
+}
+
+// ---------------- drawing the fight ----------------
+function drawFight() {
+  const s = state; c.save();
+  if (s.shake > 0) c.translate((rngVis() - 0.5) * 18 * s.shake, (rngVis() - 0.5) * 12 * s.shake);
+  background(s.L, 300 + level);
+  // flags flutter and far snow
+  for (const r of [...s.rivals].sort((p, q) => q.z - p.z)) {
+    if (r.out && r.gone > 1.4) { snowWall(c, r.x, r.gy, r.s, r.wall / r.wallMax, r.x); continue; }
+    const runX = r.out ? r.x + (r.x < W / 2 ? -1 : 1) * r.gone * 260 : r.x;
+    c.save(); if (r.out) c.globalAlpha = clamp(1 - r.gone / 1.4, 0, 1); else { c.beginPath(); c.rect(0, 0, W, r.gy + 3 * r.s); c.clip(); }
+    kid(c, runX, r.gy, r.s, { coat: r.coat, cap: r.cap, up: r.out ? 1 : r.up, arm: r.arm, face: r.st === 'hit' || r.out ? 2 : r.st === 'aim' ? 1 : 0, splat: r.splat > 0.2, dizzy: r.st === 'hit' ? r.dizzy : 0, alert: r.st === 'aim' && r.t < 0.45, boss: r.boss });
+    c.restore();
+    snowWall(c, r.x, r.gy, r.s, r.wall / r.wallMax, r.x);
+    // hearts over each rival
+    if (!r.out && r.up > 0.3) { const hy = r.gy - KH * r.s * (0.5 + 0.5 * r.up) - KW * r.s * 0.55 - 14; for (let k = 0; k < r.max; k++) heart(r.x - (r.max - 1) * 8 + k * 16, hy, 6, k < r.hearts); }
+  }
+  // snowballs: yours shrink into the distance, theirs grow as they come
+  for (const b of s.balls) {
+    const t = b.t, x = lerp(b.x0, b.x1 + b.drift, t), y = lerp(b.y0, b.y1, t) - Math.sin(Math.PI * t) * b.arc, rad = b.mine ? lerp(b.r0, b.r1, t) : lerp(b.r0, b.r1, t * t);
+    c.fillStyle = 'rgba(80,100,150,0.18)'; c.beginPath(); c.ellipse(x, lerp(b.y0, b.y1, t) + 20, rad, rad * 0.3, 0, 0, 7); c.fill();
+    if (!b.mine && t > 0.45) { c.strokeStyle = `rgba(255,90,70,${(t - 0.45) * 1.2})`; c.lineWidth = 3; c.beginPath(); c.arc(x, y, rad + 6, 0, 7); c.stroke(); }
+    c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x, y, rad, 0, 7); c.fill(); c.strokeStyle = 'rgba(120,150,200,0.7)'; c.lineWidth = 1.5; c.stroke(); c.fillStyle = 'rgba(160,185,225,0.5)'; c.beginPath(); c.arc(x + rad * 0.3, y + rad * 0.3, rad * 0.45, 0, 7); c.fill();
+  }
+  for (const f of s.fx) { c.globalAlpha = clamp(f.t * 1.6, 0, 1); c.fillStyle = f.col; c.beginPath(); c.arc(f.x, f.y, f.r, 0, 7); c.fill(); } c.globalAlpha = 1;
+  drawMyWall(s.wall / tune.wall_hp);
+  drawMe(s);
+  if (!LITE) for (const f of s.flakes) { c.fillStyle = 'rgba(255,255,255,0.85)'; c.beginPath(); c.arc(f.x, f.y, f.r, 0, 7); c.fill(); }
+  c.restore();
+  // snow on the "camera" when you are hit
+  for (const sp of s.splats) { c.globalAlpha = clamp(sp.t, 0, 1) * 0.92; c.fillStyle = '#ffffff'; for (let i = 0; i < 7; i++) { c.beginPath(); c.arc(sp.x + Math.cos(i * 0.9) * sp.r * 0.6, sp.y + Math.sin(i * 1.3) * sp.r * 0.5, sp.r * (0.35 + (i % 3) * 0.12), 0, 7); c.fill(); } } c.globalAlpha = 1;
+  if (s.hurtT > 0) { const g = c.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.8); g.addColorStop(0, 'rgba(120,170,255,0)'); g.addColorStop(1, `rgba(120,170,255,${s.hurtT})`); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+  paper();
+  // the aim
+  if (scene === 'play' && s.up > 0.5) { const k = s.charging ? clamp(s.charge / tune.charge_time, 0, 1) : 0, rad = 26 - k * 12; c.strokeStyle = k >= 1 ? LIME : CREAM; c.lineWidth = 3; c.beginPath(); c.arc(s.aimX, s.aimY, rad, 0, 7); c.stroke(); c.fillStyle = k >= 1 ? LIME : CREAM; c.beginPath(); c.arc(s.aimX, s.aimY, 3, 0, 7); c.fill(); if (k > 0) { c.strokeStyle = GOLD; c.lineWidth = 4; c.beginPath(); c.arc(s.aimX, s.aimY, rad + 8, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); c.stroke(); } }
+  drawHUD();
+}
+function heart(x, y, r, full) { c.fillStyle = full ? '#ff6b7a' : 'rgba(246,236,214,0.25)'; c.beginPath(); c.moveTo(x, y + r); c.bezierCurveTo(x - r * 2, y - r * 0.4, x - r * 0.8, y - r * 1.8, x, y - r * 0.6); c.bezierCurveTo(x + r * 0.8, y - r * 1.8, x + r * 2, y - r * 0.4, x, y + r); c.fill(); }
+const fmtT = t => Math.floor(t / 60) + ':' + (t % 60).toFixed(1).padStart(4, '0');
+function drawHUD() {
+  const s = state;
+  panel(12, 12, 186, 92); for (let k = 0; k < tune.player_hearts; k++) heart(34 + k * 27, 36, 9, k < s.hearts);
+  txt('WALL', 26, 62, 11, SOFT, 'left', 800); c.fillStyle = 'rgba(246,236,214,0.16)'; rr(64, 58, 118, 8, 4); c.fill(); if (s.wall > 0) { c.fillStyle = s.wall <= 2 ? RED : '#bfe0ff'; rr(64, 58, 118 * s.wall / tune.wall_hp, 8, 4); c.fill(); }
+  txt((s.free ? 'Free fight' : 'Level ' + (level + 1)) + ' · ' + fmtT(s.t), 26, 86, 13, CREAM, 'left', 600);
+  const left = s.rivals.filter(r => !r.out).length;
+  panel(W - 198, 12, 186, 74); txt(String(left), W - 110, 44, 34, CREAM, 'right', 800); txt(left === 1 ? 'rival left' : 'rivals left', W - 104, 50, 13, SOFT, 'left', 600); txt(s.L.name + ' · ' + s.L.sub, W - 26, 74, 11, SOFT, 'right', 600);
+  // the wind, as on a prayer flag
+  if (s.wind) { const wx = W / 2, wy = 30; panel(wx - 74, 14, 148, 32, 0.5, 16); txt('WIND', wx - 54, wy, 11, SOFT, 'left', 800); const n = Math.round(Math.abs(s.wind) * 3); txt((s.wind < 0 ? '◀'.repeat(n) : '▶'.repeat(n)) || '·', wx + 30, wy + 1, 14, Math.abs(s.wind) > 0.7 ? GOLD : CREAM, 'center', 900); }
+  // the meter, bottom centre: snowballs in hand, the throw's power
+  const tx = W / 2 + 40, ty = H - 34; panel(tx - 10, ty - 22, 300, 48, 0.45);
+  txt('SNOW', tx, ty - 9, 11, SOFT, 'left', 800); for (let k = 0; k < tune.ammo_max; k++) { c.fillStyle = k < s.ammo ? '#ffffff' : 'rgba(246,236,214,0.18)'; c.beginPath(); c.arc(tx + 52 + k * 20, ty - 9, 7, 0, 7); c.fill(); }
+  const k = s.charging ? clamp(s.charge / tune.charge_time, 0, 1) : 0; txt('POWER', tx + 52 + tune.ammo_max * 20 + 6, ty - 9, 11, SOFT, 'left', 800); const bx = tx + 52 + tune.ammo_max * 20 + 56; c.fillStyle = 'rgba(246,236,214,0.16)'; rr(bx, ty - 14, 280 - (bx - tx) - 10 + 0, 10, 5); c.fill(); if (k > 0) { c.fillStyle = k >= 1 ? LIME : GOLD; rr(bx, ty - 14, Math.max(10, (270 - (bx - tx)) * k), 10, 5); c.fill(); }
+  const hint = s.ammo === 0 ? (touchMode ? 'Hold DUCK to scoop snow' : 'Hold SPACE to duck and scoop') : s.up < 0.3 ? (s.ammo < tune.ammo_max ? 'Scooping…' : s.wall < tune.wall_hp ? 'Packing your wall…' : 'Full! Stand up to throw') : (touchMode ? 'Hold on the field to aim, let go to throw' : 'Hold click to charge, let go to throw');
+  txt(hint, tx, ty + 11, 11, s.ammo === 0 ? GOLD : CREAM, 'left', 700);
+  if (s.msgT > 0 && scene === 'play') { c.globalAlpha = Math.min(1, s.msgT * 2); const fs = s.tut ? 17 : 22; c.font = `800 ${fs}px ${FONT}`; const mw = c.measureText(s.msg).width, mx = s.tut ? Math.min(W - 192, W - 32 - mw / 2) : W / 2, my = s.tut ? 220 : 104, mh = s.tut ? 36 : 44; panel(mx - mw / 2 - 20, my, mw + 40, mh, 0.88); txt(s.msg, mx, my + mh / 2, fs, s.tut ? GOLD : CREAM, 'center', 800); c.globalAlpha = 1; }
+  if (s.countdown > 0) { const n = Math.ceil(s.countdown - 0.5); c.save(); c.shadowColor = 'rgba(30,18,30,0.5)'; c.shadowBlur = 12; txt(n > 0 ? String(n) : 'GO!', W / 2, H / 2 - 40, 90, n > 0 ? GOLD : LIME, 'center', 900); c.restore(); }
+  if (touchMode) { if (scene === 'play') drawTouchPads(); }
+  else { const h = 'Esc pause · R restart · Space duck · Mouse or arrows aim · M ' + (muted ? 'unmute' : 'mute') + ' · L detail: ' + (LITE ? 'Low' : 'High'); c.font = `500 11px ${FONT}`; panel(6, H - 22, c.measureText(h).width + 14, 18, 0.55, 6); txt(h, 13, H - 12, 11, 'rgba(246,236,214,0.9)', 'left', 500); }
+  drawTut();
+}
+
+// ---------------- menu, pause, results (the Tuktuk Dash screens) ----------------
+function menuBackdrop() { const L = LOOKS.manali; background(L, 1); c.fillStyle = 'rgba(18,14,28,0.18)'; c.fillRect(0, 0, W, H); const d = c.createLinearGradient(0, 0, 0, H); d.addColorStop(0, 'rgba(18,14,28,0.2)'); d.addColorStop(0.3, 'rgba(18,14,28,0.34)'); d.addColorStop(1, 'rgba(18,14,28,0.66)'); c.fillStyle = d; c.fillRect(0, 0, W, H); if (!LITE) { const t = performance.now() / 1000; c.fillStyle = 'rgba(255,255,255,0.8)'; for (let i = 0; i < 70; i++) { const x = (i * 137.5 + t * (12 + i % 7 * 3)) % W, y = (i * 71.3 + t * (30 + i % 5 * 9)) % H; c.beginPath(); c.arc(x, y, 1 + i % 3, 0, 7); c.fill(); } } paper(); }
+function cardBox(x, y, w, h, sel, focus) { panel(x, y, w, h, sel ? 0.78 : 0.5, 12); if (sel) { c.strokeStyle = focus ? GOLD : 'rgba(255,214,107,0.55)'; c.lineWidth = focus ? 3 : 2; rr(x, y, w, h, 12); c.stroke(); } }
+function drawMenu() {
+  const t = performance.now() / 1000; menuBackdrop();
+  c.save(); c.shadowColor = 'rgba(30,18,30,0.55)'; c.shadowBlur = 14; c.shadowOffsetY = 3; txt('BARF LADAI', W / 2, 52, 54, CREAM, 'center', 900); c.restore();
+  txt(freeMode ? 'Pick any place and how sharp the rivals are' : 'Career: win a fight to unlock the next place', W / 2, 92, 15, CREAM, 'center', 700);
+  ['Career', 'Free fight'].forEach((l, i) => { const x = W / 2 - 165 + i * 170, y = 110, sel = freeMode === i; zone(x, y - 6, 160, 46, () => { if (freeMode !== i) sfx.click(); freeMode = i; menuRow = 1; }); if (sel) { c.fillStyle = GOLD; rr(x, y, 160, 34, 17); c.fill(); } else panel(x, y, 160, 34, 0.5, 17); if (sel && menuRow === 0) { c.strokeStyle = CREAM; c.lineWidth = 3; rr(x, y, 160, 34, 17); c.stroke(); } txt(l, x + 80, y + 17, 16, sel ? INK : CREAM, 'center', 800); });
+  const un = unlocked(), sel = freeMode ? freeSel : menuSel;
+  LEVELS.forEach((LV, i) => {
+    const L = LOOKS[LV.look], x = 60 + (i % 4) * 215, y = 166 + Math.floor(i / 4) * 140, on = i === sel, locked = !freeMode && i > un;
+    cardBox(x - 6, y - 6, 207, 130, on, menuRow === 1);
+    zone(x - 6, y - 6, 207, 130, () => { if (locked) { sfx.lose(); return; } if (on) go(); else { if (freeMode) freeSel = i; else menuSel = i; menuRow = 1; sfx.click(); } });
+    c.save(); rr(x, y, 195, 72, 8); c.clip(); c.drawImage(thumb(i), x, y - 18, 195, 110); c.restore();
+    txt((freeMode ? '' : 'Level ' + (i + 1) + ' · ') + L.name, x + 10, y + 92, 17, on ? GOLD : CREAM, 'left', 900);
+    const rv = LV.rivals.some(r => r[3]) ? 'Boss + ' + (LV.rivals.length - 1) + ' rivals' : LV.rivals.length + (LV.rivals.length === 1 ? ' rival' : ' rivals'); txt(rv + (LV.wind ? ' · windy' : ''), x + 10, y + 111, 12, on ? CREAM : SOFT, 'left', 700);
+    if (!freeMode && save.stars[i]) { c.fillStyle = 'rgba(16,12,24,0.7)'; rr(x + 195 - 64, y + 4, 60, 22, 11); c.fill(); txt('★'.repeat(save.stars[i]) + '☆'.repeat(3 - save.stars[i]), x + 195 - 34, y + 15, 15, LIME, 'center', 900); }
+    if (locked) { c.fillStyle = 'rgba(16,12,24,0.66)'; rr(x - 6, y - 6, 207, 130, 12); c.fill(); txt('LOCKED', x + 97, y + 52, 16, CREAM, 'center', 900); txt('win level ' + i + ' first', x + 97, y + 72, 11, SOFT, 'center', 600); }
+  });
+  if (freeMode) ['Friendly rivals', 'Sharp rivals'].forEach((l, i) => { const x = W / 2 - 170 + i * 180, on = freeHard === i; zone(x, 440, 160, 44, () => { freeHard = i; menuRow = 2; sfx.click(); }); if (on) { c.fillStyle = GOLD; rr(x, 444, 160, 34, 10); c.fill(); } else panel(x, 444, 160, 34, 0.5, 10); if (on && menuRow === 2) { c.strokeStyle = CREAM; c.lineWidth = 3; rr(x, 444, 160, 34, 10); c.stroke(); } txt(l, x + 80, 461, 15, on ? INK : CREAM, 'center', 800); });
+  else txt(touchMode ? 'Tap a level, then FIGHT' : '↑↓ choose row  ·  ←→ choose level', W / 2, 452, 12, SOFT, 'center', 600);
+  button(W - 150, touchMode ? 94 : 14, 136, 34, 'How to play', () => { sfx.click(); newFight(0, false, false, true); }, null, CREAM, 14);
+  if (touchMode) { button(W / 2 - 110, 490, 220, 44, 'FIGHT  ▶', go, GOLD, INK, 22); button(W - 150, 14, 136, 34, muted ? 'Sound: off' : 'Sound: on', () => setMute(!muted), null, CREAM, 14); button(W - 150, 54, 136, 34, 'Detail: ' + (LITE ? 'Low' : 'High'), () => setLite(!LITE), null, CREAM, 14); }
+  else { txt('Space duck & scoop  ·  Mouse or arrows aim  ·  Hold click / F to charge, let go to throw  ·  M mute  ·  L detail (' + (LITE ? 'Low' : 'High') + ')', W / 2, freeMode ? 500 : 482, 13, CREAM, 'center', 700); const a = 0.65 + 0.35 * Math.sin(t * 3); c.globalAlpha = a; txt('Press ENTER to fight', W / 2, freeMode ? 524 : 514, 20, GOLD, 'center', 900); c.globalAlpha = 1; zone(W / 2 - 120, freeMode ? 508 : 498, 240, 34, go); }
+}
+function go() { const i = freeMode ? freeSel : menuSel; if (!freeMode && i > unlocked()) return; sfx.click(); newFight(i, !!freeMode, freeHard === 1); }
+function updateMenu() {
+  const un = unlocked(), rows = freeMode ? 2 : 1;
+  if (pressed.has('up') && menuRow > 0) { menuRow--; sfx.click(); } if (pressed.has('down') && menuRow < rows) { menuRow++; sfx.click(); }
+  if (pressed.has('left') || pressed.has('right')) { const d = pressed.has('right') ? 1 : -1; sfx.click(); if (menuRow === 0) freeMode = clamp(freeMode + d, 0, 1); else if (menuRow === 1) { if (freeMode) freeSel = clamp(freeSel + d, 0, LEVELS.length - 1); else menuSel = clamp(menuSel + d, 0, un); } else freeHard = clamp(freeHard + d, 0, 1); }
+  if (pressed.has('enter')) go();
+}
+function drawPause() {
+  c.fillStyle = 'rgba(18,14,28,0.5)'; c.fillRect(0, 0, W, H); panel(W / 2 - 170, 96, 340, 360, 0.72, 16); txt('Paused', W / 2, 140, 44, CREAM, 'center', 900);
+  ['Resume', 'Restart fight', 'End fight'].forEach((l, i) => { const y = 200 + i * 58, on = i === pauseSel; zone(W / 2 - 130, y - 4, 260, 52, () => pauseAction(i)); c.fillStyle = on ? GOLD : 'rgba(246,236,214,0.1)'; rr(W / 2 - 130, y, 260, 44, 12); c.fill(); txt(l, W / 2, y + 22, 19, on ? INK : CREAM, 'center', 800); });
+  if (touchMode) { button(W / 2 - 130, 380, 124, 40, muted ? 'Sound: off' : 'Sound: on', () => setMute(!muted), null, CREAM, 13); button(W / 2 + 6, 380, 124, 40, 'Detail: ' + (LITE ? 'Low' : 'High'), () => setLite(!LITE), null, CREAM, 13); }
+  else { txt('↑↓ choose · ENTER select · ESC resume · R restart', W / 2, 392, 14, SOFT, 'center', 600); txt('M ' + (muted ? 'unmute' : 'mute') + ' · L detail: ' + (LITE ? 'Low' : 'High'), W / 2, 416, 14, SOFT, 'center', 600); }
+}
+function pauseAction(i) { sfx.click(); if (i === 0) { scene = 'play'; musicOn = true; } else if (i === 1) restart(); else toMenu(); }
+const restart = () => newFight(level, state.free, state.hard);
+function toMenu() { scene = 'menu'; musicOn = true; if (state && !state.free) menuSel = Math.min(state.nextLvl != null ? state.nextLvl : level, unlocked()); menuRow = 1; }
+function pauseFight() { if (scene !== 'play') return; scene = 'pause'; pauseSel = 0; musicOn = false; held.clear(); if (state) state.charging = false; }
+function drawResults() {
+  drawFight(); const s = state; c.fillStyle = 'rgba(18,14,28,0.62)'; c.fillRect(0, 0, W, H);
+  const done = s.win && !s.free && level === LEVELS.length - 1;
+  txt(done ? 'CHAMPION OF THE HILLS!' : s.win ? 'YOU WIN!' : 'Snowed under!', W / 2, 74, 50, s.win ? GOLD : CREAM, 'center', 900);
+  txt((s.free ? 'Free fight · ' + (s.hard ? 'sharp rivals' : 'friendly rivals') : 'Level ' + (level + 1) + ' of ' + LEVELS.length) + ' · ' + s.L.name + ' · ' + s.L.sub, W / 2, 112, 16, SOFT, 'center', 600);
+  panel(W / 2 - 230, 138, 460, 262, 0.7, 14);
+  s.anim = (s.anim || 0) + 1 / 60;
+  for (let k = 0; k < 3; k++) { const got = s.stars > k, u = clamp((s.anim - 0.3 - k * 0.25) / 0.3, 0, 1), z = got ? (u > 0 ? 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2) : 0.01) : 1; c.save(); c.translate(W / 2 - 150 + k * 60, 186); c.scale(z, z); c.fillStyle = got ? LIME : 'rgba(246,236,214,0.22)'; star5(c, 0, 0, 22); c.restore(); }
+  const goals = [['Win the fight', s.win], ['Keep ' + tune.star_hearts + ' hearts', s.win && s.hearts >= tune.star_hearts], ['Hit ' + Math.round(tune.star_accuracy * 100) + '% of throws', s.win && s.acc >= tune.star_accuracy]];
+  goals.forEach(([g, ok], i) => txt((ok ? '✓ ' : '○ ') + g, W / 2 - 200, 236 + i * 26, 15, ok ? LIME : SOFT, 'left', 700));
+  [['Time', fmtT(s.t) + (s.record ? ' (best!)' : '')], ['Throws', s.throws], ['Hits', s.hits + ' (' + Math.round(s.acc * 100) + '%)'], ['Blocked by your wall', s.blocks], ['Hearts left', Math.max(0, s.hearts) + ' of ' + tune.player_hearts]].forEach(([k, v], i) => { txt(k, W / 2 + 30, 172 + i * 30, 16, SOFT, 'left', 600); txt(String(v), W / 2 + 205, 172 + i * 30, 16, CREAM, 'right', 800); });
+  if (s.unlockedNew) txt('Level ' + (s.nextLvl + 1) + ' unlocked: ' + LOOKS[LEVELS[s.nextLvl].look].name, W / 2, 426, 18, LIME, 'center', 800);
+  else if (!s.free && !s.win) txt('Win the fight to unlock the next place', W / 2, 426, 16, SOFT, 'center', 600);
+  const opts = (s.nextLvl != null ? [['Next level  ▶', () => newFight(s.nextLvl)]] : []).concat([[s.win ? 'Fight again' : 'Try again', restart], ['Menu', toMenu]]);
+  const bw = 180, gap = 16, x0 = W / 2 - (opts.length * bw + (opts.length - 1) * gap) / 2;
+  opts.forEach(([l, fn], i) => button(x0 + i * (bw + gap), 452, bw, 46, l, fn, i === 0 ? GOLD : null, i === 0 ? INK : CREAM, 18));
+  if (!touchMode) txt(s.nextLvl != null ? 'ENTER next level · R fight again · ESC menu' : 'ENTER fight again · ESC menu', W / 2, 520, 13, SOFT, 'center', 600);
+}
+
+// ---------------- input: keys, mouse, touch ----------------
+const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'duck', ShiftLeft: 'duck', ShiftRight: 'duck', KeyF: 'throw', KeyJ: 'throw', Enter: 'enter', KeyP: 'pause', Escape: 'pause', KeyM: 'mute', KeyR: 'restart', KeyL: 'detail' };
+const held = new Set(), pressed = new Set(), events = [];
+addEventListener('keydown', e => { const k = KEYS[e.code]; if (!k) return; e.preventDefault(); audioInit(); if (!e.repeat) pressed.add(k); held.add(k); });
+addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) held.delete(k); });
+addEventListener('blur', () => held.clear());
+let touchMode = matchMedia('(pointer: coarse)').matches || params.get('touch') === '1';
+const PADS = { duck: [96, 444, 72] };
+const ptrs = new Map(); let aimPtr = null;
+function toCanvas(e) { const b = cv.getBoundingClientRect(); return { x: (e.clientX - b.left) * W / b.width, y: (e.clientY - b.top) * H / b.height }; }
+const onPad = (p, k) => { const [x, y, r] = PADS[k]; return Math.hypot(p.x - x, p.y - y) < r * 1.3; };
+function goFullscreen() { const d = document.documentElement; if (document.fullscreenElement || !d.requestFullscreen) return; d.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {}); }
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault(); if (e.pointerType !== 'mouse') { if (!touchMode) touchMode = true; goFullscreen(); }
+  audioInit(); if (ac && ac.state === 'suspended') ac.resume();
+  const p = toCanvas(e); ptrs.set(e.pointerId, p);
+  for (let i = zones.length - 1; i >= 0; i--) { const z = zones[i]; if (p.x >= z.x && p.x <= z.x + z.w && p.y >= z.y && p.y <= z.y + z.h) { z.fn(); return; } }
+  if (scene !== 'play') return;
+  if (touchMode && onPad(p, 'duck')) { held.add('duck'); return; }
+  if (e.button === 2) { held.add('duck'); return; }
+  aimPtr = e.pointerId; state.aimX = clamp(p.x, 20, W - 20); state.aimY = clamp(p.y, 120, 470); held.add('throw'); pressed.add('throw');
+});
+cv.addEventListener('pointermove', e => { const p = toCanvas(e); if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, p); if (scene === 'play' && state && (e.pointerId === aimPtr || (e.pointerType === 'mouse'))) { state.aimX = clamp(p.x, 20, W - 20); state.aimY = clamp(p.y, 120, 470); } });
+function endPtr(e) { const p = ptrs.get(e.pointerId); ptrs.delete(e.pointerId); if (e.pointerId === aimPtr) { aimPtr = null; held.delete('throw'); } if (e.button === 2 || (p && touchMode && onPad(p, 'duck'))) held.delete('duck'); if (touchMode && ![...ptrs.values()].some(q => onPad(q, 'duck'))) held.delete('duck'); }
+for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, endPtr);
+cv.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseFight(); if (ac) ac.suspend(); } else if (ac) ac.resume(); });
+addEventListener('resize', () => { if (touchMode && innerHeight > innerWidth) pauseFight(); });
+function drawTouchPads() {
+  const [x, y, r] = PADS.duck, on = held.has('duck');
+  c.fillStyle = on ? 'rgba(255,214,107,0.62)' : 'rgba(22,18,32,0.4)'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.fillStyle = 'rgba(255,248,230,0.12)'; c.beginPath(); c.arc(x, y - r * 0.25, r * 0.72, Math.PI * 1.1, Math.PI * 1.9); c.fill();
+  c.strokeStyle = on ? GOLD : 'rgba(246,236,214,0.7)'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); txt('DUCK', x, y + 1, 22, on ? INK : CREAM, 'center', 900);
+  button(W / 2 - 30, 52, 60, 36, 'II', pauseFight, null, CREAM, 18);
+}
+function setMute(v) { muted = v; try { localStorage.setItem('barfladai.mute', v ? '1' : '0'); } catch (e) {} }
+function setLite(v) { LITE = v; try { localStorage.setItem('barfladai.detail', v ? 'low' : 'high'); } catch (e) {} fit(); }
+
+// ---------------- the loop ----------------
+function update(dt) {
+  if (pressed.has('mute')) setMute(!muted); if (pressed.has('detail')) setLite(!LITE);
+  if (scene === 'menu') updateMenu();
+  else if (scene === 'pause') { if (pressed.has('up')) { pauseSel = (pauseSel + 2) % 3; sfx.click(); } if (pressed.has('down')) { pauseSel = (pauseSel + 1) % 3; sfx.click(); } if (pressed.has('pause')) { scene = 'play'; musicOn = true; } else if (pressed.has('restart')) restart(); else if (pressed.has('enter')) pauseAction(pauseSel); }
+  else if (scene === 'results') { if (pressed.has('enter')) { if (state.nextLvl != null) newFight(state.nextLvl); else restart(); } else if (pressed.has('restart')) restart(); else if (pressed.has('pause')) toMenu(); }
+  else if (scene === 'play') { if (pressed.has('restart')) restart(); else if (pressed.has('pause')) pauseFight(); else updateFight(dt); }
+  pressed.clear(); musicTick();
+}
+function draw() { zones = []; if (scene === 'menu') drawMenu(); else if (scene === 'play') drawFight(); else if (scene === 'pause') { drawFight(); drawPause(); } else if (scene === 'results') drawResults(); }
+let last = performance.now(), acc = 0;
+function frame(now) { acc += Math.min(0.25, (now - last) / 1000); last = now; while (acc >= STEP) { update(STEP); acc -= STEP; } draw(); requestAnimationFrame(frame); }
+window.game = {
+  get scene() { return scene; }, get state() { return state; }, get save() { return save; }, events, LEVELS,
+  start(i = 0, free = false, hard = false, tut = false) { newFight(i, free, hard, tut); }, menu() { toMenu(); }, skipTut() { tutEnd(true); },
+  press(k) { const q = KEYS[k] || k; pressed.add(q); held.add(q); }, hold(k, down = true) { const q = KEYS[k] || k; down ? held.add(q) : held.delete(q); },
+  aim(x, y) { if (state) { state.aimX = x; state.aimY = y; } },
+  step(n = 1) { for (let i = 0; i < n; i++) update(STEP); draw(); }, sim(n = 1) { for (let i = 0; i < n; i++) update(STEP); },
+};
+fit();
+if (params.get('scene') === 'play') newFight(clamp(Number(params.get('level') || 1) - 1, 0, LEVELS.length - 1));
+draw(); if (!MANUAL) requestAnimationFrame(frame);
+})();
+</script>
+<!-- seo-body --><section id="about" class="pyg-about" hidden aria-labelledby="pyg-about-h"><div class="in"><h1 id="pyg-about-h" tabindex="-1">बर्फ़ लड़ाई (Barf Ladai): पहाड़ों में मुफ़्त स्नोबॉल फ़ाइट गेम</h1><p class="pyg-lead">फ़ोन, टैबलेट या कंप्यूटर के ब्राउज़र में मुफ़्त खेलें। न साइन-अप, न डाउनलोड, न विज्ञापन। अंग्रेज़ी, बांग्ला, ओड़िया, तमिल, तेलुगु और कन्नड़ में भी।</p><div class="pyg-acts"><a class="pyg-play" href="/hi/barf-ladai/">&#9654; बर्फ़ लड़ाई खेलें</a><button type="button" class="pyg-share">शेयर करें</button></div><h2>बर्फ़ लड़ाई के बारे में</h2><p>बर्फ़ लड़ाई भारत के पहाड़ों में खेली जाने वाली बर्फ़ के गोलों की लड़ाई है, जो जमी हुई बर्फ़ की दीवार के पीछे से खेली जाती है। उठिए, निशाना लगाइए और फेंकिए, फिर दूसरी तरफ़ के गोले आने से पहले झुक जाइए। सर्दियों की आठ जगहों पर लड़ें, शिमला के रिज से लेकर गंगटोक तक, जहाँ बंटी भैया इंतज़ार कर रहे हैं। एक छोटा ट्यूटोरियल हर चाल सिखाता है।</p><h2>कैसे खेलें</h2><ol><li>झुको बटन दबाए रखें, दीवार के पीछे छिपें और तीन गोले तक बना लें।</li><li>खड़े होकर किसी विरोधी पर निशाना लगाएँ और ज़ोर भरने के लिए दबाए रखें। छोड़ते ही गोला जाता है: पूरे ज़ोर वाला गोला तेज़ और सीधा उड़ता है।</li><li>लाल ! का मतलब है कि गोला आ रहा है। उसके गिरने से पहले झुक जाएँ, तो चोट दीवार पर लगेगी।</li><li>जब सारे विरोधी बाहर हो जाएँ, आप जीत जाते हैं। तीनों दिल बचाकर रखें और आधे गोले निशाने पर लगें तो तीन सितारे।</li></ol><h2>कंट्रोल</h2><h3>फ़ोन और टैबलेट</h3><p>फ़ोन को आड़ा पकड़ें। छिपने और गोले बनाने के लिए झुको बटन दबाए रखें। निशाना लगाने और ज़ोर भरने के लिए मैदान पर कहीं भी छूकर दबाए रखें, फिर छोड़कर फेंकें। II से गेम रुकता है।</p><h3>कीबोर्ड और माउस</h3><p>झुकने के लिए Space (या राइट-क्लिक) दबाए रखें। माउस या तीर वाली कुंजियों से निशाना लगाएँ, ज़ोर भरने के लिए माउस बटन या F दबाए रखें और छोड़कर फेंकें। Esc से गेम रुकता है, R से दोबारा शुरू, M से आवाज़ बंद, L से डिटेल बदलें।</p><h2>आपको यह क्यों पसंद आएगा</h2><p>हर गोला एक छोटा जुआ है: पूरे ज़ोर वाले शॉट के लिए खड़े रहें, या अभी झुककर सुरक्षित रहें।</p><h2>और गेम खेलें</h2><ul class="pyg-more"><li><a href="/mohalla-match/" data-rec="mohalla-match"><img src="/img/mohalla-match.jpg" alt="मोहल्ला मैच: 3D गली क्रिकेट मैच में गेंद का सामना करता बल्लेबाज़" width="640" height="360" loading="lazy"><b>मोहल्ला मैच</b><span>क्रिकेट गेम</span></a></li><li><a href="/hi/ek-tappa/" data-rec="ek-tappa"><img src="/img/ek-tappa.jpg" alt="एक टप्पा: एक पतली भारतीय गली में बल्लेबाज़ पेंट की हुई दीवार की ओर टेनिस बॉल मारता हुआ" width="640" height="360" loading="lazy"><b>एक टप्पा</b><span>गली क्रिकेट गेम</span></a></li><li><a href="/hi/navratna/" data-rec="navratna"><img src="/img/navratna.jpg" alt="नवरत्न: जौहरी की मख़मली ट्रे पर रंग-बिरंगे रत्नों की पंक्तियाँ" width="640" height="360" loading="lazy"><b>नवरत्न</b><span>रत्न पहेली गेम</span></a></li><li><a href="/hi/garma-garam/" data-rec="garma-garam"><img src="/img/garma-garam.jpg" alt="गरमा गरम: ऊपर से दिखता एक डिलीवरी स्कूटर, जो रंगीन भारतीय शहर से गुज़र रहा है" width="640" height="360" loading="lazy"><b>गरमा गरम</b><span>डिलीवरी गेम</span></a></li></ul><p><a href="/hi/">Play Your Game पर सारे मुफ़्त गेम</a> &middot; <a href="/privacy.html">प्राइवेसी</a></p></div></section><!-- /seo-body -->
+<script src="/nav.js" defer></script>
+</body>
+</html>

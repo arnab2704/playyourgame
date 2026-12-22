@@ -9,7 +9,10 @@
   var KEY = 'pyg-lang', lang = 'en', chosen = null;
   try { chosen = localStorage.getItem(KEY); } catch (e) {}
   var asked = /[?&]lang=([a-z]{2})\b/.exec(location.search);
-  if (asked && LANGS[asked[1]]) lang = asked[1];
+  // a page of its own in a language (/hi/ek-tappa/, made by seo/build.mjs) is always in that language, and makes it the choice
+  var PRE = /^\/(hi|bn|or|ta|te|kn)(?=\/)/, at = PRE.exec(location.pathname);
+  if (at) { lang = at[1]; try { localStorage.setItem(KEY, lang); } catch (e) {} }
+  else if (asked && LANGS[asked[1]]) lang = asked[1];
   else if (chosen && LANGS[chosen]) lang = chosen;
   else { // first visit: the first language of the device that the site has
     var ls = navigator.languages || [navigator.language || 'en'];
@@ -77,12 +80,12 @@
     v = v === s.trim() ? s : a + v + b;
     if (cache.size > 4000) cache.clear(); cache.set(s, v); return v;
   }
-  function set(l) { if (!LANGS[l]) return; try { localStorage.setItem(KEY, l); } catch (e) {} var u = new URL(location.href); u.searchParams.delete('lang'); u.href === location.href ? location.reload() : location.replace(u.href); }
+  function set(l) { if (!LANGS[l]) return; try { localStorage.setItem(KEY, l); } catch (e) {} var u = new URL(location.href); u.searchParams.delete('lang'); if (at && l !== at[1]) u.pathname = u.pathname.replace(PRE, '') || '/'; u.href === location.href ? location.reload() : location.replace(u.href); }
   window.PYG = { lang: lang, LANGS: LANGS, t: t, raw: raw, add: add, set: set, missing: missing };
   if (lang === 'en') return;
 
   document.documentElement.lang = lang;
-  var slug = location.pathname.split('/').filter(Boolean)[0] || '', files = ['common'];
+  var slug = location.pathname.replace(PRE, '').split('/').filter(Boolean)[0] || '', files = ['common'];
   if (DONE.indexOf(slug) >= 0) files.push(slug);
   files.forEach(function (f) { document.write('<script src="/lang/' + lang + '/' + f + '.js"><\/script>'); }); // before the game's own scripts run
 
