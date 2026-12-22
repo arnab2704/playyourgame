@@ -75,6 +75,19 @@
   if (me) window.PYGA_PAGE = gameProps(me);
   if (!document.querySelector('script[src="/analytics.js"]')) { var as = document.createElement('script'); as.src = '/analytics.js'; as.async = true; document.head.appendChild(as); }
   if (me) track('game_page_view');
+  // WhatsApp share: the app on a phone, WhatsApp Web on a computer, with a short line and this page's address
+  function waHref() {
+    var url = (document.querySelector('link[rel=canonical]') || {}).href || location.href.split('#')[0], T = window.PYG ? PYG.t : function (x) { return x; };
+    // a language page's About heading starts with the game's own name there: 'कंचे (Kanche): ...'
+    var h = about && about.querySelector('h1'), nm = me && h && h.textContent.indexOf(' (' + me.name + ')') > 0 ? h.textContent.split(' (' + me.name + ')')[0] : me && me.name;
+    var line = me ? T('Play {} free in your browser. No sign-up, no download.').replace('{}', nm) : document.title;
+    return 'https://wa.me/?text=' + encodeURIComponent(line + '\n' + url);
+  }
+  function waLink(cls, label, where) {
+    var a = document.createElement('a'); a.className = cls; a.href = waHref(); a.target = '_blank'; a.rel = 'noopener'; a.textContent = label;
+    a.addEventListener('click', function () { a.href = waHref(); track('game_share', { result: 'whatsapp_' + where }); });
+    return a;
+  }
   function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function keep(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   // the home page lists recently played games first
@@ -117,6 +130,7 @@
     '#about .pyg-acts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}' +
     '#about .pyg-play,#about .pyg-share{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font:900 15px/1 "Arial Black","Segoe UI Black",system-ui,sans-serif;text-decoration:none;cursor:pointer}' +
     '#about .pyg-play{background:#a6ff3b;color:#0b0b14;border:0}#about .pyg-share{background:transparent;color:#f4f1ff;border:2px solid rgba(255,255,255,.3)}' +
+    '#about .pyg-wa{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;font:900 15px/1 "Arial Black","Segoe UI Black",system-ui,sans-serif;text-decoration:none;background:#25d366;color:#06301a}' +
     '#about .pyg-more{list-style:none;padding:0;margin:8px 0 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}' +
     '#about .pyg-more a{display:block;padding:6px;border-radius:12px;background:#14142a;border:1px solid #2a2a44;color:#f4f1ff;text-decoration:none}#about .pyg-more a:hover,#about .pyg-more a:focus-visible{border-color:#a6ff3b}' +
     '#about .pyg-more img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px}#about .pyg-more b{display:block;margin:6px 2px 0;font-size:14px}#about .pyg-more span{display:block;margin:0 2px 2px;font-size:12px;color:#b9b6d6}' +
@@ -130,6 +144,7 @@
     '#pyg-rec .ls a{display:block;min-height:44px;padding:4px;border-radius:10px;color:#fff4e0;text-decoration:none;text-align:center}#pyg-rec .ls a:hover{background:rgba(255,255,255,.08)}' +
     '#pyg-rec .ls img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:2px solid var(--acc)}' +
     '#pyg-rec .ls b{display:block;margin-top:4px;font:800 12px/1.15 system-ui,sans-serif}' +
+    '#pyg-rec .wa{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:8px;border-radius:12px;background:#25d366;color:#06301a;font:800 13px system-ui,sans-serif;text-decoration:none}' +
     '#pyg-rec .in2{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin-top:8px;border:1px solid rgba(169,255,69,.5);border-radius:12px;background:rgba(169,255,69,.12);color:#a9ff45;font:800 13px system-ui,sans-serif;cursor:pointer}' +
     '#pyg-rec a:focus-visible,#pyg-rec button:focus-visible{outline:3px solid #49e7ff;outline-offset:2px}' +
     '#pyg-rec .tg{display:none}' +
@@ -203,6 +218,7 @@
     about.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAbout(); });
     var pl = about.querySelector('.pyg-play'); if (pl) pl.addEventListener('click', function (e) { e.preventDefault(); closeAbout(); });
     var sh = about.querySelector('.pyg-share');
+    if (sh) sh.parentNode.insertBefore(waLink('pyg-wa', 'WhatsApp', 'about'), sh.nextSibling);
     if (sh) sh.addEventListener('click', function () {
       var url = (document.querySelector('link[rel=canonical]') || {}).href || location.href.split('#')[0], title = me ? me.name + ' \u00b7 Play Your Game' : document.title;
       if (navigator.share) { navigator.share({ title: title, text: me ? 'Play ' + me.name + ', free in your browser' : title, url: url }).catch(function () {}); return; }
@@ -227,12 +243,13 @@
     if (rec || recDone || !me) return; recDone = true;
     var list = similar().slice(0, 3), h = '<div class="hd"><span>More like ' + me.name + '</span><button class="x" type="button" aria-label="Close suggestions">\u2715</button></div><div class="ls">';
     list.forEach(function (g) { h += '<a href="/' + g.slug + '/" data-rec="' + g.slug + '" style="--acc:' + g.acc + '"><img src="/img/' + g.slug + '.jpg" alt="" loading="lazy"><b>' + g.name + '</b></a>'; });
-    h += '</div>' + (canInstall() ? '<button class="in2" type="button">Install app \u00b7 play offline</button>' : '');
+    h += '</div><a class="wa" href="#">Challenge friends on WhatsApp</a>' + (canInstall() ? '<button class="in2" type="button">Install app \u00b7 play offline</button>' : '');
     rec = document.createElement('aside'); rec.id = 'pyg-rec'; rec.setAttribute('aria-label', 'Games like this one'); rec.innerHTML = h;
     ['pointerdown', 'pointerup', 'mousedown', 'touchstart', 'click', 'keydown'].forEach(function (t) { rec.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
     rec.insertAdjacentHTML('afterbegin', '<button class="tg" type="button" aria-expanded="false">More games \u25b8</button>');
     rec.querySelector('.tg').addEventListener('click', function () { rec.classList.add('open'); var a = rec.querySelector('.ls a'); if (a) a.focus(); });
     rec.querySelector('.x').addEventListener('click', hideRec);
+    var wa = rec.querySelector('.wa'); wa.replaceWith(waLink('wa', wa.textContent, 'results'));
     var ib = rec.querySelector('.in2');
     if (ib) ib.addEventListener('click', function () {
       if (!deferred) return; deferred.prompt(); track('pwa_install_prompt_shown', { result: 'after_round' });
