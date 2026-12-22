@@ -9,20 +9,19 @@ window.CONFIG = {
   hoof_volume:     { value: 1,    min: 0,    max: 2,    step: 0.05 },  // your own horse's hooves: they are the beat
   crowd_volume:    { value: 0.7,  min: 0,    max: 2,    step: 0.05 },
 
-  // the gallop: one stride is four hoof beats, ta-ka-ta-DUM; you urge on the DUM
+  // the gallop: one stride is four hoof beats; the stride quickens with speed (sound and legs only)
   stride_base:     { value: 1.2,  min: 0.6,  max: 2.5,  step: 0.05 },  // strides per second at a standstill canter
   stride_per_ms:   { value: 0.058, min: 0,   max: 0.15, step: 0.002 }, // extra strides per second for each m/s of speed
-  perfect_window:  { value: 0.06, min: 0.02, max: 0.2,  step: 0.005 }, // seconds either side of the beat for a perfect urge
-  good_window:     { value: 0.12, min: 0.04, max: 0.3,  step: 0.005 }, // seconds either side for a good one; outside it breaks the stride
-  help_widen:      { value: 1.45, min: 1,    max: 2.5,  step: 0.05 },  // rhythm help multiplies both windows by this
-  beat_offset:     { value: 0.02, min: -0.15, max: 0.15, step: 0.005 }, // seconds: a tap this late still lands dead on the beat
-  push_perfect:    { value: 0.24, min: 0,    max: 0.6,  step: 0.01 },  // effort added by a perfect urge (effort runs 0..1)
-  push_good:       { value: 0.14, min: 0,    max: 0.6,  step: 0.01 },
-  push_miss:       { value: -0.08, min: -0.5, max: 0.2, step: 0.01 },
-  miss_slow:       { value: 0.04, min: 0,    max: 0.2,  step: 0.005 }, // share of speed lost when the stride breaks
-  push_decay:      { value: 0.5,  min: 0.1,  max: 2,    step: 0.05 },  // how fast effort fades with no urging: the share lost each second, as a rate
-  streak_bonus:    { value: 0.006, min: 0,   max: 0.03, step: 0.001 }, // top speed added per perfect in a row
+
+  // urging: tap any time, no beat to hit. Each tap adds effort; effort fades when you stop
+  push_tap:        { value: 0.25, min: 0.05, max: 0.6,  step: 0.01 },  // effort added by one tap (effort runs 0..1): about 4 taps a second holds it full
+  push_decay:      { value: 1,    min: 0.1,  max: 3,    step: 0.05 },  // how fast effort fades with no tapping: the share lost each second, as a rate
+  urge_cost_tap:   { value: 0.002, min: 0,   max: 0.03, step: 0.001 }, // breath per tap, so tapping past full effort only wastes breath
+  streak_bonus:    { value: 0.006, min: 0,   max: 0.03, step: 0.001 }, // top speed added per point of streak
   streak_max:      { value: 10,   min: 0,    max: 30,   step: 1 },
+  ride_streak:     { value: 6,    min: 0,    max: 30,   step: 1 },     // streak a horse rides with above half effort (yours, and a skill-1 rival)
+  urge_cost_perfect: { value: 0.003, min: 0, max: 0.05, step: 0.001 }, // a skilled rival's urging cost per stride
+  urge_cost_good:  { value: 0.006, min: 0,   max: 0.05, step: 0.001 }, // an unskilled rival's
 
   // speed (metres per second; a racehorse flat out runs about 17 to 19)
   cruise_share:    { value: 0.72, min: 0.4,  max: 0.95, step: 0.01 },  // speed with no effort, share of the horse's top speed
@@ -33,9 +32,6 @@ window.CONFIG = {
   // breath (stamina, 0..1)
   breath_drain:    { value: 0.032, min: 0,   max: 0.2,  step: 0.002 }, // per second at full effort
   drain_curve:     { value: 2,    min: 1,    max: 3,    step: 0.1 },   // breath used grows as effort to this power: a medium pace is cheap, flat out is dear
-  urge_cost_perfect: { value: 0.003, min: 0, max: 0.05, step: 0.001 },
-  urge_cost_good:  { value: 0.006, min: 0,   max: 0.05, step: 0.001 },
-  urge_cost_miss:  { value: 0.018, min: 0,   max: 0.08, step: 0.001 },
   breath_recover:  { value: 0.055, min: 0,   max: 0.2,  step: 0.002 }, // per second with no effort
   ease_effort:     { value: 0.3,  min: 0.05, max: 0.8,  step: 0.01 },  // below this effort, breath comes back
   draft_recover:   { value: 0.035, min: 0,   max: 0.2,  step: 0.002 }, // extra per second riding close behind a horse
@@ -70,13 +66,12 @@ window.CONFIG = {
   rating_lose_again: { value: -0.1, min: -1, max: 0,    step: 0.01 },  // extra after a second loss in a row
   rating_skill:    { value: 0.28, min: 0,    max: 0.6,  step: 0.01 },  // rival skill added per point of rating
   rating_speed:    { value: 0.025, min: 0,   max: 0.1,  step: 0.001 }, // rival top speed share added per point of rating
-  help_after_misses: { value: 3,  min: 1,    max: 10,   step: 1 },     // misses in a row that switch rhythm help on (Auto)
-  help_off_after:  { value: 8,    min: 2,    max: 30,   step: 1 },     // good or perfect urges in a row that switch it off again (Auto)
 
   // how the rivals ride
   ai_effort_base:  { value: 0.5,  min: 0,    max: 1,    step: 0.01 },  // the most effort a rival of skill 0 can hold
   ai_effort_skill: { value: 0.5,  min: 0,    max: 1,    step: 0.01 },  // more effort a rival can hold per point of skill
   ai_stumble:      { value: 0.05, min: 0,    max: 0.3,  step: 0.005 }, // chance a rival of skill 0 breaks stride on a beat at full effort
+  miss_slow:       { value: 0.04, min: 0,    max: 0.2,  step: 0.005 }, // share of speed a rival loses when it breaks stride
   ai_think:        { value: 0.4,  min: 0.1,  max: 2,    step: 0.05 },  // seconds between a rival's looks for a better lane
   ai_jump_spread:  { value: 0.9,  min: 0,    max: 2,    step: 0.05 },  // how far off a rival of skill 0 times a jump
   ai_save:         { value: 0.12, min: 0,    max: 0.5,  step: 0.01 },  // spare breath a rival of skill 0 keeps over what the final stretch needs

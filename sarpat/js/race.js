@@ -39,8 +39,7 @@ function make(mi, opts, rng) {
   const jumps = (M.jumps || []).map(([x, kind]) => ({ x, kind, len: JUMP_LEN[kind] }));
   const patches = [];
   if (M.patches) { const P = M.patches; for (let x = 120; x < M.dist - 120; x += P.every * (0.7 + rng() * 0.6)) { if (jumps.some(j => Math.abs(j.x - x) < 18)) continue; patches.push({ x, len: P.len[0] + rng() * (P.len[1] - P.len[0]), lane: Math.floor(rng() * 4), kind: P.kind }); } }
-  const helpMode = opts.help || 'auto';
-  return { mi, M, horses, looks, jumps, patches, t: 0, run: false, final: false, helpMode, help: helpMode === 'on', rating: R };
+  return { mi, M, horses, looks, jumps, patches, t: 0, run: false, final: false, rating: R };
 }
 
 const sameLane = (a, b) => Math.abs(a.lane - b.lane) < 0.6;
@@ -66,24 +65,12 @@ function jump(S, h, on) {
   h.air = h.airT = h.airDur; h.br = Math.max(0, h.br - T.jump_cost); on && on('jump', h); return true;
 }
 const stride = h => T.stride_base + T.stride_per_ms * h.v; // strides per second
-// a tap: judged by its time from the nearest DUM. Returns perfect, good or miss.
+// a tap: any time, no beat to hit. Each one adds effort and costs a little breath.
 function urge(S, h, on) {
   if (!S.run || h.fin != null) return null;
-  const f = stride(h), late = h.ph / f - T.beat_offset, early = (1 - h.ph) / f + T.beat_offset;
-  const err = late < early ? late : -early, id = late < early ? h.beats : h.beats + 1, k = S.help ? T.help_widen : 1;
-  let g = Math.abs(err) <= T.perfect_window * k ? 'perfect' : Math.abs(err) <= T.good_window * k ? 'good' : 'miss';
-  if (id === h.judged) g = 'miss'; // one urge a stride: tapping twice breaks it
-  h.judged = id; h.lastUrge = h.beats; h.urgeT = 1;
-  if (g === 'perfect') { h.p += T.push_perfect; h.streak++; h.br -= T.urge_cost_perfect * h.drain; h.misses = 0; h.goods++; }
-  else if (g === 'good') { h.p += T.push_good; h.br -= T.urge_cost_good * h.drain; h.misses = 0; h.goods++; }
-  else { h.p += T.push_miss; h.streak = 0; h.v *= 1 - T.miss_slow; h.br -= T.urge_cost_miss * h.drain; h.misses++; h.goods = 0; }
-  h.p = clamp(h.p, 0, 1); h.br = Math.max(0, h.br);
-  on && on('urge', h, { g, err });
-  if (S.helpMode === 'auto') { // rhythm help: on after misses in a row, off again once the beat is found
-    if (!S.help && h.misses >= T.help_after_misses) { S.help = true; on && on('help', h, true); }
-    else if (S.help && h.goods >= T.help_off_after) { S.help = false; on && on('help', h, false); }
-  }
-  return g;
+  h.p = clamp(h.p + T.push_tap, 0, 1); h.br = Math.max(0, h.br - T.urge_cost_tap * h.drain); h.urgeT = 1; h.lastUrge = h.beats;
+  on && on('urge', h, { p: h.p });
+  return h.p;
 }
 
 // a rival's riding: how hard, which lane, when to jump
@@ -111,7 +98,7 @@ function think(S, h, dt, rng, on) {
   }
   const cap = clamp(T.ai_effort_base + T.ai_effort_skill * h.skill, 0, 1);
   h.p += (Math.min(want, cap) - h.p) * Math.min(1, dt * 2.5);
-  h.streak = h.p > 0.5 ? Math.round(h.skill * T.streak_max * 0.6) : 0;
+  h.streak = h.p > 0.5 ? Math.round(h.skill * T.ride_streak) : 0;
   // lanes, a few times a second
   if ((h.think -= dt) <= 0 && h.fin == null && h.air <= 0) {
     h.think = T.ai_think * (0.7 + rng() * 0.6);
@@ -140,7 +127,7 @@ function step(S, dt, rng, on) {
   for (const h of S.horses) {
     if (!S.run) continue;
     if (!h.me) think(S, h, dt, rng, on);
-    else { h.p *= Math.exp(-T.push_decay * dt); if (h.fin != null) h.p = 0; }
+    else { h.p *= Math.exp(-T.push_decay * dt); if (h.fin != null) h.p = 0; h.streak = h.p > 0.5 && !h.tired ? T.ride_streak : 0; }
     h.cd = Math.max(0, h.cd - dt); h.urgeT = Math.max(0, h.urgeT - dt * 4);
     // riding behind: close behind a horse in your lane, the air is easier
     const [a, gap] = ahead(S, h), space = gap - T.horse_length;
@@ -171,7 +158,6 @@ function step(S, dt, rng, on) {
     for (let k = 0; k < 3; k++) if (was < FOOT[k] && h.ph >= FOOT[k]) on && on('foot', h, k);
     if (h.ph >= 1) {
       h.ph -= 1; h.beats++; on && on('beat', h);
-      if (h.me && h.beats - h.lastUrge > 2) h.streak = 0; // you let go of the reins: the streak ends
       if (!h.me && h.p > 0.3 && rng() < T.ai_stumble * (1 - h.skill) * h.p) { h.v *= 1 - T.miss_slow; h.p = Math.max(0, h.p - 0.1); on && on('stumble', h); }
     }
     // lanes

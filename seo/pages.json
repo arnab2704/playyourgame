@@ -896,26 +896,26 @@
     ]
   },
   "sarpat": {
-    "about": "Sarpat is a horse race across India, ridden to the beat of the gallop. Tap as the big hoof lands to urge your horse on, but every urge costs breath: save some for the end. Ride behind a rival to get breath back, change lanes when boxed in, and jump hay bales, ditches and stone walls on time. Race eight meets, from the Pushkar fair to the rainy Kolkata maidan and the Ladakh plateau, against rivals who adapt to how you ride.",
+    "about": "Sarpat is a horse race across India. Tap to urge your horse on: the faster you tap, the harder it runs, but riding hard costs breath, so save some for the end. Ride behind a rival to get breath back, change lanes when boxed in, and jump hay bales, ditches and stone walls on time. Race eight meets, from the Pushkar fair to the rainy Kolkata maidan and the Ladakh plateau, against rivals who adapt to how you ride.",
     "how": [
-      "Tap as the big hoof lands, the DUM, when the ring closes. Urges on the beat speed your horse up.",
-      "Every urge costs breath. Ease off to get it back, and save some for the last 300 m.",
+      "Tap URGE or Space: the faster you tap, the harder your horse runs.",
+      "Riding hard costs breath. Tap slower or stop to get it back, and save some for the last 300 m.",
       "Ride close behind a horse to win breath back. If a slower horse boxes you in, change lane.",
       "Jump as you reach the chalk mark before each jump. Finish in the top three to open the next meet."
     ],
-    "touch": "Tap URGE on the beat of the gallop. The up and down buttons change lane and JUMP clears the jumps. II pauses. Sideways is best, but it also plays held upright.",
-    "keys": "Space urges on the beat. Up and Down (or W and S) change lane, J or Shift jumps. P or Esc pauses, R restarts the race, M mutes.",
-    "why": "Each race is a choice between speed now and breath for later, played to the rhythm of the hooves.",
+    "touch": "Tap URGE, or anywhere on the track, to urge your horse on. The up and down buttons change lane and JUMP clears the jumps. II pauses. Sideways is best, but it also plays held upright.",
+    "keys": "Tap Space to urge; tap faster to ride harder. Up and Down (or W and S) change lane, J or Shift jumps. P or Esc pauses, R restarts the race, M mutes.",
+    "why": "Each race is a choice between speed now and breath for later.",
     "shot": "horses and riders racing past the crowd at the Pushkar fair",
     "tips": [
-      "In the middle of a race, urge on every other beat; go all out in the last 300 m.",
+      "In the middle of a race, tap at an easy pace; go flat out in the last 300 m.",
       "Sit right behind a rival on the long straights: your breath comes back faster.",
-      "If you keep missing the beat, rhythm help turns on and widens the window until you have it."
+      "Watch the ring over your horse: it fills as you tap and turns gold when you are flat out."
     ],
     "faq": [
       [
         "How do I make my horse go faster?",
-        "Tap URGE, or press Space, just as the big hoof lands: the DUM, when the ring closes. Taps off the beat count as misses and cost breath."
+        "Tap URGE, or press Space, faster: about four taps a second is flat out. There is no beat to hit."
       ],
       [
         "How do I get three stars?",

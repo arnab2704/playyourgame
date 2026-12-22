@@ -19,7 +19,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + 
 const vr = P.prng(4242); // looks only (dust, rain): never gameplay
 const FONT = 'system-ui, "Segoe UI", sans-serif', INK = '#1d1420', CREAM = '#fbf3e2', GOLD = '#ffcf5a', SOFT = 'rgba(251,243,226,0.82)', RED = '#e0483a', GREEN = '#7ad66a';
 const ORD = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
-const RIVALS_SET = ['Adaptive', 'Easy', 'Normal', 'Hard'], HELP_SET = ['Auto', 'On', 'Off'];
+const RIVALS_SET = ['Adaptive', 'Easy', 'Normal', 'Hard'];
 
 // ---------------- saved progress ----------------
 const SAVE_KEY = 'sarpat-v1';
@@ -86,9 +86,7 @@ function noise(dur, f, vol = 0.2, type = 'bandpass', at = 0, q = 1) {
 const loopTo = (k, v) => { if (loops[k] && ac) loops[k].gain.setTargetAtTime(muted ? 0 : v, ac.currentTime, 0.25); };
 const sfx = {
   hoof(dum, mud) { const hv = tune.hoof_volume; if (dum) { tone(96, 0.16, 'sine', 0.42 * hv, 0.45); noise(0.05, mud ? 300 : 900, 0.16 * hv); } else { tone(130, 0.07, 'sine', 0.16 * hv, 0.6); noise(0.035, mud ? 260 : 1300, 0.08 * hv); } },
-  perfect() { tone(1320, 0.12, 'triangle', 0.12); tone(1980, 0.1, 'triangle', 0.06, 0, 0.03); },
-  good() { tone(990, 0.08, 'triangle', 0.09); },
-  miss() { tone(150, 0.16, 'sawtooth', 0.07, 0.6); },
+  tap(p) { tone(620 + 520 * p, 0.05, 'triangle', 0.05); }, // a heel to the flank: higher as the effort rises
   click() { tone(880, 0.05, 'triangle', 0.08); },
   blocked() { tone(220, 0.08, 'square', 0.05); },
   jump() { noise(0.35, 700, 0.12, 'bandpass', 0, 0.6); },
@@ -114,10 +112,10 @@ const hit = new Set();
 const pressed = k => (KEY[k] || [k]).some(q => hit.has(q));
 function startRace(mi) {
   seed = (Number(params.get('seed')) || CONFIG.seed) + mi * 101 + (state && state.again ? state.again : 0) * 7919;
-  const S = R.make(mi, { horse: save.horse, rating: ratingNow(), help: HELP_SET[save.help].toLowerCase(), mode }, rng);
+  const S = R.make(mi, { horse: save.horse, rating: ratingNow(), mode }, rng);
   if (artFor !== mi) { art = P.build(S.M); artFor = mi; }
   const again = state && state.mi === mi ? (state.again || 0) + 1 : 0;
-  state = { mi, S, phase: 'gate', t: 0, again, beat: 'gate', gained: '', msg: '', msgT: 0, banner: '', bannerT: 0, pop: '', popT: 0, stats: { perfect: 0, good: 0, miss: 0, knock: 0, clear: 0, tired: 0, boxed: 0, draftT: 0 },
+  state = { mi, S, phase: 'gate', t: 0, again, beat: 'gate', gained: '', msg: '', msgT: 0, banner: '', bannerT: 0, pop: '', popT: 0, stats: { taps: 0, knock: 0, clear: 0, tired: 0, boxed: 0, draftT: 0 },
     cd: { boxed: 0, blocked: 0 }, hint: save.hint ? 99 : 0, fsShown: false, finT: 0, margin: 0, place: 0, result: null, free: mode === 1, lit: [0, 0, 0, 0] };
   view.ppm = tune.ppm_near; fx = []; scene = 'play';
 }
@@ -132,15 +130,14 @@ function on(kind, h, x) {
   }
   if (!h.me) { if (kind === 'knock' && Math.abs(h.x - st.S.horses[0].x) < 25) sfx.knock(); return; }
   switch (kind) {
-    case 'urge': st.stats[x.g]++; st.pop = x.g; st.popT = 0.7; sfx[x.g]();
-      events.push({ kind: 'loop', step: 'act' }, { kind: 'loop', step: 'result', g: x.g }); if (x.g === 'perfect') events.push({ kind: 'loop', step: 'reward' }); break;
+    case 'urge': st.stats.taps++; st.popT = 0.18; sfx.tap(x.p);
+      events.push({ kind: 'loop', step: 'act' }, { kind: 'loop', step: 'result', p: x.p }); if (x.p >= 1) events.push({ kind: 'loop', step: 'reward' }); break;
     case 'blocked': sfx.blocked(); if (st.cd.blocked <= 0) { say('No room in that lane yet'); st.cd.blocked = 2; } break;
     case 'jump': sfx.jump(); break;
     case 'clear': st.stats.clear++; say('Clean jump!', 1.2); tone(1180, 0.1, 'triangle', 0.08); break;
     case 'knock': st.stats.knock++; sfx.knock(); say(touchMode ? 'Knocked it! Tap JUMP as you reach the chalk mark' : 'Knocked it! Press J as you reach the chalk mark', 2.6); break;
     case 'tired': st.stats.tired++; say('Out of breath! Ease off until it comes back', 3); tone(200, 0.4, 'sine', 0.12, 0.6); break;
     case 'fresh': say('Breath back: urge again', 1.6); break;
-    case 'help': say(x ? 'Rhythm help on: the beat window is wider' : 'Rhythm help off: you have the beat', 2.4); break;
     case 'finish': finish(); break;
   }
 }
@@ -167,7 +164,7 @@ function results() { // run the rest of the field home, then score the race
   if (!st.free) { save.stars[st.mi] = Math.max(was, stars); if (pass && save.open < st.mi + 2 && st.mi < 7) { save.open = st.mi + 2; opened = true; } }
   const best = save.best[M.id], newBest = best == null || me.fin < best; if (newBest) save.best[M.id] = me.fin;
   save.hint = 1; writeSave();
-  const s = st.stats, tip = s.miss > s.perfect + s.good ? 'Many urges missed the beat: tap as the big hoof lands, when the ring closes' : s.tired ? 'You ran out of breath: urge every other beat in the middle, all out in the last 300 m'
+  const s = st.stats, tip = s.taps < me.fin * 1.2 ? 'Tap faster to ride harder: about four taps a second is flat out' : s.tired ? 'You ran out of breath: tap slower in the middle, flat out in the last 300 m'
     : s.knock ? 'Jump as you reach the chalk mark before each jump' : s.draftT < 4 ? 'Ride close behind a horse to win your breath back' : place > 1 ? 'Save more breath for the final stretch' : 'Try the next meet, or a sharper Rivals setting';
   st.result = { ord: ord.map(h => ({ name: h.name, rider: h.rider, me: !!h.me, fin: h.fin, silk: S.looks[h.i].silks })), place, pass, stars, opened, rate: line, tip, newBest, time: me.fin };
   st.gained = `${ORD(place)} at ${M.name} in ${me.fin.toFixed(1)} s`;
@@ -208,7 +205,6 @@ function updateMenu(dt) {
   ['Digit1', 'Digit2', 'Digit3'].forEach((k, i) => { if (hit.has(k)) { save.horse = i; writeSave(); sfx.click(); } });
   if (hit.has('KeyF')) { mode = 1 - mode; sfx.click(); }
   if (hit.has('KeyV')) { save.rivals = (save.rivals + 1) % 4; writeSave(); sfx.click(); }
-  if (hit.has('KeyH')) { save.help = (save.help + 1) % 3; writeSave(); sfx.click(); }
   if (hit.has('Enter') || hit.has('Space')) go(sel, open);
 }
 function go(i, open = save.open) {
@@ -224,7 +220,7 @@ function updatePlay(dt) {
   if (st.phase === 'gate') {
     const intro = 1.8, n = tune.gate_count, k = st.t - intro;
     if (k >= 0) { const was = Math.floor(k - dt), now = Math.floor(k); if (now !== was && now < n) sfx.count(false); }
-    if (k >= 0 && !st.hint) { say(touchMode ? 'Tap URGE as the big hoof lands: the DUM, when the ring closes' : 'Tap Space as the big hoof lands: the DUM, when the ring closes', 6 + n); st.hint = 1; }
+    if (k >= 0 && !st.hint) { say(touchMode ? 'Tap URGE to gallop: the faster you tap, the harder you ride' : 'Tap Space to gallop: the faster you tap, the harder you ride', 6 + n); st.hint = 1; }
     if (k >= n) { st.phase = 'run'; S.run = true; st.beat = 'race'; sfx.count(true); st.bannerT = 0.9; st.banner = 'Go!'; }
   } else {
     for (const k of ['urge', 'up', 'down', 'jump']) if (pressed(k) && st.phase === 'run') act(k);
@@ -359,17 +355,14 @@ function hud(alpha) {
   const tags = S.horses.filter(h => !h.me).map(h => ({ h, sx: sxOf(h.x, h.lane), y: laneY(h.lane) - 70 * sc(h.lane) })).filter(o => o.sx > W + 10 || o.sx < 40).sort((a, b) => a.y - b.y);
   for (const side of [true, false]) { let lastY = -99; for (const o of tags) if ((o.sx > W) === side) { o.y = Math.max(o.y, lastY + 26); lastY = o.y; } }
   for (const { h, sx, y } of tags) { const gap = h.x - me.x; { const right = sx > W; c.globalAlpha = 0.85; c.fillStyle = S.looks[h.i].silks[0]; c.beginPath(); if (right) { c.moveTo(W - 6, y); c.lineTo(W - 22, y - 12); c.lineTo(W - 22, y + 12); } else { c.moveTo(6, y); c.lineTo(22, y - 12); c.lineTo(22, y + 12); } c.fill(); txt(`${h.name} ${gap > 0 ? '+' : ''}${gap.toFixed(0)} m`, right ? W - 28 : 28, y, 13, CREAM, right ? 'right' : 'left', 800); c.globalAlpha = 1; } }
-  // the beat ring over your horse: it closes on the DUM; tap inside the gold
-  if (st.phase !== 'finish' && me._sx != null) {
-    const gate = st.phase === 'gate', gp = (st.t * tune.stride_base) % 1, f = gate ? tune.stride_base : R.stride(me), tl = (1 - (gate ? gp : me.ph)) / f, since = (gate ? gp : me.ph) / f, x = clamp(me._sx + 30, 60, W - 60), y = clamp(me._sy - 74, 150, 318), r0 = 22, k = 120, help = S.help ? tune.help_widen : 1;
-    c.fillStyle = 'rgba(29,20,32,0.45)'; c.beginPath(); c.arc(x, y, r0 + 8, 0, TAU); c.fill();
-    c.strokeStyle = 'rgba(255,207,90,0.38)'; c.lineWidth = tune.perfect_window * help * k; c.beginPath(); c.arc(x, y, r0 + c.lineWidth / 2, 0, TAU); c.stroke();
-    { const rr2 = r0 + tl * k; c.globalAlpha = gate ? 0.6 : 1; c.strokeStyle = tl < tune.perfect_window * help ? GOLD : CREAM; c.lineWidth = 3; c.beginPath(); c.arc(x, y, rr2, 0, TAU); c.stroke(); c.globalAlpha = 1; }
-    const flash = since < 0.09 ? 1 : 0; shoe(x, y, r0 * 0.62, flash ? GOLD : CREAM, 6);
-    for (let i = 0; i < 4; i++) { c.fillStyle = st.lit[i] > 0.1 ? (i === 3 ? GOLD : CREAM) : 'rgba(251,243,226,0.25)'; c.beginPath(); c.arc(x - 27 + i * 18, y + r0 + 16, i === 3 ? 5 : 3.5, 0, TAU); c.fill(); }
-    if (st.popT > 0) { const g = st.pop, col = g === 'perfect' ? GOLD : g === 'good' ? CREAM : RED; c.globalAlpha = clamp(st.popT / 0.3, 0, 1); txt(g.toUpperCase(), x, y - r0 - 26 - (0.7 - st.popT) * 30, g === 'perfect' ? 22 : 18, col, 'center', 900); c.globalAlpha = 1; }
-    if (me.streak >= 3) txt(`streak ${Math.min(me.streak, tune.streak_max)}${me.streak >= tune.streak_max ? ' max' : ''}`, x + r0 + 14, y, 13, GOLD, 'left', 800);
-    if (S.help) txt('rhythm help', x, y + r0 + 34, 11, SOFT, 'center', 700);
+  // the effort ring over your horse: it fills as you tap and drains when you stop
+  if (st.phase === 'run' && me.fin == null && me._sx != null) {
+    const x = clamp(me._sx + 30, 60, W - 60), y = clamp(me._sy - 74, 150, 318), r0 = 22, a0 = -Math.PI / 2;
+    c.fillStyle = 'rgba(29,20,32,0.45)'; c.beginPath(); c.arc(x, y, r0 + 9, 0, TAU); c.fill();
+    c.lineCap = 'round'; c.lineWidth = 6; c.strokeStyle = 'rgba(255,255,255,0.18)'; c.beginPath(); c.arc(x, y, r0, 0, TAU); c.stroke();
+    if (me.p > 0.01) { c.strokeStyle = me.tired ? RED : me.p > 0.95 ? GOLD : CREAM; c.beginPath(); c.arc(x, y, r0, a0, a0 + TAU * me.p); c.stroke(); } c.lineCap = 'butt';
+    shoe(x, y, r0 * 0.62, st.popT > 0 ? GOLD : CREAM, 6);
+    if (me.tired) txt('tired', x, y - r0 - 20, 14, RED, 'center', 900); else if (me.p > 0.95) txt('flat out', x, y - r0 - 20, 14, GOLD, 'center', 900);
   }
   // a jump is coming
   if (st.phase === 'run') { const J = S.jumps.find(j => j.x + j.len / 2 > me.x && j.x - me.x < 26); if (J && me.air <= 0) { const m = touchMode ? 'JUMP at the chalk mark' : 'J to jump at the chalk mark'; c.font = `900 18px ${FONT}`; const w = c.measureText(m).width + 32; panel(W / 2 - w / 2, 152, w, 36, 0.66, 10); txt(m, W / 2, 171, 18, GOLD, 'center', 900); } }
@@ -379,9 +372,9 @@ function hud(alpha) {
   if (st.phase === 'gate') {
     const intro = 1.8, k = st.t - intro;
     if (k < 0) { panel(W / 2 - 300, 170, 600, 110, 0.72); txt(M.name + (M.area ? ' · ' + M.area : ''), W / 2, 200, 26, GOLD, 'center', 900); txt(`${M.dist} m · ${M.note}`, W / 2, 236, 16, CREAM, 'center', 700); txt(st.free ? 'Free race' : `Meet ${st.mi + 1} of 8`, W / 2, 262, 13, SOFT, 'center', 700); }
-    else { const n = Math.ceil(tune.gate_count - k); txt(String(Math.max(1, n)), W / 2, 230, 96, CREAM, 'center', 900); txt(touchMode ? 'tap URGE on the beat' : 'Space on the beat', W / 2, 300, 18, SOFT, 'center', 800); }
+    else { const n = Math.ceil(tune.gate_count - k); txt(String(Math.max(1, n)), W / 2, 230, 96, CREAM, 'center', 900); txt(touchMode ? 'tap URGE fast to gallop' : 'tap Space fast to gallop', W / 2, 300, 18, SOFT, 'center', 800); }
   }
-  if (touchMode) drawPads(); else { panel(6, H - 26, 640, 22, 0.55, 8); } if (!touchMode) txt('Space urge on the DUM · Up/Down lane · J or Shift jump · P pause · R restart · M ' + (muted ? 'unmute' : 'mute'), 14, H - 12, 13, SOFT, 'left', 600);
+  if (touchMode) drawPads(); else { panel(6, H - 26, 640, 22, 0.55, 8); } if (!touchMode) txt('Tap Space to urge · Up/Down lane · J or Shift jump · P pause · R restart · M ' + (muted ? 'unmute' : 'mute'), 14, H - 12, 13, SOFT, 'left', 600);
   { const b = [W - 62, 14]; button(b[0], b[1], 48, 42, '', pause); c.fillStyle = CREAM; c.fillRect(b[0] + 16, b[1] + 12, 5, 18); c.fillRect(b[0] + 27, b[1] + 12, 5, 18); }
 }
 function drawPads() {
@@ -390,9 +383,9 @@ function drawPads() {
   const tri = (x, y, d) => { c.fillStyle = CREAM; c.beginPath(); c.moveTo(x, y + d * 14); c.lineTo(x - 14, y - d * 8); c.lineTo(x + 14, y - d * 8); c.closePath(); c.fill(); };
   pad('up', '', 14, false); tri(PADS.up[0], PADS.up[1] - 4, -1); pad('down', '', 14, false); tri(PADS.down[0], PADS.down[1] + 4, 1);
   const J = st.S.jumps.find(j => j.x + j.len / 2 > me.x && j.x - me.x < 26); pad('jump', 'JUMP', 16, me.air > 0 || !!J);
-  // the URGE pad pulses with the stride: its ring closes on the DUM
-  const f = R.stride(me), tl = (1 - me.ph) / f, [ux, uy, ur] = PADS.urge; pad('urge', 'URGE', 24, st.popT > 0.45 && st.pop !== 'miss');
-  if (st.phase === 'run') { c.strokeStyle = tl < tune.perfect_window * (st.S.help ? tune.help_widen : 1) ? GOLD : 'rgba(251,243,226,0.65)'; c.lineWidth = 4; c.beginPath(); c.arc(ux, uy, ur * 0.55 + tl * 90, 0, TAU); c.stroke(); }
+  // the URGE pad lights on each tap, with the effort as a ring around it
+  const [ux, uy, ur] = PADS.urge; pad('urge', 'URGE', 24, st.popT > 0);
+  if (st.phase === 'run' && me.p > 0.01) { c.strokeStyle = me.tired ? RED : me.p > 0.95 ? GOLD : 'rgba(251,243,226,0.8)'; c.lineWidth = 6; c.beginPath(); c.arc(ux, uy, ur + 7, -Math.PI / 2, -Math.PI / 2 + TAU * me.p); c.stroke(); }
 }
 
 // ---------------- the menu ----------------
@@ -407,7 +400,7 @@ function drawMenu() {
   const M = D.MEETS[sel]; P.sky(c, M, W, H, menuT);
   if (thumbs[sel]) { c.globalAlpha = 0.5; c.drawImage(thumbs[sel], 0, 0, 240, 120, 0, 0, W, H); c.globalAlpha = 1; }
   c.fillStyle = 'rgba(29,20,32,0.45)'; c.fillRect(0, 0, W, H);
-  txt('Sarpat', 36, 44, 46, GOLD, 'left', 900); txt('a horse race across India: urge on the beat, save your breath', 36 + 168, 50, 16, CREAM, 'left', 700);
+  txt('Sarpat', 36, 44, 46, GOLD, 'left', 900); txt('a horse race across India: tap to gallop, save your breath', 36 + 168, 50, 16, CREAM, 'left', 700);
   // the eight meets
   const gx = 36, gw = W - 72, cw = (gw - 36) / 4, ch = 116, gy0 = 84;
   for (let i = 0; i < 8; i++) {
@@ -435,11 +428,10 @@ function drawMenu() {
   const by = hy + hh + 16, bh = 44;
   button(gx, by, 150, bh, 'Journey', () => { mode = 0; sfx.click(); }, mode === 0); button(gx + 158, by, 150, bh, 'Free race', () => { mode = 1; sfx.click(); }, mode === 1);
   button(gx + 330, by, 200, bh, 'Rivals: ' + RIVALS_SET[save.rivals], () => { save.rivals = (save.rivals + 1) % 4; writeSave(); sfx.click(); });
-  button(gx + 540, by, 210, bh, 'Rhythm help: ' + HELP_SET[save.help], () => { save.help = (save.help + 1) % 3; writeSave(); sfx.click(); });
-  if (W > 1100) button(gx + 760, by, 110, bh, muted ? 'Sound off' : 'Sound on', () => { setMuted(!muted); audioInit(); });
+  button(gx + 540, by, 150, bh, muted ? 'Sound off' : 'Sound on', () => { setMuted(!muted); audioInit(); });
   c.fillStyle = '#d4302c'; rr(W - 36 - 170, by - 4, 170, bh + 8, 14); c.fill(); txt('Race!', W - 36 - 85, by + bh / 2, 24, CREAM, 'center', 900); zone(W - 36 - 170, by - 4, 170, bh + 8, () => go(sel));
   const info = mode === 1 ? 'Free race: any opened meet; no stars or unlocks' : save.rivals === 0 ? `Rivals adapt to your results (now ${save.R > 0.15 ? 'sharper' : save.R < -0.15 ? 'gentler' : 'even'})` : '';
-  txt(touchMode ? info : 'Arrows choose a meet · 1 2 3 horse · F free race · V rivals · H rhythm help · Enter race   ' + info, 36, H - 14, 13, SOFT, 'left', 600);
+  txt(touchMode ? info : 'Arrows choose a meet · 1 2 3 horse · F free race · V rivals · Enter race   ' + info, 36, H - 14, 13, SOFT, 'left', 600);
   if (toastT > 0) { c.font = `800 17px ${FONT}`; const w = c.measureText(toast).width + 40; panel(W / 2 - w / 2, H / 2 - 24, w, 46, 0.85); txt(toast, W / 2, H / 2, 17, CREAM, 'center', 800); }
   for (let i = 0, made = 0; i < 8 && made < 1; i++) if (!thumbs[i]) { thumb(i); made++; }
 }
@@ -487,7 +479,7 @@ function draw(alpha = 1) {
 // ---------------- keys and touch ----------------
 addEventListener('keydown', e => { audioInit(); if (!e.repeat) { hit.add(e.code); if (scene === 'play' && state && state.phase === 'run') { for (const k of ['urge', 'up', 'down', 'jump']) if (KEY[k].includes(e.code)) { act(k); hit.delete(e.code); } } }
   if (e.code === 'Space' || e.code.startsWith('Arrow') || e.code === 'Backspace') e.preventDefault(); });
-// a key in the race acts at once (not on the next step), so the beat is judged at the moment you tap
+// a key in the race acts at once (not on the next step), so every tap counts at the moment you make it
 function toCanvas(e) { const b = cv.getBoundingClientRect(); if (TURN) return { x: (e.clientY - b.top) * W / b.height, y: (b.right - e.clientX) * H / b.width }; return { x: (e.clientX - b.left) * W / b.width, y: (e.clientY - b.top) * H / b.height }; }
 let asked = false;
 function goWide() { if (asked || !touchMode || scene !== 'play') return; asked = true; const lockIt = () => { try { const p = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (p) p.catch(() => {}); } catch (e) { /* the turned picture still works */ } };

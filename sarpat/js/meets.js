@@ -39,7 +39,7 @@ const RIVALS = [
 // A patch in a lane: mud, sand (deep sand) or rocks, which slow a horse and cost breath.
 const MEETS = [
   { id: 'pushkar', name: 'Pushkar Mela', area: 'Rajasthan', dist: 1000, skill: 0.12,
-    note: 'Flat sand by the fair. Learn the beat.',
+    note: 'Flat sand by the fair. Learn to pace your horse.',
     sky: ['#f6b76a', '#f9d9a0', '#fbecc8'], sun: [0.78, 0.2, '#fff1c8'], ground: ['#d9b27a', '#c49560'], lanes: '#cfa36c', rail: '#f4ece0',
     far: { kind: 'aravalli', col: '#c99a78' }, mid: { kind: 'pushkar', col: '#b4826a' }, crowd: 'mela', weather: null, hills: null, patches: null, jumps: [], air: 1,
     champ: { name: 'Garud', rider: 'Rao Bhim', breed: 'marwari', coat: '#2d2420', shade: '#16110f', mane: '#0d0a08', socks: '#f0e8dc', blaze: true, silks: ['#f2c230', '#b5172a'], pattern: 'diamond', hat: 'pagdi', top: 18.9 } },
