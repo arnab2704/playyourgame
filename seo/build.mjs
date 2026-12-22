@@ -106,7 +106,8 @@ function aboutSection(g, lc) {
     `</div></section>`;
   const n = words(html.replace(/<ul class="pyg-more">[\s\S]*?<\/ul>/, ''));
   // Hindi and the other Indian languages write more, shorter words for the same text than English does
-  if (n < 150 || n > (lc ? 420 : 300)) say(`${lc ? lc + '/' : ''}${g.slug}: the About section has ${n} words`);
+  // Tamil, Telugu and Kannada join words together, so the same full text counts about a quarter fewer words
+  if (n < (['ta', 'te', 'kn'].includes(lc) ? 120 : 150) || n > (lc ? 420 : 300)) say(`${lc ? lc + '/' : ''}${g.slug}: the About section has ${n} words`);
   return { html, n };
 }
 // A page in another language: a copy of the finished English page with that language's head and About section.
