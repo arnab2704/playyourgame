@@ -894,5 +894,37 @@
         "Watch the float and tap Action (Space) when it dips."
       ]
     ]
+  },
+  "sarpat": {
+    "about": "Sarpat is a horse race across India, ridden to the beat of the gallop. Tap as the big hoof lands to urge your horse on, but every urge costs breath: save some for the end. Ride behind a rival to get breath back, change lanes when boxed in, and jump hay bales, ditches and stone walls on time. Race eight meets, from the Pushkar fair to the rainy Kolkata maidan and the Ladakh plateau, against rivals who adapt to how you ride.",
+    "how": [
+      "Tap as the big hoof lands, the DUM, when the ring closes. Urges on the beat speed your horse up.",
+      "Every urge costs breath. Ease off to get it back, and save some for the last 300 m.",
+      "Ride close behind a horse to win breath back. If a slower horse boxes you in, change lane.",
+      "Jump as you reach the chalk mark before each jump. Finish in the top three to open the next meet."
+    ],
+    "touch": "Tap URGE on the beat of the gallop. The up and down buttons change lane and JUMP clears the jumps. II pauses. Sideways is best, but it also plays held upright.",
+    "keys": "Space urges on the beat. Up and Down (or W and S) change lane, J or Shift jumps. P or Esc pauses, R restarts the race, M mutes.",
+    "why": "Each race is a choice between speed now and breath for later, played to the rhythm of the hooves.",
+    "shot": "horses and riders racing past the crowd at the Pushkar fair",
+    "tips": [
+      "In the middle of a race, urge on every other beat; go all out in the last 300 m.",
+      "Sit right behind a rival on the long straights: your breath comes back faster.",
+      "If you keep missing the beat, rhythm help turns on and widens the window until you have it."
+    ],
+    "faq": [
+      [
+        "How do I make my horse go faster?",
+        "Tap URGE, or press Space, just as the big hoof lands: the DUM, when the ring closes. Taps off the beat count as misses and cost breath."
+      ],
+      [
+        "How do I get three stars?",
+        "Win the meet. Second place gives two stars and third gives one; any of the three opens the next meet."
+      ],
+      [
+        "Does it get harder?",
+        "Yes. Each meet has stronger rivals and new ground, and with Rivals set to Adaptive they ride sharper when you win and ease off when you lose."
+      ]
+    ]
   }
 }
