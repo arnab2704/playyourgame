@@ -1,0 +1,726 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Does one-thumb timing with gully rules (window out, over the wall out, one-tip-one-hand) make street cricket feel like the lane outside? -->
+<!-- Date: 2026-12-20 -->
+<html lang="bn">
+<head>
+<!-- made by seo/build.mjs from /ek-tappa/index.html: change that page or seo/lang/bn.json, not this file -->
+<base href="/ek-tappa/">
+<script src="/lang.js"></script>
+<meta charset="utf-8">
+<!-- seo -->
+<title>এক টপ্পা – ফ্রি গলি ক্রিকেট ব্যাটিং গেম, 8টি গলি | Play Your Game</title>
+<meta name="description" content="গলির নিয়মে ব্যাট করুন: জানালায় লাগলে আউট, দেয়ালের ওপারে গেলে আউট, এক টপ্পায় এক হাতে ধরলে আউট। 8টি গলিতে টার্গেট তাড়া করুন। ফ্রি, ডাউনলোড ছাড়াই।">
+<link rel="canonical" href="https://playyourgame.online/bn/ek-tappa/">
+<link rel="alternate" hreflang="en" href="https://playyourgame.online/ek-tappa/">
+<link rel="alternate" hreflang="bn" href="https://playyourgame.online/bn/ek-tappa/">
+<link rel="alternate" hreflang="hi" href="https://playyourgame.online/hi/ek-tappa/">
+<link rel="alternate" hreflang="x-default" href="https://playyourgame.online/ek-tappa/">
+<meta property="og:site_name" content="Play Your Game">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="bn_IN">
+<meta property="og:url" content="https://playyourgame.online/bn/ek-tappa/">
+<meta property="og:title" content="এক টপ্পা – ফ্রি গলি ক্রিকেট ব্যাটিং গেম, 8টি গলি | Play Your Game">
+<meta property="og:description" content="গলির নিয়মে ব্যাট করুন: জানালায় লাগলে আউট, দেয়ালের ওপারে গেলে আউট, এক টপ্পায় এক হাতে ধরলে আউট। 8টি গলিতে টার্গেট তাড়া করুন। ফ্রি, ডাউনলোড ছাড়াই।">
+<meta property="og:image" content="https://playyourgame.online/img/share/ek-tappa.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="এক টপ্পা: সরু ভারতীয় গলিতে একজন ব্যাটার আঁকা দেয়ালের দিকে টেনিস বল মারছে">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="এক টপ্পা – ফ্রি গলি ক্রিকেট ব্যাটিং গেম, 8টি গলি | Play Your Game">
+<meta name="twitter:description" content="গলির নিয়মে ব্যাট করুন: জানালায় লাগলে আউট, দেয়ালের ওপারে গেলে আউট, এক টপ্পায় এক হাতে ধরলে আউট। 8টি গলিতে টার্গেট তাড়া করুন। ফ্রি, ডাউনলোড ছাড়াই।">
+<meta name="twitter:image" content="https://playyourgame.online/img/share/ek-tappa.png">
+<meta name="twitter:image:alt" content="এক টপ্পা: সরু ভারতীয় গলিতে একজন ব্যাটার আঁকা দেয়ালের দিকে টেনিস বল মারছে">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["VideoGame","WebApplication"],"@id":"https://playyourgame.online/bn/ek-tappa/#game","name":"এক টপ্পা","url":"https://playyourgame.online/bn/ek-tappa/","description":"গলির নিয়মে ব্যাট করুন: জানালায় লাগলে আউট, দেয়ালের ওপারে গেলে আউট, এক টপ্পায় এক হাতে ধরলে আউট। 8টি গলিতে টার্গেট তাড়া করুন। ফ্রি, ডাউনলোড ছাড়াই।","image":"https://playyourgame.online/img/share/ek-tappa.png","genre":["Sports","Cricket"],"playMode":"SinglePlayer","gamePlatform":"Web browser","applicationCategory":"GameApplication","operatingSystem":"Any (runs in a web browser)","browserRequirements":"Requires JavaScript and a modern browser","inLanguage":"bn","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR","category":"free"},"publisher":{"@id":"https://playyourgame.online/#org"},"alternateName":"Ek Tappa"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Play Your Game","item":"https://playyourgame.online/bn/"},{"@type":"ListItem","position":2,"name":"এক টপ্পা","item":"https://playyourgame.online/bn/ek-tappa/"}]},{"@type":"Organization","@id":"https://playyourgame.online/#org","name":"Play Your Game","url":"https://playyourgame.online/","logo":"https://playyourgame.online/img/icon-512.png"}]}</script>
+<!-- /seo -->
+
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#3a2414">
+<style>
+  html, body { margin: 0; height: 100%; background: #24160c; overflow: hidden; overscroll-behavior: none; }
+  canvas { display: block; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  #rotate { display: none; position: fixed; inset: 0; z-index: 5; background: #f2b33d; color: #2a1a10; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; padding: 24px; font: 800 24px system-ui, sans-serif; }
+  @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="rotate">Turn your phone sideways to play</div>
+<script>
+'use strict';
+// PROTOTYPE - NOT FOR PRODUCTION
+// Ek Tappa: side-on gully cricket. You bat; the bowler bowls from the far end; the end wall is the scoreboard.
+// Rules of the lane: hit the window = out, over the wall = out, caught on the full = out,
+// caught after exactly one bounce with one hand ("ek tappa, ek haath") = out.
+
+const params = new URLSearchParams(location.search);
+const STEP = 1 / 60, SUB = 4, G = 9.8;
+const H = 720; let W = 1280;
+const FONT = '"Trebuchet MS", "Segoe UI", system-ui, sans-serif';
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+let seed = Number(params.get('seed')) || (Date.now() % 100000);
+function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+const rr = (a, b) => a + (b - a) * rnd();
+
+// ---- The lane, in metres ----------------------------------------------------------------
+const WALL = 20, STUMPS = 0.3, SWEET = 1.6, REL_X = 14.5, REL_H = 2.1;
+const WALL_TOP = 4.4, WIN_LO = 2.8, FOUR_LO = 1.4, TWO_LO = 0.3;
+const WINDOW_E = 0.12, PERFECT_E = 0.03;           // the bat connects within 0.12 s of the ball reaching the circle
+const SHOTS = {
+  drive: { ang: 4.6, spd: 21, perS: 80 },           // flat and safe: one bounce into the wall is 2; late rises to the fielders
+  loft: { ang: 19, spd: 19.5, perS: 110 },          // up at the painted 4; late climbs into the window
+};
+const CATCH_LO = 1.1, CATCH_HI = 2.0;                // a fielder can catch a ball on the full between chest and full stretch
+const catchChance = v => clamp(1.25 - v / 30, 0.4, 0.85); // gully hands: hard hits get dropped
+const TAPPA_LO = 0.25, TAPPA_HI = 1.5;               // ...and after one bounce, one hand, in this band
+
+const LEVELS = [
+  { name: 'Mohalla Lane', theme: 0, balls: 12, target: 12, wk: 3, spd: [10, 11], len: [0, 2, 3, 1], fld: [[7, 10], [13, 16.5]], scoot: 0, spin: 0 },
+  { name: 'Chawl Courtyard', theme: 1, balls: 12, target: 13, wk: 3, spd: [10.5, 12], len: [1, 2, 3, 1], fld: [[6, 9], [11, 14], ], scoot: 0, spin: 0 },
+  { name: 'Market Galli', theme: 2, balls: 12, target: 14, wk: 3, spd: [11, 12.5], len: [1, 2, 3, 2], fld: [[6.5, 9.5], [12.5, 16.5]], scoot: 0.4, spin: 0 },
+  { name: 'Temple Street', theme: 3, balls: 12, target: 15, wk: 3, spd: [8.5, 10], len: [0, 2, 3, 2], fld: [[6, 9], [12, 16]], scoot: 0, spin: 0.28 },
+  { name: 'Railway Colony', theme: 4, balls: 18, target: 20, wk: 3, spd: [11, 13], len: [1, 2, 3, 2], fld: [[5.5, 8], [9.5, 12.5], [14, 17]], scoot: 0, spin: 0 },
+  { name: 'Old City Lane', theme: 5, balls: 18, target: 21, wk: 3, spd: [11.5, 13.5], len: [2, 2, 3, 2], fld: [[5.5, 8], [9.5, 12.5], [14, 17]], scoot: 0.35, spin: 0.1 },
+  { name: 'Rooftop Terrace', theme: 6, balls: 18, target: 22, wk: 3, spd: [9, 13], len: [1, 2, 3, 2], fld: [[6, 9], [11, 14], [15, 17.5]], scoot: 0, spin: 0.22 },
+  { name: 'Final vs Pappu Bhaiya', theme: 7, balls: 18, target: 23, wk: 3, spd: [12.5, 14.5], len: [2, 2, 3, 2], fld: [[5.5, 8], [9.5, 12.5], [14, 17]], scoot: 0.25, spin: 0.12 },
+];
+const LENGTHS = [1.1, 3.0, 5.0, 7.2]; // yorker, full, good, short: where the delivery lands
+const THEMES = [
+  { sky: ['#8fc9e8', '#f4dcae'], bld: ['#d98f5c', '#c9b27c', '#e0c7a0', '#b46a4a'], ground: '#b89468', wall: '#a8553a' },
+  { sky: ['#a7d3e0', '#f1e2c0'], bld: ['#9fb6b0', '#c8b48e', '#e6d6b0', '#8ea294'], ground: '#a99070', wall: '#9a5a44' },
+  { sky: ['#f0b77a', '#fae0b0'], bld: ['#e7b04f', '#d0704a', '#4f8fa3', '#d9c08f'], ground: '#a8865c', wall: '#8f4a32' },
+  { sky: ['#f3c38d', '#fde9c8'], bld: ['#e9d4a6', '#f0a24b', '#d8c39b', '#c97b3c'], ground: '#c7a677', wall: '#b0603c' },
+  { sky: ['#9cc1d6', '#e8dcc3'], bld: ['#b25a3c', '#c99a6b', '#8f7a64', '#d6b98d'], ground: '#8d7a62', wall: '#7f3f2c' },
+  { sky: ['#e6a979', '#f7d7b0'], bld: ['#c28a5c', '#9c6b4f', '#e2c49a', '#7d9aa3'], ground: '#9e7f5c', wall: '#8a4430' },
+  { sky: ['#5f8fd6', '#f3b98c'], bld: ['#6b6f8a', '#8c7f9c', '#b2a3b8', '#52577a'], ground: '#9a9690', wall: '#87503e' },
+  { sky: ['#3d3f78', '#f08a5d'], bld: ['#4a3d5c', '#6d4a5e', '#8a5c62', '#3a3550'], ground: '#7c6a58', wall: '#7a3a2a' },
+];
+
+// ---- Canvas, input ------------------------------------------------------------------------
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+let VK = 1, PX = 1;
+function resize() {
+  const iw = innerWidth, ih = innerHeight;
+  W = clamp(Math.round(H * iw / Math.max(1, ih)), 1280, 1600);
+  VK = Math.min(iw / W, ih / H);
+  const dpr = Math.min(devicePixelRatio || 1, 2.5);
+  canvas.style.width = Math.round(W * VK) + 'px'; canvas.style.height = Math.round(H * VK) + 'px';
+  canvas.style.marginTop = Math.max(0, Math.round((ih - H * VK) / 2)) + 'px';
+  canvas.width = Math.round(W * VK * dpr); canvas.height = Math.round(H * VK * dpr);
+  PX = VK * dpr; ctx.setTransform(PX, 0, 0, PX, 0, 0);
+  if (params.get('manual') === '1') drawFrame();
+}
+addEventListener('resize', resize);
+
+const hit = new Set(), down = new Set();
+let clickAt = null;
+addEventListener('keydown', e => {
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+  if (!e.repeat) hit.add(e.code); down.add(e.code); unlockAudio();
+});
+addEventListener('keyup', e => down.delete(e.code));
+canvas.addEventListener('pointerdown', e => {
+  const r = canvas.getBoundingClientRect();
+  clickAt = { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
+  unlockAudio(); e.preventDefault();
+  if (params.get('manual') !== '1') { /* handled on the next step */ }
+});
+const pressed = c => hit.has(c);
+let buttons = [];
+function button(id, x, y, w, h, label, opts = {}) {
+  buttons.push({ id, x, y, w, h });
+  const on = opts.on;
+  ctx.fillStyle = opts.bg || (on ? '#ffd166' : 'rgba(40,24,12,0.85)');
+  rrect(x, y, w, h, opts.r || 14); ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = opts.edge || '#ffd166'; rrect(x, y, w, h, opts.r || 14); ctx.stroke();
+  text(label, x + w / 2, y + h / 2 + (opts.size || 26) * 0.36, opts.size || 26, opts.fg || (on ? '#2a1a10' : '#fff3d6'));
+}
+function clicked() {
+  if (!clickAt) return null;
+  for (const b of buttons) if (clickAt.x >= b.x && clickAt.x <= b.x + b.w && clickAt.y >= b.y && clickAt.y <= b.y + b.h) return b.id;
+  return null;
+}
+
+// ---- Sound (made in WebAudio; nothing to download) -----------------------------------------
+let AC = null, muted = false;
+try { muted = localStorage.getItem('ek-tappa-muted') === '1'; } catch (e) {}
+function unlockAudio() { if (AC) { if (AC.state === 'suspended') AC.resume(); return; } try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+function tone(f, d, type = 'sine', v = 0.2, f2) {
+  if (!AC || muted) return;
+  const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.02);
+}
+function noise(d, v = 0.2, hp = 1000) {
+  if (!AC || muted) return;
+  const n = Math.floor(AC.sampleRate * d), b = AC.createBuffer(1, n, AC.sampleRate), a = b.getChannelData(0);
+  for (let i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  f.type = 'highpass'; f.frequency.value = hp; g.gain.value = v;
+  s.buffer = b; s.connect(f); f.connect(g); g.connect(AC.destination); s.start();
+}
+const SFX = {
+  bat(q) { tone(900 + q * 500, 0.07, 'triangle', 0.35); noise(0.05, 0.15, 2500); },
+  bounce() { tone(220, 0.06, 'sine', 0.18, 140); },
+  wall() { tone(140, 0.12, 'square', 0.12, 90); noise(0.08, 0.12, 400); },
+  glass() { noise(0.5, 0.35, 3000); tone(2400, 0.25, 'triangle', 0.08, 1800); },
+  stumps() { tone(320, 0.1, 'square', 0.15, 200); tone(260, 0.12, 'square', 0.12, 160); },
+  horn() { tone(440, 0.18, 'square', 0.07); setTimeout(() => tone(370, 0.22, 'square', 0.07), 200); },
+  cheer() { [523, 659, 784].forEach((f, i) => setTimeout(() => tone(f, 0.18, 'triangle', 0.15), i * 90)); },
+  out() { tone(300, 0.3, 'sawtooth', 0.1, 120); },
+  click() { tone(660, 0.05, 'triangle', 0.12); },
+};
+function setMuted(m) { muted = m; try { localStorage.setItem('ek-tappa-muted', m ? '1' : '0'); } catch (e) {} }
+
+// ---- Save ----------------------------------------------------------------------------------
+let progress = { stars: LEVELS.map(() => 0) };
+try { const p = JSON.parse(localStorage.getItem('ek-tappa-progress') || 'null'); if (p && Array.isArray(p.stars)) progress.stars = LEVELS.map((_, i) => p.stars[i] || 0); } catch (e) {}
+function saveProgress() { try { localStorage.setItem('ek-tappa-progress', JSON.stringify(progress)); } catch (e) {} }
+const unlocked = i => i === 0 || progress.stars[i - 1] > 0 || params.has('all');
+
+// ---- Game state ---------------------------------------------------------------------------
+const events = [];
+let scene = 'title', state = null, sceneT = 0;
+function startLevel(li) {
+  const L = LEVELS[li];
+  state = {
+    level: li, L, runs: 0, ballsLeft: L.balls, wkts: 0, phase: 'ready', t: 0, ballNo: 0,
+    ball: null, swing: null, shot: null, msg: null, popups: [], fielders: L.fld.map(f => ({ x: (f[0] + f[1]) / 2, pose: 0, catchT: 0 })),
+    scooter: null, trail: [], bowlerX: 17.5, batSwing: 0, stumpsDown: 0, result: null, glassT: 0, log: [], hints: li === 0 ? 3 : 0,
+    city: makeCity(li),
+  };
+  scene = 'play'; sceneT = 0;
+  events.push({ type: 'start', level: li + 1 });
+  newBall();
+}
+function newBall() {
+  const s = state, L = s.L;
+  s.phase = 'ready'; s.t = 0; s.ball = null; s.swing = null; s.shot = null; s.trail = []; s.batSwing = 0;
+  for (const f of s.fielders) { f.pose = 0; f.catchT = 0; }
+  L.fld.forEach((r, i) => { s.fielders[i].tx = rr(r[0], r[1]); });
+  // pick the delivery now so the run-up can be timed and the timing bar can show it
+  const w = L.len, sum = w.reduce((a, b) => a + b, 0); let pick = rnd() * sum, li = 0;
+  while (pick > w[li]) { pick -= w[li]; li++; }
+  const xb = LENGTHS[li] + rr(-0.4, 0.4), spd = rr(L.spd[0], L.spd[1]);
+  const spin = L.spin ? 1 + rr(-L.spin, L.spin) : 1;
+  const t1 = (REL_X - xb) / spd, vh = (0.5 * G * t1 * t1 - REL_H) / t1;
+  s.del = { xb, spd, spin, vh, len: li };
+  s.tPred = predictArrival(s.del);
+  s.scootPlan = L.scoot && rnd() < L.scoot ? rr(-0.3, 0.5) : null;
+}
+// time from release until the ball reaches the circle, by running the same physics ahead
+function predictArrival(d) {
+  const b = { x: REL_X, h: REL_H, vx: -d.spd, vh: d.vh, bounces: 0 };
+  let t = 0; const dt = STEP / SUB;
+  while (b.x > SWEET && t < 4) { bowlStep(b, d, dt); t += dt; }
+  return t;
+}
+function bowlStep(b, d, dt) {
+  b.x += b.vx * dt; b.h += b.vh * dt; b.vh -= G * dt;
+  if (b.h <= 0 && b.vh < 0) { b.h = 0; b.vh = -b.vh * 0.55; if (!b.bounces) b.vx *= d.spin; b.bounces++; return true; }
+  return false;
+}
+
+function release() {
+  const s = state, d = s.del;
+  s.phase = 'bowl'; s.t = 0;
+  s.ball = { x: REL_X, h: REL_H, vx: -d.spd, vh: d.vh, bounces: 0, crossT: null };
+  if (s.scootPlan !== null) s.scooter = { t: -s.scootPlan, dur: 1.9, x: rr(8.8, 10.2), dir: rnd() < 0.5 ? 1 : -1 };
+}
+function swing(kind) {
+  const s = state;
+  if (s.phase === 'ready' || s.swing) return;
+  if (s.phase !== 'bowl') return;
+  s.swing = { kind, t: s.t }; s.batSwing = 0.001;
+  if (s.hints) s.hints--;
+  const b = s.ball;
+  if (b.crossT !== null) { const e = s.t - b.crossT; if (e <= WINDOW_E) hitBall(e); else s.swing.miss = true; } // late
+}
+function hitBall(e) {
+  const s = state, b = s.ball, k = SHOTS[s.swing.kind];
+  const q = Math.max(0, 1 - Math.abs(e) / 0.13);
+  const a = (k.ang + e * k.perS) * Math.PI / 180, v = k.spd * (0.84 + 0.16 * q);
+  s.ball = { x: SWEET, h: 0.7, vx: v * Math.cos(a), vh: v * Math.sin(a), bounces: 0, rolling: false, hit: true };
+  s.shot = { kind: s.swing.kind, e, q };
+  s.phase = 'flight'; s.t = 0;
+  SFX.bat(q);
+  const word = Math.abs(e) <= PERFECT_E ? 'Perfect!' : e < 0 ? 'Early' : 'Late';
+  popup(word, b.x + 0.6, 2.4, Math.abs(e) <= PERFECT_E ? '#7dff9a' : '#ffd166', 0.8);
+  events.push({ type: 'hit', shot: s.swing.kind, e: Math.round(e * 1000) / 1000 });
+}
+function popup(t, x, h, c, life = 1.2) { state.popups.push({ t, x, h, c, life, age: 0 }); }
+
+// outcome: runs scored, out?, the line shown
+function settle(runs, out, line, color) {
+  const s = state;
+  if (s.phase === 'done') return;
+  s.phase = 'done'; s.t = 0;
+  s.ballsLeft--; s.ballNo++;
+  if (out) { s.wkts++; SFX.out(); } else if (runs >= 4) SFX.cheer();
+  s.runs += runs;
+  s.msg = { line, sub: out ? 'OUT' : runs === 1 ? '1 run' : runs + ' runs', color: color || (out ? '#ff6b5b' : runs >= 4 ? '#7dff9a' : '#fff3d6'), out, runs };
+  s.log.push(out ? 'W' : String(runs));
+  events.push({ type: 'ball', runs, out, line });
+}
+function shotStep(dt) {
+  const s = state, b = s.ball, px = b.x;
+  if (b.rolling) {
+    b.x += b.vx * dt; b.vx = Math.max(0, b.vx - 6 * dt);
+  } else {
+    b.x += b.vx * dt; b.h += b.vh * dt; b.vh -= G * dt;
+    if (b.h <= 0 && b.vh < 0) {
+      b.h = 0; b.bounces++; b.vx *= 0.72;
+      if (-b.vh * 0.45 < 1.4) { b.rolling = true; b.vh = 0; } else { b.vh = -b.vh * 0.45; SFX.bounce(); }
+    }
+  }
+  // fielders: a ball passing within reach is theirs
+  for (const f of s.fielders) {
+    if (px < f.x && b.x >= f.x) {
+      const v = Math.hypot(b.vx, b.vh);
+      if (!b.bounces && b.h >= CATCH_LO && b.h <= CATCH_HI) { if (rnd() < catchChance(v)) { f.catchT = 0.001; f.pose = 1; return settle(0, true, 'Caught!'); } f.drop = 1; popup('Dropped!', f.x, 2.6, '#9fd6ff'); }
+      else if (b.bounces === 1 && !b.rolling && b.h >= TAPPA_LO && b.h <= TAPPA_HI) { if (rnd() < catchChance(v)) { f.catchT = 0.001; f.pose = 2; return settle(0, true, 'Ek tappa, ek haath!'); } popup('Dropped!', f.x, 2.2, '#9fd6ff'); }
+      if (b.rolling && b.vx < 4.5) { f.pose = 3; f.catchT = 0.001; return settle(0, false, 'Fielded'); }
+    }
+  }
+  // a scooter crossing the lane: the ball hits it, dead ball
+  const sc = s.scooter;
+  if (sc && sc.t > sc.dur * 0.15 && sc.t < sc.dur * 0.85 && px < sc.x - 0.6 && b.x >= sc.x - 0.6 && b.h < 1.3) {
+    sc.hitT = 0.001; SFX.horn(); return settle(0, false, 'Dead ball: scooter!', '#9fd6ff');
+  }
+  if (b.x >= WALL - 0.08) {
+    const h = b.h; b.x = WALL - 0.08; s.wallH = h;
+    if (!b.bounces) {
+      if (h > WALL_TOP) return settle(0, true, 'Over the wall!');
+      if (h >= WIN_LO) { s.glassT = 0.001; SFX.glass(); return settle(0, true, 'Window smashed!'); }
+      SFX.wall();
+      if (h >= FOUR_LO) return settle(4, false, 'Four!');
+      if (h >= TWO_LO) return settle(2, false, 'On the wall');
+      return settle(1, false, 'Low on the wall');
+    }
+    SFX.wall();
+    if (b.bounces === 1) return settle(2, false, 'Ek tappa to the wall');
+    return settle(1, false, 'Rolled to the wall');
+  }
+  if (b.rolling && b.vx <= 0.05) return b.x > 8 ? settle(1, false, 'Quick single') : settle(0, false, 'Dot ball');
+}
+function bowlPhase(dt) {
+  const s = state, b = s.ball;
+  const bounced = bowlStep(b, s.del, dt);
+  if (bounced && b.bounces === 1) SFX.bounce();
+  if (b.crossT === null && b.x <= SWEET) {
+    b.crossT = s.t;
+    if (s.swing && !s.swing.miss) { const e = s.swing.t - b.crossT; if (e >= -WINDOW_E) return hitBall(e); s.swing.miss = true; }
+  }
+  if (b.x <= STUMPS) {
+    if (b.h < 0.8) { s.stumpsDown = 0.001; SFX.stumps(); return settle(0, true, 'Bowled!'); }
+    return settle(0, false, s.swing ? 'Missed' : 'Left alone');
+  }
+}
+
+function endLevel(win) {
+  const s = state, L = s.L;
+  let st = 0;
+  if (win) st = 1 + (s.wkts === 0 ? 1 : 0) + (s.ballsLeft >= 4 ? 1 : 0);
+  s.result = { win, stars: st, best: Math.max(st, progress.stars[s.level]) };
+  if (st > progress.stars[s.level]) { progress.stars[s.level] = st; saveProgress(); }
+  scene = 'results'; sceneT = 0;
+  events.push({ type: 'end', win, stars: st, runs: s.runs });
+  try { dispatchEvent(new CustomEvent('pyg:level', { detail: { level: s.level + 1, label: L.name } })); } catch (_) {}
+  if (win) SFX.cheer();
+}
+
+// ---- Scenes: update --------------------------------------------------------------------------
+const scenes = {
+  title: {
+    update() { if (pressed('Enter') || pressed('Space') || clicked() === 'play' || (clickAt && !clicked())) { SFX.click(); scene = 'levels'; sceneT = 0; } },
+    draw() { drawTitle(); },
+  },
+  levels: {
+    update() {
+      const c = clicked();
+      if (c === 'back' || pressed('Escape')) { scene = 'title'; return; }
+      if (c && c.startsWith('lv')) { const i = Number(c.slice(2)); if (unlocked(i)) { SFX.click(); startLevel(i); } }
+      if (pressed('Enter')) { let i = 0; while (i < LEVELS.length - 1 && unlocked(i + 1)) i++; startLevel(i); }
+    },
+    draw() { drawLevels(); },
+  },
+  play: {
+    update(dt) {
+      const s = state;
+      const c = clicked();
+      if (c === 'pause' || pressed('KeyP') || pressed('Escape')) { scene = 'pause'; return; }
+      if (pressed('Space') || pressed('ArrowRight') || pressed('KeyD') || c === 'drive') swing('drive');
+      else if (pressed('ArrowUp') || pressed('KeyW') || c === 'loft') swing('loft');
+      else if (clickAt && !c) swing(clickAt.x < W / 2 ? 'drive' : 'loft');
+      s.t += dt; sceneT += dt;
+      if (s.batSwing) s.batSwing = Math.min(1, s.batSwing + dt * 5);
+      if (s.stumpsDown) s.stumpsDown += dt;
+      if (s.glassT) s.glassT += dt;
+      for (const f of s.fielders) { if (f.catchT) f.catchT += dt; else f.x = lerp(f.x, f.tx, Math.min(1, dt * 3)); }
+      for (const p of s.popups) p.age += dt;
+      s.popups = s.popups.filter(p => p.age < p.life);
+      if (s.scooter) { s.scooter.t += dt; if (s.scooter.t > s.scooter.dur && s.phase !== 'flight') s.scooter = null; }
+      if (s.phase === 'ready') {
+        s.bowlerX = lerp(17.6, REL_X, clamp(s.t / 1.1, 0, 1));
+        if (s.t >= 1.15) release();
+      } else if (s.phase === 'bowl' || s.phase === 'flight') {
+        const sub = dt / SUB;
+        for (let i = 0; i < SUB && (s.phase === 'bowl' || s.phase === 'flight'); i++) {
+          if (s.phase === 'bowl') bowlPhase(sub); else { shotStep(sub); s.trail.push({ x: s.ball.x, h: s.ball.h }); if (s.trail.length > 40) s.trail.shift(); }
+        }
+      } else if (s.phase === 'done') {
+        if (s.t > 1.5) {
+          if (s.runs >= s.L.target) return endLevel(true);
+          if (s.wkts >= s.L.wk || s.ballsLeft <= 0) return endLevel(false);
+          s.stumpsDown = 0; s.glassT = 0; s.msg = null; s.scooter = null;
+          newBall();
+        }
+      }
+    },
+    draw() { drawPlay(); },
+  },
+  pause: {
+    update() {
+      const c = clicked();
+      if (c === 'resume' || pressed('KeyP') || pressed('Escape') || pressed('Enter')) scene = 'play';
+      else if (c === 'restart') startLevel(state.level);
+      else if (c === 'menu') { scene = 'levels'; }
+    },
+    draw() { drawPlay(true); drawPause(); },
+  },
+  results: {
+    update(dt) {
+      sceneT += dt;
+      const c = clicked(), r = state.result;
+      if (c === 'next' || (pressed('Enter') && r.win && state.level < LEVELS.length - 1)) startLevel(state.level + 1);
+      else if (c === 'retry' || (pressed('Enter') && !r.win) || pressed('KeyR')) startLevel(state.level);
+      else if (c === 'menu' || pressed('Escape')) scene = 'levels';
+    },
+    draw() { drawPlay(true); drawResults(); },
+  },
+};
+
+// ---- Drawing helpers -----------------------------------------------------------------------
+function text(s, x, y, size, c, align = 'center', weight = '800') {
+  ctx.font = `${weight} ${size}px ${FONT}`; ctx.textAlign = align; ctx.fillStyle = c; ctx.fillText(s, x, y);
+}
+function otext(s, x, y, size, c, align = 'center', o = '#2a1a10', lw = 6) {
+  ctx.font = `800 ${size}px ${FONT}`; ctx.textAlign = align; ctx.lineJoin = 'round';
+  ctx.lineWidth = lw; ctx.strokeStyle = o; ctx.strokeText(s, x, y); ctx.fillStyle = c; ctx.fillText(s, x, y);
+}
+function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function star(x, y, r, fill) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad); }
+  ctx.closePath(); ctx.fillStyle = fill ? '#ffd166' : 'rgba(255,255,255,0.18)'; ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = fill ? '#a8641a' : 'rgba(255,255,255,0.35)'; ctx.stroke();
+}
+// lane geometry: x metres -> screen; h metres -> screen
+const GY = 600, X0 = 70;
+let S = 56;
+const sx = x => X0 + x * S, sy = h => GY - h * S;
+
+// the houses along the lane, made once per level
+function makeCity(li) {
+  const keep = seed; seed = 1000 + li * 77;
+  const T = THEMES[LEVELS[li].theme], b = [];
+  let x = -40;
+  while (x < 1700) { const w = rr(110, 210); b.push({ x, w, h: rr(150, 330), c: T.bld[Math.floor(rnd() * T.bld.length)], win: Math.floor(rr(1, 4)), bal: rnd() < 0.5, tank: rnd() < 0.35, cloth: rnd() < 0.45 }); x += w + rr(-6, 10); }
+  seed = keep; return b;
+}
+function drawLane(s) {
+  S = (W - 150) / WALL;
+  const T = THEMES[s.L.theme];
+  const g = ctx.createLinearGradient(0, 0, 0, GY); g.addColorStop(0, T.sky[0]); g.addColorStop(1, T.sky[1]);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (s.L.theme === 7) { ctx.fillStyle = 'rgba(255,240,200,0.9)'; ctx.beginPath(); ctx.arc(W * 0.42, 120, 34, 0, 7); ctx.fill(); }
+  // houses
+  for (const h of s.city) {
+    const top = GY - 30 - h.h;
+    ctx.fillStyle = h.c; ctx.fillRect(h.x, top, h.w, h.h + 30);
+    ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(h.x + h.w - 8, top, 8, h.h + 30);
+    ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(h.x - 4, top - 8, h.w + 8, 10);
+    for (let r = 0; r < 3; r++) for (let c = 0; c < h.win; c++) {
+      const wx = h.x + 16 + c * ((h.w - 32) / h.win), wy = top + 26 + r * 74;
+      if (wy > GY - 110) continue;
+      ctx.fillStyle = s.L.theme >= 6 ? '#ffd98a' : '#3d4a5a'; ctx.fillRect(wx, wy, 30, 40);
+      ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(wx, wy, 30, 5);
+      if (h.bal && r === 1) { ctx.fillStyle = 'rgba(40,30,20,0.55)'; ctx.fillRect(wx - 8, wy + 40, 46, 5); for (let k = 0; k < 6; k++) ctx.fillRect(wx - 6 + k * 8, wy + 28, 2, 12); }
+    }
+    if (h.tank) { ctx.fillStyle = '#2b2b2b'; ctx.fillRect(h.x + h.w * 0.6, top - 34, 34, 30); ctx.fillStyle = '#3a3a3a'; ctx.fillRect(h.x + h.w * 0.6 - 2, top - 36, 38, 6); }
+    if (h.cloth) {
+      const y0 = top + 18; ctx.strokeStyle = 'rgba(30,20,10,0.6)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(h.x + 6, y0); ctx.quadraticCurveTo(h.x + h.w / 2, y0 + 12, h.x + h.w - 6, y0); ctx.stroke();
+      const cols = ['#e94f64', '#3fa7d6', '#f6c344', '#7bc96f'];
+      for (let k = 0; k < 4; k++) { ctx.fillStyle = cols[k]; ctx.fillRect(h.x + 20 + k * (h.w - 40) / 4, y0 + 6, 18, 24); }
+    }
+  }
+  // wires across the lane
+  ctx.strokeStyle = 'rgba(20,15,10,0.5)'; ctx.lineWidth = 1.5;
+  for (let k = 0; k < 2; k++) { ctx.beginPath(); ctx.moveTo(0, 150 + k * 22); ctx.quadraticCurveTo(W / 2, 210 + k * 22, W, 140 + k * 22); ctx.stroke(); }
+  // the lane
+  ctx.fillStyle = T.ground; ctx.fillRect(0, GY, W, H - GY);
+  ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(0, GY, W, 6);
+  ctx.fillStyle = 'rgba(0,0,0,0.08)'; for (let k = 0; k < 18; k++) ctx.fillRect((k * 97 + 30) % W, GY + 30 + (k * 37) % 70, 18, 4);
+  ctx.fillStyle = 'rgba(60,40,20,0.35)'; ctx.fillRect(0, H - 34, W, 6); // the drain
+  // the circle where the ball meets the bat
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+  ctx.beginPath(); ctx.ellipse(sx(SWEET), GY + 8, 26, 8, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  // a chalk crease near the bowler
+  ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(sx(REL_X) - 2, GY + 2, 4, 30);
+  drawWall(s, T);
+}
+function drawWall(s, T) {
+  const x = sx(WALL), w = W - x + 4;
+  // the house behind the wall
+  ctx.fillStyle = 'rgba(70,45,30,0.9)'; ctx.fillRect(x - 10, sy(WALL_TOP) - 120, w + 20, 120);
+  ctx.fillStyle = '#7a3b26'; ctx.beginPath(); ctx.moveTo(x - 30, sy(WALL_TOP) - 120); ctx.lineTo(x + w / 2, sy(WALL_TOP) - 170); ctx.lineTo(W + 30, sy(WALL_TOP) - 120); ctx.fill();
+  // wall
+  ctx.fillStyle = T.wall; ctx.fillRect(x, sy(WALL_TOP), w, WALL_TOP * S);
+  ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 1;
+  for (let yy = sy(WALL_TOP); yy < GY; yy += 14) { ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(W, yy); ctx.stroke(); }
+  // painted zones
+  const zone = (lo, hi, c) => { ctx.fillStyle = c; ctx.fillRect(x + 6, sy(hi), w - 6, (hi - lo) * S); };
+  zone(FOUR_LO, WIN_LO, 'rgba(120,220,120,0.35)'); zone(TWO_LO, FOUR_LO, 'rgba(255,220,120,0.30)'); zone(0, TWO_LO, 'rgba(255,255,255,0.12)');
+  ctx.fillStyle = '#fff'; for (const hh of [TWO_LO, FOUR_LO, WIN_LO]) ctx.fillRect(x + 4, sy(hh) - 2, w, 4);
+  const cx = x + w / 2 + 2;
+  otext('4', cx, sy((FOUR_LO + WIN_LO) / 2) + 14, 40, '#e9ffe9', 'center', '#2a1a10', 5);
+  otext('2', cx, sy((TWO_LO + FOUR_LO) / 2) + 12, 34, '#fff3c4', 'center', '#2a1a10', 5);
+  otext('1', cx, sy(TWO_LO / 2) + 7, 18, '#fff', 'center', '#2a1a10', 4);
+  // the window
+  const wy = sy(WALL_TOP) + 4, wh = (WALL_TOP - WIN_LO) * S - 8;
+  ctx.fillStyle = '#5b3a1f'; ctx.fillRect(x + 6, wy, w - 6, wh);
+  ctx.fillStyle = s.glassT ? '#2b3440' : '#9fd6ff'; ctx.fillRect(x + 12, wy + 6, w - 18, wh - 12);
+  if (s.glassT) { ctx.strokeStyle = '#e8f6ff'; ctx.lineWidth = 2; const mx = x + w / 2, my = wy + wh / 2; for (let k = 0; k < 7; k++) { const a = k * 0.9; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(a) * 40, my + Math.sin(a) * 40); ctx.stroke(); } }
+  else { ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(x + 16, wy + 10, 8, wh - 20); }
+  ctx.fillStyle = '#5b3a1f'; ctx.fillRect(x + w / 2, wy, 4, wh);
+  otext('OUT', cx, wy + wh / 2 + 9, 22, '#ffb3a8', 'center', '#2a1a10', 5);
+  otext('OUT', cx, sy(WALL_TOP) - 132, 18, '#ffb3a8', 'center', '#2a1a10', 4);
+}
+function person(x, h0, c, opts = {}) {
+  const X = sx(x), Y = sy(h0) - (opts.dy || 0), k = opts.k || 1;
+  ctx.save(); ctx.translate(X, Y); ctx.scale(opts.flip ? -k : k, k);
+  ctx.strokeStyle = '#3a2414'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+  const leg = opts.leg || 0;
+  ctx.beginPath(); ctx.moveTo(0, -46); ctx.lineTo(-8 - leg * 8, 0); ctx.moveTo(0, -46); ctx.lineTo(8 + leg * 8, 0); ctx.stroke();
+  ctx.fillStyle = c; rrect(-13, -92, 26, 50, 8); ctx.fill();
+  ctx.strokeStyle = '#8a5a3a'; ctx.lineWidth = 6;
+  const arms = opts.arms || [[-18, -60], [18, -60]];
+  ctx.beginPath(); ctx.moveTo(-8, -84); ctx.lineTo(arms[0][0], arms[0][1]); ctx.moveTo(8, -84); ctx.lineTo(arms[1][0], arms[1][1]); ctx.stroke();
+  ctx.fillStyle = '#8a5a3a'; ctx.beginPath(); ctx.arc(0, -104, 12, 0, 7); ctx.fill();
+  ctx.fillStyle = '#1e140c'; ctx.beginPath(); ctx.arc(0, -108, 12, Math.PI, 0); ctx.fill();
+  ctx.restore();
+}
+function drawPlayers(s) {
+  // stumps: a stack of bricks
+  const st = sx(STUMPS);
+  const fall = s.stumpsDown ? Math.min(1, s.stumpsDown * 4) : 0;
+  for (let i = 0; i < 3; i++) {
+    ctx.save(); ctx.translate(st, GY - i * 15 - 8); ctx.rotate(fall * (i - 1) * 0.6 - fall * 0.4 * i); ctx.translate(-fall * i * 14, fall * i * 10);
+    ctx.fillStyle = '#b5542b'; ctx.fillRect(-16, -8, 32, 15); ctx.strokeStyle = '#6d2e14'; ctx.lineWidth = 1.5; ctx.strokeRect(-16, -8, 32, 15); ctx.restore();
+  }
+  // batter
+  const bs = s.batSwing, bx = 0.85;
+  const ang = bs ? lerp(2.3, -1.9, Math.min(1, bs * 1.4)) : 2.3 + Math.sin(sceneT * 3) * 0.05; // backlift behind, follow-through towards the wall
+  person(bx, 0, '#3b8ed0', { arms: [[10, -70], [16, -66]] });
+  ctx.save(); ctx.translate(sx(bx) + 14, sy(0) - 68); ctx.rotate(ang);
+  ctx.fillStyle = '#d9a35f'; ctx.fillRect(-3, 0, 7, 16); ctx.fillStyle = '#e8bf7a'; rrect(-7, 14, 14, 52, 4); ctx.fill(); ctx.strokeStyle = '#8a5a2a'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+  // bowler
+  const run = s.phase === 'ready' ? Math.sin(s.t * 18) : 0;
+  const arm = s.phase === 'ready' && s.t > 0.85 ? [[-18, -60], [lerp(18, -10, (s.t - 0.85) / 0.3), -120]] : [[-18, -64], [18, -64]];
+  person(s.bowlerX, 0, '#d64545', { flip: true, leg: Math.abs(run), arms: arm });
+  // fielders
+  for (const f of s.fielders) {
+    const ct = f.catchT;
+    let arms = [[-18, -50], [18, -50]], c = '#f2a63b';
+    if (f.pose === 1 || f.pose === 2) arms = ct < 0.6 ? [[-20, -120], [20, -120]] : [[-30, -130], [30, -130]];
+    if (f.pose === 2) arms = [[-18, -55], [26, -112]];
+    if (f.pose === 3) arms = [[-24, -20], [24, -20]];
+    person(f.x, ct && f.pose < 3 ? Math.max(0, Math.sin(Math.min(ct * 5, Math.PI)) * 0.25) : 0, c, { flip: true, k: 0.86, dy: 16, arms });
+  }
+}
+function drawScooter(s) {
+  const sc = s.scooter; if (!sc || sc.t < 0) return;
+  const p = clamp(sc.t / sc.dur, 0, 1);
+  const k = lerp(0.55, 1.25, p), X = sx(sc.x), Y = GY - 6 + lerp(-26, 70, p);
+  ctx.save(); ctx.translate(X, Y); ctx.scale(k, k); ctx.globalAlpha = p < 0.08 ? p / 0.08 : 1;
+  ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(0, 4, 50, 8, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#e4572e'; rrect(-44, -38, 88, 30, 12); ctx.fill();
+  ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(-30, -4, 11, 0, 7); ctx.arc(30, -4, 11, 0, 7); ctx.fill();
+  ctx.fillStyle = '#4a4a4a'; ctx.fillRect(20 * sc.dir, -70, 6, 34);
+  ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(46 * sc.dir, -26, 6, 0, 7); ctx.fill();
+  ctx.fillStyle = '#5c4a8c'; rrect(-14, -80, 26, 44, 8); ctx.fill(); ctx.fillStyle = '#8a5a3a'; ctx.beginPath(); ctx.arc(0, -90, 11, 0, 7); ctx.fill();
+  ctx.fillStyle = '#c33'; ctx.beginPath(); ctx.arc(0, -93, 12, Math.PI, 0); ctx.fill();
+  ctx.restore(); ctx.globalAlpha = 1;
+  if (p > 0.05 && p < 0.4 && !sc.hitT) otext('Beep beep!', X, GY - 150, 22, '#fff', 'center');
+}
+function drawBall(s) {
+  const b = s.ball; if (!b) return;
+  // shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(sx(b.x), GY + 4, 9 - Math.min(5, b.h), 3, 0, 0, 7); ctx.fill();
+  if (s.trail.length > 1) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 3; ctx.beginPath();
+    s.trail.forEach((p, i) => i ? ctx.lineTo(sx(p.x), sy(p.h) - 7) : ctx.moveTo(sx(p.x), sy(p.h) - 7)); ctx.stroke();
+  }
+  const X = sx(b.x), Y = sy(b.h) - 7;
+  ctx.fillStyle = '#e83c2e'; ctx.beginPath(); ctx.arc(X, Y, 7, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X, Y, 7, -0.6, 1.2); ctx.stroke(); // electrical tape
+}
+function drawHUD(s) {
+  const L = s.L;
+  ctx.fillStyle = 'rgba(30,18,8,0.78)'; rrect(14, 12, 420, 74, 14); ctx.fill();
+  text('Runs ' + s.runs + ' / ' + L.target, 30, 46, 28, '#fff3d6', 'left');
+  text('Need ' + Math.max(0, L.target - s.runs) + ' off ' + s.ballsLeft, 30, 74, 18, '#ffd166', 'left', '700');
+  text('Wickets ' + s.wkts + ' / ' + L.wk, 420, 46, 22, s.wkts ? '#ff9b8f' : '#fff3d6', 'right');
+  // this level's balls so far
+  const lg = s.log.slice(-8);
+  lg.forEach((v, i) => { const x = 270 + i * 20; ctx.fillStyle = v === 'W' ? '#e94f4f' : v === '4' ? '#4caf50' : v === '0' ? '#666' : '#c9a24a'; ctx.beginPath(); ctx.arc(x, 68, 8, 0, 7); ctx.fill(); text(v, x, 73, 11, '#fff'); });
+  otext(L.name, W / 2, 44, 26, '#fff3d6', 'center');
+  button('pause', W - 74, 14, 58, 52, 'II', { size: 24 });
+  // the timing bar: the marker reaches the middle as the ball reaches the circle
+  if (s.phase === 'bowl' || s.phase === 'ready') {
+    const bw = 360, bx = W / 2 - bw / 2, by = 64;
+    const now = s.phase === 'ready' ? s.t - 1.15 : s.t;
+    const span = 0.9, rel = (now - s.tPred) / span; // -1 .. 0 .. +
+    ctx.fillStyle = 'rgba(30,18,8,0.7)'; rrect(bx - 6, by - 4, bw + 12, 22, 10); ctx.fill();
+    const mid = bx + bw * 0.7, perS = bw * 0.7 / span;
+    ctx.fillStyle = 'rgba(255,209,102,0.55)'; ctx.fillRect(mid - WINDOW_E * perS, by, WINDOW_E * 2 * perS, 14);
+    ctx.fillStyle = '#7dff9a'; ctx.fillRect(mid - PERFECT_E * perS, by, PERFECT_E * 2 * perS, 14);
+    const mx = clamp(mid + rel * span * perS, bx, bx + bw);
+    ctx.fillStyle = '#fff'; ctx.fillRect(mx - 3, by - 5, 6, 24);
+    if (s.swing) { const ex = clamp(mid + (s.swing.t - s.tPred) * perS, bx, bx + bw); ctx.fillStyle = '#e94f4f'; ctx.fillRect(ex - 2, by - 3, 4, 20); }
+  }
+  // the two shots
+  const bh = 92, bw2 = 200;
+  const dOn = s.swing && s.swing.kind === 'drive', lOn = s.swing && s.swing.kind === 'loft';
+  button('drive', 18, H - bh - 18, bw2, bh, 'DRIVE', { size: 30, on: dOn, bg: dOn ? '#ffd166' : 'rgba(30,18,8,0.55)' });
+  button('loft', W - bw2 - 18, H - bh - 18, bw2, bh, 'LOFT', { size: 30, on: lOn, bg: lOn ? '#ffd166' : 'rgba(30,18,8,0.55)' });
+  if (s.hints && s.phase !== 'done') {
+    otext('Tap as the ball reaches the circle', W / 2, 150, 26, '#fff', 'center');
+    otext('DRIVE: safe, 2 if it hits the wall after one bounce', W / 2, 184, 20, '#ffe9b0', 'center');
+    otext('LOFT: up at the 4. Late hits the window, out!', W / 2, 212, 20, '#ffe9b0', 'center');
+  }
+}
+function drawPlay(still) {
+  buttons = [];
+  const s = state;
+  drawLane(s);
+  drawScooter(s);
+  drawPlayers(s);
+  drawBall(s);
+  for (const p of s.popups) { const a = 1 - p.age / p.life; ctx.globalAlpha = clamp(a * 2, 0, 1); otext(p.t, sx(p.x), sy(p.h) - p.age * 40, 28, p.c, 'center'); ctx.globalAlpha = 1; }
+  if (s.msg) {
+    const m = s.msg, k = Math.min(1, s.t * 6);
+    ctx.save(); ctx.translate(W / 2, 290); ctx.scale(k, k);
+    otext(m.line, 0, 0, 52, m.color, 'center', '#2a1a10', 8);
+    otext(m.sub, 0, 46, 30, m.out ? '#ff6b5b' : '#fff3d6', 'center', '#2a1a10', 6);
+    ctx.restore();
+  }
+  if (!still) drawHUD(s);
+  else buttons = []; // pause and results draw their own panel; the site's menu button sits top-left
+}
+function panel(w, h) { const x = W / 2 - w / 2, y = H / 2 - h / 2; ctx.fillStyle = 'rgba(20,12,6,0.6)'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#3a2414'; rrect(x, y, w, h, 22); ctx.fill(); ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 4; rrect(x, y, w, h, 22); ctx.stroke(); return { x, y }; }
+function drawPause() {
+  buttons = [];
+  const p = panel(440, 360);
+  otext('Paused', W / 2, p.y + 70, 44, '#ffd166');
+  button('resume', W / 2 - 150, p.y + 104, 300, 62, 'Resume');
+  button('restart', W / 2 - 150, p.y + 182, 300, 62, 'Restart');
+  button('menu', W / 2 - 150, p.y + 260, 300, 62, 'Levels');
+}
+function drawResults() {
+  buttons = [];
+  const s = state, r = s.result;
+  const p = panel(560, 420);
+  otext(r.win ? 'You won!' : (s.wkts >= s.L.wk ? 'All out!' : 'Out of balls'), W / 2, p.y + 72, 48, r.win ? '#7dff9a' : '#ff9b8f');
+  const faced = s.L.balls - s.ballsLeft;
+  text(s.runs + ' runs off ' + faced + (faced === 1 ? ' ball' : ' balls'), W / 2, p.y + 118, 26, '#fff3d6');
+  for (let i = 0; i < 3; i++) star(W / 2 - 80 + i * 80, p.y + 180, 32, i < r.stars && sceneT > 0.2 + i * 0.25);
+  text('Win · No wicket lost · 4+ balls to spare', W / 2, p.y + 244, 18, '#e8cf9e', 'center', '700');
+  if (r.win && s.level < LEVELS.length - 1) button('next', W / 2 - 250, p.y + 290, 240, 66, 'Next street', { on: true });
+  else if (r.win) text('Champion of every gully!', W / 2, p.y + 326, 26, '#ffd166');
+  button('retry', r.win && s.level < LEVELS.length - 1 ? W / 2 + 10 : W / 2 - 250, p.y + (r.win && s.level === LEVELS.length - 1 ? 346 : 290), 240, 66, 'Play again');
+  if (!(r.win && s.level < LEVELS.length - 1)) button('menu', W / 2 + 10, p.y + (r.win && s.level === LEVELS.length - 1 ? 346 : 290), 240, 66, 'Levels');
+  else button('menu', W / 2 - 120, p.y + 362, 240, 44, 'Levels', { size: 20 });
+}
+let titleState = null;
+function drawTitle() {
+  buttons = [];
+  if (!titleState) { titleState = { L: LEVELS[0], city: makeCity(0), glassT: 0, fielders: [], scooter: null, ball: null, trail: [], popups: [], bowlerX: 15, phase: 'x', t: 0, batSwing: 0, stumpsDown: 0 }; }
+  drawLane(titleState); drawPlayers(titleState);
+  ctx.fillStyle = 'rgba(30,18,8,0.45)'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(W / 2, 230); ctx.rotate(-0.04);
+  PYG_raw(() => otext('Ek Tappa', 0, 0, 120, '#ffd166', 'center', '#2a1a10', 14));
+  ctx.restore();
+  otext('Gully Cricket', W / 2, 300, 40, '#fff3d6');
+  text('Window out. Over the wall out. One tip, one hand: out!', W / 2, 360, 24, '#ffe9b0', 'center', '700');
+  button('play', W / 2 - 140, 420, 280, 80, 'Play', { size: 36, on: true });
+  text(matchMedia('(pointer: coarse)').matches ? 'DRIVE and LOFT buttons, or tap left / right' : 'Space to drive, Up arrow to loft', W / 2, 550, 20, '#fff3d6', 'center', '700');
+  if (muted) text('Muted', W - 16, H - 14, 14, '#fff', 'right');
+}
+const PYG_raw = fn => (window.PYG && PYG.raw ? PYG.raw(fn) : fn());
+function drawLevels() {
+  buttons = [];
+  const T = THEMES[0];
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a2414'); g.addColorStop(1, '#6b3f22'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  otext('Pick a street', W / 2, 70, 44, '#ffd166');
+  const cw = 270, ch = 230, gap = 22, x0 = W / 2 - (cw * 4 + gap * 3) / 2;
+  LEVELS.forEach((L, i) => {
+    const x = x0 + (i % 4) * (cw + gap), y = 110 + Math.floor(i / 4) * (ch + gap), open = unlocked(i), Th = THEMES[L.theme];
+    buttons.push({ id: 'lv' + i, x, y, w: cw, h: ch });
+    ctx.save(); rrect(x, y, cw, ch, 18); ctx.clip();
+    const gg = ctx.createLinearGradient(0, y, 0, y + ch); gg.addColorStop(0, Th.sky[0]); gg.addColorStop(1, Th.sky[1]); ctx.fillStyle = gg; ctx.fillRect(x, y, cw, ch);
+    for (let k = 0; k < 5; k++) { ctx.fillStyle = Th.bld[k % 4]; ctx.fillRect(x + k * 56, y + 40 + (k * 37) % 50, 54, ch); }
+    ctx.fillStyle = Th.wall; ctx.fillRect(x + cw - 30, y + 60, 30, ch);
+    ctx.fillStyle = 'rgba(20,12,6,' + (open ? 0.55 : 0.8) + ')'; ctx.fillRect(x, y + ch - 110, cw, 110);
+    ctx.restore();
+    ctx.lineWidth = 3; ctx.strokeStyle = open ? '#ffd166' : '#6b5a48'; rrect(x, y, cw, ch, 18); ctx.stroke();
+    otext(String(i + 1), x + 26, y + 40, 28, '#fff', 'center');
+    text(L.name, x + cw / 2, y + ch - 76, L.name.length > 16 ? 19 : 22, '#fff3d6');
+    if (open) {
+      text(L.target + ' off ' + L.balls + ' balls', x + cw / 2, y + ch - 48, 18, '#ffd166', 'center', '700');
+      for (let k = 0; k < 3; k++) star(x + cw / 2 - 36 + k * 36, y + ch - 20, 13, k < progress.stars[i]);
+    } else text('Locked', x + cw / 2, y + ch - 36, 20, '#b8a48c');
+  });
+  text('Earn a star to open the next street.', W / 2, H - 70, 20, '#e8cf9e', 'center', '700');
+  button('back', W - 144, 20, 120, 52, 'Back', { size: 22 }); // top-left is the site's menu button
+}
+
+// ---- Loop -----------------------------------------------------------------------------------
+function step() {
+  if (pressed('KeyM')) { setMuted(!muted); }
+  scenes[scene].update(STEP);
+  hit.clear(); clickAt = null;
+}
+let last = performance.now() / 1000, acc = 0;
+function drawFrame() { ctx.setTransform(PX, 0, 0, PX, 0, 0); scenes[scene].draw(); }
+function frame() {
+  const now = performance.now() / 1000; acc += Math.min(now - last, 0.25); last = now;
+  while (acc >= STEP) { step(); acc -= STEP; }
+  drawFrame(); requestAnimationFrame(frame);
+}
+window.game = {
+  get scene() { return scene; },
+  get state() { return state; },
+  press(code) { hit.add(code); },
+  hold(code, on) { on ? down.add(code) : down.delete(code); },
+  click(x, y) { clickAt = { x, y }; },
+  get events() { return events; },
+  levels: LEVELS,
+  step(n = 1, draw = true) { for (let i = 0; i < n; i++) step(); if (draw) drawFrame(); },
+};
+
+resize();
+scene = params.get('scene') || 'title';
+if (scene === 'play' || scene === 'results' || scene === 'pause') { const li = clamp((Number(params.get('level')) || 1) - 1, 0, LEVELS.length - 1); startLevel(li); }
+if (params.get('manual') === '1') drawFrame();
+else requestAnimationFrame(frame);
+</script>
+<!-- seo-body --><section id="about" class="pyg-about" hidden aria-labelledby="pyg-about-h"><div class="in"><h1 id="pyg-about-h" tabindex="-1">এক টপ্পা (Ek Tappa): ফ্রি গলি ক্রিকেট ব্যাটিং গেম, 8টি গলি</h1><p class="pyg-lead">ফোন, ট্যাবলেট বা কম্পিউটারের ব্রাউজারে ফ্রিতে খেলুন। সাইন-আপ নেই, ডাউনলোড নেই, বিজ্ঞাপন নেই। ইংরেজি, হিন্দি, ওড়িয়া, তামিল, তেলুগু আর কন্নড়েও খেলা যায়।</p><div class="pyg-acts"><a class="pyg-play" href="/bn/ek-tappa/">&#9654; এক টপ্পা খেলুন</a><button type="button" class="pyg-share">শেয়ার করুন</button></div><h2>এক টপ্পা সম্পর্কে</h2><p>এক টপ্পা হলো ঠিক সেই গলি ক্রিকেট, যা বাড়ির সামনের গলিতে খেলা হয়: আপনি ব্যাট করেন, বন্ধু টেপ জড়ানো টেনিস বল করে, আর গলির শেষের দেয়ালটাই স্কোরবোর্ড। আটটি গলিতে টার্গেট তাড়া করুন: পাড়ার গলি আর চলের উঠোন থেকে স্কুটারে ভরা বাজারের গলি, ছাদ, আর শেষে পাপ্পু ভাইয়ার সঙ্গে ফাইনাল।</p><h2>কীভাবে খেলবেন</h2><ol><li>বল আপনার সামনের দাগ-কাটা বৃত্তে পৌঁছালে ড্রাইভ বা লফট চাপুন। টাইমিং বার বলে দেয় কখন।</li><li>ড্রাইভ নিচু থাকে: এক টপ্পা খেয়ে দেয়ালে লাগলে 2 রান, গড়িয়ে গেলে 1 রান। দেরিতে মারলে বল উঠে ফিল্ডারের কাছে যায়।</li><li>লফট দেয়ালে আঁকা 4-এর দিকে ওড়ে। দেরিতে মারলে জানালায় লাগে, আর দেয়ালের ওপারে গেলেও আউট। সরাসরি ক্যাচ, বা এক টপ্পার পরে এক হাতে ক্যাচও আউট।</li><li>বল বা উইকেট শেষ হওয়ার আগে টার্গেট পূরণ করুন। একটাও উইকেট না হারিয়ে আর চারটে বল বাকি রেখে জিতলে তিনটে তারা।</li></ol><h2>কন্ট্রোল</h2><h3>ফোন ও ট্যাবলেট</h3><p>ফোন আড়াআড়ি ধরুন। ড্রাইভ (বাঁদিকে) বা লফট (ডানদিকে) চাপুন, অথবা স্ক্রিনের বাঁ বা ডান অর্ধেকে ট্যাপ করুন। II চাপলে খেলা থামে।</p><h3>কিবোর্ড ও মাউস</h3><p>Space বা ডান তীর দিয়ে ড্রাইভ, ওপরের তীর বা W দিয়ে লফট। P বা Esc খেলা থামায়, M আওয়াজ বন্ধ করে।</p><h2>কেন ভালো লাগবে</h2><p>প্রতি বলে মাত্র একটা ট্যাপ, তাই খেলা দ্রুত চলে, কিন্তু গলির নিয়ম প্রতিটা শটকে একটা সিদ্ধান্ত বানিয়ে দেয়: নিরাপদে 2 রান নেবেন, নাকি 4-এর জন্য জানালার ঝুঁকি নেবেন।</p><h2>আরও গেম খেলুন</h2><ul class="pyg-more"><li><a href="/mohalla-match/" data-rec="mohalla-match"><img src="/img/mohalla-match.jpg" alt="মহল্লা ম্যাচ: 3D গলি ক্রিকেট ম্যাচে একজন ব্যাটার বলের মুখোমুখি" width="640" height="360" loading="lazy"><b>মহল্লা ম্যাচ</b><span>ক্রিকেট গেম</span></a></li><li><a href="/bn/barf-ladai/" data-rec="barf-ladai"><img src="/img/barf-ladai.jpg" alt="বরফ লড়াই: হিমালয়ের এক শহরে বরফের দেয়ালের পেছন থেকে বাচ্চারা বরফের গোলা ছুঁড়ছে" width="640" height="360" loading="lazy"><b>বরফ লড়াই</b><span>বরফের লড়াই গেম</span></a></li><li><a href="/bn/navratna/" data-rec="navratna"><img src="/img/navratna.jpg" alt="নবরত্ন: জহুরির মখমলের ট্রেতে সারি সারি রঙিন রত্ন" width="640" height="360" loading="lazy"><b>নবরত্ন</b><span>রত্নের ধাঁধা গেম</span></a></li><li><a href="/bn/garma-garam/" data-rec="garma-garam"><img src="/img/garma-garam.jpg" alt="গরমা গরম: ওপর থেকে দেখা এক আঁকা ভারতীয় শহরে একটা ডেলিভারি স্কুটার" width="640" height="360" loading="lazy"><b>গরমা গরম</b><span>ডেলিভারি গেম</span></a></li></ul><p><a href="/bn/">Play Your Game-এর সব ফ্রি গেম</a> &middot; <a href="/privacy.html">প্রাইভেসি</a></p></div></section><!-- /seo-body -->
+<script src="/nav.js" defer></script>
+</body>
+</html>

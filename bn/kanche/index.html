@@ -1,0 +1,836 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Is flicking a glass kancha carrom-style to knock marbles out of the ring and into the gucchi satisfying enough to chase three stars across eight levels? -->
+<!-- Date: 2026-12-14 -->
+<html lang="bn">
+<head>
+<!-- made by seo/build.mjs from /kanche/index.html: change that page or seo/lang/bn.json, not this file -->
+<base href="/kanche/">
+<script src="/lang.js"></script>
+<meta charset="utf-8">
+<!-- seo -->
+<title>কাঞ্চে – অনলাইনে ফ্রি মার্বেল খেলা (গুলি খেলা) | Play Your Game</title>
+<meta name="description" content="নিজের বড় কাচের মার্বেল দিয়ে টিপ করে মার্বেলগুলো বৃত্তের বাইরে আর গর্তে ফেলুন, গলি আর মাঠের আটটি লেভেলে, পাড়ার বাচ্চাদের বিরুদ্ধে। অনলাইনে ফ্রি।">
+<link rel="canonical" href="https://playyourgame.online/bn/kanche/">
+<link rel="alternate" hreflang="en" href="https://playyourgame.online/kanche/">
+<link rel="alternate" hreflang="bn" href="https://playyourgame.online/bn/kanche/">
+<link rel="alternate" hreflang="hi" href="https://playyourgame.online/hi/kanche/">
+<link rel="alternate" hreflang="x-default" href="https://playyourgame.online/kanche/">
+<meta property="og:site_name" content="Play Your Game">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="bn_IN">
+<meta property="og:url" content="https://playyourgame.online/bn/kanche/">
+<meta property="og:title" content="কাঞ্চে – অনলাইনে ফ্রি মার্বেল খেলা (গুলি খেলা) | Play Your Game">
+<meta property="og:description" content="নিজের বড় কাচের মার্বেল দিয়ে টিপ করে মার্বেলগুলো বৃত্তের বাইরে আর গর্তে ফেলুন, গলি আর মাঠের আটটি লেভেলে, পাড়ার বাচ্চাদের বিরুদ্ধে। অনলাইনে ফ্রি।">
+<meta property="og:image" content="https://playyourgame.online/img/kanche.jpg">
+<meta property="og:image:width" content="640">
+<meta property="og:image:height" content="360">
+<meta property="og:image:alt" content="কাঞ্চে: মাটিতে আঁকা বৃত্তের মধ্যে কাচের মার্বেল">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="কাঞ্চে – অনলাইনে ফ্রি মার্বেল খেলা (গুলি খেলা) | Play Your Game">
+<meta name="twitter:description" content="নিজের বড় কাচের মার্বেল দিয়ে টিপ করে মার্বেলগুলো বৃত্তের বাইরে আর গর্তে ফেলুন, গলি আর মাঠের আটটি লেভেলে, পাড়ার বাচ্চাদের বিরুদ্ধে। অনলাইনে ফ্রি।">
+<meta name="twitter:image" content="https://playyourgame.online/img/kanche.jpg">
+<meta name="twitter:image:alt" content="কাঞ্চে: মাটিতে আঁকা বৃত্তের মধ্যে কাচের মার্বেল">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["VideoGame","WebApplication"],"@id":"https://playyourgame.online/bn/kanche/#game","name":"কাঞ্চে","url":"https://playyourgame.online/bn/kanche/","description":"নিজের বড় কাচের মার্বেল দিয়ে টিপ করে মার্বেলগুলো বৃত্তের বাইরে আর গর্তে ফেলুন, গলি আর মাঠের আটটি লেভেলে, পাড়ার বাচ্চাদের বিরুদ্ধে। অনলাইনে ফ্রি।","image":"https://playyourgame.online/img/kanche.jpg","genre":["Sports","Marbles"],"playMode":"SinglePlayer","gamePlatform":"Web browser","applicationCategory":"GameApplication","operatingSystem":"Any (runs in a web browser)","browserRequirements":"Requires JavaScript and a modern browser","inLanguage":"bn","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR","category":"free"},"publisher":{"@id":"https://playyourgame.online/#org"},"alternateName":"Kanche"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Play Your Game","item":"https://playyourgame.online/bn/"},{"@type":"ListItem","position":2,"name":"কাঞ্চে","item":"https://playyourgame.online/bn/kanche/"}]},{"@type":"Organization","@id":"https://playyourgame.online/#org","name":"Play Your Game","url":"https://playyourgame.online/","logo":"https://playyourgame.online/img/icon-512.png"}]}</script>
+<!-- /seo -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#3a2814">
+
+<style>
+  html, body { margin: 0; height: 100%; background: #2a1c0e; overflow: hidden; overscroll-behavior: none; }
+  body { font-variant-numeric: tabular-nums; }
+  canvas { display: block; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  #rotate { display: none; position: fixed; inset: 0; z-index: 5; background: #ffb020; color: #1d1408; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; padding: 24px; font: 800 24px system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="rotate">Turn your phone sideways to play Kanche</div>
+<script src="portrait.js"></script>
+<script src="portrait-layout.js"></script>
+<script src="config.js"></script>
+<script>
+'use strict';
+// PROTOTYPE - NOT FOR PRODUCTION
+// Question: Is flicking a glass kancha carrom-style to knock marbles out of the ring and into the gucchi satisfying enough to chase three stars across eight levels?
+// Date: 2026-12-14
+
+// ---- Built to be checked ----------------------------------------------------------------
+const params = new URLSearchParams(location.search);
+const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value });
+const STEP = 1 / 60, SUB = 6;
+const H = 720;
+let W = 1280, OX = 0; // W grows to fill a wide phone (up to 20:9); OX centres the 1280-wide level
+const FONT = '"Trebuchet MS", "Segoe UI", system-ui, sans-serif';
+const TITLE = 'Kanche';
+const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 };
+const CHEAP = params.get('render') === 'cheap';
+const AUTO = params.get('autoplay') === '1'; // test hook: the computer plays your side too
+let seed;
+function rng() {
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function gauss() { return (rng() + rng() + rng() - 1.5) * 2; } // roughly normal, -3..3
+const events = [];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const hash = i => { const s = Math.sin(i * 12.9898) * 43758.5453; return s - Math.floor(s); }; // looks only, not gameplay
+
+// ---- Screen -------------------------------------------------------------------------------
+const canvas = document.getElementById('game');
+const ctx = PORT.off.getContext('2d');
+function fit() {
+  // upright on a phone the frame stays 1280 wide and portrait.js lays its parts out down the tall screen
+  W = PORT.UPRIGHT.matches ? 1280 : clamp(Math.round(H * innerWidth / Math.max(1, innerHeight)), 1280, 1600); OX = (W - 1280) / 2;
+  const r = PORT.fit(W, H);
+  ctx.setTransform(r, 0, 0, r, 0, 0);
+}
+addEventListener('resize', fit); PORT.UPRIGHT.addEventListener('change', () => { fit(); if (scene === 'play') hit.add('KeyP'); }); fit();
+function text(s, x, y, size, c, align = 'center', weight = '800') {
+  ctx.fillStyle = c; ctx.font = `${weight} ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function outlineText(s, x, y, size, c, stroke = '#1d1408', align = 'center', lw = 6) {
+  ctx.font = `900 ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.strokeText(s, x, y); ctx.fillStyle = c; ctx.fillText(s, x, y);
+}
+function rrect(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function drawStar(x, y, r, fill, stroke) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+}
+
+// ---- Input --------------------------------------------------------------------------------
+const down = new Set(), hit = new Set();
+const pressed = code => hit.has(code);
+const held = (...c) => c.some(k => down.has(k));
+addEventListener('keydown', e => {
+  startAudio();
+  if (!e.repeat) { down.add(e.code); hit.add(e.code); }
+  if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+});
+addEventListener('keyup', e => down.delete(e.code));
+addEventListener('blur', () => down.clear());
+let clickAt = null, touchMode = matchMedia('(pointer: coarse)').matches || params.get('touch') === '1';
+const ptr = { id: null, x: 0, y: 0, sx: 0, sy: 0, down: false, up: false };
+const PAUSE_BTN = { get x() { return W - 46; }, y: 46, r: 26 };
+function logical(e) { return PORT.toLogical(e); }
+// On a phone the first touch goes fullscreen and stays put, so the browser's bars don't shrink the game
+function goFullscreen() {
+  const el = document.documentElement;
+  if (document.fullscreenElement || document.webkitFullscreenElement) return;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req) return;
+  try { const r = req.call(el, { navigationUI: 'hide' }); if (r && r.then) r.catch(() => {}); } catch (err) {}
+}
+canvas.addEventListener('pointerdown', e => {
+  startAudio(); const p = logical(e); clickAt = p;
+  if (e.pointerType === 'touch') { touchMode = true; goFullscreen(); }
+  if (ptr.id !== null) return;
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  ptr.id = e.pointerId; ptr.x = ptr.sx = p.x; ptr.y = ptr.sy = p.y; ptr.down = true;
+});
+canvas.addEventListener('pointermove', e => { if (e.pointerId !== ptr.id) return; const p = logical(e); ptr.x = p.x; ptr.y = p.y; });
+function ptrUp(e) { if (e.pointerId !== ptr.id) return; ptr.id = null; ptr.up = true; }
+canvas.addEventListener('pointerup', ptrUp); canvas.addEventListener('pointercancel', ptrUp);
+
+// ---- Audio --------------------------------------------------------------------------------
+let audio = null, muted = false, noise = null, clickBudget = 0;
+function startAudio() {
+  if (!audio) {
+    try {
+      const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)();
+      const out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume; out.connect(ac.destination);
+      noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; // audio texture only, not gameplay
+      const roll = ac.createBufferSource(), rb = ac.createBiquadFilter(), rg = ac.createGain(); roll.buffer = noise; roll.loop = true; rb.type = 'bandpass'; rb.frequency.value = 420; rb.Q.value = 0.7; rg.gain.value = 0; roll.connect(rb).connect(rg).connect(out); roll.start();
+      audio = { ac, out, rollGain: rg };
+    } catch (e) { return; }
+  }
+  if (audio.ac.state === 'suspended') audio.ac.resume();
+}
+function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
+addEventListener('tune', () => setMuted(muted));
+function tone(freq, dur, type = 'square', vol = 0.3, freq2 = null, delay = 0) {
+  if (!audio || muted) return;
+  const t = audio.ac.currentTime + delay, o = audio.ac.createOscillator(), g = audio.ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t); if (freq2) o.frequency.exponentialRampToValueAtTime(freq2, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(audio.out); o.start(t); o.stop(t + dur + 0.02);
+}
+function hiss(dur, vol, f = 1200, q = 0.8, delay = 0) {
+  if (!audio || muted || !noise) return;
+  const t = audio.ac.currentTime + delay, s = audio.ac.createBufferSource(), b = audio.ac.createBiquadFilter(), g = audio.ac.createGain();
+  s.buffer = noise; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  s.connect(b).connect(g).connect(audio.out); s.start(t); s.stop(t + dur + 0.02);
+}
+const sfx = {
+  flick: () => { hiss(0.08, 0.3, 2600, 1.2); tone(180, 0.05, 'square', 0.08, 90); },
+  click: v => { if (clickBudget <= 0) return; clickBudget--; const k = clamp(v / 900, 0.08, 1); tone(2600 + v * 0.4, 0.06, 'triangle', 0.35 * k, 1900); tone(4100, 0.03, 'sine', 0.12 * k); },
+  stone: v => { if (clickBudget <= 0) return; clickBudget--; tone(420, 0.06, 'square', 0.12 * clamp(v / 700, 0.1, 1), 200); },
+  sink: () => { tone(520, 0.08, 'triangle', 0.3, 260); tone(180, 0.12, 'sine', 0.3, 90, 0.07); tone(240, 0.06, 'triangle', 0.15, 160, 0.16); tone(300, 0.04, 'triangle', 0.08, 200, 0.24); }, // tok, tok-tok as it settles in the hole
+  out: () => tone(1320, 0.12, 'triangle', 0.18, 1760),
+  foul: () => [330, 262].forEach((f, i) => tone(f, 0.2, 'triangle', 0.22, null, i * 0.12)),
+  slide: () => hiss(0.05, 0.06, 900, 1),
+  cheer: () => { hiss(0.9, 0.2, 1500, 0.4); hiss(0.6, 0.12, 2600, 0.6, 0.15); },
+  win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.25, null, i * 0.11)),
+  lose: () => [392, 330, 262].forEach((f, i) => tone(f, 0.3, 'triangle', 0.2, null, i * 0.16)),
+  ui: () => tone(880, 0.05, 'square', 0.1),
+};
+
+// ---- Levels (x in 1280 space; the whole level shifts by OX) ------------------------------
+const C = [640, 360];
+function hexRing(n, rad, a0 = 0) { const out = []; for (let i = 0; i < n; i++) { const a = a0 + i / n * Math.PI * 2; out.push([Math.cos(a) * rad, Math.sin(a) * rad]); } return out; }
+const KIDS = {
+  chotu: { name: 'Chotu', sigma: 5, skin: '#c98a5a', hair: '#2a1a10', shirt: '#3a86ff' },
+  pinky: { name: 'Pinky', sigma: 3, skin: '#d9a070', hair: '#1a1008', shirt: '#ff5fa2', bunches: true },
+  dada:  { name: 'Dada', sigma: 1.8, skin: '#a8703f', hair: '#120a04', shirt: '#2a9d8f', cap: true },
+};
+const LEVELS = [
+  { name: 'First Ring', place: 'gali', mode: 'ring', noFine: true, R: 170, shots: 8, par: [8, 6, 5], marbles: [[0, 0], [0, -42], [0, 42], [-42, 0], [42, 0]] },
+  { name: 'The Hole', place: 'maidan', mode: 'hole', noFine: true, hole: [640, 290], shots: 10, par: [10, 7, 5], marbles: [[-60, 110], [70, 130], [0, 220], [140, 30]] },
+  { name: 'Big Ring', place: 'school', mode: 'ring', R: 210, shots: 12, par: [12, 9, 7], marbles: [[0, 0], [-40, 0], [40, 0], [-80, 0], [80, 0], [0, -40], [0, 40], [0, -80], [0, 80]] },
+  { name: 'Chotu\'s Challenge', place: 'gali', mode: 'ring', R: 200, vs: 'chotu', par: [6, 8, 10], marbles: [[0, 0], ...hexRing(6, 26), [-80, 0], [80, 0], [0, -80], [0, 80]] },
+  { name: 'The Square', place: 'angan', mode: 'board', need: 5, shots: 20, par: [20, 15, 12], marbles: [[0, 0], ...hexRing(6, 24), [-48, 0], [48, 0]] },
+  { name: 'Ring of Stones', place: 'maidan', mode: 'ring', R: 210, shots: 12, par: [12, 9, 8], marbles: [...hexRing(6, 56, Math.PI / 6), [-130, -70], [130, -70]], stones: [[640, 480, 20], [545, 330, 17], [740, 330, 17]] },
+  { name: 'Pinky\'s Square', place: 'angan', mode: 'board', vs: 'pinky', par: [5, 7, 9], marbles: [[0, 0], ...hexRing(6, 24, Math.PI / 6), [0, -48], [0, 48]] },
+  { name: 'Dada\'s Game', place: 'dusk', mode: 'ring', R: 220, vs: 'dada', par: [7, 10, 12], marbles: [[0, 0], ...hexRing(6, 26), ...hexRing(6, 60, Math.PI / 6)], stones: [[560, 500, 16], [720, 500, 16]] },
+];
+const BOARD = { x0: 380, x1: 900, y0: 100, y1: 620, inset: 30 };
+function geo(L) { // the shooting lines and the gucchis for a level
+  if (L.mode === 'board') return { lineY: [576, 144], lx0: 470, lx1: 810, holes: [[BOARD.x0 + 30, BOARD.y0 + 30], [BOARD.x1 - 30, BOARD.y0 + 30], [BOARD.x0 + 30, BOARD.y1 - 30], [BOARD.x1 - 30, BOARD.y1 - 30]], center: C };
+  if (L.mode === 'hole') return { lineY: [640, 80], lx0: 440, lx1: 840, holes: [L.hole], center: L.hole };
+  return { lineY: [640, 80], lx0: 440, lx1: 840, holes: [], center: C };
+}
+const SLIDER = { y0: 662, y1: 716 };
+const holeR = L => tune.hole_r * (L && L.mode === 'board' ? 1.3 : 1); // the chaukor's corner gucchis are wider, carrom-style
+let progress = { unlocked: 1, stars: [] };
+try { const p = JSON.parse(localStorage.getItem('kanche-progress') || 'null'); if (p && p.stars) progress = p; } catch (e) {}
+if (params.get('unlock') === 'all') progress.unlocked = LEVELS.length;
+function saveProgress() { try { localStorage.setItem('kanche-progress', JSON.stringify(progress)); } catch (e) {} }
+const COLS = [['#e63946', '#ffd0d4'], ['#2a9d8f', '#c8fff4'], ['#f4a261', '#fff0c8'], ['#3a86ff', '#d8e8ff'], ['#8338ec', '#f0d8ff'], ['#ffd23f', '#fff8d0'], ['#2ec46b', '#d8ffe0'], ['#ff7ab8', '#ffe0f0']];
+
+// ---- Places (top-down ground) ----------------------------------------------------------------
+function speckle(n, cols, x0, y0, w, h, sz) { for (let i = 0; i < n; i++) { ctx.fillStyle = cols[i % cols.length]; const x = x0 + hash(i * 3.1) * w, y = y0 + hash(i * 7.7 + 1) * h, s = sz * (0.4 + hash(i * 1.3 + 2)); ctx.beginPath(); ctx.ellipse(x, y, s, s * 0.7, hash(i) * 3, 0, 7); ctx.fill(); } }
+function houses(c1, c2) { // rooftops seen from above along both sides of the lane
+  for (const side of [0, 1]) for (let i = 0; i < 6; i++) {
+    const x = side ? OX + 1150 : 0, w = side ? W - x : OX + 130, y = i * 124 - 10;
+    ctx.fillStyle = [c1, c2, '#d8c8a8', '#b8d0c0'][(i + side) % 4]; ctx.fillRect(x, y, w, 120);
+    ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(side ? x : x + w - 10, y, 10, 120);
+    if ((i + side) % 3 === 0) { ctx.fillStyle = '#4a4a52'; ctx.beginPath(); ctx.arc(x + w / 2, y + 60, 22, 0, 7); ctx.fill(); ctx.fillStyle = '#6a6a74'; ctx.beginPath(); ctx.arc(x + w / 2, y + 60, 15, 0, 7); ctx.fill(); }
+  }
+}
+function drawPlace(L, t) {
+  const p = L.place;
+  if (p === 'gali') {
+    ctx.fillStyle = '#c9a46a'; ctx.fillRect(0, 0, W, H); speckle(260, ['#b08a52', '#dcbb84', '#8a6a3e'], 0, 0, W, H, 4);
+    ctx.fillStyle = '#8a7a6a'; ctx.fillRect(OX + 130, 0, 14, H); ctx.fillRect(OX + 1136, 0, 14, H); houses('#e8b4a0', '#a8c8e8');
+  } else if (p === 'maidan') {
+    ctx.fillStyle = '#b89460'; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 40; i++) { ctx.fillStyle = i % 2 ? 'rgba(120,150,60,0.55)' : 'rgba(150,170,70,0.45)'; const x = hash(i * 5.3) * W, y = hash(i * 9.1) * H; if (Math.hypot(x - OX - 640, y - 360) < 300) continue; ctx.beginPath(); ctx.ellipse(x, y, 40 + hash(i) * 60, 20 + hash(i + 3) * 30, hash(i * 2), 0, 7); ctx.fill(); }
+    speckle(200, ['#a07a48', '#d0b080', '#7a5a34'], 0, 0, W, H, 4);
+  } else if (p === 'school') {
+    ctx.fillStyle = '#c4703e'; ctx.fillRect(0, 0, W, H); speckle(240, ['#a85a30', '#d88a58', '#8a4824'], 0, 0, W, H, 4);
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 6; ctx.setLineDash([30, 18]); ctx.beginPath(); ctx.moveTo(OX + 150, 0); ctx.lineTo(OX + 150, H); ctx.moveTo(OX + 1130, 0); ctx.lineTo(OX + 1130, H); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#e8d8b0'; ctx.fillRect(0, 0, W, 18); ctx.fillStyle = '#c0503a'; ctx.fillRect(0, 18, W, 6);
+  } else if (p === 'angan') {
+    ctx.fillStyle = '#d8c8a0'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(120,90,50,0.25)'; ctx.lineWidth = 2; for (let x = (OX % 80) - 80; x < W; x += 80) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); } for (let y = 0; y < H; y += 80) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    // tulsi pot and a charpai corner, seen from above
+    ctx.fillStyle = '#b5542b'; ctx.beginPath(); ctx.arc(OX + 1080, 140, 54, 0, 7); ctx.fill(); ctx.fillStyle = '#e8b060'; ctx.fillRect(OX + 1030, 136, 100, 8);
+    for (let i = 0; i < 9; i++) { const a = i / 9 * 7; ctx.fillStyle = i % 2 ? '#3f8a35' : '#5aa848'; ctx.beginPath(); ctx.ellipse(OX + 1080 + Math.cos(a) * 22, 140 + Math.sin(a) * 22, 16, 7, a, 0, 7); ctx.fill(); }
+    ctx.fillStyle = '#8a5a30'; ctx.fillRect(OX + 60, 430, 220, 12); ctx.fillRect(OX + 60, 430, 12, 300); ctx.strokeStyle = 'rgba(240,220,170,0.8)'; ctx.lineWidth = 3;
+    for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.moveTo(OX + 72, 450 + i * 30); ctx.lineTo(OX + 280, 450 + i * 30); ctx.stroke(); }
+  } else if (p === 'dusk') {
+    ctx.fillStyle = '#a88458'; ctx.fillRect(0, 0, W, H); speckle(240, ['#8a6a44', '#c0a070', '#6a4e30'], 0, 0, W, H, 4);
+    houses('#c89080', '#8098b8');
+    const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, 'rgba(255,140,60,0.22)'); g.addColorStop(1, 'rgba(60,30,90,0.35)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+  // leaves on the ground
+  for (let i = 0; i < 10; i++) { const x = hash(i * 13.7) * W, y = hash(i * 4.9 + 7) * H; if (Math.hypot(x - OX - 640, y - 360) < 330) continue; ctx.fillStyle = ['#8aa040', '#c0a040', '#7a9a38'][i % 3]; ctx.beginPath(); ctx.ellipse(x, y, 12, 5, hash(i * 3) * 3, 0, 7); ctx.fill(); }
+}
+
+// ---- Drawing the pieces ------------------------------------------------------------------------
+function drawKancha(x, y, r, c, rot, shooter, b) {
+  ctx.fillStyle = 'rgba(40,25,10,0.32)'; ctx.beginPath(); ctx.ellipse(x + r * 0.45, y + r * 0.55, r * 1.1, r * 0.8, 0.7, 0, 7); ctx.fill();
+  if (!CHEAP) { ctx.fillStyle = shooter ? 'rgba(255,255,240,0.55)' : c[1]; ctx.globalAlpha *= 0.6; ctx.beginPath(); ctx.ellipse(x + r * 0.55, y + r * 0.7, r * 0.35, r * 0.2, 0.7, 0, 7); ctx.fill(); ctx.globalAlpha /= 0.6; } // light through the glass
+  const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r);
+  g.addColorStop(0, shooter ? '#ffffff' : c[1]); g.addColorStop(0.55, shooter ? '#e4ecf4' : c[1]); g.addColorStop(1, c[0]);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  if (!CHEAP) { // the swirl inside the glass turns as it rolls
+    ctx.save(); ctx.beginPath(); ctx.arc(x, y, r * 0.92, 0, 7); ctx.clip(); ctx.translate(x, y);
+    if (b && b.rx !== undefined) { const ox = Math.sin(b.rx) * r * 0.5, oy = Math.sin(b.ry) * r * 0.5; ctx.translate(ox, oy); ctx.scale(0.6 + 0.4 * Math.abs(Math.cos(b.rx)), 0.6 + 0.4 * Math.abs(Math.cos(b.ry))); } // the swirl rolls over with the glass
+    ctx.rotate(rot);
+    ctx.strokeStyle = c[0]; ctx.lineWidth = r * 0.28; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-r * 0.8, -r * 0.2); ctx.quadraticCurveTo(0, r * 0.7, r * 0.8, -r * 0.1); ctx.stroke();
+    if (shooter) { ctx.strokeStyle = c[1]; ctx.beginPath(); ctx.moveTo(-r * 0.6, r * 0.5); ctx.quadraticCurveTo(0, -r * 0.6, r * 0.6, r * 0.45); ctx.stroke(); }
+    ctx.restore();
+  }
+  ctx.strokeStyle = 'rgba(30,20,10,0.45)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.ellipse(x - r * 0.38, y - r * 0.42, r * 0.22, r * 0.14, -0.6, 0, 7); ctx.fill();
+}
+const SHOOTER_COL = [['#3a86ff', '#ffb020'], ['#2a9d8f', '#e63946']];
+function drawRing(L) {
+  const R = L.R, x = OX + C[0], y = C[1];
+  ctx.strokeStyle = 'rgba(70,45,20,0.75)'; ctx.lineWidth = 5; ctx.beginPath();
+  for (let i = 0; i <= 90; i++) { const a = i / 90 * Math.PI * 2, rr = R + Math.sin(a * 7) * 2 + Math.sin(a * 13) * 1.5; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  ctx.stroke(); ctx.strokeStyle = 'rgba(255,240,210,0.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x + 2, y + 2, R, 0, 7); ctx.stroke();
+}
+function drawHole(hx, hy, r = tune.hole_r) {
+  const x = OX + hx;
+  ctx.fillStyle = 'rgba(90,60,30,0.5)'; ctx.beginPath(); ctx.arc(x, hy, r + 6, 0, 7); ctx.fill();
+  const g = ctx.createRadialGradient(x + 3, hy + 4, 2, x, hy, r); g.addColorStop(0, '#0c0804'); g.addColorStop(0.7, '#2a1a0c'); g.addColorStop(1, '#5a3a1c');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, hy, r, 0, 7); ctx.fill();
+}
+function drawBoard() {
+  const b = BOARD;
+  ctx.fillStyle = '#c4a070'; ctx.fillRect(OX + b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0);
+  speckle(120, ['#b08a58', '#d8b888'], OX + b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0, 3);
+  // bricks round the edge
+  for (const [x, y, w, h, horiz] of [[b.x0 - 22, b.y0 - 22, b.x1 - b.x0 + 44, 22, 1], [b.x0 - 22, b.y1, b.x1 - b.x0 + 44, 22, 1], [b.x0 - 22, b.y0, 22, b.y1 - b.y0, 0], [b.x1, b.y0, 22, b.y1 - b.y0, 0]]) {
+    ctx.fillStyle = '#e8dcc8'; ctx.fillRect(OX + x, y, w, h);
+    const n = Math.round((horiz ? w : h) / 44);
+    for (let i = 0; i < n; i++) { ctx.fillStyle = ['#b84a2a', '#a8402a', '#c25a34'][i % 3]; if (horiz) ctx.fillRect(OX + x + i * (w / n) + 2, y + 2, w / n - 4, h - 4); else ctx.fillRect(OX + x + 2, y + i * (h / n) + 2, w - 4, h / n - 4); }
+  }
+  // scratched lines and the centre circle, carrom-style
+  ctx.strokeStyle = 'rgba(70,45,20,0.55)'; ctx.lineWidth = 3;
+  for (const y of [576, 144]) { ctx.beginPath(); ctx.moveTo(OX + 470, y - 16); ctx.lineTo(OX + 810, y - 16); ctx.moveTo(OX + 470, y + 16); ctx.lineTo(OX + 810, y + 16); ctx.stroke(); for (const x of [470, 810]) { ctx.beginPath(); ctx.arc(OX + x, y, 16, 0, 7); ctx.stroke(); } }
+  ctx.beginPath(); ctx.arc(OX + C[0], C[1], 70, 0, 7); ctx.stroke();
+  for (const [hx, hy] of geo({ mode: 'board' }).holes) { ctx.beginPath(); ctx.moveTo(OX + hx + (hx < 640 ? 34 : -34), hy + (hy < 360 ? 34 : -34)); ctx.lineTo(OX + hx + (hx < 640 ? 110 : -110), hy + (hy < 360 ? 110 : -110)); ctx.stroke(); }
+}
+function drawStone(s) {
+  const [x, y, r] = s;
+  ctx.fillStyle = 'rgba(40,25,10,0.35)'; ctx.beginPath(); ctx.ellipse(OX + x + 4, y + 5, r, r * 0.85, 0, 0, 7); ctx.fill();
+  const g = ctx.createRadialGradient(OX + x - r * 0.3, y - r * 0.3, 2, OX + x, y, r); g.addColorStop(0, '#c8c0b4'); g.addColorStop(1, '#6a6258'); ctx.fillStyle = g;
+  ctx.beginPath(); for (let i = 0; i < 9; i++) { const a = i / 9 * 7, rr = r * (0.88 + hash(x + i) * 0.14); ctx.lineTo(OX + x + Math.cos(a) * rr, y + Math.sin(a) * rr); } ctx.closePath(); ctx.fill();
+}
+function drawKid(kid, x, y, reach) { // a kid crouched at the top line, seen from above, hand to the shooter
+  ctx.strokeStyle = kid.skin; ctx.lineWidth = 12; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x - 34, y - 34); ctx.lineTo(x - 10, y - 6 + reach); ctx.moveTo(x + 34, y - 34); ctx.lineTo(x + 46, y - 10); ctx.stroke();
+  ctx.fillStyle = kid.shirt; ctx.beginPath(); ctx.ellipse(x, y - 58, 50, 26, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = kid.hair; ctx.beginPath(); ctx.arc(x, y - 48, 24, 0, 7); ctx.fill();
+  if (kid.bunches) { ctx.beginPath(); ctx.arc(x - 26, y - 50, 10, 0, 7); ctx.arc(x + 26, y - 50, 10, 0, 7); ctx.fill(); ctx.fillStyle = '#ff5fa2'; ctx.fillRect(x - 30, y - 54, 8, 8); ctx.fillRect(x + 22, y - 54, 8, 8); }
+  if (kid.cap) { ctx.fillStyle = '#f4f0e8'; ctx.beginPath(); ctx.arc(x, y - 50, 18, 0, 7); ctx.fill(); }
+}
+
+// ---- State and physics ----------------------------------------------------------------------
+let scene, state;
+function reset() { seed = Number(params.get('seed')) || CONFIG.seed; const keep = state ? { sel: state.sel, menuSel: state.menuSel } : {}; state = Object.assign({ t: 0, sel: Math.min(progress.unlocked - 1, 7), menuSel: 0 }, keep); }
+function makeMarbles(L) { const g = geo(L); return L.marbles.map(([dx, dy], i) => ({ x: g.center[0] + dx, y: g.center[1] + dy, vx: 0, vy: 0, r: tune.marble_r, m: 1, c: COLS[i % COLS.length], rot: hash(i) * 6, rx: hash(i + 9) * 6, ry: hash(i + 4) * 6, slide: 0, state: 'in', by: -1, sinkT: 0, hole: null, i })); }
+function startLevel(li) {
+  reset(); const L = LEVELS[li], g = geo(L);
+  Object.assign(state, { level: li, L, g, kid: L.vs ? KIDS[L.vs] : null, marbles: makeMarbles(L), stones: L.stones || [], won: [0, 0], used: 0, fouls: 0, flicks: 0,
+    phase: 'place', side: 0, px: 640, shooter: null, drag: null, pull: [0, 0], keyAim: { ang: 90, pow: 0.6 }, labels: [], hint: '', turnWon: 0, rollT: 0, ai: null, doneT: 0, turnText: '', turnT: 0, fx: [], trails: [], shake: 0, snapT: 0 });
+  startTurn(0); scene = 'play'; events.push({ type: 'start', level: li });
+}
+function goal() { return state.L.need || state.L.marbles.length; }
+function remaining() { return state.marbles.filter(m => m.state === 'in').length; }
+function startTurn(side) {
+  const g = state.g;
+  state.side = side; state.turnWon = 0; state.rollT = 0; state.pull = [0, 0]; state.drag = null;
+  state.shooter = { x: side ? 640 : state.px, y: g.lineY[side], vx: 0, vy: 0, r: tune.shooter_r, m: tune.shooter_mass, rot: 0, rx: 0, ry: 0, slide: 0, state: 'ready', shooter: true, side };
+  if (side === 0) { state.phase = 'place'; if (state.kid) say('Your flick', '#ffd23f'); }
+  else { state.phase = 'ai'; state.ai = aiPlan(); state.ai.t = 0; state.ai.fromX = 640; say(`${state.kid.name}'s flick`, '#bfe8ff'); }
+}
+function say(s, c) { state.turnText = s; state.turnC = c; state.turnT = 1.4; }
+function flick(dirx, diry, k) {
+  const sh = state.shooter, sp = tune.max_speed * clamp(k, 0, 1);
+  sh.vx = dirx * sp; sh.vy = diry * sp; sh.state = 'roll';
+  state.phase = 'roll'; state.rollT = 0; state.flicks++; if (state.side === 0) state.used++;
+  state.snapT = 0.25; state.snapK = k; sfx.flick(); events.push({ type: 'flick', side: state.side, power: +k.toFixed(2) });
+}
+function clampPull(dx, dy) { const m = Math.hypot(dx, dy); if (m > tune.max_pull) { dx *= tune.max_pull / m; dy *= tune.max_pull / m; } return [dx, dy]; }
+function bodies() { const out = state.marbles.filter(m => m.state === 'in' || m.state === 'out'); if (state.shooter && state.shooter.state === 'roll') out.push(state.shooter); return out; }
+function collide(a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), rr = a.r + b.r;
+  if (d >= rr || d < 0.0001) return;
+  const nx = dx / d, ny = dy / d, ia = 1 / a.m, ib = 1 / b.m, ov = rr - d;
+  a.x -= nx * ov * ia / (ia + ib); a.y -= ny * ov * ia / (ia + ib); b.x += nx * ov * ib / (ia + ib); b.y += ny * ov * ib / (ia + ib);
+  const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+  if (vn >= 0) return;
+  const sa = Math.hypot(a.vx, a.vy), sb = Math.hypot(b.vx, b.vy), j = -(1 + tune.restitution) * vn / (ia + ib);
+  a.vx -= j * ia * nx; a.vy -= j * ia * ny; b.vx += j * ib * nx; b.vy += j * ib * ny;
+  (sa < sb ? a : b).slide = 1; sfx.click(-vn); // the kancha that was hit starts out skidding, it has not picked up its roll yet
+  if (-vn > tune.dust_speed) dust((a.x + b.x) / 2, (a.y + b.y) / 2, 3);
+  if (-vn > 900) state.shake = Math.min(1, state.shake + 0.5);
+}
+function stepPhysics(dt) {
+  const L = state.L, g = state.g, bs = bodies();
+  for (const b of bs) {
+    const s = Math.hypot(b.vx, b.vy);
+    if (s > 0) {
+      const fr = tune.friction * (1 + tune.slide_friction * (b.slide || 0)), ns = Math.max(0, s - fr * dt - s * tune.roll_drag * dt); b.vx *= ns / s; b.vy *= ns / s;
+      // the dirt's lumps nudge a rolling kancha off its line, most of all when it is slow
+      if (ns > tune.stop_speed) { const bump = tune.bumpiness * (L.mode === 'board' ? 0.25 : 1) * lumps(b.x, b.y) * dt * Math.min(1, 300 / (ns + 60)); b.vx += -b.vy / ns * bump; b.vy += b.vx / ns * bump; }
+    }
+    b.slide = Math.max(0, (b.slide || 0) - dt / Math.max(0.01, tune.slide_time));
+    // the gucchi's lip pulls a slow kancha in
+    for (const h of g.holes) { const dx = h[0] - b.x, dy = h[1] - b.y, d = Math.hypot(dx, dy), reach = holeR(L) * 1.6; if (d < reach && d > 0.5 && s > 0) { const f = tune.hole_pull * (1 - d / reach) * dt; b.vx += dx / d * f; b.vy += dy / d * f; } }
+    const px = b.x, py = b.y; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += Math.hypot(b.vx, b.vy) * dt / b.r * (b.vx >= 0 ? 1 : -1) * 0.2;
+    const roll = 1 - 0.7 * (b.slide || 0); b.rx = (b.rx || 0) + b.vx * dt / b.r * roll; b.ry = (b.ry || 0) + b.vy * dt / b.r * roll; // a skidding kancha turns less than it travels
+    track(b, px, py);
+  }
+  for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) collide(bs[i], bs[j]);
+  for (const b of bs) {
+    for (const s of state.stones) { const dx = b.x - s[0], dy = b.y - s[1], d = Math.hypot(dx, dy), rr = b.r + s[2]; if (d < rr && d > 0.001) { const nx = dx / d, ny = dy / d; b.x = s[0] + nx * rr; b.y = s[1] + ny * rr; const vn = b.vx * nx + b.vy * ny; if (vn < 0) { b.vx -= (1 + tune.wall_bounce) * vn * nx; b.vy -= (1 + tune.wall_bounce) * vn * ny; sfx.stone(-vn); if (-vn > tune.dust_speed) dust(b.x, b.y, 2); } } }
+    // walls: the board's bricks, or the edge of the screen
+    const x0 = L.mode === 'board' ? BOARD.x0 : -OX, x1 = L.mode === 'board' ? BOARD.x1 : 1280 + OX, y0 = L.mode === 'board' ? BOARD.y0 : 0, y1 = L.mode === 'board' ? BOARD.y1 : H;
+    if (b.x < x0 + b.r) { b.x = x0 + b.r; b.vx = Math.abs(b.vx) * tune.wall_bounce; sfx.stone(b.vx); }
+    if (b.x > x1 - b.r) { b.x = x1 - b.r; b.vx = -Math.abs(b.vx) * tune.wall_bounce; sfx.stone(-b.vx); }
+    if (b.y < y0 + b.r) { b.y = y0 + b.r; b.vy = Math.abs(b.vy) * tune.wall_bounce; sfx.stone(b.vy); }
+    if (b.y > y1 - b.r) { b.y = y1 - b.r; b.vy = -Math.abs(b.vy) * tune.wall_bounce; sfx.stone(-b.vy); }
+    // into a gucchi
+    for (const h of g.holes) if (Math.hypot(b.x - h[0], b.y - h[1]) < holeR(L) && Math.hypot(b.vx, b.vy) < tune.hole_speed) sink(b, h);
+    // out of the ring
+    if (L.mode === 'ring' && !b.shooter && b.state === 'in' && Math.hypot(b.x - C[0], b.y - C[1]) > L.R) { dust(b.x, b.y, 2); b.state = 'out'; b.by = state.side; state.won[state.side]++; state.turnWon++; sfx.out(); label(state.side ? `${state.kid.name} +1` : '+1', b.x, b.y, state.side ? '#bfe8ff' : '#ffd23f'); events.push({ type: 'won', side: state.side, how: 'ring' }); }
+  }
+}
+function lumps(x, y) { return Math.sin(x * 0.043 + y * 0.021) * 0.5 + Math.sin(x * 0.011 - y * 0.057 + 1.3) * 0.35 + Math.sin(x * 0.091 + y * 0.077 + 2.1) * 0.15; }
+function dust(x, y, n) { for (let i = 0; i < n; i++) state.fx.push({ x: x + (i - n / 2) * 6, y: y + (i % 2) * 4, vx: (i - n / 2) * 30, vy: -10 - i * 6, r: 5, t: 0.7 }); }
+function track(b, px, py) { // a faint groove left in the dirt
+  if (tune.trail_time <= 0) return; const last = b.lastTr;
+  if (!last) { b.lastTr = [px, py]; return; }
+  if (Math.hypot(b.x - last[0], b.y - last[1]) < 7) return;
+  state.trails.push({ x0: last[0], y0: last[1], x1: b.x, y1: b.y, w: b.r * 0.5, t: tune.trail_time }); b.lastTr = [b.x, b.y];
+  if (state.trails.length > 500) state.trails.shift();
+}
+function drawFlickHand(sh) { // the hand behind the shooter: knuckles on the ground, the middle finger cocked against the thumb
+  const a = state.phase === 'aim' ? aimVector() : null, ux = a ? a.ux : 0, uy = a ? a.uy : -1, k = a ? a.k : 0.15;
+  const snap = state.snapT > 0 ? state.snapT / 0.25 : 0, ang = Math.atan2(uy, ux), x = OX + sh.x - ux * (sh.r + 26), y = sh.y - uy * (sh.r + 26);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang + Math.PI / 2); ctx.globalAlpha = snap ? snap : 1;
+  ctx.fillStyle = '#c98a5a'; ctx.strokeStyle = '#8a5a34'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(0, 22, 22, 17, 0, 0, 7); ctx.fill(); ctx.stroke(); // the back of the hand
+  ctx.beginPath(); ctx.ellipse(-16, 4, 7, 12, 0.5, 0, 7); ctx.fill(); ctx.stroke(); // the thumb, braced
+  const pull = snap ? -10 : k * 14; ctx.beginPath(); ctx.ellipse(4, -2 + pull, 7, 13, 0, 0, 7); ctx.fill(); ctx.stroke(); // the middle finger, drawn back further for a harder flick
+  ctx.fillStyle = '#e8b890'; ctx.beginPath(); ctx.ellipse(4, -12 + pull, 4, 3, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#e8c39a'; ctx.fillRect(-20, 36, 40, 22); // the kurta sleeve
+  ctx.restore();
+}
+function sink(b, h) {
+  if (b.state === 'sunk') return;
+  b.state = 'sunk'; b.hole = h; b.sinkT = 0.3; b.vx = b.vy = 0; sfx.sink();
+  if (b.shooter) return; // the shooter's fine is settled when the flick ends
+  b.by = state.side; state.won[state.side]++; state.turnWon++;
+  label(state.side ? `${state.kid.name} +1` : 'In the hole! +1', h[0], h[1], state.side ? '#bfe8ff' : '#ffd23f'); events.push({ type: 'won', side: state.side, how: 'gucchi' });
+}
+function label(s, x, y, c) { state.labels.push({ s, x: OX + x, y, t: 1.1, c }); }
+function freeSpot(cx, cy) { // where a fined kancha goes back: the centre, or the nearest free place round it
+  for (let k = 0; k < 60; k++) { const a = k * 2.4, rad = k ? 14 + k * 4 : 0, x = cx + Math.cos(a) * rad, y = cy + Math.sin(a) * rad;
+    if (state.marbles.every(m => m.state !== 'in' || Math.hypot(m.x - x, m.y - y) > m.r * 2 + 2) && state.stones.every(s => Math.hypot(s[0] - x, s[1] - y) > s[2] + 14)) return [x, y]; }
+  return [cx, cy];
+}
+function endFlick() {
+  const L = state.L, sh = state.shooter, side = state.side;
+  for (const m of state.marbles) if (m.state === 'out') m.state = 'gone';
+  const foul = !L.noFine && (sh.state === 'sunk' || (L.mode === 'ring' && Math.hypot(sh.x - C[0], sh.y - C[1]) < L.R));
+  if (foul) {
+    state.fouls++; sfx.foul(); events.push({ type: 'foul', side });
+    const back = state.marbles.find(m => m.by === side && (m.state === 'gone' || m.state === 'sunk' || m.state === 'done'));
+    const msg = sh.state === 'sunk' ? 'In the hole!' : 'Stuck!';
+    if (back) { const [x, y] = freeSpot(state.g.center[0] + (L.mode === 'hole' ? 0 : 0), state.g.center[1] + (L.mode === 'hole' ? 90 : 0)); Object.assign(back, { x, y, vx: 0, vy: 0, state: 'in', by: -1, sinkT: 0 }); state.won[side]--; state.turnWon--; label(`${msg} −1`, x, y - 20, '#ff8a7a'); }
+    else label(msg, sh.x, sh.y - 24, '#ff8a7a');
+  }
+  if (side === 0) state.px = clamp(state.px, state.g.lx0, state.g.lx1);
+  // the end of the level?
+  if (remaining() === 0 || (!state.kid && state.won[0] >= goal())) { state.phase = 'over'; state.shooter = null; return; }
+  if (!state.kid) { if (state.used >= L.shots) { state.phase = 'over'; state.shooter = null; return; } startTurn(0); return; }
+  if (state.flicks >= 80) { state.phase = 'over'; state.shooter = null; return; }
+  startTurn(state.turnWon > 0 && !foul ? side : 1 - side);
+}
+function allStopped() { return bodies().every(b => Math.hypot(b.vx, b.vy) < tune.stop_speed); }
+
+// ---- The other kids ---------------------------------------------------------------------------
+function aimHelp(sx, sy, m, dirx, diry) { // ghost point behind m for pushing it along dir, and how well the shooter at (sx,sy) can do it
+  const rs = tune.shooter_r + m.r, gx = m.x - dirx * rs, gy = m.y - diry * rs, dx = gx - sx, dy = gy - sy, d = Math.hypot(dx, dy);
+  if (d < 1) return null;
+  const ux = dx / d, uy = dy / d, cut = ux * dirx + uy * diry;
+  if (cut < 0.3) return null;
+  for (const o of state.marbles) if (o !== m && o.state === 'in') { const t = clamp((o.x - sx) * ux + (o.y - sy) * uy, 0, d), px = sx + ux * t, py = sy + uy * t; if (Math.hypot(o.x - px, o.y - py) < tune.shooter_r + o.r + 1) return null; }
+  for (const s of state.stones) { const t = clamp((s[0] - sx) * ux + (s[1] - sy) * uy, 0, d), px = sx + ux * t, py = sy + uy * t; if (Math.hypot(s[0] - px, s[1] - py) < tune.shooter_r + s[2] + 2) return null; }
+  return { ux, uy, d, cut };
+}
+function powerFor(d, travel, cut, soft) { // launch share that carries the kancha `travel` px after the hit
+  const a = tune.friction + tune.roll_drag * 350, e = tune.restitution, ms = tune.shooter_mass, share = cut * (1 + e) * ms / (ms + 1);
+  const skid = tune.friction * tune.slide_friction * tune.slide_time / 2; // speed a struck kancha loses while it skids
+  const vm = Math.sqrt(2 * a * travel + (soft ? 120 * 120 : 160 * 160)) + skid, vs = vm / Math.max(0.2, share);
+  return Math.sqrt(vs * vs + 2 * a * d) / tune.max_speed;
+}
+function aiPlan(side = 1, sigma = state.kid.sigma) {
+  const L = state.L, g = state.g, y = g.lineY[side]; let best = null;
+  for (let k = 0; k <= 10; k++) {
+    const sx = lerp(g.lx0, g.lx1, k / 10);
+    for (const m of state.marbles) {
+      if (m.state !== 'in') continue;
+      const goals = L.mode === 'ring' ? [[m.x - C[0], m.y - C[1]]] : g.holes.map(h => [h[0] - m.x, h[1] - m.y]);
+      for (const [gx, gy] of goals) {
+        const gl = Math.hypot(gx, gy) || 1, dx = gx / gl, dy = gy / gl, a = aimHelp(sx, y, m, dx, dy); if (!a) continue;
+        const travel = L.mode === 'ring' ? L.R - Math.hypot(m.x - C[0], m.y - C[1]) + 30 : gl;
+        const score = a.cut * 3 - travel / 300 - a.d / 900;
+        if (!best || score > best.score) best = { score, x: sx, ux: a.ux, uy: a.uy, pow: clamp(powerFor(a.d, travel, a.cut, L.mode !== 'ring'), 0.25, 1) };
+      }
+    }
+  }
+  if (!best) { // nothing clean: hit the nearest kancha hard
+    const m = state.marbles.filter(m => m.state === 'in').sort((a, b) => Math.hypot(a.x - 640, a.y - y) - Math.hypot(b.x - 640, b.y - y))[0];
+    const d = Math.hypot(m.x - 640, m.y - y); best = { x: 640, ux: (m.x - 640) / d, uy: (m.y - y) / d, pow: 0.8 };
+  }
+  const err = gauss() * sigma * tune.ai_skill_scale * Math.PI / 180, ca = Math.cos(err), sa = Math.sin(err);
+  return { x: best.x, ux: best.ux * ca - best.uy * sa, uy: best.ux * sa + best.uy * ca, pow: clamp(best.pow * (1 + gauss() * 0.04 * tune.ai_skill_scale), 0.2, 1) };
+}
+
+// ---- The aim line -------------------------------------------------------------------------------
+function rayHit(sx, sy, ux, uy, rs) { // the first kancha or stone a shooter rolling from (sx,sy) along u would touch
+  let best = { t: Infinity, m: null };
+  const test = (cx, cy, rr, m) => { const fx = sx - cx, fy = sy - cy, b = fx * ux + fy * uy, c = fx * fx + fy * fy - rr * rr, disc = b * b - c; if (disc < 0) return; const t = -b - Math.sqrt(disc); if (t > 0 && t < best.t) best = { t, m }; };
+  for (const m of state.marbles) if (m.state === 'in') test(m.x, m.y, rs + m.r, m);
+  for (const s of state.stones) test(s[0], s[1], rs + s[2], null);
+  return best;
+}
+function aimVector() { // shot direction and power share from the pull or the keys
+  if (state.drag === 'key') { const a = state.keyAim.ang * Math.PI / 180; return { ux: Math.cos(a), uy: -Math.sin(a), k: state.keyAim.pow }; }
+  const [px, py] = state.pull, m = Math.hypot(px, py); if (m < 0.01) return null;
+  return { ux: -px / m, uy: -py / m, k: Math.min(1, m / tune.max_pull) };
+}
+
+// ---- Drawing ------------------------------------------------------------------------------
+function drawTable() { // the ground, the ring or the board, the gucchis, stones and kanche
+  const L = state.L, g = state.g;
+  drawPlace(L, state.t);
+  if (L.mode === 'board') drawBoard();
+  if (L.mode === 'ring') drawRing(L);
+  if (L.mode !== 'board') { // the shooting lines scratched in the dirt
+    ctx.strokeStyle = 'rgba(70,45,20,0.6)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    for (const s of state.kid ? [0, 1] : [0]) { ctx.beginPath(); ctx.moveTo(OX + g.lx0 - 20, g.lineY[s]); ctx.lineTo(OX + g.lx1 + 20, g.lineY[s]); ctx.stroke(); }
+  }
+  if (state.trails) { ctx.strokeStyle = L.mode === 'board' ? 'rgba(90,60,30,0.18)' : 'rgba(70,45,20,0.28)'; ctx.lineCap = 'round'; for (const tr of state.trails) { ctx.globalAlpha = clamp(tr.t / Math.max(0.01, tune.trail_time), 0, 1); ctx.lineWidth = tr.w; ctx.beginPath(); ctx.moveTo(OX + tr.x0, tr.y0); ctx.lineTo(OX + tr.x1, tr.y1); ctx.stroke(); } ctx.globalAlpha = 1; }
+  for (const h of g.holes) drawHole(h[0], h[1], holeR(L));
+  for (const s of state.stones) drawStone(s);
+  for (const m of state.marbles) {
+    if (m.state === 'gone' || m.state === 'done') continue;
+    if (m.state === 'sunk') { const k = clamp(m.sinkT / 0.3, 0, 1); ctx.globalAlpha = k; drawKancha(OX + lerp(m.hole[0], m.x, k), lerp(m.hole[1], m.y, k), m.r * (0.5 + k * 0.5), m.c, m.rot, false); ctx.globalAlpha = 1; continue; }
+    drawKancha(OX + m.x, m.y, m.r, m.c, m.rot, false, m);
+  }
+}
+function drawPlay() {
+  const L = state.L, g = state.g, sh = state.shooter;
+  ctx.save(); if (state.shake > 0 && tune.shake > 0) ctx.translate(Math.sin(state.t * 97) * state.shake * tune.shake, Math.cos(state.t * 83) * state.shake * tune.shake);
+  drawTable();
+  if (state.kid) { const s = state.side === 1 && sh ? sh : null, x = s ? s.x : 640, reach = s && state.phase === 'ai' ? (state.ai.t > tune.ai_think + tune.ai_slide_time ? -6 : 0) : -40; drawKid(state.kid, OX + x, g.lineY[1] - 6, reach); }
+  // the aim line, stopping at the first kancha
+  if (sh && state.phase === 'aim') {
+    const a = aimVector();
+    if (a && a.k * tune.max_pull >= tune.min_pull) {
+      const len = tune.aim_line * (0.35 + a.k * 0.65), hitR = rayHit(sh.x, sh.y, a.ux, a.uy, sh.r), t = Math.min(len, hitR.t);
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 3; ctx.setLineDash([10, 8]); ctx.beginPath(); ctx.moveTo(OX + sh.x, sh.y); ctx.lineTo(OX + sh.x + a.ux * t, sh.y + a.uy * t); ctx.stroke(); ctx.setLineDash([]);
+      if (hitR.t <= len) {
+        const gx = sh.x + a.ux * t, gy = sh.y + a.uy * t;
+        ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(OX + gx, gy, sh.r, 0, 7); ctx.stroke();
+        if (hitR.m) { const nx = hitR.m.x - gx, ny = hitR.m.y - gy, nl = Math.hypot(nx, ny); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(OX + hitR.m.x, hitR.m.y); ctx.lineTo(OX + hitR.m.x + nx / nl * 46, hitR.m.y + ny / nl * 46); ctx.stroke(); }
+      }
+      // power ring round the shooter
+      ctx.strokeStyle = a.k > 0.85 ? '#ff6a4a' : '#ffd23f'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(OX + sh.x, sh.y, sh.r + 9, -Math.PI / 2, -Math.PI / 2 + a.k * Math.PI * 2); ctx.stroke();
+    }
+  }
+  if (sh && sh.state !== 'sunk') drawKancha(OX + sh.x, sh.y, sh.r, SHOOTER_COL[sh.side], sh.rot, true, sh);
+  if (sh && sh.side === 0 && (state.phase === 'place' || state.phase === 'aim' || state.snapT > 0)) drawFlickHand(sh);
+  if (sh && sh.state === 'sunk') { const k = clamp(sh.sinkT / 0.3, 0, 1); ctx.globalAlpha = k; drawKancha(OX + sh.hole[0], sh.hole[1], sh.r * (0.5 + k * 0.5), SHOOTER_COL[sh.side], sh.rot, true); ctx.globalAlpha = 1; }
+  // the slider for placing the shooter
+  if (state.phase === 'place' || (state.phase === 'aim' && state.drag !== 'key')) {
+    const x0 = OX + g.lx0 - 30, x1 = OX + g.lx1 + 30;
+    rrect(x0, SLIDER.y0 + 8, x1 - x0, SLIDER.y1 - SLIDER.y0 - 16, 16); ctx.fillStyle = state.drag === 'slide' ? 'rgba(255,210,63,0.5)' : 'rgba(20,14,6,0.45)'; ctx.fill();
+    for (const d of [-1, 1]) { ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); const ax = d < 0 ? x0 + 16 : x1 - 16; ctx.moveTo(ax, (SLIDER.y0 + SLIDER.y1) / 2); ctx.lineTo(ax - d * 10, SLIDER.y0 + 18); ctx.lineTo(ax - d * 10, SLIDER.y1 - 18); ctx.fill(); }
+    if (sh) { ctx.fillStyle = '#fff6e0'; ctx.beginPath(); ctx.arc(OX + sh.x, (SLIDER.y0 + SLIDER.y1) / 2, 15, 0, 7); ctx.fill(); ctx.strokeStyle = '#1d1408'; ctx.lineWidth = 3; ctx.stroke(); }
+  }
+  for (const f of state.fx) { ctx.globalAlpha = clamp(f.t * 1.5, 0, 0.55); ctx.fillStyle = L.place === 'school' ? '#d89060' : '#e0c898'; ctx.beginPath(); ctx.arc(OX + f.x, f.y, f.r, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
+  ctx.restore();
+  for (const l of state.labels) outlineText(l.s, l.x, l.y - 26 - (1.1 - l.t) * 30, 26, l.c, '#1d1408', 'center', 6);
+  if (state.turnT > 0 && state.kid) { ctx.globalAlpha = clamp(state.turnT * 2, 0, 1); outlineText(state.turnText, W / 2, state.side ? 200 : 520, 40, state.turnC, '#1d1408', 'center', 8); ctx.globalAlpha = 1; }
+  drawHUD();
+  if (state.hint) { ctx.font = `900 24px ${FONT}`; const w = ctx.measureText(state.hint).width + 36; const hy = state.kid ? 122 : 25, hx = state.kid ? W / 2 : (W + 280) / 2; rrect(hx - w / 2, hy - 21, w, 40, 14); ctx.fillStyle = 'rgba(20,14,6,0.72)'; ctx.fill(); text(state.hint, hx, hy, 22, '#fff', 'center', '900'); }
+}
+function drawHUD() {
+  const L = state.L, total = L.marbles.length;
+  rrect(14, 12, 330, state.kid ? 150 : 134, 14); ctx.fillStyle = 'rgba(20,14,6,0.86)'; ctx.fill();
+  text(`Level ${state.level + 1}: ${L.name}`, 28, 34, 19, '#fff', 'left', '900');
+  if (state.kid) {
+    drawKancha(40, 70, 11, SHOOTER_COL[0], 0.5, true); text(`You ${state.won[0]}`, 60, 70, 26, '#ffd23f', 'left', '900');
+    drawKancha(184, 70, 11, SHOOTER_COL[1], 0.5, true); text(`${state.kid.name} ${state.won[1]}`, 204, 70, 26, '#bfe8ff', 'left', '900');
+    text(`${remaining()} left · ${state.phase === 'ai' || (state.phase === 'roll' && state.side) ? state.kid.name + "'s turn" : 'your turn'}`, 28, 102, 17, '#f0e0c0', 'left', '800');
+    for (let i = 0; i < 3; i++) { const have = state.won[0] > state.won[1] && state.won[0] >= L.par[i]; drawStar(44 + i * 56, 134, 13, have ? '#ffd23f' : 'rgba(255,255,255,0.22)', '#1d1408'); text(`${L.par[i]}`, 62 + i * 56, 134, 15, '#fff', 'left', '900'); }
+  } else {
+    text(`Won ${state.won[0]} / ${goal()}`, 28, 68, 26, '#ffd23f', 'left', '900');
+    for (let i = 0; i < L.shots; i++) { const x = 34 + (i % 14) * 21, y = 100; if (i < state.used) { ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.stroke(); } else drawKancha(x, y, 8, SHOOTER_COL[0], 0.4, true); }
+    const have = state.won[0] >= goal() ? L.par.filter(v => state.used <= v).length : 0;
+    for (let i = 0; i < 3; i++) { drawStar(44 + i * 60, 124, 12, i < have ? '#ffd23f' : 'rgba(255,255,255,0.22)', '#1d1408'); text(`≤${L.par[i]}`, 60 + i * 60, 124, 14, '#fff', 'left', '900'); }
+  }
+  if (touchMode) { ctx.beginPath(); ctx.arc(PAUSE_BTN.x, PAUSE_BTN.y, PAUSE_BTN.r, 0, 7); ctx.fillStyle = 'rgba(20,14,6,0.6)'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke(); text('II', PAUSE_BTN.x, PAUSE_BTN.y + 1, 18, '#fff', 'center', '900'); }
+}
+
+// ---- Menus --------------------------------------------------------------------------------
+let ui = [];
+function button(id, x, y, w, h, label, sel, disabled, size = 26) {
+  rrect(x, y + 5, w, h, 14); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
+  rrect(x, y, w, h, 14); ctx.fillStyle = disabled ? '#8a8270' : sel ? '#ffb020' : '#fff6e0'; ctx.fill();
+  ctx.lineWidth = sel ? 4 : 3; ctx.strokeStyle = '#1d1408'; ctx.stroke();
+  text(label, x + w / 2, y + h / 2 + 1, size, '#1d1408', 'center', '900');
+  ui.push({ id, x, y, w, h, disabled });
+}
+function hitUI(p) { for (const b of ui) if (!b.disabled && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) return b.id; return null; }
+function drawLock(x, y, s) {
+  ctx.save(); ctx.translate(x, y); ctx.strokeStyle = '#f3e3c3'; ctx.lineWidth = s * 0.14; ctx.beginPath(); ctx.arc(0, -s * 0.15, s * 0.28, Math.PI, 0); ctx.stroke();
+  rrect(-s * 0.42, -s * 0.15, s * 0.84, s * 0.65, s * 0.1); ctx.fillStyle = '#f3e3c3'; ctx.fill(); ctx.fillStyle = '#5a4524'; ctx.beginPath(); ctx.arc(0, s * 0.1, s * 0.09, 0, 7); ctx.fill(); ctx.restore();
+}
+function levelThumb(i, x, y, w, h) {
+  const keep = state, L = LEVELS[i];
+  ctx.save(); rrect(x, y, w, h, 10); ctx.clip(); ctx.translate(x, y); ctx.scale(w / 1280, h / 720);
+  const kOX = OX, kW = W; OX = 0; W = 1280;
+  state = { t: keep.t, L, g: geo(L), marbles: makeMarbles(L), stones: L.stones || [], kid: L.vs ? KIDS[L.vs] : null };
+  drawTable(); drawKancha(640, state.g.lineY[0], tune.shooter_r * 1.4, SHOOTER_COL[0], 0.5, true);
+  if (state.kid) drawKid(state.kid, 640, state.g.lineY[1] - 6, -40);
+  OX = kOX; W = kW; state = keep; ctx.restore();
+}
+function demoState(li) { const L = LEVELS[li]; return { t: state.t, L, g: geo(L), marbles: makeMarbles(L), stones: L.stones || [], kid: null }; }
+const scenes = {
+  figures: {
+    update(dt) { state.t += dt; },
+    draw() {
+      const keep = state; state = demoState(1); drawPlace(LEVELS[0], 0); state = keep;
+      ctx.fillStyle = 'rgba(255,250,240,0.55)'; ctx.fillRect(0, 0, W, H);
+      outlineText('Kanche: the pieces', W / 2, 44, 34, '#fff');
+      drawKancha(OX + 120, 220, 30, SHOOTER_COL[0], 0.6, true); text('Your shooter', OX + 120, 280, 20, '#1d1408');
+      drawKancha(OX + 280, 220, 30, SHOOTER_COL[1], 0.6, true); text("A kid's shooter", OX + 280, 280, 20, '#1d1408');
+      COLS.forEach((c, i) => drawKancha(OX + 420 + i * 52, 220, 20, c, i, false)); text('Kanche', OX + 600, 280, 20, '#1d1408');
+      drawHole(900, 220); text('The Hole', OX + 900, 280, 20, '#1d1408');
+      state = { t: 0, stones: [] }; drawStone([1040, 220, 26]); state = keep; text('Stone', OX + 1040, 280, 20, '#1d1408');
+      drawStar(OX + 1170, 220, 26, '#ffd23f', '#1d1408'); text('Star', OX + 1170, 280, 20, '#1d1408');
+      for (const [k, x] of [['chotu', 160], ['pinky', 360], ['dada', 560]]) { drawKid(KIDS[k], OX + x, 480, -20); text(KIDS[k].name, OX + x, 500, 20, '#1d1408'); }
+      ctx.save(); ctx.beginPath(); ctx.rect(OX + 700, 360, 300, 300); ctx.clip(); ctx.translate(OX + 700 - (BOARD.x0 - 22) * 0.6 - OX * 0.6, 360 - (BOARD.y0 - 22) * 0.6); ctx.scale(0.6, 0.6); drawBoard(); drawHole(BOARD.x0 + 30, BOARD.y0 + 30, holeR({ mode: 'board' })); ctx.restore(); text('Square corner', OX + 850, 680, 20, '#1d1408');
+      drawLock(OX + 1140, 480, 60); text('Locked level', OX + 1140, 540, 18, '#1d1408');
+    },
+  },
+  title: {
+    update(dt) {
+      state.t += dt;
+      if (pressed('ArrowDown') || pressed('ArrowUp') || pressed('KeyS') || pressed('KeyW') || pressed('ArrowLeft') || pressed('ArrowRight')) state.menuSel = 1 - state.menuSel;
+      let pick = (pressed('Enter') || pressed('Space')) ? (state.menuSel ? 'levels' : 'play') : null;
+      if (clickAt) pick = hitUI(clickAt) || pick;
+      if (pick === 'play') { sfx.ui(); startLevel(Math.min(progress.unlocked - 1, 7)); }
+      if (pick === 'levels') { sfx.ui(); scene = 'levels'; }
+    },
+    draw() {
+      ui = []; const t = state.t;
+      const keep = state; state = demoState(0); state.L = Object.assign({}, LEVELS[0], { R: 150 }); state.t = t;
+      drawTable();
+      const a = t * 0.6; drawKancha(OX + 640 + Math.cos(a) * 230, 360 + Math.sin(a) * 120, tune.shooter_r * 1.3, SHOOTER_COL[0], t * 4, true);
+      state = keep;
+      ctx.fillStyle = 'rgba(20,14,6,0.25)'; ctx.fillRect(0, 0, W, H);
+      outlineText(TITLE, W / 2, 96, 110, '#ffd23f', '#1d1408', 'center', 10);
+      outlineText('Flick the marble. Win them all.', W / 2, 170, 26, '#fff', '#1d1408', 'center', 5);
+      const done = progress.stars.reduce((a, b) => a + (b || 0), 0);
+      button('play', W / 2 - 330, 520, 260, 64, progress.unlocked > 1 ? `Play level ${progress.unlocked}` : 'Play', state.menuSel === 0);
+      button('levels', W / 2 + 70, 520, 260, 64, `Levels (${done}/24 stars)`, state.menuSel === 1, false, 22);
+      outlineText(touchMode ? 'Drag back to aim, let go to flick' : 'Drag back with the mouse and let go, or arrows and Space', W / 2, 630, 22, '#fff', '#1d1408', 'center', 5);
+    },
+  },
+  levels: {
+    update(dt) {
+      state.t += dt;
+      if (pressed('ArrowRight') || pressed('KeyD')) state.sel = Math.min(7, state.sel + 1);
+      if (pressed('ArrowLeft') || pressed('KeyA')) state.sel = Math.max(0, state.sel - 1);
+      if (pressed('ArrowDown') || pressed('KeyS')) state.sel = Math.min(7, state.sel + 4);
+      if (pressed('ArrowUp') || pressed('KeyW')) state.sel = Math.max(0, state.sel - 4);
+      if (pressed('Escape')) { scene = 'title'; return; }
+      let pick = (pressed('Enter') || pressed('Space')) ? 'L' + state.sel : null;
+      if (clickAt) pick = hitUI(clickAt) || pick;
+      if (pick === 'back') { scene = 'title'; return; }
+      if (pick && pick[0] === 'L') { const i = +pick.slice(1); if (i < progress.unlocked) { sfx.ui(); state.sel = i; startLevel(i); } }
+    },
+    draw() {
+      ui = [];
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#6a4424'); g.addColorStop(1, '#2a1c0e'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      outlineText('Levels', W / 2, 50, 48, '#ffd23f', '#1d1408', 'center', 8);
+      text('Win every marble for a star; beat the kids for more.', W / 2, 94, 20, '#f0e0c8', 'center', '700');
+      LEVELS.forEach((L, i) => {
+        const x = OX + 50 + (i % 4) * 300, y = 120 + Math.floor(i / 4) * 270, w = 280, h = 255, open = i < progress.unlocked, sel = i === state.sel;
+        rrect(x, y + 5, w, h, 18); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
+        rrect(x, y, w, h, 18); ctx.fillStyle = open ? (sel ? '#ffe08a' : '#fff6e0') : '#7d7a68'; ctx.fill(); ctx.lineWidth = sel ? 5 : 3; ctx.strokeStyle = sel ? '#fff' : '#1d1408'; ctx.stroke();
+        ui.push({ id: 'L' + i, x, y, w, h, disabled: !open });
+        text(`${i + 1}. ${L.name}`, x + w / 2, y + 26, L.name.length > 15 ? 18 : 21, '#1d1408', 'center', '900');
+        if (!open) { drawLock(x + w / 2, y + 140, 70); return; }
+        levelThumb(i, x + 16, y + 46, w - 32, 140);
+        text(L.vs ? `vs ${KIDS[L.vs].name} · ${L.marbles.length} marbles` : L.need ? `${L.need} of ${L.marbles.length} marbles · ${L.shots} flicks` : `${L.marbles.length} marbles · ${L.shots} flicks`, x + w / 2, y + 206, 16, '#5a4a30', 'center', '800');
+        for (let s = 0; s < 3; s++) drawStar(x + w / 2 - 40 + s * 40, y + 234, 15, (progress.stars[i] || 0) > s ? '#ffd23f' : 'rgba(0,0,0,0.15)', '#1d1408');
+      });
+      button('back', 40, 652, 150, 50, 'Back', false, false, 22);
+      text(touchMode ? 'Tap a level to play' : 'Arrows choose · Enter play · Esc back', W / 2, 680, 18, '#f0e0c8', 'center', '700');
+    },
+  },
+  play: {
+    update(dt) {
+      const tapPause = touchMode && ptr.down && Math.hypot(ptr.x - PAUSE_BTN.x, ptr.y - PAUSE_BTN.y) < PAUSE_BTN.r * 1.4;
+      if (pressed('KeyP') || pressed('Escape') || tapPause) { if (tapPause) ptr.id = null; if (state.phase === 'aim') { state.phase = 'place'; state.pull = [0, 0]; state.drag = null; } scene = 'pause'; return; }
+      state.t += dt; clickBudget = 4;
+      state.fx = state.fx.filter(f => { f.x += f.vx * dt; f.y += f.vy * dt; f.r += 22 * dt; return (f.t -= dt) > 0; });
+      state.trails = state.trails.filter(tr => (tr.t -= dt) > 0); state.shake = Math.max(0, state.shake - dt * 3); state.snapT = Math.max(0, state.snapT - dt);
+      if (audio && audio.rollGain) { const sp = state.phase === 'roll' ? bodies().reduce((a, b) => a + Math.hypot(b.vx, b.vy), 0) : 0; audio.rollGain.gain.setTargetAtTime(Math.min(0.5, sp / 3000) * (state.L.mode === 'board' ? 0.5 : 1), audio.ac.currentTime, 0.05); }
+      state.labels = state.labels.filter(l => (l.t -= dt) > 0);
+      state.turnT = Math.max(0, state.turnT - dt);
+      for (const m of state.marbles) if (m.state === 'sunk' && (m.sinkT -= dt) <= 0) m.state = 'done';
+      const L = state.L, g = state.g, sh = state.shooter;
+      if (sh && sh.state === 'sunk') sh.sinkT -= dt;
+      if (state.phase === 'place') {
+        if (ptr.down) {
+          const lx = ptr.x - OX;
+          if (ptr.y > SLIDER.y0 && lx > g.lx0 - 50 && lx < g.lx1 + 50) state.drag = 'slide';
+          else { state.drag = 'ptr'; state.phase = 'aim'; }
+        }
+        if (state.drag === 'slide') { if (ptr.id === null) state.drag = null; else { const nx = clamp(ptr.x - OX, g.lx0, g.lx1); if (Math.abs(nx - sh.x) > 8) sfx.slide(); sh.x = state.px = nx; } }
+        const mv = (held('ArrowRight', 'KeyD') ? 1 : 0) - (held('ArrowLeft', 'KeyA') ? 1 : 0);
+        if (mv && state.drag !== 'slide') sh.x = state.px = clamp(sh.x + mv * tune.key_place_speed * dt, g.lx0, g.lx1);
+        if (pressed('Space') || pressed('ArrowUp') || pressed('KeyW')) { state.phase = 'aim'; state.drag = 'key'; }
+        if (AUTO && (state.autoT = (state.autoT || 0) + dt) > 0.6) { state.autoT = 0; const p = aiPlan(0, 2); sh.x = state.px = p.x; flick(p.ux, p.uy, p.pow); }
+      } else if (state.phase === 'aim') {
+        if (state.drag === 'ptr') {
+          state.pull = clampPull(ptr.x - ptr.sx, ptr.y - ptr.sy);
+          if (ptr.id === null) { const a = aimVector(); if (a && Math.hypot(...state.pull) >= tune.min_pull) flick(a.ux, a.uy, a.k); else { state.phase = 'place'; state.drag = null; } }
+        } else {
+          const k = state.keyAim;
+          k.ang = clamp(k.ang + ((held('ArrowLeft', 'KeyA') ? 1 : 0) - (held('ArrowRight', 'KeyD') ? 1 : 0)) * tune.key_angle_speed * dt, 5, 175);
+          k.pow = clamp(k.pow + ((held('ArrowUp', 'KeyW') ? 1 : 0) - (held('ArrowDown', 'KeyS') ? 1 : 0)) * tune.key_power_speed * dt, 0.1, 1);
+          if (pressed('Space')) { const a = aimVector(); flick(a.ux, a.uy, a.k); }
+          else if (pressed('Backspace')) { state.phase = 'place'; state.drag = null; }
+        }
+      } else if (state.phase === 'ai') {
+        const ai = state.ai; ai.t += dt;
+        const k = clamp((ai.t - tune.ai_think) / Math.max(0.01, tune.ai_slide_time), 0, 1);
+        sh.x = lerp(ai.fromX, ai.x, k * k * (3 - 2 * k));
+        if (ai.t > tune.ai_think + tune.ai_slide_time + 0.35) flick(ai.ux, ai.uy, ai.pow);
+      } else if (state.phase === 'roll') {
+        state.rollT += dt;
+        for (let i = 0; i < SUB; i++) stepPhysics(dt / SUB);
+        if ((allStopped() && state.rollT > 0.2) || state.rollT > tune.roll_limit) { for (const b of bodies()) b.vx = b.vy = 0; endFlick(); }
+      } else if (state.phase === 'over') { state.doneT += dt; if (state.doneT > 0.9) toResults(); }
+      // hints
+      const first = state.flicks === 0 && state.side === 0;
+      if (state.level === 0 && state.used < 2 && (state.phase === 'place' || state.phase === 'aim')) state.hint = state.phase === 'aim' ? (state.drag === 'key' ? 'Left/right aim · up/down power · Space flicks' : 'The line stops at the first marble · let go to flick') : (touchMode ? 'Drag back anywhere to aim · slide the bar to move' : 'Drag back with the mouse, or arrows to move and Space to aim');
+      else if (state.level === 1 && first) state.hint = 'Roll them in gently: too fast and they skip the hole';
+      else if (state.level === 2 && first) state.hint = 'Leave your shooter inside the ring and you pay one back';
+      else if (state.kid && state.flicks === 0) state.hint = 'Win a marble and you flick again';
+      else if (L.mode === 'board' && first) state.hint = `Sink ${goal()} in the corner holes; the bricks bounce`;
+      else if (state.stones.length && first) state.hint = 'Stones in the way: go round them or off them';
+      else state.hint = '';
+    },
+    draw() { drawPlay(); },
+  },
+  pause: {
+    update() {
+      const pick = clickAt ? hitUI(clickAt) : null;
+      if (pressed('KeyP') || pressed('Escape') || pick === 'resume') scene = 'play';
+      else if (pressed('Enter') || pick === 'restart') startLevel(state.level);
+      else if (pressed('KeyQ') || pick === 'levels') scene = 'levels';
+    },
+    draw() {
+      drawPlay(); ui = [];
+      ctx.fillStyle = 'rgba(10,10,5,0.65)'; ctx.fillRect(0, 0, W, H);
+      outlineText('Paused', W / 2, 200, 64, '#fff', '#1d1408', 'center', 8);
+      button('resume', W / 2 - 330, 270, 210, 64, 'Resume', true);
+      button('restart', W / 2 - 105, 270, 210, 64, 'Restart');
+      button('levels', W / 2 + 120, 270, 210, 64, 'Levels');
+      ['Pull back further for a harder flick. The line stops at the first marble it will hit.', 'Your shooter is heavier: hit a marble straight and it flies.', 'Shooter left in the ring or sunk in a hole: one marble goes back.'].forEach((m, i) => text(m, W / 2, 410 + i * 34, 20, '#f0e6d0', 'center', '700'));
+    },
+  },
+  results: {
+    update(dt) {
+      state.t += dt;
+      const canNext = state.stars > 0 && state.level < LEVELS.length - 1;
+      let pick = null;
+      if (pressed('Enter') || pressed('Space')) pick = canNext ? 'next' : 'again';
+      if (pressed('KeyR')) pick = 'again';
+      if (pressed('Escape')) pick = 'levels';
+      if (clickAt) pick = hitUI(clickAt) || pick;
+      if (pick === 'next') { state.sel = state.level + 1; startLevel(state.level + 1); }
+      else if (pick === 'again') startLevel(state.level);
+      else if (pick === 'levels') { state.sel = Math.min(progress.unlocked - 1, 7); scene = 'levels'; }
+    },
+    draw() {
+      drawPlay(); ui = [];
+      ctx.fillStyle = 'rgba(10,10,5,0.55)'; ctx.fillRect(0, 0, W, H);
+      const L = state.L, st = state.stars, kid = state.kid;
+      rrect(W / 2 - 360, 70, 720, 560, 24); ctx.fillStyle = '#fff6e0'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#1d1408'; ctx.stroke();
+      const head = kid ? (st ? (st === 3 ? 'Marble King!' : `You beat ${kid.name}!`) : state.won[0] === state.won[1] ? 'A draw' : `${kid.name} wins`) : (st ? (st === 3 ? 'Marble King!' : 'All won!') : 'Out of flicks');
+      outlineText(head, W / 2, 130, 52, st ? '#ffb020' : '#ff7a6e', '#1d1408', 'center', 8);
+      text(L.name, W / 2, 180, 22, '#5a4a30', 'center', '800');
+      text(kid ? `${state.won[0]} – ${state.won[1]}` : `${state.won[0]} / ${goal()}`, W / 2, 255, 80, '#1d1408', 'center', '900');
+      text(kid ? `you – ${kid.name} · ${state.fouls} fines paid` : `marbles won · ${state.used} flicks · ${state.fouls} fines`, W / 2, 315, 20, '#5a4a30', 'center', '800');
+      for (let s = 0; s < 3; s++) { const x = W / 2 - 90 + s * 90; drawStar(x, 390, 34, s < st ? '#ffd23f' : 'rgba(0,0,0,0.15)', '#1d1408'); text(kid ? `${L.par[s]}+` : `≤${L.par[s]}`, x, 440, 18, '#1d1408', 'center', '900'); }
+      const canNext = st > 0 && state.level < LEVELS.length - 1;
+      if (canNext) { button('next', W / 2 - 330, 490, 210, 64, 'Next level', true); button('again', W / 2 - 105, 490, 210, 64, 'Again'); }
+      else button('again', W / 2 - 330, 490, 435, 64, st ? 'Play again' : 'Try again', true);
+      button('levels', W / 2 + 120, 490, 210, 64, 'Levels');
+      text(canNext ? `Next: ${LEVELS[state.level + 1].name}` : st ? 'Every level done!' : kid ? 'Tip: hit straight on, and keep your shooter out of the ring' : L.mode === 'ring' ? 'Tip: hit harder so your shooter rolls out of the ring too' : 'Tip: roll them in gently, the hole pulls a slow marble in', W / 2, 595, 18, '#7a5a30', 'center', '800');
+    },
+  },
+};
+function starsNow() {
+  const L = state.L;
+  if (state.kid) { if (state.won[0] <= state.won[1]) return 0; return Math.max(1, L.par.filter(v => state.won[0] >= v).length); }
+  if (state.won[0] < goal()) return 0;
+  return L.par.filter(v => state.used <= v).length;
+}
+function toResults() {
+  const st = starsNow();
+  state.stars = st;
+  if (st > (progress.stars[state.level] || 0)) progress.stars[state.level] = st;
+  if (st > 0) progress.unlocked = Math.max(progress.unlocked, Math.min(LEVELS.length, state.level + 2));
+  saveProgress();
+  if (st) { sfx.win(); sfx.cheer(); } else sfx.lose();
+  events.push({ type: 'end', stars: st });
+  try { dispatchEvent(new CustomEvent('pyg:level', { detail: { level: state.level + 1, label: LEVELS[state.level].name } })); } catch (_) {} // ask for a level review (site nav.js)
+  scene = 'results';
+}
+
+// ---- Loop -----------------------------------------------------------------------------
+function step() {
+  if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
+  scenes[scene].update(STEP); if (audio && audio.rollGain && scene !== 'play') audio.rollGain.gain.value = 0; hit.clear(); clickAt = null; ptr.down = false; ptr.up = false;
+}
+let last, acc = 0, ALPHA = 1;
+function tick() {
+  const now = clock.now();
+  acc += Math.min(now - last, 0.25); last = now;
+  while (acc >= STEP) { step(); acc -= STEP; }
+  ALPHA = acc / STEP;
+  drawFrame();
+}
+function drawFrame() { scenes[scene].draw(); if (muted) text('Muted', W - 16, H - 14, 14, '#fff', 'right'); PORT.present(scene); }
+function frame() { tick(); requestAnimationFrame(frame); }
+function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
+
+window.game = {
+  get scene() { return scene; },
+  get state() { return state; },
+  press(code) { hit.add(code); },
+  hold(code, on) { on ? down.add(code) : down.delete(code); },
+  get events() { return events; },
+  step(n = 1, draw = true, alpha = 1) { for (let i = 0; i < n; i++) step(); if (draw) { ALPHA = alpha; drawFrame(); } },
+};
+
+reset();
+scene = params.get('scene') || 'title';
+if (scene === 'play') startLevel(clamp((Number(params.get('level')) || 1) - 1, 0, LEVELS.length - 1));
+last = clock.now();
+if (params.get('manual') === '1') drawFrame();
+else { requestAnimationFrame(frame); setInterval(timer, 50); }
+</script>
+<!-- seo-body --><section id="about" class="pyg-about" hidden aria-labelledby="pyg-about-h"><div class="in"><h1 id="pyg-about-h" tabindex="-1">কাঞ্চে (Kanche): অনলাইনে ফ্রি মার্বেল খেলা (গুলি খেলা)</h1><p class="pyg-lead">ফোন, ট্যাবলেট বা কম্পিউটারের ব্রাউজারে ফ্রিতে খেলুন। সাইন-আপ নেই, ডাউনলোড নেই, বিজ্ঞাপন নেই। ইংরেজি, হিন্দি, ওড়িয়া, তামিল, তেলুগু আর কন্নড়েও খেলা যায়।</p><div class="pyg-acts"><a class="pyg-play" href="/bn/kanche/">&#9654; কাঞ্চে খেলুন</a><button type="button" class="pyg-share">শেয়ার করুন</button></div><h2>কাঞ্চে সম্পর্কে</h2><p>কাঞ্চে হলো রাস্তার মার্বেল খেলা। নিজের বড় কাচের মার্বেলটা দাগের ওপর বসান, পেছনে টানুন আর টোকা দিয়ে মার্বেলগুলো বৃত্তের বাইরে আর গর্তে ফেলুন, গলি আর মাঠের আটটি লেভেল জুড়ে, পাড়ার বাচ্চাদের বিরুদ্ধে।</p><h2>কীভাবে খেলবেন</h2><ol><li>নিজের মার্বেল বসাতে সেটা দাগ ধরে সরান।</li><li>নিশানা আর জোর ঠিক করতে পেছনে টানুন।</li><li>ছেড়ে দিয়ে টোকা দিন আর মার্বেলগুলো বৃত্তের বাইরে বা গর্তে ফেলুন।</li><li>পাড়ার বাচ্চাদের হারিয়ে প্রতিটা লেভেল শেষ করুন।</li></ol><h2>কন্ট্রোল</h2><h3>ফোন ও ট্যাবলেট</h3><p>মার্বেল বসাতে নিচের পট্টিটা সরান, তারপর বাকি যেকোনো জায়গায় পেছনে টেনে নিশানা করুন আর ছেড়ে দিয়ে টোকা দিন।</p><h3>কিবোর্ড ও মাউস</h3><p>বাঁ-ডান মার্বেল সরায়, Space নিশানা শুরু করে, বাঁ-ডান নিশানা করে, ওপর-নিচ জোর ঠিক করে, Space টোকা দেয়। P থামায়, M আওয়াজ বন্ধ করে।</p><h2>কেন ভালো লাগবে</h2><p>রাস্তার এক পুরোনো খেলা, কাচে কাচ লাগার তৃপ্তিকর ফিজিক্স, আর ছোট ছোট লেভেল যা বারবার খেলা যায়।</p><h2>আরও গেম খেলুন</h2><ul class="pyg-more"><li><a href="/bn/bokaata/" data-rec="bokaata"><img src="/img/bokaata.jpg" alt="ভো.. কাট্টা: ঘুড়ি উৎসবে ছাদের ওপর উড়ছে রঙিন ঘুড়ি" width="640" height="360" loading="lazy"><b>ভো.. কাট্টা</b><span>ঘুড়ির প্যাঁচ গেম</span></a></li><li><a href="/bn/chhupan-chhupai/" data-rec="chhupan-chhupai"><img src="/img/chhupan-chhupai.jpg" alt="ছুপন ছুপাই: বৃন্দাবনের গাছপালার মধ্যে লুকোচুরি" width="640" height="360" loading="lazy"><b>ছুপন ছুপাই</b><span>লুকোচুরি গেম</span></a></li><li><a href="/bn/jyoti-daud/" data-rec="jyoti-daud"><img src="/img/jyoti-daud.jpg" alt="জ্যোতি দৌড়: রাতে আলো জ্বলা পথ ধরে জ্যোতি হাতে দৌড়োচ্ছে এক বার্তাবাহক" width="640" height="360" loading="lazy"><b>জ্যোতি দৌড়</b><span>রানার গেম</span></a></li><li><a href="/bn/striker-saga/" data-rec="striker-saga"><img src="/img/striker-saga.jpg" alt="স্ট্রাইকার সাগা: গুটি আর স্ট্রাইকার সাজানো একটা কাঠের ক্যারম বোর্ড" width="640" height="360" loading="lazy"><b>স্ট্রাইকার সাগা</b><span>ক্যারম গেম</span></a></li></ul><p><a href="/bn/">Play Your Game-এর সব ফ্রি গেম</a> &middot; <a href="/privacy.html">প্রাইভেসি</a></p></div></section><!-- /seo-body -->
+<script src="/nav.js" defer></script>
+</body>
+</html>

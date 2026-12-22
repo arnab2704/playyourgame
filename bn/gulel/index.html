@@ -1,0 +1,846 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Is pulling back a gulel and arcing pebbles to knock down mangoes, tin cans and matkas satisfying enough to chase three stars across eight levels? -->
+<!-- Date: 2026-12-14 -->
+<html lang="bn">
+<head>
+<!-- made by seo/build.mjs from /gulel/index.html: change that page or seo/lang/bn.json, not this file -->
+<base href="/gulel/">
+<script src="/lang.js"></script>
+<meta charset="utf-8">
+<!-- seo -->
+<title>গুলেল – অনলাইনে ফ্রি গুলতি গেম, 8 লেভেল | Play Your Game</title>
+<meta name="description" content="গুলতি টানুন আর ঢিল ছুঁড়ে গাছ থেকে আম, স্কুলের দেয়াল থেকে টিনের কৌটো আর খুঁটি থেকে মাটির হাঁড়ি ফেলুন। গ্রাম আর মেলার আটটি লেভেল, ফ্রি।">
+<link rel="canonical" href="https://playyourgame.online/bn/gulel/">
+<link rel="alternate" hreflang="en" href="https://playyourgame.online/gulel/">
+<link rel="alternate" hreflang="bn" href="https://playyourgame.online/bn/gulel/">
+<link rel="alternate" hreflang="hi" href="https://playyourgame.online/hi/gulel/">
+<link rel="alternate" hreflang="x-default" href="https://playyourgame.online/gulel/">
+<meta property="og:site_name" content="Play Your Game">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="bn_IN">
+<meta property="og:url" content="https://playyourgame.online/bn/gulel/">
+<meta property="og:title" content="গুলেল – অনলাইনে ফ্রি গুলতি গেম, 8 লেভেল | Play Your Game">
+<meta property="og:description" content="গুলতি টানুন আর ঢিল ছুঁড়ে গাছ থেকে আম, স্কুলের দেয়াল থেকে টিনের কৌটো আর খুঁটি থেকে মাটির হাঁড়ি ফেলুন। গ্রাম আর মেলার আটটি লেভেল, ফ্রি।">
+<meta property="og:image" content="https://playyourgame.online/img/gulel.jpg">
+<meta property="og:image:width" content="640">
+<meta property="og:image:height" content="360">
+<meta property="og:image:alt" content="গুলেল: গাছের আমের দিকে তাক করা একটা গুলতি">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="গুলেল – অনলাইনে ফ্রি গুলতি গেম, 8 লেভেল | Play Your Game">
+<meta name="twitter:description" content="গুলতি টানুন আর ঢিল ছুঁড়ে গাছ থেকে আম, স্কুলের দেয়াল থেকে টিনের কৌটো আর খুঁটি থেকে মাটির হাঁড়ি ফেলুন। গ্রাম আর মেলার আটটি লেভেল, ফ্রি।">
+<meta name="twitter:image" content="https://playyourgame.online/img/gulel.jpg">
+<meta name="twitter:image:alt" content="গুলেল: গাছের আমের দিকে তাক করা একটা গুলতি">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["VideoGame","WebApplication"],"@id":"https://playyourgame.online/bn/gulel/#game","name":"গুলেল","url":"https://playyourgame.online/bn/gulel/","description":"গুলতি টানুন আর ঢিল ছুঁড়ে গাছ থেকে আম, স্কুলের দেয়াল থেকে টিনের কৌটো আর খুঁটি থেকে মাটির হাঁড়ি ফেলুন। গ্রাম আর মেলার আটটি লেভেল, ফ্রি।","image":"https://playyourgame.online/img/gulel.jpg","genre":["Arcade","Slingshot"],"playMode":"SinglePlayer","gamePlatform":"Web browser","applicationCategory":"GameApplication","operatingSystem":"Any (runs in a web browser)","browserRequirements":"Requires JavaScript and a modern browser","inLanguage":"bn","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR","category":"free"},"publisher":{"@id":"https://playyourgame.online/#org"},"alternateName":"Gulel"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Play Your Game","item":"https://playyourgame.online/bn/"},{"@type":"ListItem","position":2,"name":"গুলেল","item":"https://playyourgame.online/bn/gulel/"}]},{"@type":"Organization","@id":"https://playyourgame.online/#org","name":"Play Your Game","url":"https://playyourgame.online/","logo":"https://playyourgame.online/img/icon-512.png"}]}</script>
+<!-- /seo -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1c2a12">
+
+<style>
+  html, body { margin: 0; height: 100%; background: #16220e; overflow: hidden; overscroll-behavior: none; }
+  body { font-variant-numeric: tabular-nums; }
+  canvas { display: block; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  #rotate { display: none; position: fixed; inset: 0; z-index: 5; background: #ffb020; color: #1d1408; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; padding: 24px; font: 800 24px system-ui, sans-serif; }
+  @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="rotate">Turn your phone sideways to play Gulel</div>
+<script src="config.js"></script>
+<script>
+'use strict';
+// PROTOTYPE - NOT FOR PRODUCTION
+// Question: Is pulling back a gulel and arcing pebbles to knock down mangoes, tin cans and matkas satisfying enough to chase three stars across eight levels?
+// Date: 2026-12-14
+
+// ---- Built to be checked ----------------------------------------------------------------
+const params = new URLSearchParams(location.search);
+const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value });
+const STEP = 1 / 60, SUB = 4;
+const H = 720, GROUND = 640;
+let W = 1280, OX = 0; // W grows to fill a wide phone (up to 20:9); OX centres the 1280-wide level
+const FONT = '"Trebuchet MS", "Segoe UI", system-ui, sans-serif';
+const TITLE = 'Gulel';
+const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 };
+const CHEAP = params.get('render') === 'cheap';
+const SOLVE = params.get('solve') === '1'; // test hook: the computer picks each shot by trying them on a copy
+let seed;
+function rng() {
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const events = [];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+
+// ---- Screen -------------------------------------------------------------------------------
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+function fit() {
+  W = clamp(Math.round(H * innerWidth / Math.max(1, innerHeight)), 1280, 1600); OX = (W - 1280) / 2;
+  const s = Math.min(innerWidth / W, innerHeight / H), r = s * Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
+  canvas.style.width = Math.round(W * s) + 'px'; canvas.style.height = Math.round(H * s) + 'px';
+  canvas.style.marginTop = Math.max(0, Math.floor((innerHeight - H * s) / 2)) + 'px';
+  ctx.setTransform(r, 0, 0, r, 0, 0);
+}
+addEventListener('resize', fit); fit();
+function text(s, x, y, size, c, align = 'center', weight = '800') {
+  ctx.fillStyle = c; ctx.font = `${weight} ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function outlineText(s, x, y, size, c, stroke = '#1d1408', align = 'center', lw = 6) {
+  ctx.font = `900 ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.strokeText(s, x, y); ctx.fillStyle = c; ctx.fillText(s, x, y);
+}
+function rrect(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function drawStar(x, y, r, fill, stroke) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+}
+
+// ---- Input --------------------------------------------------------------------------------
+const down = new Set(), hit = new Set();
+const pressed = code => hit.has(code);
+const held = (...c) => c.some(k => down.has(k));
+addEventListener('keydown', e => {
+  startAudio();
+  if (!e.repeat) { down.add(e.code); hit.add(e.code); }
+  if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+});
+addEventListener('keyup', e => down.delete(e.code));
+addEventListener('blur', () => down.clear());
+let clickAt = null, touchMode = matchMedia('(pointer: coarse)').matches || params.get('touch') === '1';
+const ptr = { id: null, x: 0, y: 0, sx: 0, sy: 0, down: false, up: false };
+const PAUSE_BTN = { get x() { return W - 46; }, y: 150, r: 26 };
+function logical(e) { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
+// On a phone the first touch goes fullscreen and holds landscape, so the browser's bars don't shrink the game
+function goFullscreen() {
+  const el = document.documentElement;
+  if (document.fullscreenElement || document.webkitFullscreenElement) return;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req) return;
+  try { const r = req.call(el, { navigationUI: 'hide' }); if (r && r.then) r.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch (err) {}
+}
+canvas.addEventListener('pointerdown', e => {
+  startAudio(); const p = logical(e); clickAt = p;
+  if (e.pointerType === 'touch') { touchMode = true; goFullscreen(); }
+  if (ptr.id !== null) return;
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  ptr.id = e.pointerId; ptr.x = ptr.sx = p.x; ptr.y = ptr.sy = p.y; ptr.down = true;
+});
+canvas.addEventListener('pointermove', e => { if (e.pointerId !== ptr.id) return; const p = logical(e); ptr.x = p.x; ptr.y = p.y; });
+function ptrUp(e) { if (e.pointerId !== ptr.id) return; ptr.id = null; ptr.up = true; }
+canvas.addEventListener('pointerup', ptrUp); canvas.addEventListener('pointercancel', ptrUp);
+
+// ---- Audio --------------------------------------------------------------------------------
+let audio = null, muted = false, noise = null;
+function startAudio() {
+  if (!audio) {
+    try {
+      const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)();
+      const out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume; out.connect(ac.destination);
+      noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; // audio texture only, not gameplay
+      audio = { ac, out };
+    } catch (e) { return; }
+  }
+  if (audio.ac.state === 'suspended') audio.ac.resume();
+}
+function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
+addEventListener('tune', () => setMuted(muted));
+function tone(freq, dur, type = 'square', vol = 0.3, freq2 = null, delay = 0) {
+  if (!audio || muted || SIM) return;
+  const t = audio.ac.currentTime + delay, o = audio.ac.createOscillator(), g = audio.ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t); if (freq2) o.frequency.exponentialRampToValueAtTime(freq2, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(audio.out); o.start(t); o.stop(t + dur + 0.02);
+}
+function hiss(dur, vol, f = 1200, q = 0.8, delay = 0) {
+  if (!audio || muted || !noise || SIM) return;
+  const t = audio.ac.currentTime + delay, s = audio.ac.createBufferSource(), b = audio.ac.createBiquadFilter(), g = audio.ac.createGain();
+  s.buffer = noise; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  s.connect(b).connect(g).connect(audio.out); s.start(t); s.stop(t + dur + 0.02);
+}
+const sfx = {
+  stretch: () => tone(160, 0.12, 'sawtooth', 0.04, 220),
+  snap: () => { tone(320, 0.1, 'square', 0.25, 120); hiss(0.12, 0.2, 2200, 1); },
+  clang: () => { tone(880, 0.25, 'triangle', 0.22, 620); tone(1320, 0.18, 'square', 0.06); },
+  thud: () => { tone(120, 0.12, 'square', 0.2, 70); hiss(0.08, 0.15, 500, 1); },
+  leaf: () => hiss(0.2, 0.15, 3200, 0.7),
+  mango: () => tone(300, 0.15, 'triangle', 0.25, 180),
+  smash: () => { hiss(0.35, 0.4, 900, 0.5); tone(300, 0.12, 'square', 0.15, 120); },
+  pop: () => { hiss(0.12, 0.6, 1600, 0.4); tone(900, 0.05, 'square', 0.15, 200); },
+  cheer: () => { hiss(0.9, 0.2, 1500, 0.4); hiss(0.6, 0.12, 2600, 0.6, 0.15); },
+  win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.25, null, i * 0.11)),
+  lose: () => [392, 330, 262].forEach((f, i) => tone(f, 0.3, 'triangle', 0.2, null, i * 0.16)),
+  click: () => tone(880, 0.05, 'square', 0.1),
+};
+
+// ---- Levels (x in 1280 space; the whole level shifts by OX) ------------------------------
+const CAN_W = 34, CAN_H = 42, CAN_R = 20, MANGO_R = 15;
+function pyramid(cx, baseY, rows) { // tin cans in a pyramid sitting on baseY; each rests on the two below
+  const out = [], idx = [];
+  for (let r = 0; r < rows; r++) { const n = rows - r; idx.push([]); for (let c = 0; c < n; c++) { const i = out.length; idx[r].push(i); out.push({ type: 'can', x: cx + (c - (n - 1) / 2) * (CAN_W + 2), y: baseY - r * CAN_H - CAN_H / 2, on: r ? [idx[r - 1][c], idx[r - 1][c + 1]] : null }); } }
+  return out;
+}
+function tower(cx, baseY, n) { const out = []; for (let r = 0; r < n; r++) out.push({ type: 'can', x: cx, y: baseY - r * CAN_H - CAN_H / 2, on: r ? [r - 1] : null }); return out; }
+function offset(list, k) { return list.map(t => Object.assign({}, t, t.on ? { on: t.on.map(i => i + k) } : {})); }
+function build(parts) { const out = []; for (const p of parts) out.push(...offset(p, out.length)); return out; }
+const mango = (x, y) => [{ type: 'mango', x, y }]; // hangs on a stem; its twig is stem_len above
+const matka = (x, y) => [{ type: 'matka', x, y }];
+const LEVELS = [
+  { name: 'Mango Tree', place: 'orchard', pebbles: 8, par: [8, 6, 5], tree: [930, 640],
+    targets: () => build([mango(840, 330), mango(915, 290), mango(1000, 335), mango(870, 405), mango(975, 410)]), solids: [], segs: [] },
+  { name: 'School Wall', place: 'school', pebbles: 6, par: [6, 4, 3],
+    targets: () => build([pyramid(950, 470, 3)]), solids: [{ x: 820, y: 470, w: 260, h: 170, c: '#e8d8b0', brick: true }], segs: [] },
+  // every mango here was checked to be hittable: branches grow from the trunk and leave a way in to each
+  { name: 'High Branches', place: 'orchard', pebbles: 10, par: [10, 8, 7], tree: [960, 640],
+    targets: () => build([mango(800, 345), mango(890, 255), mango(1045, 215), mango(1120, 195), mango(925, 360), mango(1060, 300)]), solids: [],
+    segs: [[960, 430, 790, 300], [960, 420, 1160, 255], [962, 425, 985, 200]] },
+  { name: 'Clay Pot Poles', place: 'village', pebbles: 7, par: [7, 5, 4],
+    targets: () => build([matka(720, 420), matka(860, 320), matka(1010, 390), matka(1160, 250)]),
+    solids: [{ x: 714, y: 448, w: 12, h: 192, c: '#c8a060', pole: true }, { x: 854, y: 348, w: 12, h: 292, c: '#c8a060', pole: true }, { x: 1004, y: 418, w: 12, h: 222, c: '#c8a060', pole: true }, { x: 1154, y: 278, w: 12, h: 362, c: '#c8a060', pole: true }], segs: [] },
+  { name: 'Mela Balloons', place: 'mela', pebbles: 10, par: [10, 8, 7], need: 7, balloons: 10, solids: [], segs: [], targets: () => [] },
+  { name: 'Two Towers', place: 'roof', pebbles: 8, par: [8, 6, 5],
+    targets: () => build([tower(820, 450, 4), pyramid(1110, 520, 3)]),
+    solids: [{ x: 770, y: 450, w: 100, h: 190, c: '#3a3a3a', tank: true }, { x: 940, y: 380, w: 70, h: 260, c: '#b9b4ac' }, { x: 1020, y: 520, w: 180, h: 120, c: '#cfc9bf' }], segs: [] },
+  { name: 'Windy Orchard', place: 'orchard', pebbles: 10, par: [10, 8, 6], tree: [960, 640], wind: [-160, 120],
+    targets: () => build([mango(860, 240), mango(990, 210), mango(1100, 280), mango(910, 340), mango(1040, 360)]),
+    segs: [[960, 460, 840, 300], [960, 430, 1120, 300]], solids: [] },
+  { name: 'Banyan Finale', place: 'dusk', pebbles: 12, par: [12, 10, 8], tree: [1060, 640], wind: [-80, 80],
+    targets: () => build([pyramid(780, 520, 3), mango(1000, 260), mango(1120, 230), mango(1060, 330), matka(900, 360)]),
+    solids: [{ x: 690, y: 520, w: 180, h: 120, c: '#a8794a', brick: true }, { x: 894, y: 388, w: 12, h: 252, c: '#c8a060', pole: true }], segs: [[1060, 450, 960, 330], [1060, 420, 1170, 300]] },
+];
+let progress = { unlocked: 1, stars: [] };
+try { const p = JSON.parse(localStorage.getItem('gulel-progress') || 'null'); if (p && p.stars) progress = p; } catch (e) {}
+if (params.get('unlock') === 'all') progress.unlocked = LEVELS.length;
+function saveProgress() { try { localStorage.setItem('gulel-progress', JSON.stringify(progress)); } catch (e) {} }
+const SLING = { get x() { return OX + 190; }, y: 470 }; // where the pouch rests
+const CANOPY = [[0, -360, 150], [-140, -300, 110], [140, -300, 110], [-80, -420, 100], [90, -430, 100], [0, -250, 120]];
+const SKIN = '#c98a5a', SKIN_D = '#9a6238';
+
+// ---- Places -------------------------------------------------------------------------------
+function sky(a, b) { const g = ctx.createLinearGradient(0, 0, 0, GROUND); g.addColorStop(0, a); g.addColorStop(1, b); ctx.fillStyle = g; ctx.fillRect(0, 0, W, GROUND); }
+function ground(a, b) {
+  ctx.fillStyle = a; ctx.fillRect(0, GROUND, W, H - GROUND); ctx.fillStyle = b; ctx.fillRect(0, GROUND, W, 8);
+  if (!CHEAP) for (let i = 0; i < 70; i++) { const x = (i * 97.3 % 1) * 0 + ((i * 211) % W), y = GROUND + 12 + (i * 37) % (H - GROUND - 16); ctx.fillStyle = i % 2 ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.12)'; ctx.beginPath(); ctx.ellipse(x, y, 3 + i % 4, 2, 0, 0, 7); ctx.fill(); }
+}
+function hills(c, y) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, GROUND); for (let x = 0; x <= W; x += 80) ctx.lineTo(x, y + Math.sin(x * 0.006) * 40 + Math.sin(x * 0.017) * 14); ctx.lineTo(W, GROUND); ctx.fill(); }
+function drawTrunk(x, y, s, dusk) {
+  ctx.fillStyle = dusk ? '#4a3020' : '#6b4424';
+  ctx.beginPath(); ctx.moveTo(x - 46 * s, y); ctx.quadraticCurveTo(x - 20 * s, y - 120 * s, x - 18 * s, y - 230 * s); ctx.lineTo(x + 18 * s, y - 230 * s); ctx.quadraticCurveTo(x + 20 * s, y - 120 * s, x + 46 * s, y); ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 2; for (const d of [-14, -2, 10]) { ctx.beginPath(); ctx.moveTo(x + d * s, y - 10); ctx.quadraticCurveTo(x + d * 0.6 * s, y - 120 * s, x + d * 0.4 * s, y - 220 * s); ctx.stroke(); }
+  ctx.fillStyle = dusk ? '#3a2414' : '#5a3818'; ctx.beginPath(); ctx.ellipse(x - 50 * s, y, 22 * s, 8 * s, 0, 0, 7); ctx.ellipse(x + 50 * s, y, 22 * s, 8 * s, 0, 0, 7); ctx.fill(); // roots
+}
+function drawCanopy(x, y, s, dusk, back) { // back: the dark leaves behind the branches; front: lighter clumps with gaps
+  const leaf = dusk ? ['#2e4a26', '#365a2c', '#24401e'] : ['#3f8a35', '#4fa23f', '#357a2c'];
+  for (const [dx, dy, r] of CANOPY) {
+    if (back) { ctx.fillStyle = leaf[2]; ctx.beginPath(); ctx.arc(x + dx * s, y + dy * s, r * s, 0, 7); ctx.fill(); continue; }
+    if (CHEAP || dy > -260) continue; // the lowest clump stays behind the trunk
+    for (let i = 0; i < 6; i++) { const a = i * 1.05 + dx, rr = r * 0.62 * s; ctx.fillStyle = leaf[i % 2]; ctx.globalAlpha = 0.4; ctx.beginPath(); ctx.arc(x + dx * s + Math.cos(a) * rr * 0.7, y + dy * s + Math.sin(a) * rr * 0.6, rr * 0.55, 0, 7); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+}
+function drawTree(x, y, s, dusk) { drawCanopy(x, y, s, dusk, true); drawTrunk(x, y, s, dusk); drawCanopy(x, y, s, dusk, false); }
+function drawPlace(L, t) {
+  const p = L.place;
+  if (p === 'orchard') { sky('#8fd3ff', '#eaf8ff'); hills('#9cc86a', 520); ground('#8a6a3a', '#6b8a3a'); }
+  else if (p === 'school') {
+    sky('#86c9f2', '#e9f6fb'); ground('#c99a62', '#b0814e');
+    ctx.fillStyle = '#f2e3c6'; ctx.fillRect(OX + 280, 260, 520, 380); ctx.fillStyle = '#c0503a'; ctx.fillRect(OX + 270, 250, 540, 14);
+    ctx.fillStyle = '#5a7fb0'; for (let i = 0; i < 6; i++) ctx.fillRect(OX + 310 + i * 82, 300, 44, 56); text('GOVT. SCHOOL', OX + 540, 400, 22, '#7a2a1a', 'center', '900');
+  } else if (p === 'village') {
+    sky('#9fd8ff', '#fff4d8'); ground('#c99a5e', '#a97b45');
+    for (const [x, s] of [[OX + 380, 1], [OX + 560, 0.7]]) { ctx.fillStyle = '#e0b84a'; ctx.beginPath(); ctx.moveTo(x - 70 * s, GROUND); ctx.quadraticCurveTo(x, GROUND - 160 * s, x + 70 * s, GROUND); ctx.fill(); }
+    ctx.fillStyle = '#d9a07a'; ctx.fillRect(OX + 420, 520, 170, 120); ctx.fillStyle = '#8a4a2a'; ctx.beginPath(); ctx.moveTo(OX + 405, 520); ctx.lineTo(OX + 505, 460); ctx.lineTo(OX + 605, 520); ctx.fill();
+  } else if (p === 'mela') {
+    const g = ctx.createLinearGradient(0, 0, 0, GROUND); g.addColorStop(0, '#0f0b2a'); g.addColorStop(1, '#3a1f5a'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, GROUND); ground('#4a3826', '#6b5038');
+    for (let i = 0; i < 6; i++) { const x = OX + 300 + i * 170; ctx.fillStyle = ['#e63946', '#f4a261', '#2a9d8f', '#e9c46a', '#8338ec', '#ff7ab8'][i]; ctx.beginPath(); ctx.moveTo(x, 520); ctx.lineTo(x + 75, 470); ctx.lineTo(x + 150, 520); ctx.fill(); ctx.fillStyle = 'rgba(255,240,200,0.85)'; ctx.fillRect(x + 10, 520, 130, 120); }
+    for (let i = 0; i < W / 40; i++) { ctx.fillStyle = (i + Math.floor(t * 4)) % 3 ? '#ffe07a' : '#ff7ab8'; ctx.beginPath(); ctx.arc(i * 40 + 20, 60 + Math.sin(i * 0.5) * 10, 4, 0, 7); ctx.fill(); }
+  } else if (p === 'roof') {
+    sky('#58b4ff', '#e6f6ff'); ground('#b9b4ac', '#9a958d');
+    for (let i = -1; i < 9; i++) { ctx.fillStyle = ['#f2d0a4', '#c6e2b0', '#ffd6e0', '#cfe0ff'][(i + 8) % 4]; ctx.fillRect(OX + i * 170, 540 - (i * 37 % 60), 160, 100 + (i * 37 % 60)); }
+    const kites = [['#ff3d7f', 420, 120], ['#ffd23f', 700, 80]]; for (const [c, x, y] of kites) { const dx = Math.sin(t * 1.3 + x) * 10; ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(OX + x + dx, y - 20); ctx.lineTo(OX + x + dx + 16, y); ctx.lineTo(OX + x + dx, y + 20); ctx.lineTo(OX + x + dx - 16, y); ctx.fill(); }
+  } else if (p === 'dusk') { sky('#3a2a6b', '#ff9a5a'); hills('#5a4a6a', 540); ground('#5e5248', '#4a4038'); }
+  if (L.tree) { drawCanopy(OX + L.tree[0], L.tree[1], 1, p === 'dusk', true); drawTrunk(OX + L.tree[0], L.tree[1], 1, p === 'dusk'); }
+}
+function drawPlaceFront(L) { if (L.tree) drawCanopy(OX + L.tree[0], L.tree[1], 1, L.place === 'dusk', false); }
+
+// ---- Targets and the world ----------------------------------------------------------------
+function drawCan(x, y, rot, i) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  const c = ['#e63946', '#2a9d8f', '#f4a261', '#3a86ff', '#8338ec', '#ffd23f'][i % 6];
+  const g = ctx.createLinearGradient(-CAN_W / 2, 0, CAN_W / 2, 0); g.addColorStop(0, '#9aa0a8'); g.addColorStop(0.35, '#eef0f2'); g.addColorStop(1, '#8a9098');
+  ctx.fillStyle = g; rrect(-CAN_W / 2, -CAN_H / 2, CAN_W, CAN_H, 4); ctx.fill();
+  ctx.fillStyle = c; ctx.fillRect(-CAN_W / 2, -CAN_H / 2 + 8, CAN_W, CAN_H - 16);
+  ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillRect(-CAN_W / 2 + 6, -CAN_H / 2 + 2, 4, CAN_H - 4);
+  ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(CAN_W / 2 - 8, -CAN_H / 2 + 2, 6, CAN_H - 4);
+  ctx.strokeStyle = '#4a4f58'; ctx.lineWidth = 2; rrect(-CAN_W / 2, -CAN_H / 2, CAN_W, CAN_H, 4); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-CAN_W / 2, -CAN_H / 2 + 4); ctx.lineTo(CAN_W / 2, -CAN_H / 2 + 4); ctx.moveTo(-CAN_W / 2, CAN_H / 2 - 4); ctx.lineTo(CAN_W / 2, CAN_H / 2 - 4); ctx.stroke();
+  ctx.restore();
+}
+function drawMango(x, y, rot, snapped) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  ctx.strokeStyle = '#4a3020'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -17); ctx.lineTo(0, snapped ? -22 : -19); ctx.stroke();
+  const g = ctx.createRadialGradient(-5, -6, 2, 0, 0, 20); g.addColorStop(0, '#ffe25a'); g.addColorStop(0.7, '#ffb020'); g.addColorStop(1, '#e8701a'); ctx.fillStyle = g;
+  ctx.beginPath(); ctx.ellipse(0, 0, 14, 19, 0.25, 0, 7); ctx.fill(); ctx.strokeStyle = '#a85a10'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = 'rgba(120,170,40,0.45)'; ctx.beginPath(); ctx.ellipse(4, -9, 6, 8, 0.4, 0, 7); ctx.fill(); // green shoulder
+  ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.beginPath(); ctx.ellipse(-6, -6, 3, 6, 0.3, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function drawMatka(x, y, rot) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  const g = ctx.createRadialGradient(-8, -8, 3, 0, 0, 30); g.addColorStop(0, '#d8743f'); g.addColorStop(1, '#8a3a18'); ctx.fillStyle = g;
+  ctx.beginPath(); ctx.ellipse(0, 0, 26, 24, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#9a4220'; ctx.fillRect(-12, -30, 24, 9); ctx.fillStyle = '#7a3418'; ctx.beginPath(); ctx.ellipse(0, -30, 13, 3, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#ffe2a0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, 0, 22, 5, 0, 0, 7); ctx.stroke();
+  ctx.strokeStyle = '#5a2a10'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, 0, 26, 24, 0, 0, 7); ctx.stroke();
+  ctx.restore();
+}
+function drawBalloon(x, y, c, swing = 0) {
+  ctx.strokeStyle = '#e8e0d0'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y + 30); ctx.quadraticCurveTo(x + swing * 20, y + 50, x - swing * 10, y + 72); ctx.stroke();
+  ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, 25, 30, 0, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(30,10,20,0.6)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - 4, y + 33); ctx.lineTo(x + 4, y + 33); ctx.lineTo(x, y + 28); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.ellipse(x - 9, y - 12, 5, 8, -0.5, 0, 7); ctx.fill();
+}
+function drawSolid(s) {
+  const x = OX + s.x;
+  ctx.fillStyle = s.c; ctx.fillRect(x, s.y, s.w, s.h);
+  if (s.brick) { ctx.strokeStyle = 'rgba(120,70,40,0.35)'; ctx.lineWidth = 1.5; for (let y = s.y + 14, r = 0; y < s.y + s.h; y += 14, r++) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + s.w, y); ctx.stroke(); for (let bx = x + (r % 2 ? 20 : 0); bx < x + s.w; bx += 40) { ctx.beginPath(); ctx.moveTo(bx, y - 14); ctx.lineTo(bx, y); ctx.stroke(); } } }
+  if (s.pole) { ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(x + s.w - 4, s.y, 4, s.h); ctx.strokeStyle = 'rgba(90,60,20,0.5)'; ctx.lineWidth = 1; for (let y = s.y + 30; y < s.y + s.h; y += 60) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + s.w, y + 4); ctx.stroke(); } }
+  if (s.tank) { ctx.fillStyle = '#2a2a2a'; ctx.beginPath(); ctx.ellipse(x + s.w / 2, s.y, s.w / 2, 10, 0, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.15)'; ctx.lineWidth = 2; for (let y = s.y + 30; y < s.y + s.h; y += 40) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + s.w, y); ctx.stroke(); } }
+  ctx.strokeStyle = 'rgba(40,25,10,0.5)'; ctx.lineWidth = 2; ctx.strokeRect(x, s.y, s.w, s.h);
+}
+function drawSeg(g, i) { // a tapered branch, thick at the trunk; it shakes when hit
+  const sh = (state.segShake && state.segShake[i]) || 0, wob = Math.sin(state.t * 55) * sh * 5;
+  const ax = OX + g[0], ay = g[1], bx = OX + g[2], by = g[3] + wob, dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy), nx = -dy / l, ny = dx / l;
+  ctx.fillStyle = state.L && state.L.place === 'dusk' ? '#4a3020' : '#6b4424';
+  ctx.beginPath(); ctx.moveTo(ax + nx * 10, ay + ny * 10); ctx.quadraticCurveTo((ax + bx) / 2 + nx * 8, (ay + by) / 2 + ny * 8 - 6, bx + nx * 4, by + ny * 4); ctx.lineTo(bx - nx * 4, by - ny * 4); ctx.quadraticCurveTo((ax + bx) / 2 - nx * 6, (ay + by) / 2 - ny * 6 - 6, ax - nx * 10, ay - ny * 10); ctx.fill();
+  if (!CHEAP) { const leaf = state.L && state.L.place === 'dusk' ? '#2e4a26' : '#4fa23f'; ctx.fillStyle = leaf; for (const k of [0.55, 0.8, 1]) { const x = ax + dx * k, y = ay + dy * k; ctx.beginPath(); ctx.ellipse(x + 6, y - 8, 11, 5, -0.6, 0, 7); ctx.ellipse(x - 5, y - 9, 10, 4, 0.7, 0, 7); ctx.fill(); } }
+}
+function drawHand(x, y, r, a) { ctx.fillStyle = SKIN; ctx.strokeStyle = SKIN_D; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.8, a, 0, 7); ctx.fill(); ctx.stroke(); }
+// the gulel: a Y-shaped wooden fork held in a fist, two rubber bands and a leather pouch
+function drawGulel(pull, front) {
+  const bx = SLING.x, by = SLING.y, L = [bx - 22, by - 52], R = [bx + 22, by - 56];
+  const tw = state.twang || 0, ph = (state.t || 0) * 62;
+  const pouch = [bx + pull[0] + Math.sin(ph) * tw * 18, by + pull[1] - 50 + Math.cos(ph * 0.8) * tw * 6];
+  const k = Math.min(1, Math.hypot(pull[0], pull[1]) / tune.max_pull), band = 7 - k * 3.5; // the rubber thins as it stretches
+  if (!front) { // back band, then the fork and the fist
+    ctx.strokeStyle = '#7a2a14'; ctx.lineWidth = band; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(R[0], R[1]); ctx.lineTo(pouch[0], pouch[1]); ctx.stroke();
+    ctx.strokeStyle = '#6b4424'; ctx.lineWidth = 16;
+    ctx.beginPath(); ctx.moveTo(bx, GROUND); ctx.lineTo(bx, by + 20); ctx.lineTo(L[0], L[1]); ctx.moveTo(bx, by + 20); ctx.lineTo(R[0], R[1]); ctx.stroke();
+    ctx.strokeStyle = '#8a5a30'; ctx.lineWidth = 6; ctx.stroke();
+    ctx.strokeStyle = '#d6b24a'; ctx.lineWidth = 5; for (const [x, y] of [L, R]) { ctx.beginPath(); ctx.moveTo(x - 7, y + 8); ctx.lineTo(x + 7, y + 6); ctx.stroke(); }
+    // the fist round the handle
+    ctx.fillStyle = SKIN; ctx.strokeStyle = SKIN_D; ctx.lineWidth = 2; rrect(bx - 15, by + 38, 30, 40, 10); ctx.fill(); ctx.stroke();
+    for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(bx - 15, by + 48 + i * 10); ctx.lineTo(bx + 6, by + 48 + i * 10); ctx.stroke(); }
+    ctx.fillStyle = '#e8c39a'; ctx.fillRect(bx - 16, by + 78, 32, 20); // kurta sleeve
+    return;
+  }
+  // pouch with the pebble, the pinching hand, then the front band
+  if (state.pebblesLeft > 0 && (state.phase === 'ready' || state.phase === 'pull')) { ctx.fillStyle = '#8a8f98'; ctx.beginPath(); ctx.arc(pouch[0], pouch[1], tune.pebble_r, 0, 7); ctx.fill(); ctx.strokeStyle = '#3a3f48'; ctx.lineWidth = 2; ctx.stroke(); }
+  ctx.fillStyle = '#5a3a1e'; ctx.beginPath(); ctx.ellipse(pouch[0] - 6, pouch[1], 8, 13, 0, 0, 7); ctx.fill();
+  if (state.phase === 'pull') drawHand(pouch[0] - 18, pouch[1] + 2, 15, 0.3);
+  ctx.strokeStyle = '#9a3a1e'; ctx.lineWidth = band; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(L[0], L[1]); ctx.lineTo(pouch[0] - 6, pouch[1]); ctx.stroke();
+}
+
+// ---- State and physics ----------------------------------------------------------------------
+let scene, state, SIM = false; // SIM: the test solver is trying a shot, so no sound, effects or events
+function reset() { seed = Number(params.get('seed')) || CONFIG.seed; const keep = state ? { sel: state.sel, menuSel: state.menuSel } : {}; state = Object.assign({ t: 0, sel: Math.min(progress.unlocked - 1, 7), menuSel: 0 }, keep); }
+function initTargets(L) { return L.targets().map((t, i) => Object.assign(t, { i, state: 'rest', vx: 0, vy: 0, rot: 0, vr: 0 }, t.type === 'mango' ? { ax: t.x, ay: t.y - tune.stem_len, th: 0, w: 0, ph: i * 1.7 } : {})); }
+function startLevel(li) {
+  reset(); const L = LEVELS[li];
+  Object.assign(state, { level: li, L, targets: initTargets(L), pebblesLeft: L.pebbles, used: 0, phase: 'ready', pull: [0, 0], pebble: null, fx: [], labels: [], hint: '', keyAim: { ang: 38, pow: 0.72 }, balloons: [], spawned: 0, popped: 0, doneT: 0, shotT: 0, twang: 0, shake: 0, segShake: L.segs.map(() => 0), leafT: 0 });
+  newWind(); scene = 'play'; events.push({ type: 'start', level: li });
+}
+function newWind() { const w = state.L.wind; state.wind = w ? (w[0] + (w[1] - w[0]) * rng()) * tune.wind_scale : 0; }
+function knocked() { return state.targets.filter(t => t.state !== 'rest').length + state.popped; }
+function goal() { return state.L.need || state.targets.length; }
+function launch(px, py) { // pull vector (from the pouch's rest, px), opposite is the shot
+  const m = Math.hypot(px, py), k = Math.min(1, m / tune.max_pull);
+  if (m < tune.min_pull) { state.phase = 'ready'; state.pull = [0, 0]; return; }
+  const sp = tune.max_speed * k;
+  state.pebble = { x: SLING.x + px, y: SLING.y + py - 50, vx: -px / m * sp, vy: -py / m * sp, t: 0, rolling: false, spin: 0, trail: [] };
+  state.pebblesLeft--; state.used++; state.phase = 'fly'; state.pull = [0, 0]; state.shotT = 0; state.twang = 1;
+  if (!SIM) { sfx.snap(); events.push({ type: 'shot', power: +k.toFixed(2) }); }
+}
+function clampPull(dx, dy) { const m = Math.hypot(dx, dy); if (m > tune.max_pull) { dx *= tune.max_pull / m; dy *= tune.max_pull / m; } return [dx, dy]; }
+function fx(o) { if (!SIM) state.fx.push(o); }
+function dust(x, y, n) { for (let i = 0; i < n; i++) fx({ kind: 'dust', x: x + (i - n / 2) * 8, y, vx: (i - n / 2) * 18, vy: -20, t: 0.6, r: 6 }); }
+function label(s, t, c) { if (!SIM) state.labels.push({ s, x: OX + t.x, y: t.y, t: 1, c }); }
+function knock(t, vx, vy, vr = 0) {
+  if (t.state !== 'rest') return;
+  t.state = 'fall'; t.vx = vx; t.vy = vy; t.vr = vr || (rng() - 0.5) * 4;
+  if (t.type === 'mango') { if (!SIM) sfx.mango(); label('Mango!', t, '#ffd23f'); for (let i = 0; i < 3; i++) leaf(OX + t.ax, t.ay); }
+  else if (t.type === 'can') { if (!SIM) sfx.clang(); label('Clang!', t, '#fff'); }
+  else if (t.type === 'matka') { // shatters into shards and a splash of water
+    if (!SIM) sfx.smash(); label('Smash!', t, '#ffb36b'); t.state = 'gone'; state.shake = Math.min(1, state.shake + 0.4);
+    for (let i = 0; i < 12; i++) fx({ kind: 'shard', x: OX + t.x + (rng() - 0.5) * 30, y: t.y + (rng() - 0.5) * 26, vx: (rng() - 0.5) * 380 + vx * 0.25, vy: -rng() * 300 - 60, rot: rng() * 6, vr: (rng() - 0.5) * 16, t: 4, sz: 6 + rng() * 9, c: i % 3 ? '#b5542b' : '#8a3a18' });
+    for (let i = 0; i < 16; i++) fx({ kind: 'drop', x: OX + t.x, y: t.y, vx: (rng() - 0.5) * 300 + vx * 0.2, vy: -rng() * 260, t: 1.2 });
+  }
+  if (!SIM) events.push({ type: 'knock', what: t.type });
+}
+function leaf(x, y) { if (state.fx.filter(f => f.kind === 'leaf').length > 40) return; fx({ kind: 'leaf', x: x + (rng() - 0.5) * 30, y: y + (rng() - 0.5) * 20, vx: 0, vy: 20, rot: rng() * 6, ph: rng() * 6, t: 3, c: rng() < 0.5 ? '#4fa23f' : '#7aa83a' }); }
+function targetHitR(t) { return t.type === 'mango' ? 18 : t.type === 'matka' ? 26 : 22; }
+function rectContact(px, py, cx, cy, rot, hw, hh) { // closest point on a (rotated) box to a point, and the push-out normal
+  const c = Math.cos(-rot), s = Math.sin(-rot), lx = (px - cx) * c - (py - cy) * s, ly = (px - cx) * s + (py - cy) * c;
+  const qx = clamp(lx, -hw, hw), qy = clamp(ly, -hh, hh), c2 = Math.cos(rot), s2 = Math.sin(rot);
+  const wx = cx + qx * c2 - qy * s2, wy = cy + qx * s2 + qy * c2, dx = px - wx, dy = py - wy, d = Math.hypot(dx, dy);
+  return { x: wx, y: wy, d, nx: d > 0.001 ? dx / d : 0, ny: d > 0.001 ? dy / d : -1 };
+}
+function impulse(p, n, mp, mt, e) { const vn = p.vx * n[0] + p.vy * n[1]; if (vn >= 0) return 0; const j = -(1 + e) * vn / (1 / mp + 1 / mt); p.vx += j / mp * n[0]; p.vy += j / mp * n[1]; return j; }
+function stepPebble(p, dt) {
+  const L = state.L, r = tune.pebble_r;
+  p.vy += tune.gravity * dt; p.vx += state.wind * dt;
+  const drag = 1 - tune.air_drag * dt; p.vx *= drag; p.vy *= drag;
+  p.x += p.vx * dt; p.y += p.vy * dt; p.spin += p.vx * dt / r;
+  // targets: momentum passes from the pebble to what it hits
+  for (const t of state.targets) {
+    if (t.state === 'rest' && t.type === 'can') {
+      const c = rectContact(p.x, p.y, OX + t.x, t.y, 0, CAN_W / 2, CAN_H / 2);
+      if (c.d < r) {
+        p.x = c.x + c.nx * r; p.y = c.y + c.ny * r;
+        const vx0 = p.vx, vy0 = p.vy, j = impulse(p, [c.nx, c.ny], tune.pebble_mass, 1, 0.4);
+        if (j > 0) { const k = tune.can_kick / 0.55, lever = (t.y - c.y) / (CAN_H / 2); knock(t, -c.nx * j * k, -c.ny * j * k * 0.6 - 40, lever * -c.nx * j * k * 0.012 + (rng() - 0.5)); }
+        else { p.vx = vx0; p.vy = vy0; }
+      }
+    } else if (t.state === 'rest' && Math.hypot(p.x - (OX + t.x), p.y - t.y) < targetHitR(t) + r) {
+      if (t.type === 'matka') { knock(t, p.vx, p.vy); p.vx *= 0.7; p.vy *= 0.7; continue; }
+      const d = Math.hypot(p.x - (OX + t.x), p.y - t.y) || 1, n = [(p.x - OX - t.x) / d, (p.y - t.y) / d], j = impulse(p, n, tune.pebble_mass, 0.8, 0.3);
+      knock(t, -n[0] * j / 0.8 + state.wind * 0.05, -n[1] * j / 0.8 * 0.5, (rng() - 0.5) * 6); // the stem snaps
+    } else if ((t.state === 'fall' || t.state === 'down') && t.type !== 'matka') { // loose cans and mangoes get pushed about too
+      const R = t.type === 'can' ? CAN_R : MANGO_R, dx = p.x - (OX + t.x), dy = p.y - t.y, d = Math.hypot(dx, dy);
+      if (d < R + r && d > 0.001) { const n = [dx / d, dy / d]; p.x = OX + t.x + n[0] * (R + r); p.y = t.y + n[1] * (R + r); const j = impulse(p, n, tune.pebble_mass, 1, 0.4); if (j > 0) { t.vx -= n[0] * j; t.vy -= n[1] * j; t.state = 'fall'; } }
+    }
+    // a near miss sets a hanging mango swinging
+    if (t.state === 'rest' && t.type === 'mango') { const d = Math.hypot(p.x - (OX + t.x), p.y - t.y); if (d < 60) t.w += p.vx * 0.0004 * (1 - d / 60) * dt * 60; }
+  }
+  for (const b of state.balloons) if (!b.popped && Math.hypot(p.x - b.x, p.y - b.y) < 28 + r) {
+    b.popped = true; state.popped++; if (!SIM) sfx.pop();
+    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; fx({ kind: 'shred', x: b.x, y: b.y, vx: Math.cos(a) * 240, vy: Math.sin(a) * 240, rot: a, vr: 8, t: 0.9, c: b.c }); }
+    if (!SIM) state.labels.push({ s: 'POP!', x: b.x, y: b.y, t: 1, c: '#ffd23f' });
+  }
+  // solids: push out along the shallow axis and bounce
+  for (const s of L.solids) {
+    const x0 = OX + s.x, nx = clamp(p.x, x0, x0 + s.w), ny = clamp(p.y, s.y, s.y + s.h), dx = p.x - nx, dy = p.y - ny, d = Math.hypot(dx, dy);
+    if (d < r) {
+      if (d > 0.001) { p.x = nx + dx / d * r; p.y = ny + dy / d * r; const vn = p.vx * dx / d + p.vy * dy / d; if (vn < 0) { p.vx -= (1 + tune.bounce) * vn * dx / d; p.vy -= (1 + tune.bounce) * vn * dy / d; p.vx *= 0.8; if (!SIM && vn < -150) { sfx.thud(); dust(p.x, p.y, 3); } } }
+      else { p.vy = -Math.abs(p.vy) * tune.bounce; p.y = s.y - r; }
+    }
+  }
+  L.segs.forEach((g, i) => {
+    const ax = OX + g[0], ay = g[1], bx = OX + g[2], by = g[3], ex = bx - ax, ey = by - ay, l2 = ex * ex + ey * ey;
+    const u = clamp(((p.x - ax) * ex + (p.y - ay) * ey) / l2, 0, 1), cx = ax + ex * u, cy = ay + ey * u, dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy);
+    if (d < r + 7 && d > 0.001) { p.x = cx + dx / d * (r + 7); p.y = cy + dy / d * (r + 7); const vn = p.vx * dx / d + p.vy * dy / d; if (vn < 0) { p.vx -= (1 + tune.bounce) * vn * dx / d; p.vy -= (1 + tune.bounce) * vn * dy / d; state.segShake[i] = 1; if (!SIM) { sfx.leaf(); for (let k = 0; k < 3; k++) leaf(cx, cy); } } }
+  });
+  // through the leaves: they rustle and drop a few
+  if (L.tree && !SIM) { const tx = OX + L.tree[0], ty = L.tree[1]; if (CANOPY.some(([dx, dy, rr]) => Math.hypot(p.x - tx - dx, p.y - ty - dy) < rr * 0.9) && Math.hypot(p.vx, p.vy) > 200 && (state.leafT -= dt) <= 0) { state.leafT = 0.06; leaf(p.x, p.y); } }
+  if (p.y > GROUND - r) { if (!SIM && p.vy > 250) dust(p.x, GROUND, 4); p.y = GROUND - r; if (p.vy > 0) p.vy = -p.vy * tune.bounce; p.vx *= Math.exp(-tune.ground_drag * dt); if (Math.abs(p.vy) < 60) { p.vy = 0; p.rolling = true; } }
+}
+function bodyContact(t, nx, ny, depth, R, dt) { // push a falling body out of something it touched and bounce it
+  t.x += nx * depth; t.y += ny * depth;
+  const vn = t.vx * nx + t.vy * ny;
+  if (vn < 0) {
+    t.vx -= (1 + tune.body_bounce) * vn * nx; t.vy -= (1 + tune.body_bounce) * vn * ny;
+    if (-vn > 160 && !SIM) { if (t.type === 'can') sfx.thud(); dust(OX + t.x, t.y + R, 3); }
+  }
+  if (ny < -0.5) { // resting on something: slide to a stop and roll
+    const f = Math.exp(-tune.body_friction * dt); t.vx *= f; t.vr = lerp(t.vr, t.vx / R, 0.15); t.onGround = true;
+    if (t.type === 'can') { const a = ((t.rot % Math.PI) + Math.PI) % Math.PI, up = Math.abs(a - Math.PI / 2) > Math.PI / 4 ? 0 : 1; if (!up && Math.abs(t.vx) < 30) t.vr *= 0.8; }
+  }
+}
+function stepTargets(dt) {
+  const ts = state.targets, L = state.L;
+  for (const t of ts) {
+    // a can whose support has gone tips the way the support went
+    if (t.state === 'rest' && t.type === 'can' && t.on && t.on.some(j => ts[j].state !== 'rest')) {
+      const gone = t.on.filter(j => ts[j].state !== 'rest'), sx = gone.reduce((a, j) => a + ts[j].x, 0) / gone.length, dir = Math.sign(sx - t.x) || (rng() < 0.5 ? -1 : 1);
+      t.state = 'fall'; t.vx = dir * (30 + rng() * 40) + ts[gone[0]].vx * 0.3; t.vy = 0; t.vr = dir * (1.5 + rng());
+    }
+    if (t.type === 'mango' && t.state === 'rest') { // hanging on its stem: a damped pendulum in the breeze
+      t.w += (-9 * (t.th - state.wind * 0.0004 - Math.sin(state.t * 1.3 + t.ph) * tune.sway * 0.5) - 1.6 * t.w) * dt; t.th += t.w * dt;
+      const l = tune.stem_len; t.x = t.ax + Math.sin(t.th) * l; t.y = t.ay + Math.cos(t.th) * l; t.rot = -t.th;
+      continue;
+    }
+    if (t.state !== 'fall') continue;
+    const R = t.type === 'can' ? CAN_R : MANGO_R;
+    t.vy += tune.gravity * dt; const drag = 1 - tune.air_drag * dt; t.vx *= drag; t.vy *= drag;
+    t.x += t.vx * dt; t.y += t.vy * dt; t.rot += t.vr * dt; t.onGround = false;
+    for (const s of L.solids) { const nx = clamp(t.x, s.x, s.x + s.w), ny = clamp(t.y, s.y, s.y + s.h), dx = t.x - nx, dy = t.y - ny, d = Math.hypot(dx, dy); if (d < R) { if (d > 0.001) bodyContact(t, dx / d, dy / d, R - d, R, dt); else bodyContact(t, 0, -1, t.y - s.y + R, R, dt); } }
+    for (const g of L.segs) { const ex = g[2] - g[0], ey = g[3] - g[1], u = clamp(((t.x - g[0]) * ex + (t.y - g[1]) * ey) / (ex * ex + ey * ey), 0, 1), cx = g[0] + ex * u, cy = g[1] + ey * u, dx = t.x - cx, dy = t.y - cy, d = Math.hypot(dx, dy); if (d < R + 7 && d > 0.001) bodyContact(t, dx / d, dy / d, R + 7 - d, R, dt); }
+    if (t.y > GROUND - R) bodyContact(t, 0, -1, t.y - (GROUND - R), R, dt);
+    // knocking into cans still standing, and bumping other loose ones
+    for (const o of ts) {
+      if (o === t || o.type === 'matka' || o.state === 'gone') continue;
+      if (o.state === 'rest' && o.type === 'can') {
+        const c = rectContact(t.x, t.y, o.x, o.y, 0, CAN_W / 2, CAN_H / 2);
+        if (c.d < R) { const rel = -(t.vx * c.nx + t.vy * c.ny); if (rel > tune.can_push) { knock(o, -c.nx * rel * 0.7, -c.ny * rel * 0.4, -c.nx * 2); t.vx *= 0.45; t.vy *= 0.45; } else bodyContact(t, c.nx, c.ny, R - c.d, R, dt); }
+      } else if (o.state === 'fall' || o.state === 'down') {
+        const Ro = o.type === 'can' ? CAN_R : MANGO_R, dx = t.x - o.x, dy = t.y - o.y, d = Math.hypot(dx, dy);
+        if (d < R + Ro && d > 0.001) {
+          const nx = dx / d, ny = dy / d, ov = R + Ro - d;
+          if (o.state === 'down') bodyContact(t, nx, ny, ov, R, dt);
+          else { t.x += nx * ov / 2; t.y += ny * ov / 2; o.x -= nx * ov / 2; o.y -= ny * ov / 2; const vn = (t.vx - o.vx) * nx + (t.vy - o.vy) * ny; if (vn < 0) { const j = -(1 + tune.body_bounce) * vn / 2; t.vx += j * nx; t.vy += j * ny; o.vx -= j * nx; o.vy -= j * ny; } }
+        }
+      }
+    }
+    if (t.onGround && Math.hypot(t.vx, t.vy) < 12) { t.vx = t.vy = 0; if (t.type === 'can') { const q = Math.round(t.rot / (Math.PI / 2)) * Math.PI / 2; t.rot = lerp(t.rot, q, 0.3); t.vr = 0; } else t.vr *= 0.5; if (Math.abs(t.vr) < 0.2) t.state = 'down'; }
+    if (t.x < -OX - 200 || t.x > 1500 + OX) t.state = 'down';
+  }
+  // a whole stack coming down shakes the screen a little
+  const falling = ts.filter(t => t.state === 'fall' && t.type === 'can').length; if (falling >= 3) state.shake = Math.min(1, state.shake + dt * 1.5);
+}
+function stepBalloons(dt) {
+  const L = state.L; if (!L.balloons) return;
+  if (state.spawned < L.balloons && state.t > state.spawned * 1.7) { const cols = ['#ff3d6e', '#ffd23f', '#3fb6ff', '#7dff6a', '#ff8a1e', '#c77dff']; state.balloons.push({ x: OX + 650 + rng() * 520, y: GROUND + 40, c: cols[state.spawned % 6], ph: rng() * 6 }); state.spawned++; }
+  for (const b of state.balloons) { b.y -= tune.balloon_rise * dt; b.x += Math.sin(state.t * 1.3 + b.ph) * 12 * dt; }
+}
+function stepFx(dt) {
+  state.fx = state.fx.filter(f => {
+    if (f.kind === 'dust') { f.x += f.vx * dt; f.y += f.vy * dt; f.r += 30 * dt; }
+    else if (f.kind === 'leaf') { f.vy = lerp(f.vy, 55, dt * 2); f.x += (Math.sin(state.t * 3 + f.ph) * 40 + state.wind * 0.15) * dt; f.y = Math.min(GROUND - 2, f.y + f.vy * dt); f.rot += Math.sin(state.t * 2 + f.ph) * dt * 2; }
+    else { f.vy += 900 * dt; f.x += f.vx * dt; f.y += f.vy * dt; if (f.rot !== undefined) f.rot += (f.vr || 0) * dt;
+      if (f.y > GROUND - 3) { if (f.kind === 'drop') return false; f.y = GROUND - 3; f.vy = -f.vy * 0.2; f.vx *= 0.6; f.vr = (f.vr || 0) * 0.5; } }
+    return (f.t -= dt) > 0;
+  });
+}
+function physicsStep(dt) { // everything that moves, for play and for the solver
+  state.t += dt;
+  state.twang = Math.max(0, state.twang - dt / Math.max(0.01, tune.twang_time)); state.shake = Math.max(0, state.shake - dt * 2.5);
+  state.segShake = state.segShake.map(v => Math.max(0, v - dt * 3));
+  if (!SIM) { state.labels = state.labels.filter(l => (l.t -= dt) > 0); stepFx(dt); }
+  stepBalloons(dt);
+  for (let i = 0; i < SUB; i++) { stepTargets(dt / SUB); if (state.pebble) stepPebble(state.pebble, dt / SUB); }
+  if (state.phase === 'fly') {
+    const p = state.pebble; state.shotT += dt;
+    if (!SIM) { p.trail.push([p.x, p.y]); if (p.trail.length > 8) p.trail.shift(); }
+    const gone = p.x < -60 || p.x > W + 60 || p.y > H + 60 || (p.rolling && Math.abs(p.vx) < 25) || state.shotT > tune.shot_time;
+    if (gone) { state.pebble = null; state.phase = 'ready'; newWind(); }
+  }
+}
+function starsNow() { if (knocked() < goal()) return 0; return state.L.par.filter(v => state.used <= v).length; }
+function preview(px, py) { // the first part of the arc as dots
+  const m = Math.hypot(px, py); if (m < tune.min_pull) return [];
+  const sp = tune.max_speed * Math.min(1, m / tune.max_pull); let x = SLING.x + px, y = SLING.y + py - 50, vx = -px / m * sp, vy = -py / m * sp; const out = [];
+  for (let t = 0; t < tune.preview_time; t += 1 / 60) { vy += tune.gravity / 60; vx += state.wind / 60; const d = 1 - tune.air_drag / 60; vx *= d; vy *= d; x += vx / 60; y += vy / 60; if (Math.round(t * 60) % 3 === 0) out.push([x, y]); }
+  return out;
+}
+// Test hook (?solve=1): try a spread of shots on a copy of the level and take the one that knocks most down
+function solveShot() {
+  const keep = state, keepSeed = seed; let best = null;
+  for (let ang = -20; ang <= 82; ang += 3) for (let pow = 0.3; pow <= 1.001; pow += 0.07) {
+    state = JSON.parse(JSON.stringify(Object.assign({}, keep, { L: null }))); state.L = keep.L; SIM = true;
+    const before = knocked(), a = ang * Math.PI / 180, m = pow * tune.max_pull; launch(-Math.cos(a) * m, Math.sin(a) * m);
+    for (let i = 0; i < 600 && (state.phase === 'fly' || state.targets.some(t => t.state === 'fall')); i++) physicsStep(STEP);
+    const gain = knocked() - before; if (!best || gain > best.gain) best = { gain, pull: [-Math.cos(a) * m, Math.sin(a) * m] };
+    SIM = false; state = keep; seed = keepSeed;
+  }
+  return best;
+}
+
+// ---- Drawing ------------------------------------------------------------------------------
+function drawTargets() {
+  for (const tg of state.targets) {
+    if (tg.state === 'gone') continue; const x = OX + tg.x;
+    if (tg.type === 'can') drawCan(x, tg.y, tg.rot, tg.i);
+    else if (tg.type === 'mango') {
+      if (tg.state === 'rest' && tg.ax !== undefined) { ctx.strokeStyle = '#4a3020'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(OX + tg.ax, tg.ay); ctx.quadraticCurveTo(OX + (tg.ax + tg.x) / 2 + 3, (tg.ay + tg.y) / 2 - 4, x, tg.y - 17); ctx.stroke(); }
+      else if (tg.ax !== undefined) { ctx.strokeStyle = '#4a3020'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(OX + tg.ax, tg.ay); ctx.lineTo(OX + tg.ax + 2, tg.ay + 9); ctx.stroke(); }
+      drawMango(x, tg.y, tg.rot, tg.state !== 'rest');
+    } else drawMatka(x, tg.y, tg.rot);
+  }
+}
+function drawFx() {
+  for (const f of state.fx) {
+    ctx.globalAlpha = clamp(f.kind === 'shard' || f.kind === 'leaf' ? f.t * 2 : f.t * 2, 0, 1);
+    if (f.kind === 'dust') { ctx.globalAlpha = clamp(f.t, 0, 0.5); ctx.fillStyle = '#d8c8a8'; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }
+    else if (f.kind === 'leaf') { ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot); ctx.fillStyle = f.c; ctx.beginPath(); ctx.ellipse(0, 0, 8, 3.5, 0, 0, 7); ctx.fill(); ctx.restore(); }
+    else if (f.kind === 'shard') { ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot); ctx.fillStyle = f.c; ctx.beginPath(); ctx.moveTo(-f.sz, -f.sz * 0.4); ctx.lineTo(f.sz * 0.8, -f.sz * 0.6); ctx.lineTo(f.sz * 0.3, f.sz * 0.6); ctx.fill(); ctx.restore(); }
+    else if (f.kind === 'drop') { ctx.fillStyle = '#8fd0ff'; ctx.beginPath(); ctx.ellipse(f.x, f.y, 3, 4.5, 0, 0, 7); ctx.fill(); }
+    else if (f.kind === 'shred') { ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot); ctx.fillStyle = f.c; ctx.fillRect(-6, -2, 12, 4); ctx.restore(); }
+    else { ctx.fillStyle = f.c; ctx.fillRect(f.x - 4, f.y - 3, 8, 6); }
+  }
+  ctx.globalAlpha = 1;
+}
+function drawPebble(p) {
+  const h = clamp((GROUND - p.y) / 500, 0, 1); ctx.fillStyle = `rgba(0,0,0,${0.25 * (1 - h)})`; ctx.beginPath(); ctx.ellipse(p.x, GROUND + 4, tune.pebble_r * (1.4 - h * 0.6), 3, 0, 0, 7); ctx.fill();
+  if (p.trail) p.trail.forEach(([x, y], i) => { ctx.fillStyle = `rgba(255,255,255,${0.05 + i * 0.03})`; ctx.beginPath(); ctx.arc(x, y, tune.pebble_r * (0.4 + i * 0.06), 0, 7); ctx.fill(); });
+  ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.spin || 0);
+  const g = ctx.createRadialGradient(-3, -3, 1, 0, 0, tune.pebble_r); g.addColorStop(0, '#c4c8ce'); g.addColorStop(1, '#6a6f78'); ctx.fillStyle = g;
+  ctx.beginPath(); ctx.ellipse(0, 0, tune.pebble_r, tune.pebble_r * 0.85, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#3a3f48'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(-2, -1, 5, 2); ctx.restore();
+}
+function drawPlay() {
+  const L = state.L, t = state.t;
+  ctx.save();
+  if (state.shake > 0 && tune.shake > 0) ctx.translate(Math.sin(t * 97) * state.shake * tune.shake, Math.cos(t * 83) * state.shake * tune.shake * 0.6);
+  drawPlace(L, t); drawPlaceFront(L);
+  L.segs.forEach((g, i) => drawSeg(g, i));
+  for (const s of L.solids) drawSolid(s);
+  drawTargets();
+  for (const b of state.balloons) if (!b.popped) drawBalloon(b.x, b.y, b.c, Math.sin(state.t * 1.3 + b.ph));
+  drawFx();
+  drawGulel(state.pull, false);
+  if (state.phase === 'pull') { ctx.fillStyle = 'rgba(255,255,255,0.9)'; preview(...state.pull).forEach(([x, y], i, a) => { ctx.globalAlpha = 1 - i / a.length; ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1; }
+  if (state.pebble) drawPebble(state.pebble);
+  drawGulel(state.pull, true);
+  for (const l of state.labels) outlineText(l.s, l.x, l.y - 40 - (1 - l.t) * 30, 30, l.c, '#1d1408', 'center', 6);
+  ctx.restore();
+  drawHUD();
+  if (state.hint) outlineText(state.hint, W / 2, H - 36, 26, '#fff', '#1d1408', 'center', 6);
+}
+function drawHUD() {
+  const L = state.L;
+  rrect(14, 12, 340, 124, 14); ctx.fillStyle = 'rgba(20,14,6,0.8)'; ctx.fill();
+  text(`Level ${state.level + 1}: ${L.name}`, 30, 34, 20, '#fff', 'left', '900');
+  text(L.balloons ? `Popped ${state.popped} / ${L.need}` : `Down ${knocked()} / ${goal()}`, 30, 68, 26, '#ffd23f', 'left', '900');
+  for (let i = 0; i < L.pebbles; i++) { const x = 34 + i * 25, y = 108; ctx.globalAlpha = i < state.used ? 0.25 : 1; ctx.fillStyle = '#a8adb6'; ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.fill(); ctx.strokeStyle = '#3a3f48'; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1; }
+  rrect(W / 2 - 110, 8, 220, 74, 14); ctx.fillStyle = 'rgba(20,14,6,0.7)'; ctx.fill();
+  const have = knocked() >= goal() ? L.par.filter(v => state.used <= v).length : 0;
+  for (let i = 0; i < 3; i++) { drawStar(W / 2 - 66 + i * 66, 34, 18, i < have ? '#ffd23f' : 'rgba(255,255,255,0.25)', '#1d1408'); text(`≤${L.par[i]}`, W / 2 - 66 + i * 66, 68, 15, '#fff', 'center', '900'); }
+  if (L.wind) { rrect(W - 210, 12, 196, 70, 14); ctx.fillStyle = 'rgba(20,14,6,0.7)'; ctx.fill(); text('WIND', W - 112, 30, 14, '#ffd9a8'); const s = Math.round(state.wind / 20); text(Math.abs(s) < 1 ? 'calm' : (s < 0 ? '← ' : '') + `${Math.abs(s)}` + (s > 0 ? ' →' : ''), W - 112, 60, 26, '#fff', 'center', '900'); }
+  if (touchMode) { ctx.beginPath(); ctx.arc(PAUSE_BTN.x, PAUSE_BTN.y, PAUSE_BTN.r, 0, 7); ctx.fillStyle = 'rgba(20,14,6,0.6)'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke(); text('II', PAUSE_BTN.x, PAUSE_BTN.y + 1, 18, '#fff', 'center', '900'); }
+}
+
+
+// ---- Menus --------------------------------------------------------------------------------
+let ui = [];
+function button(id, x, y, w, h, label, sel, disabled, size = 26) {
+  rrect(x, y + 5, w, h, 14); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
+  rrect(x, y, w, h, 14); ctx.fillStyle = disabled ? '#8a8270' : sel ? '#ffb020' : '#fff6e0'; ctx.fill();
+  ctx.lineWidth = sel ? 4 : 3; ctx.strokeStyle = '#1d1408'; ctx.stroke();
+  text(label, x + w / 2, y + h / 2 + 1, size, '#1d1408', 'center', '900');
+  ui.push({ id, x, y, w, h, disabled });
+}
+function hitUI(p) { for (const b of ui) if (!b.disabled && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) return b.id; return null; }
+function drawLock(x, y, s) {
+  ctx.save(); ctx.translate(x, y); ctx.strokeStyle = '#f3e3c3'; ctx.lineWidth = s * 0.14; ctx.beginPath(); ctx.arc(0, -s * 0.15, s * 0.28, Math.PI, 0); ctx.stroke();
+  rrect(-s * 0.42, -s * 0.15, s * 0.84, s * 0.65, s * 0.1); ctx.fillStyle = '#f3e3c3'; ctx.fill(); ctx.fillStyle = '#5a4524'; ctx.beginPath(); ctx.arc(0, s * 0.1, s * 0.09, 0, 7); ctx.fill(); ctx.restore();
+}
+function levelThumb(i, x, y, w, h) {
+  const keep = state, L = LEVELS[i];
+  ctx.save(); rrect(x, y, w, h, 10); ctx.clip(); ctx.translate(x, y); ctx.scale(w / 1280, h / 720);
+  const kOX = OX, kW = W; OX = 0; W = 1280;
+  state = { t: keep.t, L, targets: L.targets().map((t, j) => Object.assign(t, { i: j, state: 'rest', rot: 0 })), balloons: L.balloons ? [0, 1, 2, 3, 4].map(j => ({ x: 700 + j * 100, y: 200 + (j % 2) * 120, c: ['#ff3d6e', '#ffd23f', '#3fb6ff', '#7dff6a', '#c77dff'][j] })) : [], fx: [], labels: [], pull: [0, 0], pebblesLeft: 1, phase: 'ready' };
+  drawPlace(L, keep.t); drawPlaceFront(L); L.segs.forEach((g, j) => drawSeg(g, j)); for (const s of L.solids) drawSolid(s);
+  for (const tg of state.targets) { if (tg.type === 'can') drawCan(tg.x, tg.y, 0, tg.i); else if (tg.type === 'mango') drawMango(tg.x, tg.y, 0); else drawMatka(tg.x, tg.y, 0); }
+  for (const b of state.balloons) drawBalloon(b.x, b.y, b.c);
+  drawGulel([0, 0], false); drawGulel([0, 0], true);
+  OX = kOX; W = kW; state = keep; ctx.restore();
+}
+const scenes = {
+  figures: {
+    update(dt) { state.t += dt; },
+    draw() {
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#eaf8ff'); g.addColorStop(1, '#c8e6b0'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      outlineText('Gulel: the slingshot and its targets', W / 2, 44, 34, '#fff');
+      state.L = LEVELS[0]; state.pebblesLeft = 1; state.phase = 'pull';
+      ctx.save(); ctx.translate(-OX - 190 + OX + 160, 0); drawGulel([-60, 30], false); drawGulel([-60, 30], true); ctx.restore(); text('Gulel, pulled', OX + 160, 680, 20, '#1d1408');
+      drawMango(OX + 400, 400, 0); text('Mango', OX + 400, 460, 20, '#1d1408');
+      drawCan(OX + 560, 400, 0, 0); drawCan(OX + 600, 400, 0, 3); text('Tin cans', OX + 580, 460, 20, '#1d1408');
+      drawMatka(OX + 760, 400, 0); text('Matka', OX + 760, 460, 20, '#1d1408');
+      drawBalloon(OX + 920, 380, '#ff3d6e'); text('Balloon', OX + 920, 480, 20, '#1d1408');
+      ctx.fillStyle = '#8a8f98'; ctx.beginPath(); ctx.arc(OX + 1060, 400, 9, 0, 7); ctx.fill(); text('Pebble', OX + 1060, 460, 20, '#1d1408');
+      drawStar(OX + 1180, 400, 24, '#ffd23f', '#1d1408'); text('Star', OX + 1180, 460, 20, '#1d1408');
+      drawLock(OX + 560, 600, 50); text('Locked level', OX + 560, 660, 18, '#1d1408');
+      drawTree(OX + 900, 720, 0.45, false); text('Mango tree', OX + 900, 690, 18, '#1d1408');
+    },
+  },
+  title: {
+    update(dt) {
+      state.t += dt;
+      if (pressed('ArrowDown') || pressed('ArrowUp') || pressed('KeyS') || pressed('KeyW')) state.menuSel = 1 - state.menuSel;
+      let pick = (pressed('Enter') || pressed('Space')) ? (state.menuSel ? 'levels' : 'play') : null;
+      if (clickAt) pick = hitUI(clickAt) || pick;
+      if (pick === 'play') { sfx.click(); startLevel(Math.min(progress.unlocked - 1, 7)); }
+      if (pick === 'levels') { sfx.click(); scene = 'levels'; }
+    },
+    draw() {
+      ui = []; const t = state.t;
+      const keep = state; state = { t, L: LEVELS[0], pebblesLeft: 1, phase: 'pull' };
+      drawPlace(LEVELS[0], t); drawPlaceFront(LEVELS[0]);
+      for (const [x, y] of [[840, 330], [915, 290], [1000, 335], [870, 405], [975, 410]]) drawMango(OX + x, y + Math.sin(t * 2 + x) * 2, Math.sin(t * 1.5 + x) * 0.08);
+      const pl = [-50 - Math.sin(t * 1.5) * 30, 25 + Math.sin(t * 1.5) * 10]; drawGulel(pl, false); drawGulel(pl, true);
+      state = keep;
+      ctx.fillStyle = 'rgba(20,14,6,0.15)'; ctx.fillRect(0, 0, W, H);
+      outlineText(TITLE, W / 2, 96, 110, '#ffd23f', '#1d1408', 'center', 10);
+      outlineText('Pull back, let go, knock it all down.', W / 2, 170, 26, '#fff', '#1d1408', 'center', 5);
+      const done = progress.stars.reduce((a, b) => a + (b || 0), 0);
+      button('play', W / 2 - 330, 480, 260, 64, progress.unlocked > 1 ? `Play level ${progress.unlocked}` : 'Play', state.menuSel === 0);
+      button('levels', W / 2 + 70, 480, 260, 64, `Levels (${done}/24 stars)`, state.menuSel === 1, false, 22);
+      outlineText(touchMode ? 'Touch, drag back to pull, let go to shoot' : 'Drag back with the mouse and let go, or arrows and Space', W / 2, 590, 22, '#fff', '#1d1408', 'center', 5);
+    },
+  },
+  levels: {
+    update(dt) {
+      state.t += dt;
+      if (pressed('ArrowRight') || pressed('KeyD')) state.sel = Math.min(7, state.sel + 1);
+      if (pressed('ArrowLeft') || pressed('KeyA')) state.sel = Math.max(0, state.sel - 1);
+      if (pressed('ArrowDown') || pressed('KeyS')) state.sel = Math.min(7, state.sel + 4);
+      if (pressed('ArrowUp') || pressed('KeyW')) state.sel = Math.max(0, state.sel - 4);
+      if (pressed('Escape')) { scene = 'title'; return; }
+      let pick = (pressed('Enter') || pressed('Space')) ? 'L' + state.sel : null;
+      if (clickAt) pick = hitUI(clickAt) || pick;
+      if (pick === 'back') { scene = 'title'; return; }
+      if (pick && pick[0] === 'L') { const i = +pick.slice(1); if (i < progress.unlocked) { sfx.click(); state.sel = i; startLevel(i); } }
+    },
+    draw() {
+      ui = [];
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a5a2a'); g.addColorStop(1, '#16220e'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      outlineText('Levels', W / 2, 50, 48, '#ffd23f', '#1d1408', 'center', 8);
+      text('Knock everything down for a star; fewer pebbles, more stars.', W / 2, 94, 20, '#e8f0d8', 'center', '700');
+      LEVELS.forEach((L, i) => {
+        const x = OX + 50 + (i % 4) * 300, y = 120 + Math.floor(i / 4) * 270, w = 280, h = 255, open = i < progress.unlocked, sel = i === state.sel;
+        rrect(x, y + 5, w, h, 18); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
+        rrect(x, y, w, h, 18); ctx.fillStyle = open ? (sel ? '#ffe08a' : '#fff6e0') : '#7d7a68'; ctx.fill(); ctx.lineWidth = sel ? 5 : 3; ctx.strokeStyle = sel ? '#fff' : '#1d1408'; ctx.stroke();
+        ui.push({ id: 'L' + i, x, y, w, h, disabled: !open });
+        text(`${i + 1}. ${L.name}`, x + w / 2, y + 26, 21, '#1d1408', 'center', '900');
+        if (!open) { drawLock(x + w / 2, y + 140, 70); return; }
+        levelThumb(i, x + 16, y + 46, w - 32, 140);
+        text(`${L.pebbles} pebbles${L.wind ? ' · wind' : ''}`, x + w / 2, y + 206, 16, '#5a4a30', 'center', '800');
+        for (let s = 0; s < 3; s++) drawStar(x + w / 2 - 40 + s * 40, y + 234, 15, (progress.stars[i] || 0) > s ? '#ffd23f' : 'rgba(0,0,0,0.15)', '#1d1408');
+      });
+      button('back', 40, 652, 150, 50, 'Back', false, false, 22);
+      text(touchMode ? 'Tap a level to play' : 'Arrows choose · Enter play · Esc back', W / 2, 680, 18, '#e8f0d8', 'center', '700');
+    },
+  },
+  play: {
+    update(dt) {
+      const tapPause = touchMode && ptr.down && Math.hypot(ptr.x - PAUSE_BTN.x, ptr.y - PAUSE_BTN.y) < PAUSE_BTN.r * 1.4;
+      if (pressed('KeyP') || pressed('Escape') || tapPause) { if (tapPause) ptr.id = null; if (state.phase === 'pull') { state.phase = 'ready'; state.pull = [0, 0]; } scene = 'pause'; return; }
+      physicsStep(dt);
+      if (state.phase === 'ready' && state.pebblesLeft > 0) {
+        if (SOLVE) { state.solveT = (state.solveT || 0) + dt; if (state.solveT > 0.3 && !state.targets.some(t => t.state === 'fall')) { state.solveT = 0; launch(...solveShot().pull); } }
+        else if (ptr.down) { state.phase = 'pull'; state.by = 'ptr'; sfx.stretch(); }
+        else if (held('ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight') || pressed('Space')) state.phase = 'pull', state.by = 'key';
+      }
+      if (state.phase === 'pull') {
+        if (state.by === 'ptr') {
+          state.pull = clampPull(ptr.x - ptr.sx, ptr.y - ptr.sy);
+          if (ptr.id === null) launch(...state.pull);
+        } else {
+          const k = state.keyAim;
+          k.ang = clamp(k.ang + ((held('ArrowUp', 'KeyW') ? 1 : 0) - (held('ArrowDown', 'KeyS') ? 1 : 0)) * tune.key_angle_speed * dt, -30, 85);
+          k.pow = clamp(k.pow + ((held('ArrowRight', 'KeyD') ? 1 : 0) - (held('ArrowLeft', 'KeyA') ? 1 : 0)) * tune.key_power_speed * dt, 0.2, 1);
+          const a = k.ang * Math.PI / 180, m = k.pow * tune.max_pull; state.pull = [-Math.cos(a) * m, Math.sin(a) * m];
+          if (pressed('Space')) launch(...state.pull);
+        }
+      }
+      // the end: everything down, or out of pebbles once the last one has settled
+      const L = state.L, fell = state.targets.every(t => t.state !== 'fall');
+      const out = state.pebblesLeft === 0 && state.phase === 'ready';
+      if ((knocked() >= goal() && fell) || (out && fell) || (L.balloons && state.spawned >= L.balloons && state.balloons.every(b => b.popped || b.y < -60) && state.phase === 'ready')) { state.doneT += dt; if (state.doneT > 0.9) toResults(); }
+      if (state.level === 0 && state.used < 2) state.hint = state.phase === 'ready' ? (touchMode ? 'Touch anywhere and drag back to pull' : 'Drag back with the mouse, or use the arrows') : state.phase === 'pull' ? (touchMode || state.by === 'ptr' ? 'Aim with the dots, let go to shoot' : 'Up/down aim, left/right power, Space shoots') : '';
+      else if (state.level === 1 && state.used === 0 && state.phase === 'ready') state.hint = 'Hit a bottom can hard and it knocks the next one';
+      else if (state.level === 2 && state.used === 0 && state.phase === 'ready') state.hint = 'Branches block the pebble: find the gaps, or lob from above';
+      else if (L.balloons && state.used === 0 && state.phase === 'ready') state.hint = 'Pop 7 balloons as they rise';
+      else if (L.wind && state.used === 0 && state.phase === 'ready') state.hint = 'The wind pushes the pebble: watch the number';
+      else state.hint = '';
+    },
+    draw() { drawPlay(); },
+  },
+  pause: {
+    update() {
+      const pick = clickAt ? hitUI(clickAt) : null;
+      if (pressed('KeyP') || pressed('Escape') || pick === 'resume') scene = 'play';
+      else if (pressed('Enter') || pick === 'restart') startLevel(state.level);
+      else if (pressed('KeyQ') || pick === 'levels') scene = 'levels';
+    },
+    draw() {
+      drawPlay(); ui = [];
+      ctx.fillStyle = 'rgba(10,10,5,0.65)'; ctx.fillRect(0, 0, W, H);
+      outlineText('Paused', W / 2, 200, 64, '#fff', '#1d1408', 'center', 8);
+      button('resume', W / 2 - 330, 270, 210, 64, 'Resume', true);
+      button('restart', W / 2 - 105, 270, 210, 64, 'Restart');
+      button('levels', W / 2 + 120, 270, 210, 64, 'Levels');
+      ['Drag back further for a faster pebble. The dots show the start of the arc.', 'Knock the bottom can and the cans on it fall too.', 'Branches, walls and poles bounce the pebble.'].forEach((m, i) => text(m, W / 2, 410 + i * 34, 20, '#f0e6d0', 'center', '700'));
+    },
+  },
+  results: {
+    update(dt) {
+      state.t += dt;
+      const canNext = state.stars > 0 && state.level < LEVELS.length - 1;
+      let pick = null;
+      if (pressed('Enter') || pressed('Space')) pick = canNext ? 'next' : 'again';
+      if (pressed('KeyR')) pick = 'again';
+      if (pressed('Escape')) pick = 'levels';
+      if (clickAt) pick = hitUI(clickAt) || pick;
+      if (pick === 'next') { state.sel = state.level + 1; startLevel(state.level + 1); }
+      else if (pick === 'again') startLevel(state.level);
+      else if (pick === 'levels') { state.sel = Math.min(progress.unlocked - 1, 7); scene = 'levels'; }
+    },
+    draw() {
+      drawPlay(); ui = [];
+      ctx.fillStyle = 'rgba(10,10,5,0.55)'; ctx.fillRect(0, 0, W, H);
+      const L = state.L, st = state.stars;
+      rrect(W / 2 - 360, 70, 720, 560, 24); ctx.fillStyle = '#fff6e0'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#1d1408'; ctx.stroke();
+      outlineText(st ? (st === 3 ? 'Sharpshooter!' : 'Level cleared!') : 'Out of pebbles', W / 2, 130, 52, st ? '#ffb020' : '#ff7a6e', '#1d1408', 'center', 8);
+      text(L.name, W / 2, 180, 22, '#5a4a30', 'center', '800');
+      text(`${knocked()} / ${goal()}`, W / 2, 255, 80, '#1d1408', 'center', '900');
+      text(`${L.balloons ? 'popped' : 'knocked down'} · ${state.used} pebbles used`, W / 2, 315, 20, '#5a4a30', 'center', '800');
+      for (let s = 0; s < 3; s++) { const x = W / 2 - 90 + s * 90; drawStar(x, 390, 34, s < st ? '#ffd23f' : 'rgba(0,0,0,0.15)', '#1d1408'); text(`≤${L.par[s]}`, x, 440, 18, '#1d1408', 'center', '900'); }
+      const canNext = st > 0 && state.level < LEVELS.length - 1;
+      if (canNext) { button('next', W / 2 - 330, 490, 210, 64, 'Next level', true); button('again', W / 2 - 105, 490, 210, 64, 'Again'); }
+      else button('again', W / 2 - 330, 490, 435, 64, st ? 'Play again' : 'Try again', true);
+      button('levels', W / 2 + 120, 490, 210, 64, 'Levels');
+      text(canNext ? `Next: ${LEVELS[state.level + 1].name}` : st ? 'Every level done!' : 'Tip: a longer pull shoots flatter and faster', W / 2, 595, 18, '#7a5a30', 'center', '800');
+    },
+  },
+};
+function toResults() {
+  const st = starsNow();
+  state.stars = st;
+  if (st > (progress.stars[state.level] || 0)) progress.stars[state.level] = st;
+  if (st > 0) progress.unlocked = Math.max(progress.unlocked, Math.min(LEVELS.length, state.level + 2));
+  saveProgress();
+  if (st) { sfx.win(); sfx.cheer(); } else sfx.lose();
+  events.push({ type: 'end', stars: st });
+  try { dispatchEvent(new CustomEvent('pyg:level', { detail: { level: state.level + 1, label: LEVELS[state.level].name } })); } catch (_) {} // ask for a level review (site nav.js)
+  scene = 'results';
+}
+
+// ---- Loop -----------------------------------------------------------------------------
+function step() {
+  if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
+  scenes[scene].update(STEP); hit.clear(); clickAt = null; ptr.down = false; ptr.up = false;
+}
+let last, acc = 0, ALPHA = 1;
+function tick() {
+  const now = clock.now();
+  acc += Math.min(now - last, 0.25); last = now;
+  while (acc >= STEP) { step(); acc -= STEP; }
+  ALPHA = acc / STEP;
+  drawFrame();
+}
+function drawFrame() { scenes[scene].draw(); if (muted) text('Muted', W - 16, H - 14, 14, '#fff', 'right'); }
+function frame() { tick(); requestAnimationFrame(frame); }
+function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
+
+window.game = {
+  get scene() { return scene; },
+  get state() { return state; },
+  press(code) { hit.add(code); },
+  hold(code, on) { on ? down.add(code) : down.delete(code); },
+  get events() { return events; },
+  step(n = 1, draw = true, alpha = 1) { for (let i = 0; i < n; i++) step(); if (draw) { ALPHA = alpha; drawFrame(); } },
+};
+
+reset();
+scene = params.get('scene') || 'title';
+if (scene === 'play') startLevel(clamp((Number(params.get('level')) || 1) - 1, 0, LEVELS.length - 1));
+last = clock.now();
+if (params.get('manual') === '1') drawFrame();
+else { requestAnimationFrame(frame); setInterval(timer, 50); }
+</script>
+<!-- seo-body --><section id="about" class="pyg-about" hidden aria-labelledby="pyg-about-h"><div class="in"><h1 id="pyg-about-h" tabindex="-1">গুলেল (Gulel): অনলাইনে ফ্রি গুলতি গেম, 8 লেভেল</h1><p class="pyg-lead">ফোন, ট্যাবলেট বা কম্পিউটারের ব্রাউজারে ফ্রিতে খেলুন। সাইন-আপ নেই, ডাউনলোড নেই, বিজ্ঞাপন নেই। ইংরেজি, হিন্দি, ওড়িয়া, তামিল, তেলুগু আর কন্নড়েও খেলা যায়।</p><div class="pyg-acts"><a class="pyg-play" href="/bn/gulel/">&#9654; গুলেল খেলুন</a><button type="button" class="pyg-share">শেয়ার করুন</button></div><h2>গুলেল সম্পর্কে</h2><p>গুলেল একটা গুলতির খেলা। গুলতি পেছনে টানুন আর বাঁকা পথে ঢিল ছুঁড়ে গাছ থেকে আম, স্কুলের দেয়াল থেকে টিনের কৌটো আর খুঁটির মাথা থেকে মাটির হাঁড়ি ফেলুন, গ্রাম আর মেলার আটটি লেভেল জুড়ে।</p><h2>কীভাবে খেলবেন</h2><ol><li>গুলতিতে ঢিল ভরতে পেছনে টানুন।</li><li>যেদিকে টানবেন সেদিকে নিশানা হয়, আর যত টানবেন তত জোর।</li><li>ছেড়ে দিয়ে ছুঁড়ুন আর ঢিলের বাঁকা পথ দেখুন।</li><li>লেভেল পার করতে সব নিশানা ফেলে দিন।</li></ol><h2>কন্ট্রোল</h2><h3>ফোন ও ট্যাবলেট</h3><p>যেকোনো জায়গা ছুঁয়ে পেছনে টানুন, তারপর ছেড়ে দিয়ে ছুঁড়ুন।</p><h3>কিবোর্ড ও মাউস</h3><p>ওপর-নিচ নিশানা করে, বাঁ-ডান জোর ঠিক করে, Space ছোড়ে। P থামায়, M আওয়াজ বন্ধ করে।</p><h2>কেন ভালো লাগবে</h2><p>বাঁকা পথ বোঝা শিখতে সহজ আর রপ্ত করতে মজার, আর প্রতিটা নিশানা পড়ে তৃপ্তির একটা ঠক শব্দে।</p><h2>আরও গেম খেলুন</h2><ul class="pyg-more"><li><a href="/bn/bokaata/" data-rec="bokaata"><img src="/img/bokaata.jpg" alt="ভো.. কাট্টা: ঘুড়ি উৎসবে ছাদের ওপর উড়ছে রঙিন ঘুড়ি" width="640" height="360" loading="lazy"><b>ভো.. কাট্টা</b><span>ঘুড়ির প্যাঁচ গেম</span></a></li><li><a href="/bn/chhupan-chhupai/" data-rec="chhupan-chhupai"><img src="/img/chhupan-chhupai.jpg" alt="ছুপন ছুপাই: বৃন্দাবনের গাছপালার মধ্যে লুকোচুরি" width="640" height="360" loading="lazy"><b>ছুপন ছুপাই</b><span>লুকোচুরি গেম</span></a></li><li><a href="/bn/jyoti-daud/" data-rec="jyoti-daud"><img src="/img/jyoti-daud.jpg" alt="জ্যোতি দৌড়: রাতে আলো জ্বলা পথ ধরে জ্যোতি হাতে দৌড়োচ্ছে এক বার্তাবাহক" width="640" height="360" loading="lazy"><b>জ্যোতি দৌড়</b><span>রানার গেম</span></a></li><li><a href="/bn/striker-saga/" data-rec="striker-saga"><img src="/img/striker-saga.jpg" alt="স্ট্রাইকার সাগা: গুটি আর স্ট্রাইকার সাজানো একটা কাঠের ক্যারম বোর্ড" width="640" height="360" loading="lazy"><b>স্ট্রাইকার সাগা</b><span>ক্যারম গেম</span></a></li></ul><p><a href="/bn/">Play Your Game-এর সব ফ্রি গেম</a> &middot; <a href="/privacy.html">প্রাইভেসি</a></p></div></section><!-- /seo-body -->
+<script src="/nav.js" defer></script>
+</body>
+</html>
