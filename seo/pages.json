@@ -926,5 +926,69 @@
         "Yes. Each meet has stronger rivals and new ground, and with Rivals set to Adaptive they ride sharper when you win and ease off when you lose."
       ]
     ]
+  },
+  "shatranj": {
+    "about": "Shatranj is chess as India plays it, with carved pieces under their Indian names: Raja, Wazir, Haathi, Oont, Ghoda and Pyada. Play a journey of eight opponents, from Chhotu at a village chai stall to the Maharaja in his Jaipur durbar, each one looking further ahead than the last. Or play a friend on the same phone or laptop, by the full rules of chess.",
+    "how": [
+      "Tap a piece to see where it can go, then tap a lit square, or drag it there.",
+      "Beat an opponent to open the next one; after a loss, the same opponent waits for a rematch.",
+      "Watch the rings: red marks your pieces that can be taken for free, gold marks theirs.",
+      "Earn up to three stars a game: one for the win, one for no take-backs and one for winning within 40 moves."
+    ],
+    "touch": "Tap a piece, then a lit square, or drag it. The buttons under the board take back a move, show threats, resign or open the menu; Turn board flips the board for a friend.",
+    "keys": "Arrow keys move the cursor, Space or Enter picks a piece up and puts it down. U takes back a move, T turns threat marks on or off, F turns the board, P or Esc pauses, M mutes.",
+    "why": "Every opponent can be beaten with a little thought, the threat marks teach you to guard your pieces, and the board is drawn in warm wood and ivory.",
+    "shot": "carved Indian chess pieces on a wooden board, midway through an opening",
+    "tips": [
+      "Before every move, look for red rings: a piece with one is loose and can be taken for free.",
+      "Bring out your Ghodas and Oonts early, and castle your Raja to safety.",
+      "A take-back costs a star, but it is the best way to learn from a mistake."
+    ],
+    "faq": [
+      [
+        "Can I play chess with a friend on one phone?",
+        "Yes. Choose Play a friend on this device and take turns on the same screen; Turn board flips it for the other player."
+      ],
+      [
+        "Are these the normal rules of chess?",
+        "Yes: castling, en passant, promotion, checkmate, stalemate, the 50-move rule, threefold repetition and too little material to mate."
+      ],
+      [
+        "Why are the pieces called Raja, Wazir and Oont?",
+        "They are the Indian names for the king, queen and bishop. The Haathi is the rook, the Ghoda the knight and the Pyada the pawn."
+      ]
+    ]
+  },
+  "nahar": {
+    "about": "Nahar is a calm puzzle about the canals of an Indian village. Water rises from the old well, where a bullock turns the wheel, and runs through stone channels. Turn the stones until it reaches every field with no channel spilling, and watch the fields turn green. The levels never end. Every eight levels you move to a new farm with its own crop and twist: wheat in Punjab, mustard and boulders in Haryana, paddy and fixed stones in Bengal, tea and two wells in Assam, cotton and stones tied in pairs in Gujarat.",
+    "how": [
+      "Tap a stone to turn it a quarter turn. Hold it, or right-click, to turn it back.",
+      "Water runs through every channel that joins up. A splash at an open end means a channel spills.",
+      "Finish a level by watering every field with nothing spilling; the next level opens straight away.",
+      "Solve it in the fewest turns, the par, for three stars. Undo and restart are free."
+    ],
+    "touch": "Tap a stone to turn it; hold it to turn it back. Undo, Restart, Levels and Menu are the buttons at the bottom.",
+    "keys": "Arrow keys move the cursor, Space or Enter turns the stone and X turns it back. U undoes, R restarts the level, L opens the levels, P or Esc pauses, M mutes.",
+    "why": "Every turn shows its effect at once as the water runs, the puzzles grow slowly without ever running out, and there is no timer and no way to lose.",
+    "shot": "water running through stone channels to green mustard fields, past a haystack and a boulder",
+    "tips": [
+      "Start at the edges and corners: a stone there can often sit only one way.",
+      "Follow the water from the well, and fix the first spill you see before looking further.",
+      "In Assam, keep the two wells' waters apart: if they meet, the level is not finished."
+    ],
+    "faq": [
+      [
+        "Does Nahar ever end?",
+        "No. Every level is made from its number, so there is always a next one, and level 57 is the same for everyone."
+      ],
+      [
+        "How do I get three stars?",
+        "Water every field in no more turns than the level's par. A few turns more still gives two stars."
+      ],
+      [
+        "What are the fixed and tied stones?",
+        "Stones with iron pins are fixed in place and already right. Stones tied with a rope turn together, so turning one turns its partner."
+      ]
+    ]
   }
 }
