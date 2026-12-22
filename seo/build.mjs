@@ -76,6 +76,14 @@ function related(slug, n = 4) {
 const words = s => s.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
 // The About section: hidden until the menu's "About & how to play" (or a link to #about) opens it as a panel.
 // With a language code, the same section in that language, linking to that language's pages where they exist.
+// Tips and common questions (seo/pages.json or the language file: "tips" a list, "faq" a list of [question, answer])
+function extras(c, tips, faq) {
+  return (c.tips ? `<h2>${esc(tips)}</h2><ul>${c.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '') +
+    (c.faq ? `<h2>${esc(faq)}</h2>${c.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}` : '');
+}
+// the same questions as structured data, for the page's @graph
+const faqData = (c, url, lc) => c && c.faq ? [{ '@type': 'FAQPage', '@id': url + '#faq', ...(lc ? { inLanguage: lc } : {}),
+  mainEntity: c.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] : [];
 function aboutSection(g, lc) {
   const c = lc ? L[lc].games[g.slug] : pages[g.slug]; if (!c) { say(`${g.slug}: no entry in seo/${lc ? 'lang/' + lc + '.json' : 'pages.json'}`); return { html: '', n: 0 }; }
   const U = lc ? L[lc].ui : null, name = r => lc ? (L[lc].games[r.slug] || {}).name || r.name : r.name;
@@ -90,7 +98,7 @@ function aboutSection(g, lc) {
       `<div class="pyg-acts"><a class="pyg-play" href="${href(g)}">&#9654; ${esc(fill(U.play, c.name))}</a><button type="button" class="pyg-share">${esc(U.share)}</button></div>` +
       `<h2>${esc(fill(U.about, c.name))}</h2><p>${esc(c.about)}</p>` +
       `<h2>${esc(U.how)}</h2><ol>${c.how.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` +
-      `<h2>${esc(U.controls)}</h2><h3>${esc(U.touch)}</h3><p>${esc(c.touch)}</p><h3>${esc(U.keys)}</h3><p>${esc(c.keys)}</p>` +
+      `<h2>${esc(U.controls)}</h2><h3>${esc(U.touch)}</h3><p>${esc(c.touch)}</p><h3>${esc(U.keys)}</h3><p>${esc(c.keys)}</p>` + extras(c, U.tips || 'Tips', U.faq || 'Questions') +
       `<h2>${esc(U.why)}</h2><p>${esc(c.why)}</p>` +
       `<h2>${esc(U.more)}</h2><ul class="pyg-more">${more}</ul>` +
       `<p><a href="/${lc}/">${esc(U.all)}</a> &middot; <a href="/privacy.html">${esc(U.privacy)}</a></p>`
@@ -99,7 +107,7 @@ function aboutSection(g, lc) {
       `<div class="pyg-acts"><a class="pyg-play" href="/${g.slug}/">&#9654; Play ${esc(g.name)}</a><button type="button" class="pyg-share">Share</button></div>` +
       `<h2>About ${esc(g.name)}</h2><p>${esc(c.about)}</p>` +
       `<h2>How to play</h2><ol>${c.how.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` +
-      `<h2>Controls</h2><h3>Phone and tablet</h3><p>${esc(c.touch)}</p><h3>Keyboard and mouse</h3><p>${esc(c.keys)}</p>` +
+      `<h2>Controls</h2><h3>Phone and tablet</h3><p>${esc(c.touch)}</p><h3>Keyboard and mouse</h3><p>${esc(c.keys)}</p>` + extras(c, 'Tips', 'Common questions') +
       `<h2>Why you&#8217;ll like it</h2><p>${esc(c.why)}</p>` +
       `<h2>Play more games</h2><ul class="pyg-more">${more}</ul>` +
       `<p><a href="/">All free games on ${BRAND}</a> &middot; <a href="/privacy.html">Privacy</a></p>`) +
@@ -107,7 +115,7 @@ function aboutSection(g, lc) {
   const n = words(html.replace(/<ul class="pyg-more">[\s\S]*?<\/ul>/, ''));
   // Hindi and the other Indian languages write more, shorter words for the same text than English does
   // Tamil, Telugu and Kannada join words together, so the same full text counts about a quarter fewer words
-  if (n < (['ta', 'te', 'kn'].includes(lc) ? 120 : 150) || n > (lc ? 420 : 300)) say(`${lc ? lc + '/' : ''}${g.slug}: the About section has ${n} words`);
+  if (n < (['ta', 'te', 'kn'].includes(lc) ? 120 : 150) || n > (lc ? 600 : 450)) say(`${lc ? lc + '/' : ''}${g.slug}: the About section has ${n} words`);
   return { html, n };
 }
 // A page in another language: a copy of the finished English page with that language's head and About section.
@@ -142,7 +150,7 @@ for (const g of games) {
       browserRequirements: 'Requires JavaScript and a modern browser', inLanguage: LANGS, isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR', category: 'free' }, publisher: { '@id': SITE + '/#org' } },
     { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: BRAND, item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: g.name, item: url }] },
-    publisher] };
+    publisher, ...faqData(pages[g.slug], url)] };
   const langs = PAGE_LANGS.filter(c => hasPage(c, g.slug)), alts = alternates(url, c => `${SITE}/${c}/${g.slug}/`, langs);
   const block = headBlock({ title: full, desc: g.desc, url, image, w: pic.w, h: pic.h, alt: shot ? `${g.name}: ${shot}` : `${g.name}, a free game on ${BRAND}`, data, alts });
   const sec = aboutSection(g);
@@ -164,7 +172,7 @@ for (const g of games) {
     const ldata = { '@context': 'https://schema.org', '@graph': [
       { ...data['@graph'][0], '@id': lurl + '#game', name: T.name, alternateName: g.name, url: lurl, description: T.desc, inLanguage: lc },
       { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: BRAND, item: `${SITE}/${lc}/` }, { '@type': 'ListItem', position: 2, name: T.name, item: lurl }] },
-      publisher] };
+      publisher, ...faqData(T, lurl, lc)] };
     const lsec = aboutSection(g, lc);
     write(`${lc}/${g.slug}/index.html`, langPage(html, lc, `/${g.slug}/`, headBlock({ title: lfull, desc: T.desc, url: lurl, image, w: pic.w, h: pic.h, alt: `${T.name}: ${T.shot}`, data: ldata, locale: L[lc].locale, alts }), lsec.html));
     console.log(`${(lc + '/' + g.slug).padEnd(17)} ${String(lfull.length).padStart(2)} / ${T.desc.length}  ${String(lsec.n).padStart(3)} words  ${lfull}`);

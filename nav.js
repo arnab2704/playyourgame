@@ -111,7 +111,7 @@
     '#about .in{max-width:720px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}' +
     '#about h1{margin:6px 56px 10px 0;font:900 clamp(24px,4.4vw,34px)/1.15 "Arial Black","Segoe UI Black",system-ui,sans-serif;outline:none}' +
     '#about h2{margin:26px 0 8px;font:800 19px/1.25 system-ui,sans-serif;color:#ffc46b}#about h3{margin:12px 0 2px;font:700 15px/1.3 system-ui,sans-serif;color:#cfd0ff}' +
-    '#about p,#about li{color:#dcdaf0}#about p{margin:0 0 10px}#about ol{margin:0;padding-left:24px}#about li{margin:0 0 6px}' +
+    '#about p,#about li{color:#dcdaf0}#about p{margin:0 0 10px}#about ol,#about ul:not(.pyg-more){margin:0;padding-left:24px}#about li{margin:0 0 6px}' +
     '#about a{color:#7cf7ff}#about .pyg-lead{color:#b9b6d6}' +
     '#about .pyg-x{position:fixed;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:48px;height:48px;border:2px solid rgba(255,255,255,.25);border-radius:24px;background:#1a1838;color:#fff;font-size:20px;cursor:pointer}' +
     '#about .pyg-acts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}' +

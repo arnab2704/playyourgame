@@ -4,7 +4,7 @@
 // time it is opened, in RUN, which outlives versions, so an update never takes a game's offline play away.
 // A page never saved, opened offline, gets offline.html, which lists the games this device has saved.
 // Adding a game: add its folder's files to SHELL below only if it should work offline before its first play.
-const CACHE = 'pyg-v69';
+const CACHE = 'pyg-v70';
 const SHELL = ['./', 'index.html', 'privacy.html', 'offline.html', 'feedback.js', 'analytics.js', 'lang.js', 'lang/hi/common.js', 'lang/bn/common.js', 'lang/or/common.js', 'lang/ta/common.js', 'lang/te/common.js', 'lang/kn/common.js', 'manifest.webmanifest', 'img/play-your-game-logo.svg', 'img/pyg-mark.svg', 'fonts/baloo2-latin.woff2', 'fonts/manrope-latin.woff2', 'fonts/dmmono-400-latin.woff2', 'fonts/dmmono-500-latin.woff2', 'img/icon-192.png', 'img/icon-512.png', 'img/tuktuk-dash.jpg', 'img/last-light.jpg', 'img/rangoli-drop.jpg', 'img/gully-rumble.jpg', 'img/mohalla-match.jpg', 'img/striker-saga.jpg', 'img/ludo-quest.jpg', 'img/drone-rush.jpg', 'img/murga-jhapat.jpg', 'img/lakshya.jpg', 'img/mela-darts.jpg', 'img/gulel.jpg', 'img/kanche.jpg', 'img/chhota-chef.jpg', 'img/gudiya-ghar.jpg', 'img/gudiya-ki-shaadi.jpg', 'img/gyaan-yatra.jpg', 'img/jyoti-daud.jpg', 'img/chhupan-chhupai.jpg', 'img/chhalaang.jpg', 'img/baoli.jpg', 'img/bokaata.jpg', 'img/scooter-safar.jpg', 'img/garma-garam.jpg', 'img/navratna.jpg', 'img/ek-tappa.jpg', 'img/barf-ladai.jpg', 'img/hariyali.jpg'];
 
 const RUN = 'pyg-run';
