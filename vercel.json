@@ -59,6 +59,16 @@
       "permanent": true
     },
     {
+      "source": "/mohalla-match/:lang(hi|bn|or|ta|te|kn)",
+      "destination": "/:lang/mohalla-match/",
+      "permanent": true
+    },
+    {
+      "source": "/mohalla-match/:lang(hi|bn|or|ta|te|kn)/",
+      "destination": "/:lang/mohalla-match/",
+      "permanent": true
+    },
+    {
       "source": "/:slug([a-z0-9-]+)",
       "destination": "/:slug/",
       "permanent": true

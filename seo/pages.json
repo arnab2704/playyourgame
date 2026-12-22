@@ -138,7 +138,26 @@
     "touch": "Tap anywhere to play a drive. Swipe right for a cover drive, left for a pull, up for a loft and down to defend; the SWEEP button plays a sweep.",
     "keys": "Space drives, D plays a cover drive, A a pull, W a loft, Q a sweep and S a defensive shot.",
     "why": "A full match takes a few minutes, timing a lofted shot over the boundary feels great, and the commentary reacts to every ball. The daily Last Over gives everyone in your group the same target, so it is easy to compare scores.",
-    "shot": "a batter facing a delivery in a 3D gully cricket match"
+    "shot": "a batter facing a delivery in a 3D gully cricket match",
+    "tips": [
+      "Watch the ring and choose your shot as the ball reaches it.",
+      "Block the balls you are unsure of, and save the loft for the ones you time well.",
+      "When bowling, mix your line and delivery: good length, yorkers, bouncers, slower balls and spin."
+    ],
+    "faq": [
+      [
+        "How long is a match?",
+        "You choose 4, 6 or 10 overs. A full match takes a few minutes."
+      ],
+      [
+        "What is the Last Over?",
+        "A daily challenge: one over to chase, with the same target for every player that day, and a scorecard you can send to your friends."
+      ],
+      [
+        "Is there commentary?",
+        "Yes. Live commentary reacts to every ball."
+      ]
+    ]
   },
   "ludo-quest": {
     "about": "Ludo Quest is classic Ludo on a wooden table. Climb a ladder of eight levels against computer players that get smarter and more numerous, or set up a table for two to four friends and computer players on one screen. Each computer player has a personality you can see: cautious, hunter or runner.",

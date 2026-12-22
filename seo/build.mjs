@@ -2,7 +2,8 @@
 // It rewrites the <!-- seo --> block in the head of each game page and of the home page (title, description,
 // canonical, social cards, structured data), writes each game's "About & how to play" section into its page
 // (the menu's About button opens it; search engines read it), and writes sitemap.xml, robots.txt and 404.html.
-// Mohalla Match is a Next.js page: its section is written to seo/mohalla-about.html, to copy into that project.
+// Mohalla Match is a Next.js page: its section is written to seo/mohalla-about.html (and seo/mohalla-about-<lang>.html),
+// to copy into that project.
 // Running it twice changes nothing.
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -17,7 +18,7 @@ const ld = o => `<script type="application/ld+json">${JSON.stringify(o).replace(
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), write = (f, s) => { fs.mkdirSync(path.dirname(path.join(ROOT, f)), { recursive: true }); fs.writeFileSync(path.join(ROOT, f), s); };
 let warn = 0; const say = m => { warn++; console.log('  ! ' + m); };
 // Languages with pages of their own (/hi/<game>/): one file each in seo/lang/, named by its code. A game there with
-// no "about" (Mohalla Match, whose About section its Next.js project renders) keeps only its English page.
+// no "about" keeps only its English page.
 const L = {}; for (const f of fs.readdirSync(path.join(ROOT, 'seo', 'lang')).filter(f => f.endsWith('.json'))) L[f.slice(0, -5)] = JSON.parse(read('seo/lang/' + f));
 const PAGE_LANGS = Object.keys(L), hasPage = (c, slug) => !!(L[c] && L[c].games[slug] && L[c].games[slug].about);
 const fill = (s, v) => s.replace('{}', v);
@@ -152,20 +153,8 @@ for (const g of games) {
     { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: BRAND, item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: g.name, item: url }] },
     publisher, ...faqData(pages[g.slug], url)] };
   const langs = PAGE_LANGS.filter(c => hasPage(c, g.slug)), alts = alternates(url, c => `${SITE}/${c}/${g.slug}/`, langs);
-  const block = headBlock({ title: full, desc: g.desc, url, image, w: pic.w, h: pic.h, alt: shot ? `${g.name}: ${shot}` : `${g.name}, a free game on ${BRAND}`, data, alts });
-  const sec = aboutSection(g);
-  let html = read(f);
-  if (html.includes('/_next/static/')) { // a Next.js page: React checks the page against its own copy, so its section is rendered by React
-    write('seo/mohalla-about.html', sec.html + '\n');
-    if (!html.includes(sec.html)) say(`${f}: its About section is out of date: copy seo/mohalla-about.html into the Next.js project (app/about.html) and rebuild it`);
-    write(f, nextPage(html, block, full, g.desc, f)); console.log(`${g.slug.padEnd(17)} ${String(full.length).padStart(2)} / ${g.desc.length}  ${String(sec.n).padStart(3)} words  ${full}  (Next.js page)`); continue;
-  }
-  html = putHead(clean(html), block, f);
-  const body = `<!-- seo-body -->${sec.html}<!-- /seo-body -->`;
-  const nav = html.indexOf('<script src="/nav.js"'), end = html.lastIndexOf('</body>');
-  const at = nav >= 0 ? nav : end; if (at < 0) say(`${f}: no </body>`); else html = html.slice(0, at) + body + (nav >= 0 ? '\n' : '') + html.slice(at);
-  write(f, html); console.log(`${g.slug.padEnd(17)} ${String(full.length).padStart(2)} / ${g.desc.length}  ${String(sec.n).padStart(3)} words  ${full}`);
-  for (const lc of langs) { // the same game in another language, at /<lang>/<game>/
+  // the head of the same game in another language, at /<lang>/<game>/
+  const langHead = lc => {
     const T = L[lc].games[g.slug], lurl = `${SITE}/${lc}/${g.slug}/`;
     const lfull = T.title.length + 3 + BRAND.length <= 70 ? `${T.title} | ${BRAND}` : T.title;
     if (T.desc.length > 170 || T.desc.length < 100) say(`${lc}/${g.slug}: description is ${T.desc.length} characters`);
@@ -173,8 +162,37 @@ for (const g of games) {
       { ...data['@graph'][0], '@id': lurl + '#game', name: T.name, alternateName: g.name, url: lurl, description: T.desc, inLanguage: lc },
       { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: BRAND, item: `${SITE}/${lc}/` }, { '@type': 'ListItem', position: 2, name: T.name, item: lurl }] },
       publisher, ...faqData(T, lurl, lc)] };
-    const lsec = aboutSection(g, lc);
-    write(`${lc}/${g.slug}/index.html`, langPage(html, lc, `/${g.slug}/`, headBlock({ title: lfull, desc: T.desc, url: lurl, image, w: pic.w, h: pic.h, alt: `${T.name}: ${T.shot}`, data: ldata, locale: L[lc].locale, alts }), lsec.html));
+    return { T, lfull, block: headBlock({ title: lfull, desc: T.desc, url: lurl, image, w: pic.w, h: pic.h, alt: `${T.name}: ${T.shot}`, data: ldata, locale: L[lc].locale, alts }) };
+  };
+  const block = headBlock({ title: full, desc: g.desc, url, image, w: pic.w, h: pic.h, alt: shot ? `${g.name}: ${shot}` : `${g.name}, a free game on ${BRAND}`, data, alts });
+  const sec = aboutSection(g);
+  let html = read(f);
+  if (html.includes('/_next/static/')) { // a Next.js page: React checks the page against its own copy, so its section is rendered by React
+    write('seo/mohalla-about.html', sec.html + '\n');
+    if (!html.includes(sec.html)) say(`${f}: its About section is out of date: copy seo/mohalla-about.html into the Next.js project (app/about.html) and rebuild it`);
+    write(f, nextPage(html, block, full, g.desc, f)); console.log(`${g.slug.padEnd(17)} ${String(full.length).padStart(2)} / ${g.desc.length}  ${String(sec.n).padStart(3)} words  ${full}  (Next.js page)`);
+    // each language: the Next.js project renders that language's section into its page /<game>/<lang>/ (out/<lang>/),
+    // which this makes into /<lang>/<game>/ (its files are linked from /<game>/, so no <base>; vercel.json redirects the other address)
+    for (const lc of langs) {
+      const { T, lfull, block: lblock } = langHead(lc), lsec = aboutSection(g, lc), src = `${g.slug}/${lc}/index.html`;
+      write(`seo/mohalla-about-${lc}.html`, lsec.html + '\n');
+      if (!fs.existsSync(path.join(ROOT, src))) { say(`${src} is missing: copy seo/mohalla-about-${lc}.html into the Next.js project (app/about-${lc}.html), rebuild it and copy its out/ folder over ${g.slug}/`); continue; }
+      let lh = read(src);
+      if (!lh.includes(lsec.html)) say(`${src}: its About section is out of date: copy seo/mohalla-about-${lc}.html into the Next.js project (app/about-${lc}.html) and rebuild it`);
+      lh = nextPage(lh, lblock, lfull, T.desc, src).replace(/(<html[^>]*\s)lang="[^"]*"/i, `$1lang="${lc}"`); // no note in the head: React would find a node it did not render
+      write(`${lc}/${g.slug}/index.html`, lh);
+      console.log(`${(lc + '/' + g.slug).padEnd(17)} ${String(lfull.length).padStart(2)} / ${T.desc.length}  ${String(lsec.n).padStart(3)} words  ${lfull}  (Next.js page)`);
+    }
+    continue;
+  }
+  html = putHead(clean(html), block, f);
+  const body = `<!-- seo-body -->${sec.html}<!-- /seo-body -->`;
+  const nav = html.indexOf('<script src="/nav.js"'), end = html.lastIndexOf('</body>');
+  const at = nav >= 0 ? nav : end; if (at < 0) say(`${f}: no </body>`); else html = html.slice(0, at) + body + (nav >= 0 ? '\n' : '') + html.slice(at);
+  write(f, html); console.log(`${g.slug.padEnd(17)} ${String(full.length).padStart(2)} / ${g.desc.length}  ${String(sec.n).padStart(3)} words  ${full}`);
+  for (const lc of langs) { // the same game in another language, at /<lang>/<game>/
+    const { T, lfull, block: lblock } = langHead(lc), lsec = aboutSection(g, lc);
+    write(`${lc}/${g.slug}/index.html`, langPage(html, lc, `/${g.slug}/`, lblock, lsec.html));
     console.log(`${(lc + '/' + g.slug).padEnd(17)} ${String(lfull.length).padStart(2)} / ${T.desc.length}  ${String(lsec.n).padStart(3)} words  ${lfull}`);
   }
 }
