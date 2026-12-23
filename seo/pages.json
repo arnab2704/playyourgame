@@ -927,6 +927,38 @@
       ]
     ]
   },
+  "desi-defenders": {
+    "about": "Desi Defenders is a 3D action game in Chandni Chowk, Delhi, at dusk. Arjun, a delivery rider with an alien-tech gauntlet, fights the Grahi through a busy lane of shops, string lights, scooters and a sleeping cow. Clear the street, beat the wave at the glowing portal in the chowk, then shoot its core to close it. Play four story missions or the Endless mode.",
+    "how": [
+      "Walk down the lane and shoot the Grahi with your gauntlet blaster; hold to keep firing.",
+      "Use the light-blade sword when they get close: one slash hits every alien in front of you.",
+      "Reach the chowk, defeat the wave that comes out of the portal, then shoot the portal's glowing core until it closes.",
+      "Earn three stars: close the portal, finish with half your HP, and finish within the mission's time."
+    ],
+    "touch": "Hold your phone sideways. The pad on the left moves you, dragging on the right looks around, and the SHOOT, SWORD and JUMP buttons sit on the right. II pauses and VIEW switches between third and first person.",
+    "keys": "WASD moves, the mouse looks and a click shoots. F or right-click swings the sword, Space jumps and Shift runs. V switches the view, Esc pauses, R restarts, M mutes, L changes the detail and O opens the settings.",
+    "why": "Each mission takes a few minutes, one sword slash clears a crowd, and three stars per mission give you a reason to play again.",
+    "shot": "a delivery rider with a glowing gauntlet facing the alien portal at the end of a Chandni Chowk lane",
+    "tips": [
+      "Keep moving and shoot from a distance: you can step away from the Grahi's slow pink orbs.",
+      "Save the sword for when several Grahi are close together: one slash hits them all.",
+      "The portal core only opens once every Grahi in the mission is down, so clear the wave first."
+    ],
+    "faq": [
+      [
+        "How many missions are there?",
+        "Four story missions in Chandni Chowk. Finishing one unlocks the next, and Endless mode is open from the start."
+      ],
+      [
+        "What is Endless mode?",
+        "The portal never closes. Each wave of Grahi is tougher, you get 15 HP back after every wave, and your best wave is saved."
+      ],
+      [
+        "Can I play in first person?",
+        "Yes. Press V, or tap VIEW on a phone, to switch between the over-the-shoulder view and first person."
+      ]
+    ]
+  },
   "shatranj": {
     "about": "Shatranj is chess as India plays it, with carved pieces under their Indian names: Raja, Wazir, Haathi, Oont, Ghoda and Pyada. Play a journey of eight opponents, from Chhotu at a village chai stall to the Maharaja in his Jaipur durbar, each one looking further ahead than the last. Or play a friend on the same phone or laptop, by the full rules of chess.",
     "how": [
