@@ -240,10 +240,9 @@
   .foot nav { display: flex; flex-wrap: wrap; gap: 4px 6px; }
   .foot nav a, .foot nav button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 0; background: none; color: #dedce8; font: 700 14px var(--sans); text-decoration: none; cursor: pointer; }
   .foot nav a:hover, .foot nav button:hover { background: #ffffff0d; color: #fff; }
+  .foot nav button[hidden] { display: none; }
   .foot .promise { width: 100%; margin: 4px 0 0; font: 600 13px var(--mono); letter-spacing: 1px; text-transform: uppercase; color: var(--lime); }
   .foot .copy { width: 100%; margin: 0; color: #8c8aa0; font-size: 13px; }
-  .install-help { width: 100%; margin: 0; padding: 12px 14px; border-radius: 12px; background: #ffffff0a; color: var(--soft); font-size: 14px; }
-  .install-help[hidden] { display: none; }
 
   /* ---------- responsive ---------- */
   @media (max-width: 1024px) {
@@ -258,7 +257,10 @@
     .wrap { width: min(100% - 24px, 560px); }
     .bar { gap: 10px; }
     .brand img { width: 152px; }
-    .bar .btn-install { display: none; }
+    .bar.app .btn-install { margin-left: auto; padding: 0 12px; }
+    .bar.app .jump { display: none; }
+    .bar.app .lang { margin-left: 0; max-width: 104px; }
+    .bar.app .btn-install { white-space: nowrap; }
     .jump { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; min-height: 44px; padding: 0 14px; border-radius: 99px; background: var(--lime); color: #0b120a; font: 800 14px var(--sans); text-decoration: none; }
     .hero { min-height: 0; margin-top: 12px; padding: 16px 16px 64px; border-radius: 24px; }
     .hero-grid { display: flex; flex-direction: column; gap: 18px; }
@@ -294,6 +296,7 @@
     .about { grid-template-columns: 1fr; padding: 20px; }
     .foot { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
   }
+  @media (max-width: 420px) { .bar.app .brand img { width: 126px; } .bar.app .btn-install svg { display: none; } .bar.app .lang { max-width: 92px; } }
   /* phones held sideways: short screens, so a shorter hero */
   @media (max-height: 500px) and (orientation: landscape) {
     .hero { min-height: 0; padding: 18px 24px 62px; }
@@ -302,7 +305,6 @@
     .hero .htitle { font-size: 42px; margin: 8px 0; }
     .summary { font-size: 14px; margin-bottom: 14px; }
     .switches { left: 24px; right: auto; bottom: 8px; }
-    .bar .btn-install { display: none; }
     .jump { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; min-height: 44px; padding: 0 14px; border-radius: 99px; background: var(--lime); color: #0b120a; font: 800 14px var(--sans); text-decoration: none; }
   }
   @media (hover: none) { .card:hover, .cont:hover { transform: none; } .card:hover .art img { transform: none; } }
@@ -320,7 +322,7 @@
     <h1 class="brand-h"><a class="brand" href="./"><img src="img/play-your-game-logo.svg" alt="Play Your Game: free online games" width="190" height="32"></a></h1>
     <nav aria-label="Main"><a href="#games">Games</a><a href="#how">How to play</a><a href="#about">About</a></nav>
     <select class="lang" id="lang" aria-label="Language" translate="no"></select>
-    <button class="btn-install" id="install" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>Install app</button>
+    <button class="btn-install" id="install" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>Get the app</button>
     <a class="jump" href="#games"><span id="gcount">32</span> games <span aria-hidden="true">&darr;</span></a>
   </div>
 </header>
@@ -362,7 +364,7 @@
 
   <aside class="install-note" id="inote" aria-label="Install the app" hidden>
     <p><b>Keep your games one tap away.</b> Install Play Your Game to open it from your home screen and play offline.</p>
-    <button class="btn-install" id="inote-yes" type="button">Install app</button>
+    <button class="btn-install" id="inote-yes" type="button">Get the app</button>
     <button class="later" id="inote-no" type="button">Not now</button>
   </aside>
 
@@ -536,9 +538,8 @@
       <p class="tagline">Free games. Big breaks.</p>
     </div>
     <nav aria-label="Footer">
-      <a href="./">Home</a><a href="#games">All games</a><button type="button" id="finstall">Install app</button><a href="#about">About</a><button type="button" data-fb="bug">Send feedback</button><a href="privacy.html">Privacy</a>
+      <a href="./">Home</a><a href="#games">All games</a><button type="button" id="finstall">Get the app</button><a href="#about">About</a><button type="button" data-fb="bug">Send feedback</button><a href="privacy.html">Privacy</a>
     </nav>
-    <p class="install-help" id="install-help" hidden></p>
     <p class="promise">No ads · No sign-up · Play instantly.</p>
     <p class="copy">© Play Your Game</p>
   </div>
@@ -700,27 +701,19 @@
     shown.textContent = `Showing ${n} game${n === 1 ? '' : 's'}: ${b.firstChild.textContent.trim()}`;
   });
 
-  // ---------- install app: a button when the browser offers it, a gentle note on a later visit ----------
+  // ---------- get the app: a button whenever it is not installed yet (install.js shows the browser's own install or the steps) ----------
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  let deferred = null, visits = 0;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.PYG_BIP = e; }); // can come before install.js has loaded
+  let visits = 0;
   try { visits = Number(get('pyg-visits') || 0) + 1; localStorage.setItem('pyg-visits', String(visits)); } catch {}
-  const note = $('#inote'), snoozed = () => Number(get('pyg-install-later') || 0) > Date.now();
-  async function install() {
-    if (deferred) {
-      deferred.prompt(); track('pwa_install_prompt_shown', { result: 'home' });
-      const c = await deferred.userChoice.catch(() => null); deferred = null; $('#install').hidden = true; note.hidden = true;
-      track(c && c.outcome === 'accepted' ? 'pwa_install_accepted' : 'pwa_install_dismissed', { result: 'home' }); return c;
-    }
-    const help = $('#install-help'); help.hidden = false;
-    help.textContent = standalone ? 'Play Your Game is already installed on this device.'
-      : /iphone|ipad|ipod/i.test(navigator.userAgent) ? 'On iPhone or iPad: tap the Share button in Safari, then "Add to Home Screen".'
-      : 'Open your browser menu and choose "Install app" or "Add to Home screen".';
+  const note = $('#inote'), install = () => { if (window.PYGInstall) PYGInstall.open('home'); };
+  function showInstall() {
+    const I = window.PYGInstall; if (!I) return;
+    const want = !I.installed(); $('#install').hidden = !want; $('#top .bar').classList.toggle('app', want); $('#finstall').hidden = !want;
+    note.hidden = !(want && I.can() && (visits >= 2 || I.phone));
   }
-  addEventListener('beforeinstallprompt', e => {
-    e.preventDefault(); deferred = e; $('#install').hidden = false;
-    if (visits >= 2 && !snoozed()) note.hidden = false;
-  });
+  const hookInstall = () => { showInstall(); PYGInstall.onChange(showInstall); };
+  if (window.PYGInstall) hookInstall(); else addEventListener('pyg:install', hookInstall, { once: true });
   // the "Continue playing" and "Start your first game" rows are suggestions; the full list is not
   document.addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('#continue a[href], #first a[href]'); if (!a) return;
@@ -735,11 +728,13 @@
     const sc = document.createElement('script'); sc.src = 'feedback.js'; sc.onload = go; document.head.appendChild(sc);
   });
   if (window.PYG && PYG.lang !== 'en') $('#trhelp').hidden = false;
+  // a note written offline waits on this device; feedback.js sends it once it loads with internet
+  if (get('pyg-fb-q')) { const sc = document.createElement('script'); sc.src = 'feedback.js'; document.head.appendChild(sc); }
   $('#install').addEventListener('click', install); $('#inote-yes').addEventListener('click', install); $('#finstall').addEventListener('click', install);
   $('#inote-no').addEventListener('click', () => { note.hidden = true; try { localStorage.setItem('pyg-install-later', String(Date.now() + 14 * 864e5)); } catch {} });
-  addEventListener('appinstalled', () => { $('#install').hidden = true; note.hidden = true; });
 })();
 </script>
+<script src="/install.js" defer></script>
 <script src="/count.js" defer></script>
 <script src="/analytics.js" defer></script>
 </body>

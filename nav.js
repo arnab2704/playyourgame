@@ -6,6 +6,11 @@
 (function () {
   if (window.top !== window || document.getElementById('pyg-nav')) return; // not inside test frames
   var cs = document.createElement('script'); cs.src = '/count.js'; document.head.appendChild(cs); // anonymous play counts
+  // "Get the app" (install.js); the browser's install offer can come before it loads
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.PYG_BIP = e; });
+  var ins = document.createElement('script'); ins.src = '/install.js'; ins.defer = true; document.head.appendChild(ins);
+  // feedback written offline waits on this device; feedback.js sends it once it loads with internet
+  try { if (localStorage.getItem('pyg-fb-q')) { var fq = document.createElement('script'); fq.src = '/feedback.js'; fq.defer = true; document.head.appendChild(fq); } } catch (e) {}
   // anonymous product-usage events (analytics.js); calls made before it loads wait in this stub
   window.PYGA = window.PYGA || { q: [], track: function (n, p) { this.q.push([n, p]); } };
   function track(n, p) { try { window.PYGA.track(n, p); } catch (e) {} }
@@ -122,7 +127,7 @@
     '#pyg-nav a:focus-visible,#pyg-nav button:focus-visible{outline:3px solid #49e7ff;outline-offset:2px}' +
     '#pyg-nav .p>a img{width:72px;height:40px;object-fit:cover;border-radius:8px;border:2px solid var(--acc)}' +
     '#pyg-nav .p>a b{display:block;font:900 15px/1.1 "Arial Black","Segoe UI Black",system-ui,sans-serif}#pyg-nav .p>a small{color:rgba(255,244,224,.75);font-size:12px}' +
-    '#pyg-nav .fbk{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:2px 0 6px;border-radius:12px;border:1px solid rgba(169,255,69,.45);background:rgba(169,255,69,.1);color:#a9ff45;font:800 14px/1.1 system-ui,sans-serif;cursor:pointer}#pyg-nav .fbk:hover{background:rgba(169,255,69,.18)}' +
+    '#pyg-nav .fbk{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:2px 0 6px;border-radius:12px;border:1px solid rgba(169,255,69,.45);background:rgba(169,255,69,.1);color:#a9ff45;font:800 14px/1.1 system-ui,sans-serif;cursor:pointer}#pyg-nav .fbk:hover{background:rgba(169,255,69,.18)}#pyg-nav .fbk[hidden]{display:none}' +
     '#pyg-nav .abt{border-color:rgba(255,179,71,.5);background:rgba(255,179,71,.1);color:#ffc46b}#pyg-nav .abt:hover{background:rgba(255,179,71,.18)}' +
     '#about.pyg-about{position:fixed;inset:0;z-index:2147483300;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:rgba(9,9,22,.97);color:#f4f1ff;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:text;user-select:text;text-align:left}' +
     '#about .in{max-width:720px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}' +
@@ -162,6 +167,7 @@
     (window.PYG ? '<label class="lg">Language <select translate="no">' + Object.keys(PYG.LANGS).map(function (k) { return '<option value="' + k + '"' + (k === PYG.lang ? ' selected' : '') + '>' + PYG.LANGS[k] + '</option>'; }).join('') + '</select></label>' : '') +
     (document.getElementById('about') ? '<button type="button" class="fbk abt" data-act="about" role="menuitem">About &amp; how to play</button>' : '') +
     '<button type="button" class="fbk" data-act="feedback" role="menuitem">Send feedback</button>' +
+    '<button type="button" class="fbk" data-act="app" role="menuitem" hidden>Get the app \u00b7 play offline</button>' +
     '<div class="h">Play another game</div>';
   similar().forEach(function (g) {
     html += '<a href="/' + g.slug + '/" data-rec="' + g.slug + '" role="menuitem" style="--acc:' + g.acc + '"><img src="/img/' + g.slug + '.jpg" alt="" loading="lazy"><span><b>' + g.name + '</b><small>' + g.tag + '</small></span></a>';
@@ -187,6 +193,10 @@
     if (to) track('game_recommendation_click', { game_id: to.slug, game_title: to.name, game_category: to.tag, result: where });
   }, true);
   nav.querySelector('[data-act="resume"]').addEventListener('click', function () { setOpen(false); btn.focus(); });
+  var appBtn = nav.querySelector('[data-act="app"]');
+  function appShow() { appBtn.hidden = !(window.PYGInstall && !PYGInstall.installed()); }
+  if (window.PYGInstall) { appShow(); PYGInstall.onChange(appShow); } else addEventListener('pyg:install', function () { appShow(); PYGInstall.onChange(appShow); }, { once: true });
+  appBtn.addEventListener('click', function () { setOpen(false); if (window.PYGInstall) PYGInstall.open('games_menu'); });
   // the feedback box: loaded on first use; in a language other than English it opens on "Translation fix"
   nav.querySelector('[data-act="feedback"]').addEventListener('click', function () {
     setOpen(false);
@@ -236,10 +246,8 @@
   }
 
   // ---------- install: offered once a game has been finished, never as a popup ----------
-  var deferred = null;
-  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
-  addEventListener('appinstalled', function () { deferred = null; var b = document.querySelector('#pyg-rec .in2'); if (b) b.remove(); });
-  function canInstall() { return !!deferred && Number(load('pyg-install-later', 0)) < Date.now(); }
+  addEventListener('appinstalled', function () { var b = document.querySelector('#pyg-rec .in2'); if (b) b.remove(); });
+  function canInstall() { return !!window.PYGInstall && PYGInstall.can(); }
 
   // ---------- after results: similar games, in a small corner card ----------
   var rec = null, resultsAt = 0, recDone = false;
@@ -247,7 +255,7 @@
     if (rec || recDone || !me) return; recDone = true;
     var list = similar().slice(0, 3), h = '<div class="hd"><span>More like ' + me.name + '</span><button class="x" type="button" aria-label="Close suggestions">\u2715</button></div><div class="ls">';
     list.forEach(function (g) { h += '<a href="/' + g.slug + '/" data-rec="' + g.slug + '" style="--acc:' + g.acc + '"><img src="/img/' + g.slug + '.jpg" alt="" loading="lazy"><b>' + g.name + '</b></a>'; });
-    h += '</div><a class="wa" href="#">Challenge friends on WhatsApp</a>' + (canInstall() ? '<button class="in2" type="button">Install app \u00b7 play offline</button>' : '');
+    h += '</div><a class="wa" href="#">Challenge friends on WhatsApp</a>' + (canInstall() ? '<button class="in2" type="button">Get the app \u00b7 play offline</button>' : '');
     rec = document.createElement('aside'); rec.id = 'pyg-rec'; rec.setAttribute('aria-label', 'Games like this one'); rec.innerHTML = h;
     ['pointerdown', 'pointerup', 'mousedown', 'touchstart', 'click', 'keydown'].forEach(function (t) { rec.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
     rec.insertAdjacentHTML('afterbegin', '<button class="tg" type="button" aria-expanded="false">More games \u25b8</button>');
@@ -255,14 +263,7 @@
     rec.querySelector('.x').addEventListener('click', hideRec);
     var wa = rec.querySelector('.wa'); wa.replaceWith(waLink('wa', wa.textContent, 'results'));
     var ib = rec.querySelector('.in2');
-    if (ib) ib.addEventListener('click', function () {
-      if (!deferred) return; deferred.prompt(); track('pwa_install_prompt_shown', { result: 'after_round' });
-      deferred.userChoice.then(function (c) {
-        var yes = c && c.outcome === 'accepted'; track(yes ? 'pwa_install_accepted' : 'pwa_install_dismissed', { result: 'after_round' });
-        if (!yes) keep('pyg-install-later', Date.now() + 14 * 864e5);
-      }).catch(function () {});
-      deferred = null; ib.remove();
-    });
+    if (ib) ib.addEventListener('click', function () { if (window.PYGInstall) PYGInstall.open('after_round'); ib.remove(); });
     document.body.appendChild(rec); requestAnimationFrame(function () { if (rec) rec.classList.add('in'); });
   }
   function hideRec() { if (!rec) return; var r = rec; rec = null; r.classList.remove('in'); setTimeout(function () { r.remove(); }, 300); }

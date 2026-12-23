@@ -2,6 +2,8 @@
 // Kept: totals per day (pyg:d:<day>) and, per day, a HyperLogLog (pyg:u:<day>...), which can say about how many
 // different browsers came but cannot list them. The visitor's number itself, and the network address, are never saved.
 // "Playing now" (pyg:live) holds a number made fresh for each page, for a few minutes.
+// A message made offline carries at (when it was made) and is counted on that day and hour; it never touches
+// "playing now". Older than 7 days, or in the future, it is thanked and dropped.
 import { GAMES, LIVE_MS, P, bodyOf, india, ipOf, ownPage, ready, run } from './_store.js';
 const KNOWN = new Set([...GAMES, 'home']), LANGS = new Set(['en', 'hi', 'bn', 'or', 'ta', 'te', 'kn']), DEVS = new Set(['phone', 'tablet', 'computer']);
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|whatsapp|python|curl|wget/i, ID = /^[0-9a-f]{24}$/;
@@ -22,7 +24,9 @@ export default async function handler(req, res) {
   if (tooMany(ipOf(req))) return res.status(429).json({ error: 'slow down' });
   if (!ready()) return res.status(503).json({ error: 'no database' });
   try {
-    const now = Date.now(), { day, hour } = india(now), p = P(), d = `${p}d:${day}`, u = `${p}u:${day}`, live = `${p}live`, g = b.game, cmds = [];
+    const now = Date.now(), at = Number(b.at) || 0, late = at > 0 && at < now - 60e3;
+    if (at && (at > now + 10 * 60e3 || at < now - 7 * DAY * 1000)) return res.status(200).json({ ok: true, dropped: true });
+    const { day, hour } = india(late ? at : now), p = P(), d = `${p}d:${day}`, u = `${p}u:${day}`, live = `${p}live`, g = b.game, cmds = [];
     const add = (f, n) => { if (n) cmds.push(['HINCRBY', d, f, n]); };
     if (b.open) {
       const [isNew] = await run([['PFADD', u, b.id], ['HINCRBY', d, `g:${g}:o`, 1]]);
@@ -31,13 +35,13 @@ export default async function handler(req, res) {
         cmds.push(['EXPIRE', d, KEEP_TOTALS], ['EXPIRE', u, KEEP_SKETCH]);
       }
       if (b.first) add('new', 1);
-      if (g !== 'home') { cmds.push(['PFADD', `${u}:${g}`, b.id], ['EXPIRE', `${u}:${g}`, KEEP_SKETCH], ['ZREMRANGEBYSCORE', live, '-inf', now - LIVE_MS]); }
+      if (g !== 'home') { cmds.push(['PFADD', `${u}:${g}`, b.id], ['EXPIRE', `${u}:${g}`, KEEP_SKETCH]); if (!late) cmds.push(['ZREMRANGEBYSCORE', live, '-inf', now - LIVE_MS]); }
     }
     if (g !== 'home') {
       const start = int(b.start, 30);
       add(`g:${g}:s`, start); add(`g:${g}:f`, int(b.finish, 30)); add(`g:${g}:t`, int(b.secs, 130)); add(`l:${b.lang}`, start); add(`h:${hour}`, start);
       if (b.play) { add(`g:${g}:p`, 1); cmds.push(['PFADD', `${u}:play`, b.id], ['EXPIRE', `${u}:play`, KEEP_SKETCH]); }
-      cmds.push(b.leave ? ['ZREM', live, `${g}|${b.tab}`] : ['ZADD', live, now, `${g}|${b.tab}`]);
+      if (!late) cmds.push(b.leave ? ['ZREM', live, `${g}|${b.tab}`] : ['ZADD', live, now, `${g}|${b.tab}`]);
     }
     await run(cmds);
     return res.status(200).json({ ok: true });

@@ -61,7 +61,8 @@ Last Light have no hook, so `nav.js` treats their results screen as the end of a
 - **Storage:** `reviews.json` in Vercel Blob when the project has a Blob store connected
   (`BLOB_READ_WRITE_TOKEN`). When running locally, it uses `data/reviews.json`, which git ignores.
 - Each player's own ratings stay in `localStorage` (`pyg-reviews`), so they are asked about each
-  level only once. Ratings made offline wait in `pyg-reviews-pending` and are sent on the next visit.
+  level only once. Ratings made offline wait in `pyg-reviews-pending` and are sent on the next visit. Play counts made offline wait in `pyg-count-q` (`count.js`) and feedback notes in `pyg-fb-q` (`feedback.js`); both go by themselves when the internet is back. A late play message carries `at`, and `/api/play` counts it on that day and hour (up to 7 days old) without touching "playing now".
+- **Get the app** (`install.js`): the home page header, its note, its footer, the in-game Games menu and the card after a round all open `PYGInstall.open(where)`. With the browser's own install offer it opens that; otherwise it shows the steps for the browser in use (Chrome, Samsung Internet, other Android browsers, iPhone Safari, computer). Inside WhatsApp, Instagram or Facebook it offers "Open in Chrome" first. Its help views are counted as `pwa_install_prompt_shown` with result `help_<where>`, `help_in_app` or `open_in_chrome`.
 - To move to a real database, replace `readDoc()` and `writeDoc()` in `api/reviews.js`.
 
 ## Who is playing what

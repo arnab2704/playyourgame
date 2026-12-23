@@ -1,6 +1,8 @@
 // Play Your Game: the "Send feedback" box. nav.js (in every game) and the home page load it on first use and call
 // PYGFeedback.open({ game, kind }). It posts to /api/feedback; the notes show on /admin/.
 // The box keeps every key and tap to itself, so the game underneath never moves while someone types.
+// Without internet a note waits on this device (pyg-fb-q, at most 10) and goes by itself once the internet is back:
+// nav.js and the home page load this file at start whenever a note is waiting.
 (function () {
   if (window.PYGFeedback) return;
   var n = navigator;
@@ -28,6 +30,22 @@
     '#pyg-fb .ok{text-align:center;padding:12px 0 4px}#pyg-fb .ok p{margin:0 0 16px;color:#c3c3d2}#pyg-fb .ok .bt{justify-content:center}' +
     '#pyg-fb [hidden]{display:none!important}';
   var box = null, back = null;
+
+  // ---- notes waiting for the internet ----
+  var QK = 'pyg-fb-q', busy = false;
+  function qload() { try { var q = JSON.parse(localStorage.getItem(QK)); return Array.isArray(q) ? q : []; } catch (e) { return []; } }
+  function qsave(q) { try { if (q.length) localStorage.setItem(QK, JSON.stringify(q.slice(-10))); else localStorage.removeItem(QK); } catch (e) {} }
+  function post(body) { return fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { if (r.ok) return; throw r.status; }); }
+  function flush() {
+    if (busy || n.onLine === false) return; var q = qload(); if (!q.length) return; busy = true;
+    var left = [], i = 0;
+    (function next() {
+      if (i >= q.length) { qsave(left); busy = false; return; }
+      var b = q[i++]; post(b).then(next, function (s) { if (typeof s !== 'number' || s >= 500 || s === 429) left.push(b); next(); }); // a refused note (400) is not sent again
+    })();
+  }
+  addEventListener('online', function () { setTimeout(flush, 1500); });
+  setTimeout(flush, 2500);
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function close() {
@@ -78,14 +96,15 @@
       var app = matchMedia('(display-mode: standalone)').matches || n.standalone === true;
       var body = { kind: k, game: o.game || 'other', lang: (window.PYG && PYG.lang) || 'en', dev: DEV, app: app, msg: v('msg'), shown: k === 'translation' ? v('shown') : '', better: k === 'translation' ? v('better') : '', contact: v('contact'), website: form.elements.website.value };
       send.disabled = true;
-      fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-        .then(function (r) { if (r.ok) return; throw r.status; })
-        .then(function () { form.hidden = true; var ok = box.querySelector('.ok'); ok.hidden = false; ok.querySelector('button').focus(); })
-        .catch(function (s) {
-          send.disabled = false;
-          err.textContent = s === 429 ? 'You have sent a lot of notes. Please try again in an hour.' : 'Could not send. Check your internet connection and try again. Your note is still here.';
-          err.hidden = false;
-        });
+      var shown = function (txt) { form.hidden = true; var ok = box.querySelector('.ok'); if (txt) ok.querySelector('p').textContent = txt; ok.hidden = false; ok.querySelector('button').focus(); };
+      var wait = function () { var q = qload(); q.push(body); qsave(q); shown('No internet right now. Your note is saved on this device and will be sent by itself when you are online.'); };
+      if (n.onLine === false) return wait();
+      post(body).then(function () { shown(); }, function (s) {
+        if (typeof s !== 'number' || s >= 500) return wait(); // no connection, or the server could not save it
+        send.disabled = false;
+        err.textContent = s === 429 ? 'You have sent a lot of notes. Please try again in an hour.' : 'Could not send. Check your internet connection and try again. Your note is still here.';
+        err.hidden = false;
+      });
     });
     document.body.appendChild(box);
     var first = form.querySelector('input[name=k]:checked'); if (first) first.focus();

@@ -1,7 +1,9 @@
 // Play Your Game: anonymous play counts, for the private page at /admin/. The home page loads this, and nav.js loads
 // it in every game. It tells /api/play: which game was opened, how many rounds started and finished, and how many
 // seconds were really played. Nothing is sent when the browser asks not to be tracked (Do Not Track, Global Privacy
-// Control), when the player has switched counting off on the privacy page (pyg-nocount), or when offline.
+// Control) or when the player has switched counting off on the privacy page (pyg-nocount). Offline, each message
+// waits on this device (pyg-count-q, with the time it was made) and goes when the internet is back, so the server
+// counts it on the day it was played. Messages more than 7 days old are dropped by the server.
 (function () {
   if (window.top !== window || window.PYG_COUNT) return;
   var n = navigator, off = n.globalPrivacyControl === true || n.doNotTrack === '1' || window.doNotTrack === '1';
@@ -21,13 +23,38 @@
   var dev = /iPad|Tablet|PlayBook|Silk|Android(?!.*Mobile)/i.test(n.userAgent) || (/Macintosh/.test(n.userAgent) && n.maxTouchPoints > 1) ? 'tablet' : /Mobi|iPhone|Android/i.test(n.userAgent) ? 'phone' : 'computer';
   var app = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || n.standalone === true;
   var p = { open: isOpen ? 1 : 0, start: 0, finish: 0, play: 0, secs: 0 }, dead = false, live = false;
-  function send(leaving) {
+  // ---- messages that could not go yet ----
+  var QK = 'pyg-count-q', QMAX = 300, LOCK = 'pyg-count-q-lock';
+  function qload() { try { var q = JSON.parse(localStorage.getItem(QK)); return Array.isArray(q) ? q : []; } catch (e) { return []; } }
+  function qsave(q) { try { if (q.length) localStorage.setItem(QK, JSON.stringify(q.slice(-QMAX))); else localStorage.removeItem(QK); } catch (e) {} }
+  function later(body) { if (dead) return; body.at = body.at || Date.now(); var q = qload(); q.push(body); qsave(q); }
+  // 'ok' (counted or refused for good), 'keep' (try again later)
+  function post(body) {
+    return fetch('/api/play', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { if (r.status === 503 || r.status === 404) { dead = true; qsave([]); return 'ok'; } return r.status >= 500 || r.status === 429 ? 'keep' : 'ok'; },
+        function () { return 'keep'; });
+  }
+  function flush() {
     if (dead || n.onLine === false) return;
+    var q = qload().filter(function (b) { return b && Date.now() - b.at < 7 * 864e5; }); if (!q.length) return qsave([]);
+    try { var l = Number(localStorage.getItem(LOCK) || 0); if (Date.now() - l < 30e3) return; localStorage.setItem(LOCK, String(Date.now())); } catch (e) { return; } // one tab at a time
+    qsave([]);
+    var left = [], i = 0;
+    (function next() {
+      if (i >= q.length || dead) { if (left.length) qsave(left.concat(qload())); try { localStorage.removeItem(LOCK); } catch (e) {} return; }
+      var b = q[i++]; post(b).then(function (r) { if (r === 'keep') left.push(b); next(); });
+    })();
+  }
+  addEventListener('online', function () { setTimeout(flush, 1500); });
+  setTimeout(flush, 3000);
+
+  function send(leaving) {
+    if (dead) return;
     var body = { game: game, id: id, tab: tab, lang: (window.PYG && PYG.lang) || 'en', dev: dev, app: app ? 1 : 0, first: first ? 1 : 0, leave: leaving ? 1 : 0,
       open: p.open, start: p.start, finish: p.finish, play: p.play, secs: Math.round(p.secs) };
     p = { open: 0, start: 0, finish: 0, play: 0, secs: 0 }; first = false; live = !leaving; remember();
-    fetch('/api/play', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-      .then(function (r) { if (r.status === 503 || r.status === 404) dead = true; }).catch(function () {}); // no storage: stop asking
+    if (n.onLine === false) return later(body);
+    post(body).then(function (r) { if (r === 'keep') later(body); }); // no storage on the server (503): stop asking
   }
   if (isOpen || first) send(false);
   if (game === 'home') return;
