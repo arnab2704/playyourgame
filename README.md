@@ -24,7 +24,6 @@ Free little browser games for a quick break: https://playyourgame.online
 | Drone Rush | `drone-rush/` | 3D drone racing through gates: 6 tracks, 3 rivals, centre-ring boost |
 | Gully Rumble | `gully-rumble/` | Cartoon street fighter: 10 original fighters, 10 Indian cities |
 | Rangoli Drop | `rangoli-drop/` | Festival-night block puzzle; cleared rows grow a rangoli mandala |
-| Desi Defenders | `desi-defenders/` | 3D action: fight the Grahi aliens through the lanes of Chandni Chowk and close their portal, 4 story missions and an Endless mode |
 | Shatranj | `shatranj/` | Chess with Indian pieces: a journey of 8 computer opponents across India, or 2 players on one device |
 | Nahar | `nahar/` | Canal puzzle: turn stone channels until the well's water reaches every field, endless levels across 5 farm regions |
 
