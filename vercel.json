@@ -38,13 +38,33 @@
   ],
   "redirects": [
     {
-      "source": "/:lang(hi|bn|or|ta|te|kn)/desi-defenders/:path*",
+      "source": "/desi-defenders",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/desi-defenders/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/desi-defenders/:path+",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/:lang(hi|bn|or|ta|te|kn)/desi-defenders",
       "destination": "/:lang/",
       "permanent": false
     },
     {
-      "source": "/desi-defenders/:path*",
-      "destination": "/",
+      "source": "/:lang(hi|bn|or|ta|te|kn)/desi-defenders/",
+      "destination": "/:lang/",
+      "permanent": false
+    },
+    {
+      "source": "/:lang(hi|bn|or|ta|te|kn)/desi-defenders/:path+",
+      "destination": "/:lang/",
       "permanent": false
     },
     {
