@@ -131,17 +131,17 @@
     "about": "Mohalla Match is gully cricket in 3D, played in your browser. Bat and bowl through a 4, 6 or 10-over match against a computer team, with live commentary on every ball. Each day there is also one Last Over to chase, the same for every player, and a scorecard you can send to your friends.",
     "how": [
       "Pick a match length, then bat or bowl first.",
-      "When batting, choose your shot as the ball reaches the ring: a drive, a cover drive, a pull, a loft, a sweep or a defensive block.",
+      "When batting, tap as the ball reaches the ring and the batter plays the right shot for it: a drive, cut, pull, flick or sweep. Swipe while you tap to aim it, or swipe up to hit it in the air with a loft, a hook or a scoop.",
       "When bowling, pick a line (leg, stumps or off) and a delivery: good length, full and straight, a yorker, a bouncer, a slower ball or spin.",
       "Score more runs than the computer to win, or chase the daily Last Over target."
     ],
-    "touch": "Tap anywhere to play a drive. Swipe right for a cover drive, left for a pull, up for a loft and down to defend; the SWEEP button plays a sweep.",
-    "keys": "Space drives, D plays a cover drive, A a pull, W a loft, Q a sweep and S a defensive shot.",
+    "touch": "Tap anywhere to bat. Swipe left or right as you tap to aim to the leg or off side, swipe up to hit the ball in the air and swipe down to block.",
+    "keys": "Space bats and plays the right shot for the ball. A and D aim to the leg and off side, W hits it in the air and S blocks.",
     "why": "A full match takes a few minutes, timing a lofted shot over the boundary feels great, and the commentary reacts to every ball. The daily Last Over gives everyone in your group the same target, so it is easy to compare scores.",
     "shot": "a batter facing a delivery in a 3D gully cricket match",
     "tips": [
-      "Watch the ring and choose your shot as the ball reaches it.",
-      "Block the balls you are unsure of, and save the loft for the ones you time well.",
+      "Watch the ring and tap as the ball reaches it; the batter picks the shot.",
+      "Swipe up to hook a bouncer or scoop a yorker over the keeper, and block the balls you are unsure of.",
       "When bowling, mix your line and delivery: good length, yorkers, bouncers, slower balls and spin."
     ],
     "faq": [
