@@ -10,6 +10,14 @@
   addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.PYG_BIP = e; });
   var ins = document.createElement('script'); ins.src = '/install.js'; ins.defer = true; document.head.appendChild(ins);
   // feedback written offline waits on this device; feedback.js sends it once it loads with internet
+  // progress shared with the player's other devices (sync.js): loaded at start when it is on, or for a #sync= link
+  function loadSync(then) {
+    if (window.PYGSync) return then && then();
+    var sy = document.querySelector('script[src="/sync.js"]');
+    if (!sy) { sy = document.createElement('script'); sy.src = '/sync.js'; document.head.appendChild(sy); }
+    if (then) sy.addEventListener('load', then);
+  }
+  try { if (localStorage.getItem('pyg-sync') || /^#sync=/.test(location.hash)) loadSync(); } catch (e) {}
   try { if (localStorage.getItem('pyg-fb-q')) { var fq = document.createElement('script'); fq.src = '/feedback.js'; fq.defer = true; document.head.appendChild(fq); } } catch (e) {}
   // anonymous product-usage events (analytics.js); calls made before it loads wait in this stub
   window.PYGA = window.PYGA || { q: [], track: function (n, p) { this.q.push([n, p]); } };
@@ -129,6 +137,7 @@
     '#pyg-nav .p>a img{width:72px;height:40px;object-fit:cover;border-radius:8px;border:2px solid var(--acc)}' +
     '#pyg-nav .p>a b{display:block;font:900 15px/1.1 "Arial Black","Segoe UI Black",system-ui,sans-serif}#pyg-nav .p>a small{color:rgba(255,244,224,.75);font-size:12px}' +
     '#pyg-nav .fbk{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:2px 0 6px;border-radius:12px;border:1px solid rgba(169,255,69,.45);background:rgba(169,255,69,.1);color:#a9ff45;font:800 14px/1.1 system-ui,sans-serif;cursor:pointer}#pyg-nav .fbk:hover{background:rgba(169,255,69,.18)}#pyg-nav .fbk[hidden]{display:none}' +
+    '#pyg-nav .sync{border-color:rgba(73,231,255,.45);background:rgba(73,231,255,.1);color:#7cf7ff}#pyg-nav .sync:hover{background:rgba(73,231,255,.18)}' +
     '#pyg-nav .abt{border-color:rgba(255,179,71,.5);background:rgba(255,179,71,.1);color:#ffc46b}#pyg-nav .abt:hover{background:rgba(255,179,71,.18)}' +
     '#about.pyg-about{position:fixed;inset:0;z-index:2147483300;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:rgba(9,9,22,.97);color:#f4f1ff;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:text;user-select:text;text-align:left}' +
     '#about .in{max-width:720px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}' +
@@ -168,6 +177,7 @@
     (window.PYG ? '<label class="lg">Language <select translate="no">' + Object.keys(PYG.LANGS).map(function (k) { return '<option value="' + k + '"' + (k === PYG.lang ? ' selected' : '') + '>' + PYG.LANGS[k] + '</option>'; }).join('') + '</select></label>' : '') +
     (document.getElementById('about') ? '<button type="button" class="fbk abt" data-act="about" role="menuitem">About &amp; how to play</button>' : '') +
     '<button type="button" class="fbk" data-act="feedback" role="menuitem">Send feedback</button>' +
+    '<button type="button" class="fbk sync" data-act="sync" role="menuitem">Sync progress</button>' +
     '<button type="button" class="fbk" data-act="app" role="menuitem" hidden>Get the app \u00b7 play offline</button>' +
     '<div class="h">Play another game</div>';
   similar().forEach(function (g) {
@@ -205,6 +215,7 @@
     if (window.PYGFeedback) return go();
     var s = document.createElement('script'); s.src = '/feedback.js'; s.onload = go; document.head.appendChild(s);
   });
+  nav.querySelector('[data-act="sync"]').addEventListener('click', function () { setOpen(false); loadSync(function () { PYGSync.open(); }); });
   document.addEventListener('pointerdown', function (e) { if (!nav.contains(e.target)) setOpen(false); }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('open')) { setOpen(false); } }, true);
   function add() { document.body.appendChild(nav); }
@@ -278,7 +289,7 @@
       if (ENDED[was] || Date.now() - lastEnd < 1500) track('game_restart', { result: 'play_again' }); else track('game_start');
     } else if (s === 'pause' && PLAYING[was]) track('game_pause');
     else if (ENDED[s] && !ENDED[was]) {
-      lastEnd = Date.now();
+      lastEnd = Date.now(); if (window.PYGSync) setTimeout(PYGSync.now, 1500); // a finished round goes to the other devices
       var lv = lastLevel && Date.now() - lastLevel.at < 6000 ? lastLevel.d : null;
       track('game_complete', { level_or_mode: lv && lv.level != null ? lv.level : null, result: lv ? 'finished' : 'ended' });
     }

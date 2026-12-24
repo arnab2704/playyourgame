@@ -64,6 +64,8 @@ async function local(cmds) {
       case 'HGET': { const v = at(k).v[a[0]]; return v == null ? null : String(v); }
       case 'HMGET': { const h = at(k).v; return a.map(f => (h[f] == null ? null : String(h[f]))); }
       case 'HDEL': { const h = at(k).v; a.forEach(f => delete h[f]); return a.length; }
+      case 'HLEN': return Object.keys(at(k).v).length;
+      case 'DEL': { const had = !!D[k]; delete D[k]; return had ? 1 : 0; }
       case 'ZREMRANGEBYSCORE': { const h = at(k).v; for (const m in h) if (h[m] <= Number(a[1])) delete h[m]; return 0; }
       case 'ZRANGEBYSCORE': return Object.entries(at(k).v).filter(([, s]) => s >= Number(a[0])).map(([m]) => m);
       case 'INCR': { const h = at(k, 1).v; return (h.n = (h.n || 0) + 1); }

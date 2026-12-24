@@ -542,7 +542,7 @@
       <p class="tagline">Free games. Big breaks.</p>
     </div>
     <nav aria-label="Footer">
-      <a href="./">Home</a><a href="#games">All games</a><button type="button" id="finstall">Get the app</button><a href="#about">About</a><button type="button" data-fb="bug">Send feedback</button><a href="privacy.html">Privacy</a>
+      <a href="./">Home</a><a href="#games">All games</a><button type="button" id="finstall">Get the app</button><a href="#about">About</a><button type="button" data-fb="bug">Send feedback</button><button type="button" id="fsync">Sync progress</button><a href="privacy.html">Privacy</a>
     </nav>
     <p class="promise">No ads · No sign-up · Play instantly.</p>
     <p class="copy">© Play Your Game</p>
@@ -735,6 +735,15 @@
   if (window.PYG && PYG.lang !== 'en') $('#trhelp').hidden = false;
   // a note written offline waits on this device; feedback.js sends it once it loads with internet
   if (get('pyg-fb-q')) { const sc = document.createElement('script'); sc.src = 'feedback.js'; document.head.appendChild(sc); }
+  // progress shared with the player's other devices (sync.js): loaded at start when it is on, or for a #sync= link
+  const loadSync = then => {
+    if (window.PYGSync) return then && then();
+    let sc = document.querySelector('script[src="/sync.js"]');
+    if (!sc) { sc = document.createElement('script'); sc.src = '/sync.js'; document.head.appendChild(sc); }
+    if (then) sc.addEventListener('load', then);
+  };
+  if (get('pyg-sync') || /^#sync=/.test(location.hash)) loadSync();
+  $('#fsync').addEventListener('click', () => loadSync(() => PYGSync.open()));
   $('#install').addEventListener('click', install); $('#inote-yes').addEventListener('click', install); $('#finstall').addEventListener('click', install);
   $('#inote-no').addEventListener('click', () => { note.hidden = true; try { localStorage.setItem('pyg-install-later', String(Date.now() + 14 * 864e5)); } catch {} });
 })();
