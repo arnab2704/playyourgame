@@ -330,22 +330,22 @@
     <div class="particles" aria-hidden="true"><i style="--x:21.1%;--y:51.7%;--s:4.5px;--d:10.1s;--dl:-0.3s;--dx:-9px;--c:var(--lime)"></i><i style="--x:25.1%;--y:54.7%;--s:4.7px;--d:10.3s;--dl:-0.6s;--dx:-8px;--c:var(--cyan)"></i><i style="--x:29.1%;--y:57.7%;--s:4.9px;--d:10.6s;--dl:-0.8s;--dx:-6px;--c:var(--pink)"></i><i style="--x:33.1%;--y:60.7%;--s:5.0px;--d:10.8s;--dl:-1.1s;--dx:-4px;--c:var(--mango)"></i><i style="--x:37.1%;--y:63.7%;--s:5.2px;--d:5.0s;--dl:-1.3s;--dx:-3px;"></i><i style="--x:41.1%;--y:66.6%;--s:5.3px;--d:5.3s;--dl:-1.5s;--dx:-1px;--c:var(--lime)"></i><i style="--x:45.1%;--y:69.6%;--s:5.5px;--d:5.5s;--dl:-1.8s;--dx:0px;--c:var(--cyan)"></i><i style="--x:49.0%;--y:72.6%;--s:5.7px;--d:5.7s;--dl:-2.0s;--dx:2px;--c:var(--pink)"></i><i style="--x:53.0%;--y:75.6%;--s:5.8px;--d:6.0s;--dl:-2.3s;--dx:3px;--c:var(--mango)"></i><i style="--x:57.0%;--y:78.6%;--s:6.0px;--d:6.2s;--dl:-2.5s;--dx:5px;"></i><i style="--x:61.0%;--y:81.6%;--s:2.1px;--d:6.5s;--dl:-2.7s;--dx:7px;--c:var(--lime)"></i><i style="--x:65.0%;--y:84.6%;--s:2.3px;--d:6.7s;--dl:-3.0s;--dx:8px;--c:var(--cyan)"></i><i style="--x:69.0%;--y:87.6%;--s:2.4px;--d:6.9s;--dl:-3.2s;--dx:10px;--c:var(--pink)"></i><i style="--x:73.0%;--y:90.6%;--s:2.6px;--d:7.2s;--dl:-3.4s;--dx:11px;--c:var(--mango)"></i><i style="--x:77.0%;--y:93.6%;--s:2.8px;--d:7.4s;--dl:-3.7s;--dx:13px;"></i><i style="--x:80.9%;--y:21.6%;--s:2.9px;--d:7.7s;--dl:-3.9s;--dx:15px;--c:var(--lime)"></i></div>
     <div class="hero-grid">
       <div class="hero-copy" id="hcopy">
-        <p class="eyebrow" id="heyebrow">Most played</p>
-        <h2 class="htitle" id="htitle">Mohalla <span>Match</span></h2>
-        <p class="summary" id="hsummary">Gully cricket in 3D. Bat, bowl and chase a last-over win against the local street side.</p>
+        <p class="eyebrow" id="heyebrow">New at the mela</p>
+        <h2 class="htitle" id="htitle">Maut ka <span>Kuan</span></h2>
+        <p class="summary" id="hsummary">Ride a scooter, an auto and a car round the wall of the well of death while the crowd throws notes.</p>
         <div class="actions">
-          <a class="play-now" id="hplay" href="mohalla-match/"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg><span id="hplaylabel">Play now</span></a>
+          <a class="play-now" id="hplay" href="maut-ka-kuan/"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg><span id="hplaylabel">Play now</span></a>
           <a class="ghost" href="#how">How it works</a>
         </div>
         <p class="prog-note" id="hprog"></p>
       </div>
-      <a class="hero-art" id="hart" href="mohalla-match/" tabindex="-1" aria-hidden="true">
-        <div class="frame"><img id="himg" src="img/mohalla-match.jpg" alt="" width="640" height="360" fetchpriority="high"></div>
-        <span class="tag" id="htag"><b>Live commentary</b> · 4, 6 or 10 overs</span>
+      <a class="hero-art" id="hart" href="maut-ka-kuan/" tabindex="-1" aria-hidden="true">
+        <div class="frame"><img id="himg" src="img/maut-ka-kuan.jpg" alt="" width="640" height="360" fetchpriority="high"></div>
+        <span class="tag" id="htag"><b>6 shows</b> · 3 rides</span>
       </a>
     </div>
     <div class="switches" role="group" aria-label="Featured game">
-      <button class="switch" type="button" aria-pressed="true" aria-label="Show Mohalla Match"></button><button class="switch" type="button" aria-pressed="false" aria-label="Show Tuktuk Dash"></button><button class="switch" type="button" aria-pressed="false" aria-label="Show Rangoli Drop"></button>
+      <button class="switch" type="button" aria-pressed="true" aria-label="Show Maut ka Kuan"></button><button class="switch" type="button" aria-pressed="false" aria-label="Show Scooter Safar"></button><button class="switch" type="button" aria-pressed="false" aria-label="Show Sarpat"></button><button class="switch" type="button" aria-pressed="false" aria-label="Show Last Light"></button><button class="switch" type="button" aria-pressed="false" aria-label="Show Tuktuk Dash"></button>
       <button class="pause" id="hpause" type="button" aria-label="Pause the featured games"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2h3v10H3zM8 2h3v10H8z" fill="currentColor"/></svg></button>
     </div>
   </section>
@@ -644,9 +644,11 @@
 
   // ---------- featured hero ----------
   const FEATURED = [
-    { id: 'aakhri', eyebrow: 'Most played', tint: '#0d311f', summary: 'Gully cricket in 3D. Bat, bowl and chase a last-over win against the local street side.', tag: '<b>Live commentary</b> · 4, 6 or 10 overs' },
+    { id: 'mautkakuan', eyebrow: 'New at the mela', tint: '#3a1a08', summary: 'Ride a scooter, an auto and a car round the wall of the well of death while the crowd throws notes.', tag: '<b>6 shows</b> · 3 rides' },
+    { id: 'scooter', eyebrow: 'New race', tint: '#3a130b', summary: 'Race a scooter across 12 places in India, each in its own season. Squeeze past traffic to fill your Josh meter.', tag: '<b>12 places</b> · 5 seasons' },
+    { id: 'sarpat', eyebrow: 'Off to the races', tint: '#3a2608', summary: 'Urge your horse on and save its breath for the finish, from the Pushkar fair to the Ladakh plateau.', tag: '<b>8 race meets</b> · Tap to gallop' },
+    { id: 'lastlight', eyebrow: 'Slow down', tint: '#082b35', summary: 'Fish off an old pier, one evening a level. A catfish comes out at night and two rare fish wait for the patient.', tag: '<b>Fishing</b> · One evening a level' },
     { id: 'tuktuk', eyebrow: 'Play in 60 seconds', tint: '#3a2a07', summary: 'Race a yellow three-wheeler through city traffic, village roads and Himalayan hairpins.', tag: '<b>8-level career</b> · 2 min a race' },
-    { id: 'rangoli', eyebrow: 'One more round', tint: '#3d0f2f', summary: 'Stack colourful blocks, clear rows and watch a festival rangoli bloom.', tag: '<b>Endless</b> · 3 min a round' },
   ];
   const hero = $('#hero'), sw = [...document.querySelectorAll('.switch')], DUR = 7000;
   let cur = 0, paused = calm, hover = false, timer = 0, last = performance.now();
