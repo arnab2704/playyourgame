@@ -990,5 +990,69 @@
         "Stones with iron pins are fixed in place and already right. Stones tied with a rope turn together, so turning one turns its partner."
       ]
     ]
+  },
+  "maut-ka-kuan": {
+    "about": "Maut ka Kuan is a stunt-riding game inside the timber well of death at an Indian mela. Your scooter holds the wall only while its speed stays above the grip mark. Notes the crowd throws are worth more near the rim, close to the steel rail. Other riders circle too: touching one is a crash, passing close earns a bonus. Six shows, with the auto rickshaw from the third and the car from the fifth.",
+    "how": [
+      "Hold the throttle until the speed bar passes the grip mark: your vehicle takes to the wall.",
+      "Climb and drop to catch the notes the crowd throws. Notes near the rim are worth more, but touching the rail is a crash.",
+      "Keep clear of the other riders, or pass them close for a bonus.",
+      "When the TRICK button lights up, hold it to ride hands-free and raise the cheers. Earn a star to open the next show."
+    ],
+    "touch": "Hold GAS on the right for throttle. Slide your left thumb up and down the height slider to climb and drop. Tap TRICK for a hands-free trick when it lights up. II pauses. Play with the phone held sideways.",
+    "keys": "Hold Space or the Right arrow for throttle. Up and Down (or W and S) climb and drop, Shift does a trick. P or Esc pauses, M mutes.",
+    "why": "Every lap weighs speed against grip: higher pays more, but the rail is close.",
+    "shot": "an auto rickshaw riding round the timber wall of the well of death, with the crowd over the rim",
+    "tips": [
+      "Never let the speed bar fall under the grip mark for long: the SLIPPING warning means you are about to fall.",
+      "The top band pays most, but at full throttle you drift up into the rail. Ease off or press Down near the rim.",
+      "Do tricks when the well is clear: cheers make every note and close pass worth more."
+    ],
+    "faq": [
+      [
+        "Why do I slide down the wall?",
+        "Your speed is under the grip mark. Hold the throttle until the speed bar passes it, then climb."
+      ],
+      [
+        "How do I open the next show?",
+        "Earn at least one star by taking enough money from the crowd. Each show has three money targets for its stars."
+      ],
+      [
+        "What ends a show early?",
+        "Three crashes. Hitting the rail, touching another rider or falling off the wall each count as one."
+      ]
+    ]
+  },
+  "ghat-chadhai": {
+    "about": "Ghat Chadhai is a side-on hill climb game: drive a loaded auto rickshaw up two ghat roads each to Shimla, Munnar and Darjeeling. Full gas on a steep bit lifts the nose, and a hard landing off a culvert shakes the luggage tied on the roof. Lose it and you lose its pay; jolt the passengers and their tip shrinks. Arrive within par time for a bonus, then spend your fares in the garage. A scooter opens after the second road.",
+    "how": [
+      "Hold gas to climb. On steep bits, ease off when the nose lifts.",
+      "In the air, gas tips the nose down and brake tips it up: land on both wheels.",
+      "Slow down for culverts and bumps so the luggage on the roof holds on, and pick up the red fuel cans.",
+      "Reach the hill station for the fare, the luggage pay and the passengers' tip. Spend it in the garage."
+    ],
+    "touch": "Hold GAS on the right and BRAKE on the left. HORN sounds the horn, the round arrow takes you back to the milestone and II pauses. Play with the phone held sideways.",
+    "keys": "Right arrow or D for gas, Left arrow or A to brake and then reverse. H sounds the horn, R takes you back to the milestone, P or Esc pauses, M mutes.",
+    "why": "Every road is a choice between arriving on time and arriving with all the luggage.",
+    "shot": "a loaded auto rickshaw climbing the hill road to Darjeeling below a snow peak",
+    "tips": [
+      "Watch the JOLT meter next to the passengers' face: a red flick means the luggage just loosened.",
+      "Brake before a culvert rather than jumping it at full speed; a red rope means that bag is about to fall.",
+      "Buy roof ropes and suspension first if you keep losing luggage, and the engine if the steep bits slow you down."
+    ],
+    "faq": [
+      [
+        "What happens when I tip over?",
+        "You go back to the last milestone with at least 70% of a tank. Each time costs a little of the fare."
+      ],
+      [
+        "How do I get three stars?",
+        "Arrive with all the luggage still on the roof and the passengers happy."
+      ],
+      [
+        "How do I get the scooter?",
+        "Reach Shimla on the second road. Then press V on the road map, or tap the riding button, to switch between the auto and the scooter."
+      ]
+    ]
   }
 }

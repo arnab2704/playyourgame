@@ -1,0 +1,889 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Is climbing a ghat road without tipping over or shaking off your passengers and cargo fun for a two-minute stage? -->
+<!-- Date: 2026-12-23 -->
+<html lang="en">
+<head>
+<script src="/lang.js"></script>
+<meta charset="utf-8">
+<!-- seo -->
+<title>Ghat Chadhai – Free Hill Climb Auto Rickshaw Game</title>
+<meta name="description" content="Drive a loaded auto rickshaw up the hill roads to Shimla, Munnar and Darjeeling. Ease off over bumps so you never tip over or shake the luggage off.">
+<link rel="canonical" href="https://playyourgame.online/ghat-chadhai/">
+<link rel="alternate" hreflang="en" href="https://playyourgame.online/ghat-chadhai/">
+<link rel="alternate" hreflang="bn" href="https://playyourgame.online/bn/ghat-chadhai/">
+<link rel="alternate" hreflang="hi" href="https://playyourgame.online/hi/ghat-chadhai/">
+<link rel="alternate" hreflang="kn" href="https://playyourgame.online/kn/ghat-chadhai/">
+<link rel="alternate" hreflang="or" href="https://playyourgame.online/or/ghat-chadhai/">
+<link rel="alternate" hreflang="ta" href="https://playyourgame.online/ta/ghat-chadhai/">
+<link rel="alternate" hreflang="te" href="https://playyourgame.online/te/ghat-chadhai/">
+<link rel="alternate" hreflang="x-default" href="https://playyourgame.online/ghat-chadhai/">
+<meta property="og:site_name" content="Play Your Game">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_IN">
+<meta property="og:url" content="https://playyourgame.online/ghat-chadhai/">
+<meta property="og:title" content="Ghat Chadhai – Free Hill Climb Auto Rickshaw Game">
+<meta property="og:description" content="Drive a loaded auto rickshaw up the hill roads to Shimla, Munnar and Darjeeling. Ease off over bumps so you never tip over or shake the luggage off.">
+<meta property="og:image" content="https://playyourgame.online/img/share/ghat-chadhai.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ghat Chadhai: a loaded auto rickshaw climbing the hill road to Darjeeling below a snow peak">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ghat Chadhai – Free Hill Climb Auto Rickshaw Game">
+<meta name="twitter:description" content="Drive a loaded auto rickshaw up the hill roads to Shimla, Munnar and Darjeeling. Ease off over bumps so you never tip over or shake the luggage off.">
+<meta name="twitter:image" content="https://playyourgame.online/img/share/ghat-chadhai.png">
+<meta name="twitter:image:alt" content="Ghat Chadhai: a loaded auto rickshaw climbing the hill road to Darjeeling below a snow peak">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["VideoGame","WebApplication"],"@id":"https://playyourgame.online/ghat-chadhai/#game","name":"Ghat Chadhai","url":"https://playyourgame.online/ghat-chadhai/","description":"Drive a loaded auto rickshaw up the hill roads to Shimla, Munnar and Darjeeling. Ease off over bumps so you never tip over or shake the luggage off.","image":"https://playyourgame.online/img/share/ghat-chadhai.png","genre":["Racing","Simulation"],"playMode":"SinglePlayer","gamePlatform":"Web browser","applicationCategory":"GameApplication","operatingSystem":"Any (runs in a web browser)","browserRequirements":"Requires JavaScript and a modern browser","inLanguage":["en-IN","hi","bn","or","ta","te","kn"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR","category":"free"},"publisher":{"@id":"https://playyourgame.online/#org"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Play Your Game","item":"https://playyourgame.online/"},{"@type":"ListItem","position":2,"name":"Ghat Chadhai","item":"https://playyourgame.online/ghat-chadhai/"}]},{"@type":"Organization","@id":"https://playyourgame.online/#org","name":"Play Your Game","url":"https://playyourgame.online/","logo":"https://playyourgame.online/img/icon-512.png"},{"@type":"FAQPage","@id":"https://playyourgame.online/ghat-chadhai/#faq","mainEntity":[{"@type":"Question","name":"What happens when I tip over?","acceptedAnswer":{"@type":"Answer","text":"You go back to the last milestone with at least 70% of a tank. Each time costs a little of the fare."}},{"@type":"Question","name":"How do I get three stars?","acceptedAnswer":{"@type":"Answer","text":"Arrive with all the luggage still on the roof and the passengers happy."}},{"@type":"Question","name":"How do I get the scooter?","acceptedAnswer":{"@type":"Answer","text":"Reach Shimla on the second road. Then press V on the road map, or tap the riding button, to switch between the auto and the scooter."}}]}]}</script>
+<!-- /seo -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<style>
+  html, body { margin: 0; height: 100%; background: #0d1620; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
+  body { font-variant-numeric: tabular-nums; }
+  canvas { display: block; margin: 0 auto; touch-action: none; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script src="config.js"></script>
+<script>
+'use strict';
+// Ghat Chadhai: a loaded auto rickshaw (later a scooter) up the ghat road to a hill station, side-on.
+// The body rides on two sprung wheels over the road; jolts loosen the roof load and upset the passengers.
+// Every figure is drawn in code.
+
+// ---- Built to be checked ----------------------------------------------------------------
+const params = new URLSearchParams(location.search);
+const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value });
+const STEP = 1 / 60;
+const W = 1280, H = 720;
+const PIXEL = false;
+const FONT = '"Trebuchet MS", "Segoe UI", system-ui, sans-serif';
+const TITLE = 'Ghat Chadhai';
+const CONTROLS = ['Right arrow or D: gas', 'Left arrow or A: brake, then reverse', 'In the air: gas tips the nose down, brake tips it up', 'H: horn   R: back to the milestone   P: pause   M: mute'];
+const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 };
+const CHEAP = params.get('render') === 'cheap';
+let seed;
+function rng() { // mulberry32; every gameplay random call reads this, never Math.random
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function hash(i) { let t = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b); t ^= t >>> 13; t = Math.imul(t, 0xc2b2ae35); t ^= t >>> 16; return (t >>> 0) / 4294967296; } // looks only
+const events = [];
+const VEH = window.VEHICLES, STAGES = window.STAGES, PRICES = window.PRICES;
+const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+const TAU = Math.PI * 2;
+const lerp = (a, b, t) => a + (b - a) * t;
+const wrapPi = a => { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; };
+
+// ---- Screen ---------------------------------------------------------------------------
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+let BASE = 1;
+function fit() {
+  const k = Math.min(innerWidth / W, innerHeight / H);
+  const r = k * Math.min(devicePixelRatio || 1, CHEAP ? 1 : 2);
+  canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
+  canvas.style.width = Math.round(W * k) + 'px'; canvas.style.height = Math.round(H * k) + 'px';
+  canvas.style.marginTop = Math.max(0, Math.floor((innerHeight - H * k) / 2)) + 'px';
+  BASE = r; base();
+}
+function base() { ctx.setTransform(BASE, 0, 0, BASE, 0, 0); }
+addEventListener('resize', fit); fit();
+function clear(c) { ctx.fillStyle = c; ctx.fillRect(0, 0, W, H); }
+function text(s, x, y, size, c, align = 'center', weight = '700') {
+  ctx.fillStyle = c; ctx.font = `${weight} ${size}px ${FONT}`; ctx.textAlign = align;
+  ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function textOut(s, x, y, size, c, align = 'center', line = '#10161e') {
+  ctx.font = `800 ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(3, size / 6); ctx.strokeStyle = line; ctx.strokeText(s, x, y);
+  ctx.fillStyle = c; ctx.fillText(s, x, y);
+}
+function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+// ---- Input -------------------------------------------------------------------------------
+const down = new Set(), hit = new Set();
+const pressed = code => hit.has(code);
+addEventListener('keydown', e => {
+  startAudio();
+  if (!e.repeat) { down.add(e.code); hit.add(e.code); }
+  if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+});
+addEventListener('keyup', e => down.delete(e.code));
+addEventListener('blur', () => { down.clear(); touches.clear(); });
+const touches = new Map();
+let usedTouch = matchMedia('(pointer: coarse)').matches, buttons = [];
+const UI = { brake: { x: 128, y: 590, r: 96 }, gas: { x: 1152, y: 590, r: 96 }, pause: { x: 1228, y: 48, r: 30 }, horn: { x: 300, y: 630, r: 46 }, retry: { x: 1228, y: 116, r: 30 } };
+function toLogical(e) { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
+canvas.addEventListener('pointerdown', e => {
+  startAudio(); const p = toLogical(e); if (e.pointerType === 'touch') usedTouch = true;
+  try { canvas.setPointerCapture(e.pointerId); } catch (x) {}
+  if (scene === 'play') {
+    const near = (o, pad = 14) => Math.hypot(p.x - o.x, p.y - o.y) < o.r + pad;
+    if (near(UI.pause)) { hit.add('KeyP'); return; }
+    if (near(UI.retry)) { hit.add('KeyR'); return; }
+    if (near(UI.horn)) { hit.add('KeyH'); return; }
+    touches.set(e.pointerId, { x: p.x, y: p.y, role: p.x < W / 2 ? 'brake' : 'gas' });
+    return;
+  }
+  for (let i = buttons.length - 1; i >= 0; i--) { const b = buttons[i]; if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) { b.go(); return; } }
+  if (scene === 'pause') hit.add('KeyP');
+});
+const lift = e => touches.delete(e.pointerId);
+canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
+function controls() {
+  let gas = down.has('ArrowRight') || down.has('KeyD'), brake = down.has('ArrowLeft') || down.has('KeyA');
+  for (const t of touches.values()) { if (t.role === 'gas') gas = true; else brake = true; }
+  return { gas, brake };
+}
+
+// ---- Audio ---------------------------------------------------------------------------------
+let audio = null, muted = false;
+function startAudio() {
+  if (!audio) {
+    try {
+      const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)();
+      const out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume; out.connect(ac.destination);
+      // a two-stroke engine: a square wave through a low-pass with a little wobble
+      const eng = ac.createOscillator(), ef = ac.createBiquadFilter(), eg = ac.createGain();
+      eng.type = 'square'; eng.frequency.value = 40; ef.type = 'lowpass'; ef.frequency.value = 600; eg.gain.value = 0;
+      eng.connect(ef).connect(eg).connect(out); eng.start();
+      const len = ac.sampleRate, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = hash(i) * 2 - 1;
+      audio = { ac, out, eng, ef, eg, noise: buf };
+    } catch (e) { audio = null; return; }
+  }
+  if (audio.ac.state === 'suspended') audio.ac.resume();
+}
+function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
+addEventListener('tune', () => setMuted(muted));
+function tone(freq, dur, type = 'square', vol = 0.3, slide = 0) {
+  if (!audio || muted) return;
+  const t = audio.ac.currentTime, o = audio.ac.createOscillator(), g = audio.ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, freq * slide), t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(audio.out); o.start(t); o.stop(t + dur);
+}
+function noise(vol, dur, freq = 400, type = 'lowpass') {
+  if (!audio || muted) return;
+  const t = audio.ac.currentTime, s = audio.ac.createBufferSource(), f = audio.ac.createBiquadFilter(), g = audio.ac.createGain();
+  s.buffer = audio.noise; f.type = type; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  s.connect(f).connect(g).connect(audio.out); s.start(t, hash(Math.floor(t * 100)) * 0.5); s.stop(t + dur);
+}
+function horn() { tone(392, 0.32, 'square', 0.09); tone(494, 0.32, 'square', 0.07); }
+function soundLoop() {
+  if (!audio) return;
+  const t = audio.ac.currentTime, on = scene === 'play' && state && state.car && !state.car.down;
+  const c = state && state.car, rev = c ? Math.abs(c.wheelV) : 0, g = state && state.gasOn;
+  audio.eng.frequency.setTargetAtTime(32 + rev * 5 + (g ? 22 : 0), t, 0.06);
+  audio.ef.frequency.setTargetAtTime(350 + rev * 40 + (g ? 300 : 0), t, 0.06);
+  audio.eg.gain.setTargetAtTime(on && c.fuel > 0 ? (g ? 0.06 : 0.03) : 0, t, 0.08);
+}
+
+// ---- Saving ----------------------------------------------------------------------------------
+const SAVE_KEY = 'ghat-chadhai-v1';
+const UPS = [['engine', 'Engine', 'More pull up the steep bits'], ['tyres', 'Tyres', 'More grip, also on gravel'], ['susp', 'Suspension', 'Softer ride: bumps shake the load less'], ['tank', 'Fuel tank', 'Go further between fuel cans'], ['ropes', 'Roof ropes', 'The load holds on through jolts']];
+function loadSave() {
+  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && Array.isArray(s.stars)) { while (s.stars.length < STAGES.length) s.stars.push(0); s.up = Object.assign({ engine: 0, tyres: 0, susp: 0, tank: 0, ropes: 0 }, s.up || {}); return s; } } catch (e) {}
+  return { coins: 0, stars: STAGES.map(() => 0), up: { engine: 0, tyres: 0, susp: 0, tank: 0, ropes: 0 }, veh: 'auto' };
+}
+let save = loadSave();
+function keep() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+const unlocked = i => i === 0 || save.stars[i - 1] > 0;
+const scooterOpen = () => save.stars[1] > 0;
+
+// ---- The road ----------------------------------------------------------------------------------
+const DX = 0.5;
+let road = null;
+function buildRoad(si) {
+  const st = STAGES[si], n = Math.ceil((st.len + 120) / DX), h = new Float32Array(n + 1);
+  const spread = (k, cnt, lo, hi) => lo + (hi - lo) * (k + 0.5) / cnt + (rng() - 0.5) * (hi - lo) / cnt * 0.6;
+  const steep = [], culv = [], grav = [], signs = [];
+  for (let k = 0; k < st.steep; k++) steep.push(spread(k, st.steep, 90, st.len - 80));
+  for (let k = 0; k < st.culverts; k++) { let x = spread(k, st.culverts, 55, st.len - 60); for (const s of steep) if (Math.abs(x - s) < 45) x = s + 50; culv.push(x); }
+  for (let k = 0; k < st.gravel; k++) grav.push([spread(k, st.gravel, 120, st.len - 60), 0]); grav.forEach(g => g[1] = g[0] + 22 + rng() * 14);
+  const p1 = rng() * TAU, p2 = rng() * TAU, p3 = rng() * TAU;
+  let y = 0;
+  for (let i = 0; i <= n; i++) {
+    const x = i * DX;
+    let s = x < 20 || x > st.len ? 0 : lerp(st.s0, st.s1, x / st.len);
+    for (const sx of steep) { if (x > sx && x < sx + 20) s += tune.pitch * Math.sin(Math.PI * (x - sx) / 20); else if (x >= sx + 20 && x < sx + 34) s -= tune.pitch * 0.33 * Math.sin(Math.PI * (x - sx - 20) / 14); }
+    y += s * DX;
+    let off = 0;
+    const fade = clamp((x - 20) / 30, 0, 1) * clamp((st.len - x) / 30, 0, 1);
+    off += st.bump * fade * (0.35 * Math.sin(x * 0.8 + p1) + 0.12 * Math.sin(x * 1.9 + p2) + 0.7 * Math.sin(x * 0.21 + p3)); // gentle on the climb, a jolt at speed
+    for (const c of culv) { // a culvert: a ramp up to its stone lip, a sharp drop, then a dip where the water runs
+      const k = tune.kicker;
+      if (x > c - 6 && x <= c) off += k * (x - c + 6) / 6;
+      else if (x > c && x <= c + 1) off += k - (k + 0.3) * (x - c);
+      else if (x > c + 1 && x <= c + 5) off -= 0.3 * (1 - (x - c - 1) / 4);
+    }
+    h[i] = y + off;
+  }
+  for (const sx of steep) signs.push({ x: sx - 22, kind: 'hairpin' });
+  for (let x = 140; x < st.len - 60; x += 290) if (!signs.some(s => Math.abs(s.x - x) < 30)) signs.push({ x, kind: 'horn' });
+  for (const c of culv) signs.push({ x: c - 24, kind: 'bump' });
+  const cans = []; for (let x = 150; x < st.len - 40; x += tune.fuel_gap * st.fuel) cans.push({ x: x + (rng() - 0.5) * 30, got: false });
+  const miles = []; for (let x = tune.milestone_gap; x < st.len - 40; x += tune.milestone_gap) miles.push({ x, passed: false });
+  return { st, h, n, steep, culv, grav, signs, cans, miles, len: st.len };
+}
+function ground(x) { const f = x / DX, i = Math.floor(f); if (i < 0) return road.h[0] + x * 0.0; if (i >= road.n) return road.h[road.n]; const t = f - i; return road.h[i] * (1 - t) + road.h[i + 1] * t; }
+function slope(x) { return (ground(x + 0.25) - ground(x - 0.25)) / 0.5; }
+const onGravel = x => road.grav.some(g => x >= g[0] && x <= g[1]);
+
+// ---- The run's state ------------------------------------------------------------------------------
+let scene, state, mapSel = 0, shopSel = 0;
+function upgradeK(name) { return save.up[name] || 0; }
+function reset(si = state ? state.stage : 0) {
+  seed = (Number(params.get('seed')) || CONFIG.seed) + si * 101;
+  road = buildRoad(si);
+  const vk = save.veh === 'scooter' && scooterOpen() ? 'scooter' : 'auto', V = VEH[vk];
+  const tank = 100 * (1 + tune.up_tank * upgradeK('tank'));
+  state = {
+    t: 0, stage: si, veh: vk, score: 0, gained: '', retries: 0, mood: 1, joltNow: 0, gasOn: false,
+    load: V.load.map(l => Object.assign({ left: 1, wob: 0, gone: false }, l)), flying: [], dust: [], msg: null,
+    tank, save: { x: 6, fuel: tank }, arrived: false, arriveT: 0, outT: 0, tipT: 0, downT: 0, hint: 0, airT: 0, best: 0,
+    pay: null, newStars: 0, maxX: 0, cam: { x: 0, y: 0, s: tune.zoom },
+  };
+  placeCar(6, tank);
+}
+function placeCar(x, fuel) {
+  const V = VEH[state.veh], s = slope(x + 0.5), a = Math.atan(s);
+  const y = ground(x) + V.rest + V.wheelR - V.rear[1] + 0.05;
+  state.car = { x, y, a, vx: 0, vy: 0, w: 0, fuel, wheels: [{ L: V.rest, spin: 0, on: false }, { L: V.rest, spin: 0, on: false }], wheelV: 0, down: false, onGround: false };
+  state.cam.x = x + tune.look_ahead; state.cam.y = y;
+}
+function say(s, t = 1.6, c = '#fff2b0') { state.msg = { s, t, c }; }
+
+// ---- Physics ---------------------------------------------------------------------------------------
+function physics(dt, inp) {
+  const S = state, c = S.car, V = VEH[S.veh], g = tune.gravity, m = V.mass, I = tune.inertia * V.mass;
+  const mu = tune.grip * (1 + tune.up_tyres * upgradeK('tyres'));
+  const pull = tune.engine * V.engine * (1 + tune.up_engine * upgradeK('engine')), top = tune.top_speed * V.top * (1 + tune.up_engine * 0.5 * upgradeK('engine'));
+  const fx = Math.cos(c.a), fy = Math.sin(c.a), ux = -fy, uy = fx;
+  let ax = 0, ay = -g, aw = 0, contacts = 0, springSum = 0;
+  const fuelOk = c.fuel > 0, gas = inp.gas && fuelOk && !c.down, brake = inp.brake && !c.down;
+  [V.rear, V.front].forEach((an, wi) => {
+    const wh = c.wheels[wi], r = wi === 0 ? V.wheelR : V.frontR;
+    const ox = c.x + fx * an[0] + ux * an[1], oy = c.y + fy * an[0] + uy * an[1];
+    // where along the spring the wheel meets the road (two Newton steps from full stretch)
+    let L = V.rest, touching = false;
+    for (let it = 0; it < 3; it++) {
+      const cx = ox - ux * L, cy = oy - uy * L, s = slope(cx), re = r * Math.sqrt(1 + s * s);
+      const f = cy - ground(cx) - re;
+      if (it === 0 && f > 0) break;
+      touching = true; const df = -uy + s * ux; if (Math.abs(df) < 0.05) break; L -= f / df;
+    }
+    if (!touching || L > V.rest) { wh.L = V.rest; wh.on = false; wh.spin += wh.vt / r * dt * 0.98 || 0; return; }
+    contacts++; wh.on = true;
+    L = clamp(L, V.rest - tune.travel - 0.12, V.rest); wh.L = L; // the solve can overshoot; the wheel never leaves its travel
+    const comp = V.rest - L, over = Math.max(0, comp - tune.travel);
+    const rx = ox - c.x, ry = oy - c.y, vax = c.vx - c.w * ry, vay = c.vy + c.w * rx;
+    const rate = -(vax * ux + vay * uy);
+    let Fs = tune.spring * Math.min(comp, tune.travel) + tune.damper * rate + over * tune.spring * 10;
+    if (Fs < 0) Fs = 0;
+    ax += ux * Fs / m; ay += uy * Fs / m; aw += (rx * uy * Fs - ry * ux * Fs) / I;
+    springSum += Fs / m;
+    // the tyre on the road: pull, brakes and rolling
+    const cx = ox - ux * L, cy = oy - uy * L, s = slope(cx), nl = Math.sqrt(1 + s * s), tx = 1 / nl, ty = s / nl, nx = -ty, ny = tx;
+    const px = cx - nx * r, py = cy - ny * r, prx = px - c.x, pry = py - c.y;
+    const vt = (c.vx - c.w * pry) * tx + (c.vy + c.w * prx) * ty;
+    wh.vt = vt;
+    const grip = mu * (onGravel(cx) ? tune.gravel_grip : 1) * Fs;
+    let Ft = 0;
+    if (wi === 0 && gas) Ft += pull * m * Math.max(0, 1 - Math.max(0, vt) / top);
+    if (brake) { if (vt > 0.4) Ft -= tune.brake * m * 0.5; else if (wi === 0) Ft -= tune.reverse * m; }
+    Ft -= vt * tune.roll_drag * m * 0.5;
+    if (!gas && !brake && Math.abs(vt) < 1.2) Ft -= (vt * 30 + Math.sign(vt) * 0.5) * m * 0.5; // the hand brake holds you when you stop on the hill
+    Ft = clamp(Ft, -grip, grip);
+    ax += tx * Ft / m; ay += ty * Ft / m; aw += (prx * ty * Ft - pry * tx * Ft) / I;
+    if (wi === 0 && gas) aw += Ft * tune.wheelie / I; // the engine's pull lifts the nose
+    wh.spin += vt / r * dt;
+    if (onGravel(cx) && Math.abs(vt) > 2 && (gas || brake)) S.dust.push({ x: px, y: py, vx: -vt * 0.2, vy: 1 + hash(S.dust.length + (S.t * 977 | 0)) * 1.5, t: 0.6 });
+  });
+  c.onGround = contacts > 0;
+  if (!contacts) { aw += ((inp.brake ? 1 : 0) - (inp.gas ? 1 : 0)) * tune.air_turn * V.turn; aw -= c.w * tune.air_drag; }
+  // the body touching the road: bumpers push off, the roof means it has tipped
+  const pts = [[-V.width / 2, -0.15, 0], [V.width / 2, -0.15, 0], [-V.width / 2 + 0.15, V.height - 0.45, 1], [V.width / 2 - 0.25, V.height - 0.45, 1], [0, V.height - 0.35, 1]];
+  let roof = false;
+  for (const [lx, ly, top_] of pts) {
+    const qx = c.x + fx * lx + ux * ly, qy = c.y + fy * lx + uy * ly, depth = ground(qx) - qy;
+    if (depth > 0) {
+      if (top_) roof = true;
+      const s = slope(qx), nl = Math.sqrt(1 + s * s), nx = -s / nl, ny = 1 / nl, rx = qx - c.x, ry = qy - c.y;
+      const vqx = c.vx - c.w * ry, vqy = c.vy + c.w * rx, vn = vqx * nx + vqy * ny, vtt = vqx * ny - vqy * nx;
+      const Fn = 160 * depth - Math.min(0, vn) * 14, Fx = nx * Fn - ny * vtt * 3, Fy = ny * Fn + nx * vtt * 3;
+      ax += Fx; ay += Fy; aw += (rx * Fy - ry * Fx) / I;
+    }
+  }
+  c.vx += ax * dt; c.vy += ay * dt; c.w = clamp(c.w + aw * dt, -9, 9);
+  const sp = Math.hypot(c.vx, c.vy); if (sp > 30) { c.vx *= 30 / sp; c.vy *= 30 / sp; }
+  c.x += c.vx * dt; c.y += c.vy * dt; c.a += c.w * dt;
+  c.wheelV = (c.wheels[0].vt || 0);
+  return { springSum, roof, contacts };
+}
+
+// ---- Updating the run ---------------------------------------------------------------------------------
+function follow(S) { // the camera eases after the vehicle, once per game step, and pulls back at speed
+  const c = S.car, V = VEH[S.veh], sp = Math.hypot(c.vx, c.vy), top = tune.top_speed * V.top;
+  const tgtS = lerp(tune.zoom, tune.zoom_fast, clamp(sp / top, 0, 1));
+  S.cam.s += (tgtS - S.cam.s) * 0.05; S.cam.x += (c.x + tune.look_ahead - S.cam.x) * 0.15; S.cam.y += (c.y + 0.6 - S.cam.y) * 0.12;
+}
+function update(dt) {
+  const S = state, c = S.car, V = VEH[S.veh], st = road.st;
+  follow(S);
+  const inp = controls();
+  S.t += dt; S.gasOn = inp.gas;
+  if (S.msg && (S.msg.t -= dt) <= 0) S.msg = null;
+  if (pressed('KeyH')) { horn(); events.push({ type: 'horn', t: S.t }); }
+  if (S.arrived) { S.arriveT += dt; c.vx *= 0.96; physics(dt, { gas: false, brake: true }); if (S.arriveT > 1.6) finish(); return; }
+  // tipped over or out of fuel: back to the last milestone (a staged failure, never the stage)
+  if (c.down) { S.downT -= dt; if (S.downT <= 0) backToMilestone(); else { const n = tune.substeps; for (let i = 0; i < n; i++) physics(dt / n, { gas: false, brake: false }); } return; }
+  if (pressed('KeyR')) { knockDown('You went back to the milestone'); return; }
+  // fuel
+  if (c.fuel > 0) { c.fuel -= (tune.fuel_idle + (inp.gas ? tune.fuel_gas : 0)) * dt; if (c.fuel <= 0) { c.fuel = 0; say('Out of fuel! Roll on to a can, or R for the milestone', 3, '#ffb37a'); } }
+  // physics in small steps; the springs' load and the body's spin say how hard the ride was
+  let maxG = 0, roof = false, contacts = 0;
+  const n = tune.substeps;
+  for (let i = 0; i < n; i++) { const r = physics(dt / n, inp); maxG = Math.max(maxG, r.springSum / tune.gravity); roof = roof || r.roof; contacts = Math.max(contacts, r.contacts); }
+  const thr = tune.jolt_g * (1 + tune.up_susp * upgradeK('susp'));
+  let jolt = Math.min(tune.jolt_cap, Math.max(0, maxG - thr)) * dt * tune.jolt_rate + Math.max(0, Math.abs(c.w) - tune.jolt_spin) * 0.12 * dt; // a hard landing counts up to the cap
+  S.joltNow = jolt; S.joltShow = Math.max((S.joltShow || 0) * Math.exp(-dt * 2.5), Math.min(1, jolt * 25));
+  if (jolt > 0.004) {
+    const ropes = Math.max(0.1, 1 - tune.up_ropes * upgradeK('ropes'));
+    S.mood = Math.max(0, S.mood - jolt * tune.mood_loss);
+    for (const l of S.load) if (!l.gone) {
+      l.left -= jolt * tune.load_loss * ropes / l.hold; l.wob = Math.min(1, l.wob + jolt * 3);
+      if (l.left <= 0) loseItem(l);
+    }
+    if (jolt > 0.05) { noise(0.25, 0.25, 260); tone(90, 0.15, 'triangle', 0.1); } else if (jolt > 0.015) noise(0.08, 0.12, 900, 'bandpass');
+    events.push({ type: 'jolt', amount: +jolt.toFixed(3), t: S.t });
+    if (S.hint < 2 && jolt > 0.03) { S.hint = 2; say('Ouch! Hard bumps loosen the luggage', 1.8, '#ffb37a'); }
+  } else if (contacts && Math.abs(c.w) < 1) S.mood = Math.min(1, S.mood + tune.mood_recover * dt);
+  for (const l of S.load) l.wob = Math.max(0, l.wob - dt * 1.5);
+  // tipping: on its back, or the roof on the road
+  const rel = Math.abs(wrapPi(c.a - Math.atan(slope(c.x))));
+  if (roof || rel > tune.tip_angle) { S.tipT += dt; if (S.tipT > tune.tip_time) { knockDown('Tipped over!'); return; } } else S.tipT = 0;
+  // out of fuel and stopped
+  if (c.fuel <= 0 && Math.hypot(c.vx, c.vy) < 0.4) { S.outT += dt; if (S.outT > 2.5) { knockDown('Out of fuel'); return; } } else S.outT = 0;
+  // hints for the first minute
+  if (!contacts) S.airT += dt; else S.airT = 0;
+  if (S.hint < 1 && c.x > 40) S.hint = 1;
+  if (contacts && inp.gas && c.a - Math.atan(slope(c.x)) > 0.55 && S.hint < 3) { S.hint = 3; say('Nose up! Ease off the gas, a tap of brake brings it down', 2.2, '#9fe6ff'); }
+  if (S.airT > 0.35 && S.hint < 4) { S.hint = 4; say('In the air: gas tips the nose down, brake tips it up', 2.2, '#9fe6ff'); }
+  // fuel cans, milestones, the finish
+  for (const cn of road.cans) if (!cn.got && Math.abs(cn.x - c.x) < 1.4 && Math.abs(ground(cn.x) + 0.4 - c.y) < 2) { cn.got = true; c.fuel = S.tank; say('Fuel! Tank full', 1.2, '#9effa0'); tone(660, 0.1, 'triangle', 0.2); tone(990, 0.15, 'triangle', 0.15); events.push({ type: 'fuel', t: S.t }); }
+  for (const ms of road.miles) if (!ms.passed && c.x > ms.x) {
+    ms.passed = true; S.save = { x: ms.x + 1, fuel: Math.max(c.fuel, S.tank * tune.retry_fuel) };
+    say(`Milestone: ${Math.round(st.len - ms.x)} m to ${st.place} · passengers ${S.mood > 0.66 ? 'happy' : S.mood > 0.33 ? 'grumbling' : 'cross'}`, 2, '#ffffff'); tone(523, 0.12, 'triangle', 0.15); tone(784, 0.2, 'triangle', 0.12); events.push({ type: 'milestone', x: ms.x, t: S.t });
+  }
+  S.maxX = Math.max(S.maxX, c.x);
+  if (c.x >= road.len) { S.arrived = true; say(`Welcome to ${st.place}!`, 2, '#ffe27a'); horn(); events.push({ type: 'arrive', t: S.t }); }
+  // flying luggage and dust
+  for (let i = S.flying.length - 1; i >= 0; i--) { const f = S.flying[i]; f.vy -= tune.gravity * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.a += f.w * dt; if (f.y < ground(f.x) + f.h / 2) { f.y = ground(f.x) + f.h / 2; f.vx *= 0.5; f.vy = Math.abs(f.vy) * 0.25; f.w *= 0.5; } f.t -= dt; if (f.t <= 0) S.flying.splice(i, 1); }
+  for (let i = S.dust.length - 1; i >= 0; i--) { const d = S.dust[i]; d.t -= dt; d.x += d.vx * dt; d.y += d.vy * dt; if (d.t <= 0) S.dust.splice(i, 1); }
+  if (S.dust.length > 60) S.dust.splice(0, S.dust.length - 60);
+}
+function loseItem(l) {
+  const S = state, c = S.car; l.gone = true;
+  const fx = Math.cos(c.a), fy = Math.sin(c.a), ux = -fy, uy = fx, V = VEH[S.veh];
+  S.flying.push({ kind: l.kind, w0: l.w, h: l.h, x: c.x + fx * l.x + ux * (V.height - 0.2), y: c.y + fy * l.x + uy * (V.height - 0.2), vx: c.vx * 0.6 - 1 - rng() * 2, vy: 3 + rng() * 2, a: c.a, w: (rng() - 0.5) * 8, t: 6 });
+  say(`The ${l.kind} fell off!`, 1.8, '#ff9a7a'); noise(0.3, 0.3, 300); events.push({ type: 'lost', kind: l.kind, t: S.t });
+}
+function knockDown(why) {
+  const S = state; if (S.car.down) return;
+  S.car.down = true; S.downT = tune.retry_time; S.retries++; S.mood = Math.max(0, S.mood - 0.15);
+  say(why + ' Back to the milestone...', tune.retry_time, '#ff9a7a'); noise(0.4, 0.5, 200); events.push({ type: 'retry', why: why.slice(0, 8), t: S.t, x: +S.car.x.toFixed(1), a: +S.car.a.toFixed(2), slope: +slope(S.car.x).toFixed(2), gravel: onGravel(S.car.x) });
+}
+function backToMilestone() { const S = state; placeCar(S.save.x, Math.max(S.save.fuel, S.tank * tune.retry_fuel)); S.tipT = 0; S.outT = 0; say('Off you go again', 1.2); }
+function finish() {
+  const S = state, st = road.st; if (S.pay) return;
+  const kept = S.load.filter(l => !l.gone), all = kept.length === S.load.length;
+  const cargo = kept.reduce((a, l) => a + l.value, 0), tip = Math.round(st.tip * S.mood), cost = S.retries * tune.retry_cost;
+  const par = Math.round(road.len / tune.par_speed), onTime = S.t <= par, bonus = onTime ? tune.time_bonus : 0;
+  const total = Math.max(0, st.fare + cargo + tip + bonus - cost);
+  let stars = 1; if (kept.length >= Math.ceil(S.load.length * 2 / 3) && S.mood >= 0.5) stars = 2; if (all && S.mood >= 0.75) stars = 3;
+  S.pay = { fare: st.fare, cargo, kept: kept.length, of: S.load.length, tip, cost, total, par, bonus, time: Math.round(S.t) }; S.newStars = stars; S.score = total;
+  save.coins += total; if (stars > save.stars[S.stage]) save.stars[S.stage] = stars; keep();
+  S.gained = `${stars} star${stars > 1 ? 's' : ''} · Rs ${total}`;
+  events.push({ type: 'end', total, stars, t: S.t });
+  try { dispatchEvent(new CustomEvent('pyg:level', { detail: { level: S.stage + 1, label: 'stage ' + (S.stage + 1) } })); } catch (e) {}
+  tone(523, 0.2, 'triangle', 0.2); tone(659, 0.25, 'triangle', 0.18); tone(784, 0.5, 'triangle', 0.16);
+  scene = 'results'; buttons = [];
+}
+
+// ---- Drawing the world --------------------------------------------------------------------------------
+const REG = {
+  shimla: { sky: ['#8fc3ea', '#d6ecf7'], far: '#7d9cc0', mid: '#4f7a5a', near: '#38553c', earth: '#6b5a47', rock: '#57493b', name: 'Shimla' },
+  munnar: { sky: ['#9fd1c9', '#e4f2e6'], far: '#88b0a6', mid: '#4f9a5e', near: '#3b7a45', earth: '#7a4f32', rock: '#5e3e29', name: 'Munnar' },
+  darjeeling: { sky: ['#f6b98a', '#fde6c8'], far: '#9a8cb4', mid: '#5c7f6a', near: '#3f5f4c', earth: '#6a5546', rock: '#4f4038', name: 'Darjeeling' },
+};
+let CAMV = { x: 0, y: 0, s: 44 };
+const SX = x => W / 2 + (x - CAMV.x) * CAMV.s, SY = y => H * 0.6 - (y - CAMV.y) * CAMV.s;
+function ridge(x, k, amp, oct) { let v = 0; for (let i = 0; i < oct; i++) { const f = Math.pow(2.1, i); v += Math.sin(x * k * f + hash(i * 31 + amp | 0) * TAU) / f; } return v * amp; }
+function drawSky(R) {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, R.sky[0]); g.addColorStop(1, R.sky[1]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const rg = road.st.region, cx = CAMV.x, cy = CAMV.y;
+  if (rg === 'darjeeling') { // the snow peak at dawn, far away
+    const px = W * 0.72 - cx * 0.6, py = 250 + cy * 0.6;
+    ctx.fillStyle = '#c9c3dd'; ctx.beginPath(); ctx.moveTo(px - 520, py + 120); ctx.lineTo(px - 160, py - 60); ctx.lineTo(px - 60, py - 150); ctx.lineTo(px + 40, py - 110); ctx.lineTo(px + 170, py - 40); ctx.lineTo(px + 560, py + 120); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(px - 200, py - 30); ctx.lineTo(px - 60, py - 150); ctx.lineTo(px + 40, py - 110); ctx.lineTo(px + 120, py - 60); ctx.lineTo(px + 50, py - 70); ctx.lineTo(px - 10, py - 50); ctx.lineTo(px - 90, py - 75); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,220,180,0.5)'; ctx.beginPath(); ctx.arc(W * 0.18, 150, 46, 0, TAU); ctx.fill();
+  } else { ctx.fillStyle = 'rgba(255,250,220,0.85)'; ctx.beginPath(); ctx.arc(W * 0.82, 110, 38, 0, TAU); ctx.fill(); }
+  // three layers of hills, each moving slower the further it is
+  const layers = [[0.12, R.far, 330, 70, 0.0021], [0.3, R.mid, 410, 85, 0.0034], [0.55, R.near, 500, 70, 0.005]];
+  for (const [p, col, base_, amp, k] of layers) {
+    const off = cx * CAMV.s * p, yo = clamp(cy * CAMV.s * p * 0.25, -60, 200);
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, H);
+    for (let sx = 0; sx <= W; sx += 16) ctx.lineTo(sx, base_ + yo + ridge(sx + off, k, amp, 3));
+    ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+    if (p > 0.2) drawLayerDetail(rg, p, off, yo, base_, amp, k);
+  }
+  if (rg === 'munnar') { const g2 = ctx.createLinearGradient(0, 360, 0, 520); g2.addColorStop(0, 'rgba(255,255,255,0)'); g2.addColorStop(0.5, 'rgba(255,255,255,0.45)'); g2.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g2; ctx.fillRect(0, 360, W, 160); } // morning mist
+}
+function drawLayerDetail(rg, p, off, yo, base_, amp, k) { // trees, tea rows and houses on the nearer hills
+  const gap = p > 0.4 ? 70 : 110, first = Math.floor(off / gap) - 1;
+  for (let i = first; i < first + W / gap + 3; i++) {
+    const sx = i * gap - off + hash(i * 7 + (p * 100 | 0)) * gap * 0.6, gy = base_ + yo + ridge(sx + off, k, amp, 3), sc = p > 0.4 ? 1 : 0.6, hv = hash(i * 13 + 5);
+    if (rg === 'shimla') {
+      if (hv < 0.22 && p < 0.4) { // a house with a tin roof
+        ctx.fillStyle = '#e8dcc8'; ctx.fillRect(sx - 14 * sc, gy - 18 * sc, 28 * sc, 18 * sc);
+        ctx.fillStyle = hv < 0.1 ? '#b8302a' : '#3a7a4a'; ctx.beginPath(); ctx.moveTo(sx - 18 * sc, gy - 18 * sc); ctx.lineTo(sx, gy - 30 * sc); ctx.lineTo(sx + 18 * sc, gy - 18 * sc); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#5a4a3a'; ctx.fillRect(sx - 4 * sc, gy - 10 * sc, 7 * sc, 10 * sc);
+      } else { // a deodar
+        ctx.fillStyle = p > 0.4 ? '#1f3d2a' : '#2c5236'; const h_ = (40 + hv * 30) * sc;
+        for (let j = 0; j < 4; j++) { const w_ = (16 - j * 3) * sc, yy = gy - j * h_ / 4.4; ctx.beginPath(); ctx.moveTo(sx - w_, yy); ctx.lineTo(sx, yy - h_ / 2.6); ctx.lineTo(sx + w_, yy); ctx.closePath(); ctx.fill(); }
+      }
+    } else if (rg === 'munnar') {
+      if (hv < 0.3) { ctx.strokeStyle = '#6a5a4a'; ctx.lineWidth = 2 * sc; ctx.beginPath(); ctx.moveTo(sx, gy); ctx.lineTo(sx, gy - 60 * sc); ctx.stroke(); ctx.fillStyle = '#4c7a4a'; ctx.beginPath(); ctx.ellipse(sx, gy - 62 * sc, 12 * sc, 18 * sc, 0, 0, TAU); ctx.fill(); } // a silver oak
+      ctx.fillStyle = p > 0.4 ? '#2f7a3c' : '#4a9a52'; // rows of tea bushes along the slope
+      for (let j = 0; j < 5; j++) { ctx.beginPath(); ctx.ellipse(sx + j * 12 * sc - 24 * sc, gy + 4 * sc, 9 * sc, 6 * sc, 0, Math.PI, TAU); ctx.fill(); }
+    } else {
+      if (hv < 0.25 && p < 0.4) { // prayer flags on a string
+        const cols = ['#2a6fd6', '#f2f2f2', '#d63a2a', '#2fa84a', '#f2c22a'];
+        ctx.strokeStyle = '#7a6a5a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sx - 30, gy - 40); ctx.quadraticCurveTo(sx, gy - 28, sx + 30, gy - 40); ctx.stroke();
+        for (let j = 0; j < 6; j++) { const fx_ = sx - 26 + j * 10, fy_ = gy - 38 + Math.sin(j / 5 * Math.PI) * 8; ctx.fillStyle = cols[j % 5]; ctx.fillRect(fx_, fy_, 7, 8); }
+      } else { ctx.fillStyle = p > 0.4 ? '#24412f' : '#35604a'; const h_ = (36 + hv * 26) * sc; ctx.beginPath(); ctx.moveTo(sx - 10 * sc, gy); ctx.lineTo(sx, gy - h_); ctx.lineTo(sx + 10 * sc, gy); ctx.closePath(); ctx.fill(); } // a cryptomeria
+    }
+  }
+}
+function drawRoad(R) {
+  const x0 = CAMV.x - W / 2 / CAMV.s - 2, x1 = CAMV.x + W / 2 / CAMV.s + 2, step = 0.5;
+  // the hillside under the road
+  ctx.fillStyle = R.earth; ctx.beginPath(); ctx.moveTo(SX(x0), H + 10);
+  for (let x = x0; x <= x1; x += step) ctx.lineTo(SX(x), SY(ground(x)));
+  ctx.lineTo(SX(x1), H + 10); ctx.closePath(); ctx.fill();
+  // rock strata below the surface
+  ctx.strokeStyle = R.rock; ctx.lineWidth = 3;
+  for (let d = 1.2; d < 8; d += 1.7) { ctx.beginPath(); for (let x = x0; x <= x1; x += 1) { const y = SY(ground(x) - d - Math.sin(x * 0.37 + d) * 0.3); x === x0 ? ctx.moveTo(SX(x), y) : ctx.lineTo(SX(x), y); } ctx.stroke(); }
+  // the tarmac
+  ctx.strokeStyle = '#3c3f44'; ctx.lineWidth = 0.42 * CAMV.s; ctx.lineJoin = 'round'; ctx.beginPath();
+  for (let x = x0; x <= x1; x += step) { const y = SY(ground(x)) + 0.18 * CAMV.s; x === x0 ? ctx.moveTo(SX(x), y) : ctx.lineTo(SX(x), y); } ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 2; ctx.setLineDash([14, 12]); ctx.beginPath();
+  for (let x = x0; x <= x1; x += step) { const y = SY(ground(x)) + 0.06 * CAMV.s; x === x0 ? ctx.moveTo(SX(x), y) : ctx.lineTo(SX(x), y); } ctx.stroke(); ctx.setLineDash([]);
+  // gravel from a landslide
+  for (const [g0, g1] of road.grav) { if (g1 < x0 || g0 > x1) continue; for (let x = Math.max(g0, x0); x < Math.min(g1, x1); x += 0.25) { const hv = hash(x * 4 | 0); ctx.fillStyle = hv < 0.5 ? '#8a7258' : '#a58c6c'; ctx.beginPath(); ctx.arc(SX(x + hv * 0.2), SY(ground(x)) - 1 - hv * 4, 2 + hv * 3, 0, TAU); ctx.fill(); } }
+  // kerb stones along the outer edge, yellow and black
+  const k0 = Math.floor(x0 / 2) * 2;
+  for (let x = k0; x < x1; x += 2) {
+    const y = ground(x + 0.4), a = Math.atan(slope(x + 0.4));
+    ctx.save(); ctx.translate(SX(x + 0.4), SY(y) + 0.42 * CAMV.s); ctx.rotate(-a);
+    ctx.fillStyle = (x / 2) % 2 ? '#f2c21a' : '#1c1c1c'; ctx.fillRect(-0.35 * CAMV.s, -0.08 * CAMV.s, 0.7 * CAMV.s, 0.22 * CAMV.s); ctx.restore();
+  }
+  // the toy train line beside the road (Darjeeling)
+  if (road.st.region === 'darjeeling') {
+    ctx.strokeStyle = '#5a4a40'; ctx.lineWidth = 2;
+    for (let x = Math.floor(x0); x < x1; x += 1) { const y = SY(ground(x)) + 0.62 * CAMV.s; ctx.beginPath(); ctx.moveTo(SX(x), y - 3); ctx.lineTo(SX(x) + 6, y + 3); ctx.stroke(); }
+    ctx.strokeStyle = '#8a8a90'; ctx.lineWidth = 2.5; ctx.beginPath();
+    for (let x = x0; x <= x1; x += 1) { const y = SY(ground(x)) + 0.62 * CAMV.s; x === x0 ? ctx.moveTo(SX(x), y) : ctx.lineTo(SX(x), y); } ctx.stroke();
+  }
+  // signs, milestones, fuel cans and the finish
+  for (const sg of road.signs) if (sg.x > x0 - 3 && sg.x < x1 + 3) drawSign(sg);
+  for (const ms of road.miles) if (ms.x > x0 - 2 && ms.x < x1 + 2) drawMilestone(ms.x, Math.round(road.len - ms.x), ms.passed);
+  for (const cn of road.cans) if (!cn.got && cn.x > x0 - 2 && cn.x < x1 + 2) drawCan(SX(cn.x), SY(ground(cn.x)), CAMV.s, state.t);
+  if (road.len > x0 - 8 && road.len < x1 + 8) drawGate(road.len, road.st.place);
+  if (x0 < 8) drawStand(1.5);
+}
+function drawSign(sg) {
+  const s = CAMV.s, x = SX(sg.x), y = SY(ground(sg.x));
+  ctx.fillStyle = '#6a6a6a'; ctx.fillRect(x - 0.04 * s, y - 2.2 * s, 0.08 * s, 2.2 * s);
+  if (sg.kind === 'hairpin') {
+    ctx.save(); ctx.translate(x, y - 2.3 * s); ctx.rotate(Math.PI / 4); ctx.fillStyle = '#f2c21a'; ctx.fillRect(-0.42 * s, -0.42 * s, 0.84 * s, 0.84 * s); ctx.strokeStyle = '#1c1c1c'; ctx.lineWidth = 0.05 * s; ctx.strokeRect(-0.36 * s, -0.36 * s, 0.72 * s, 0.72 * s); ctx.restore();
+    ctx.strokeStyle = '#1c1c1c'; ctx.lineWidth = 0.08 * s; ctx.beginPath(); ctx.moveTo(x - 0.15 * s, y - 2.05 * s); ctx.lineTo(x - 0.15 * s, y - 2.45 * s); ctx.arc(x, y - 2.45 * s, 0.15 * s, Math.PI, 0); ctx.lineTo(x + 0.15 * s, y - 2.15 * s); ctx.stroke(); // a hairpin arrow
+    ctx.fillStyle = '#1c1c1c'; ctx.beginPath(); ctx.moveTo(x + 0.05 * s, y - 2.2 * s); ctx.lineTo(x + 0.25 * s, y - 2.2 * s); ctx.lineTo(x + 0.15 * s, y - 2.05 * s); ctx.closePath(); ctx.fill();
+  } else {
+    ctx.fillStyle = sg.kind === 'horn' ? '#f4f0e6' : '#f2c21a'; rrect(x - 0.9 * s, y - 2.9 * s, 1.8 * s, 0.8 * s, 0.1 * s); ctx.fill(); ctx.strokeStyle = '#1c1c1c'; ctx.lineWidth = 0.04 * s; ctx.stroke();
+    text(sg.kind === 'horn' ? 'HORN PLEASE' : 'BUMP AHEAD', x, y - 2.5 * s, Math.max(9, 0.26 * s), '#1c1c1c', 'center', '800');
+  }
+}
+function drawStand(xw) { // the auto stand on the plains, where the stage starts
+  const s = CAMV.s, x = SX(xw), y = SY(ground(xw));
+  ctx.fillStyle = '#7a8a96'; ctx.fillRect(x - 3.2 * s, y - 2.6 * s, 0.14 * s, 2.6 * s); ctx.fillRect(x + 0.4 * s, y - 2.6 * s, 0.14 * s, 2.6 * s);
+  ctx.fillStyle = '#2f6fa8'; ctx.beginPath(); ctx.moveTo(x - 3.6 * s, y - 2.5 * s); ctx.lineTo(x + 0.9 * s, y - 2.5 * s); ctx.lineTo(x + 0.6 * s, y - 2.95 * s); ctx.lineTo(x - 3.3 * s, y - 2.95 * s); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ffd21f'; rrect(x - 2.6 * s, y - 3.6 * s, 2.6 * s, 0.6 * s, 0.1 * s); ctx.fill();
+  text('AUTO STAND', x - 1.3 * s, y - 3.3 * s, Math.max(10, 0.32 * s), '#1c1c1c', 'center', '800');
+  ctx.fillStyle = '#8a6a4a'; ctx.fillRect(x - 2.8 * s, y - 0.55 * s, 1.8 * s, 0.12 * s); ctx.fillRect(x - 2.7 * s, y - 0.55 * s, 0.1 * s, 0.55 * s); ctx.fillRect(x - 1.15 * s, y - 0.55 * s, 0.1 * s, 0.55 * s); // a bench
+}
+function drawMilestone(xw, left, passed) { // a white stone with a yellow top
+  const s = CAMV.s, x = SX(xw), y = SY(ground(xw));
+  ctx.fillStyle = '#f4f2ec'; ctx.beginPath(); ctx.moveTo(x - 0.3 * s, y); ctx.lineTo(x - 0.3 * s, y - 0.75 * s); ctx.arc(x, y - 0.75 * s, 0.3 * s, Math.PI, 0); ctx.lineTo(x + 0.3 * s, y); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = passed ? '#6fd06a' : '#f2c21a'; ctx.beginPath(); ctx.arc(x, y - 0.75 * s, 0.3 * s, Math.PI, 0); ctx.closePath(); ctx.fill();
+  text(String(left), x, y - 0.45 * s, Math.max(9, 0.22 * s), '#333', 'center', '800');
+  text('m', x, y - 0.22 * s, Math.max(8, 0.16 * s), '#555', 'center', '700');
+}
+function drawCan(x, y, s, t) { // a red jerry can, bobbing
+  const b = Math.sin(t * 4) * 0.05 * s; y -= 0.7 * s + b;
+  ctx.fillStyle = '#d6332a'; rrect(x - 0.28 * s, y - 0.36 * s, 0.56 * s, 0.72 * s, 0.07 * s); ctx.fill();
+  ctx.strokeStyle = '#8a1a14'; ctx.lineWidth = 0.05 * s; ctx.beginPath(); ctx.moveTo(x - 0.2 * s, y - 0.26 * s); ctx.lineTo(x + 0.2 * s, y + 0.26 * s); ctx.moveTo(x + 0.2 * s, y - 0.26 * s); ctx.lineTo(x - 0.2 * s, y + 0.26 * s); ctx.stroke();
+  ctx.fillStyle = '#2a2a2a'; ctx.fillRect(x + 0.08 * s, y - 0.48 * s, 0.14 * s, 0.14 * s); ctx.fillRect(x - 0.22 * s, y - 0.46 * s, 0.24 * s, 0.08 * s);
+}
+function drawGate(xw, place) { // the welcome arch at the hill station, with bunting
+  const s = CAMV.s, x = SX(xw), y = SY(ground(xw));
+  ctx.fillStyle = '#c8b9a0'; ctx.fillRect(x - 3.2 * s, y - 4.2 * s, 0.4 * s, 4.2 * s); ctx.fillRect(x + 2.8 * s, y - 4.2 * s, 0.4 * s, 4.2 * s);
+  ctx.fillStyle = '#7a2a2a'; rrect(x - 3.6 * s, y - 5.2 * s, 7.2 * s, 1.1 * s, 0.2 * s); ctx.fill();
+  text('Welcome to ' + place, x, y - 4.65 * s, Math.max(12, 0.48 * s), '#ffe9b0', 'center', '800');
+  const cols = ['#e84a5f', '#f5a623', '#3fb6a8', '#7b5cd6', '#ffd447'];
+  for (let i = 0; i < 12; i++) { const bx = x - 3 * s + i * 0.52 * s, by = y - 3.9 * s + Math.sin(i / 11 * Math.PI) * 0.4 * s; ctx.fillStyle = cols[i % 5]; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + 0.4 * s, by); ctx.lineTo(bx + 0.2 * s, by + 0.4 * s); ctx.closePath(); ctx.fill(); }
+}
+
+// ---- The vehicles, drawn in body units (metres, y up) -----------------------------------------------------
+function face(x, y, r, mood, skin, hair) { // a passenger's face: the mouth shows the mood
+  ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  ctx.fillStyle = hair; ctx.beginPath(); ctx.arc(x, y + r * 0.25, r * 1.02, 0.15 * Math.PI, 0.85 * Math.PI); ctx.fill();
+  ctx.fillStyle = '#1a1a1a'; ctx.beginPath(); ctx.arc(x + r * 0.35, y + r * 0.05, r * 0.12, 0, TAU); ctx.fill();
+  ctx.strokeStyle = '#3a1a14'; ctx.lineWidth = r * 0.14; ctx.beginPath();
+  if (mood > 0.66) ctx.arc(x + r * 0.3, y - r * 0.3, r * 0.3, Math.PI * 1.15, Math.PI * 1.85); // a smile (y up: drawn upside down)
+  else if (mood > 0.33) { ctx.moveTo(x + r * 0.08, y - r * 0.42); ctx.lineTo(x + r * 0.55, y - r * 0.42); }
+  else ctx.arc(x + r * 0.3, y - r * 0.62, r * 0.28, Math.PI * 0.2, Math.PI * 0.8); // upset
+  ctx.stroke();
+}
+function loadItem(kind, w, h) { // the luggage, centred, sitting on y = 0
+  if (kind === 'trunk') { ctx.fillStyle = '#3d6a8a'; ctx.fillRect(-w / 2, 0, w, h); ctx.fillStyle = '#c9ced6'; ctx.fillRect(-w / 2, 0, 0.06, h); ctx.fillRect(w / 2 - 0.06, 0, 0.06, h); ctx.fillRect(-0.05, h * 0.45, 0.1, 0.1); }
+  else if (kind === 'sack') { ctx.fillStyle = '#d9c49a'; ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.quadraticCurveTo(-w / 2 - 0.05, h * 0.9, -0.08, h); ctx.lineTo(0.08, h); ctx.quadraticCurveTo(w / 2 + 0.05, h * 0.9, w / 2, 0); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#9a7a4a'; ctx.fillRect(-0.1, h - 0.06, 0.2, 0.08); ctx.fillStyle = '#7a3a2a'; ctx.fillRect(-w / 2 + 0.06, h * 0.35, w - 0.12, 0.04); }
+  else if (kind === 'bundle') { ctx.fillStyle = '#c2304a'; ctx.beginPath(); ctx.ellipse(0, h / 2, w / 2, h / 2, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#f2c21a'; for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.arc(i * w / 6, h / 2 + (i % 2) * 0.05, 0.03, 0, TAU); ctx.fill(); } ctx.fillStyle = '#c2304a'; ctx.beginPath(); ctx.moveTo(-0.06, h); ctx.lineTo(0, h + 0.12); ctx.lineTo(0.08, h); ctx.closePath(); ctx.fill(); }
+  else if (kind === 'crate') { ctx.fillStyle = '#b5874a'; ctx.fillRect(-w / 2, 0, w, h); ctx.strokeStyle = '#7a5a2a'; ctx.lineWidth = 0.03; for (let i = 1; i < 3; i++) { ctx.beginPath(); ctx.moveTo(-w / 2, h * i / 3); ctx.lineTo(w / 2, h * i / 3); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.lineTo(w / 2, h); ctx.stroke(); }
+  else { ctx.fillStyle = '#3f7a3a'; rrect(-w / 2, 0, w, h, 0.06); ctx.fill(); ctx.strokeStyle = '#d8d8d8'; ctx.lineWidth = 0.03; ctx.beginPath(); ctx.moveTo(-w / 4, h); ctx.quadraticCurveTo(0, h + 0.12, w / 4, h); ctx.stroke(); } // a holdall
+}
+function wheelAt(x, y, r, spin) {
+  ctx.fillStyle = '#161616'; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#9aa0a8'; ctx.beginPath(); ctx.arc(x, y, r * 0.5, 0, TAU); ctx.fill();
+  ctx.strokeStyle = '#4a4a4a'; ctx.lineWidth = r * 0.12; ctx.beginPath(); for (let i = 0; i < 4; i++) { const a = -spin + i * Math.PI / 2; ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * r * 0.48, y + Math.sin(a) * r * 0.48); } ctx.stroke();
+}
+function drawAutoBody(S) { // body frame: origin at the centre of mass
+  const mood = S.mood;
+  ctx.fillStyle = '#1f8f3a'; ctx.beginPath(); ctx.moveTo(-1.25, -0.2); ctx.lineTo(-1.25, 0.45); ctx.lineTo(0.35, 0.45); ctx.lineTo(0.35, -0.2); ctx.closePath(); ctx.fill(); // green lower rear
+  ctx.fillStyle = '#ffd21f'; ctx.beginPath(); ctx.moveTo(0.35, -0.2); ctx.lineTo(1.15, -0.15); ctx.quadraticCurveTo(1.3, 0.25, 1.1, 0.62); ctx.lineTo(0.35, 0.62); ctx.closePath(); ctx.fill(); // yellow front
+  ctx.fillStyle = '#ffd21f'; ctx.fillRect(-1.25, 0.45, 1.6, 0.12); // yellow band
+  ctx.fillStyle = '#151515'; ctx.beginPath(); ctx.moveTo(-1.3, 0.55); ctx.quadraticCurveTo(-1.3, 1.12, -0.7, 1.15); ctx.lineTo(0.85, 1.1); ctx.quadraticCurveTo(1.12, 1.0, 1.1, 0.62); ctx.lineTo(-1.3, 0.55); ctx.closePath(); ctx.fill(); // black canvas top
+  ctx.fillStyle = 'rgba(30,40,50,0.85)'; rrect(-1.05, 0.55, 0.95, 0.48, 0.08); ctx.fill(); // the open side
+  face(-0.78, 0.78, 0.13, mood, '#c58a5c', '#2a1a12'); face(-0.4, 0.8, 0.13, mood, '#a86b45', '#4a2a1a'); // passengers
+  ctx.fillStyle = '#e84a5f'; ctx.fillRect(-0.92, 0.55, 0.28, 0.12); ctx.fillStyle = '#4a90e2'; ctx.fillRect(-0.54, 0.55, 0.28, 0.12); // their shoulders
+  ctx.fillStyle = 'rgba(170,210,230,0.6)'; ctx.beginPath(); ctx.moveTo(0.62, 0.64); ctx.lineTo(1.06, 0.64); ctx.lineTo(0.96, 1.02); ctx.lineTo(0.66, 1.04); ctx.closePath(); ctx.fill(); // windscreen
+  face(0.3, 0.8, 0.13, 1, '#8d5a3b', '#1b1210'); ctx.fillStyle = '#f2f2f2'; ctx.fillRect(0.18, 0.55, 0.26, 0.13); // the driver in his uniform
+  ctx.fillStyle = '#fff6c8'; ctx.beginPath(); ctx.arc(1.2, 0.2, 0.07, 0, TAU); ctx.fill(); // headlamp
+  ctx.fillStyle = '#ff5a3c'; ctx.fillRect(-1.3, 0.05, 0.06, 0.12);
+  ctx.strokeStyle = '#7a6a5a'; ctx.lineWidth = 0.04; ctx.beginPath(); ctx.moveTo(-1.15, 1.15); ctx.lineTo(0.75, 1.12); ctx.stroke(); // the roof rack
+}
+function drawScooterBody(S) {
+  const mood = S.mood;
+  ctx.fillStyle = '#e04a3a'; ctx.beginPath(); ctx.moveTo(-0.85, 0.0); ctx.quadraticCurveTo(-0.85, 0.4, -0.35, 0.4); ctx.lineTo(0.0, 0.34); ctx.lineTo(0.1, 0.0); ctx.lineTo(0.42, 0.0); ctx.lineTo(0.52, 0.7); ctx.lineTo(0.68, 0.72); ctx.quadraticCurveTo(0.78, 0.35, 0.76, 0.0); ctx.closePath(); ctx.fill(); // body and apron
+  ctx.fillStyle = '#20232c'; ctx.beginPath(); ctx.moveTo(-0.72, 0.4); ctx.quadraticCurveTo(-0.35, 0.55, 0.0, 0.4); ctx.closePath(); ctx.fill(); // seat
+  ctx.strokeStyle = '#c8ccd2'; ctx.lineWidth = 0.05; ctx.beginPath(); ctx.moveTo(0.6, 0.72); ctx.lineTo(0.44, 0.86); ctx.stroke(); // bars
+  ctx.fillStyle = '#fff6c8'; ctx.beginPath(); ctx.arc(0.72, 0.62, 0.06, 0, TAU); ctx.fill();
+  // the rider and the pillion passenger
+  ctx.fillStyle = '#ffcf3a'; ctx.beginPath(); ctx.moveTo(-0.3, 0.42); ctx.lineTo(-0.08, 0.42); ctx.lineTo(0.02, 0.98); ctx.lineTo(-0.2, 1.0); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#ffcf3a'; ctx.lineWidth = 0.08; ctx.beginPath(); ctx.moveTo(-0.05, 0.9); ctx.lineTo(0.42, 0.84); ctx.stroke();
+  face(-0.08, 1.12, 0.13, 1, '#a86b45', '#1b1210'); ctx.fillStyle = '#2a6fd6'; ctx.beginPath(); ctx.arc(-0.08, 1.15, 0.15, -0.15, Math.PI + 0.15, false); ctx.fill(); // helmet
+  ctx.fillStyle = '#c2185b'; ctx.beginPath(); ctx.moveTo(-0.7, 0.44); ctx.lineTo(-0.48, 0.44); ctx.lineTo(-0.4, 0.92); ctx.lineTo(-0.62, 0.94); ctx.closePath(); ctx.fill();
+  face(-0.52, 1.06, 0.12, mood, '#c58a5c', '#2a1a12');
+}
+function drawVehicle(S) {
+  const c = S.car, V = VEH[S.veh], s = CAMV.s;
+  const fx = Math.cos(c.a), fy = Math.sin(c.a), ux = -fy, uy = fx;
+  // the wheels where the springs put them
+  [V.rear, V.front].forEach((an, wi) => { const r = wi === 0 ? V.wheelR : V.frontR, L = c.wheels[wi].L, wx = c.x + fx * an[0] + ux * an[1] - ux * L, wy = c.y + fy * an[0] + uy * an[1] - uy * L;
+    ctx.strokeStyle = '#5a5a5a'; ctx.lineWidth = 0.07 * s; ctx.beginPath(); ctx.moveTo(SX(c.x + fx * an[0] + ux * an[1]), SY(c.y + fy * an[0] + uy * an[1])); ctx.lineTo(SX(wx), SY(wy)); ctx.stroke(); // the spring
+    wheelAt(SX(wx), SY(wy), r * s, c.wheels[wi].spin); });
+  ctx.save(); ctx.translate(SX(c.x), SY(c.y)); ctx.scale(s, -s); ctx.rotate(c.a);
+  if (S.veh === 'auto') drawAutoBody(S); else drawScooterBody(S);
+  const roofY = S.veh === 'auto' ? 1.16 : 0.42;
+  for (const l of S.load) if (!l.gone) { // the load, tied on, wobbling as it loosens
+    const loose = 1 - l.left, sh = Math.sin(S.t * 30 + l.x * 10) * l.wob * 0.06 + Math.sin(S.t * 3 + l.x) * loose * 0.04;
+    const ly = S.veh === 'auto' ? roofY : (l.x < 0 ? 0.42 : 0.1);
+    ctx.save(); ctx.translate(l.x + sh, ly + loose * 0.05); ctx.rotate(sh * 2 + loose * 0.15 * Math.sign(l.x)); loadItem(l.kind, l.w, l.h); ctx.restore();
+    ctx.strokeStyle = loose > 0.6 ? '#d6332a' : '#d9c49a'; ctx.lineWidth = 0.03; ctx.beginPath(); ctx.moveTo(l.x - l.w / 2, ly); ctx.lineTo(l.x, ly + l.h + 0.02); ctx.lineTo(l.x + l.w / 2, ly); ctx.stroke(); // the rope
+  }
+  ctx.restore(); base();
+}
+function drawWorld() {
+  const S = state, c = S.car, R = REG[road.st.region], V = VEH[S.veh];
+  CAMV = { x: S.cam.x, y: S.cam.y, s: S.cam.s };
+  drawSky(R); drawRoad(R);
+  for (const d of S.dust) { ctx.fillStyle = `rgba(150,120,90,${d.t})`; ctx.beginPath(); ctx.arc(SX(d.x), SY(d.y), 4 + (0.6 - d.t) * 10, 0, TAU); ctx.fill(); }
+  drawVehicle(S);
+  for (const f of S.flying) { ctx.save(); ctx.translate(SX(f.x), SY(f.y)); ctx.scale(CAMV.s, -CAMV.s); ctx.rotate(f.a); ctx.translate(0, -f.h / 2); loadItem(f.kind, f.w0, f.h); ctx.restore(); base(); }
+}
+
+// ---- The HUD ---------------------------------------------------------------------------------------------
+function panel(x, y, w, h) { rrect(x, y, w, h, 14); ctx.fillStyle = 'rgba(16,22,30,0.7)'; ctx.fill(); }
+function star(x, y, r, on) {
+  ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } ctx.closePath();
+  ctx.fillStyle = on ? '#ffd24a' : 'rgba(255,255,255,0.15)'; ctx.fill(); ctx.strokeStyle = on ? '#a86d00' : 'rgba(255,255,255,0.4)'; ctx.lineWidth = 2; ctx.stroke();
+}
+function moodFace(x, y, r, mood) {
+  ctx.fillStyle = mood > 0.66 ? '#ffd24a' : mood > 0.33 ? '#ffb34a' : '#ff7a5a'; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#2a1a12'; ctx.beginPath(); ctx.arc(x - r * 0.35, y - r * 0.2, r * 0.12, 0, TAU); ctx.arc(x + r * 0.35, y - r * 0.2, r * 0.12, 0, TAU); ctx.fill();
+  ctx.strokeStyle = '#2a1a12'; ctx.lineWidth = r * 0.14; ctx.beginPath();
+  if (mood > 0.66) ctx.arc(x, y + r * 0.05, r * 0.45, 0.2 * Math.PI, 0.8 * Math.PI); else if (mood > 0.33) { ctx.moveTo(x - r * 0.4, y + r * 0.35); ctx.lineTo(x + r * 0.4, y + r * 0.35); } else ctx.arc(x, y + r * 0.7, r * 0.4, 1.2 * Math.PI, 1.8 * Math.PI);
+  ctx.stroke();
+}
+function pedal(o, label, on, col) {
+  ctx.fillStyle = on ? col.replace('1)', '0.45)') : 'rgba(255,255,255,0.12)'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, TAU); ctx.fill();
+  ctx.strokeStyle = on ? col : 'rgba(255,255,255,0.45)'; ctx.lineWidth = 4; ctx.stroke();
+  ctx.fillStyle = on ? '#fff' : 'rgba(255,255,255,0.75)'; rrect(o.x - 30, o.y - 44, 60, 88, 12); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,0.35)'; for (let i = 0; i < 4; i++) ctx.fillRect(o.x - 20, o.y - 32 + i * 20, 40, 6);
+  textOut(label, o.x, o.y - o.r - 16, 20, '#ffffff');
+}
+function drawHUD() {
+  const S = state, c = S.car, st = road.st;
+  // where you are on the stage
+  panel(20, 16, 520, 104);
+  text(st.name, 40, 40, 20, '#ffffff', 'left', '800');
+  const bx = 40, bw = 480, by = 70, prog = clamp(c.x / road.len, 0, 1);
+  ctx.fillStyle = 'rgba(255,255,255,0.15)'; rrect(bx, by - 6, bw, 12, 6); ctx.fill();
+  ctx.fillStyle = '#9fe6ff'; rrect(bx, by - 6, Math.max(12, bw * prog), 12, 6); ctx.fill();
+  for (const ms of road.miles) { ctx.fillStyle = ms.passed ? '#6fd06a' : '#f4f2ec'; ctx.fillRect(bx + bw * ms.x / road.len - 2, by - 10, 4, 20); }
+  for (const cn of road.cans) if (!cn.got) { ctx.fillStyle = '#d6332a'; ctx.fillRect(bx + bw * cn.x / road.len - 3, by + 9, 6, 8); }
+  text(`${Math.max(0, Math.round(road.len - c.x))} m to ${st.place}`, bx + bw, 40, 18, '#d8e6f0', 'right', '700');
+  const par = Math.round(road.len / tune.par_speed), late = S.t > par;
+  text(late ? `${Math.floor(S.t)} s · past par ${par} s` : `${Math.floor(S.t)} s · par ${par} s for the on-time bonus`, bx, 104, 15, late ? '#ffb37a' : '#9effa0', 'left', '700');
+  // fuel
+  panel(20, 130, 250, 60);
+  ctx.save(); ctx.translate(48, 160); drawCan(0, 22, 40, 0); ctx.restore();
+  const fr = c.fuel / S.tank; ctx.fillStyle = 'rgba(255,255,255,0.15)'; rrect(78, 152, 172, 16, 8); ctx.fill();
+  ctx.fillStyle = fr < 0.2 && Math.floor(S.t * 4) % 2 ? '#ff5a4a' : fr < 0.2 ? '#ff9a4a' : '#6fe08a'; rrect(78, 152, Math.max(16, 172 * fr), 16, 8); ctx.fill();
+  text('FUEL', 78, 141, 12, '#d8e6f0', 'left', '700');
+  // the load and the passengers
+  panel(280, 130, 260, 60);
+  S.load.forEach((l, i) => { ctx.save(); ctx.translate(310 + i * 52, 178); ctx.scale(52, -52); ctx.globalAlpha = l.gone ? 0.25 : 1; loadItem(l.kind, l.w, l.h); ctx.restore(); base();
+    if (l.gone) { ctx.strokeStyle = '#ff7a5a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(296 + i * 52, 146); ctx.lineTo(326 + i * 52, 176); ctx.stroke(); }
+    else if (l.left < 0.5) { ctx.fillStyle = '#ff9a4a'; ctx.fillRect(296 + i * 52, 180, 30 * l.left * 2, 4); } });
+  moodFace(500, 160, 20, S.mood);
+  { const j = S.joltShow || 0; ctx.fillStyle = 'rgba(255,255,255,0.15)'; rrect(452, 147, 10, 36, 4); ctx.fill(); // the jolt meter
+    ctx.fillStyle = j > 0.6 ? '#ff5a4a' : j > 0.25 ? '#ffb34a' : '#9fe6ff'; rrect(452, 183 - 36 * Math.max(0.08, j), 10, 36 * Math.max(0.08, j), 4); ctx.fill();
+    text('JOLT', 457, 139, 11, '#d8e6f0', 'center', '700'); }
+  // pause, and the milestone button
+  { const o = UI.pause; ctx.fillStyle = 'rgba(16,22,30,0.7)'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(o.x - 9, o.y - 11, 6, 22); ctx.fillRect(o.x + 3, o.y - 11, 6, 22); }
+  if (usedTouch) {
+    const o = UI.retry; ctx.fillStyle = 'rgba(16,22,30,0.7)'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(o.x, o.y, 12, -0.3, Math.PI * 1.5); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(o.x + 2, o.y - 18); ctx.lineTo(o.x + 10, o.y - 12); ctx.lineTo(o.x + 2, o.y - 6); ctx.closePath(); ctx.fill();
+    const hn = UI.horn; ctx.fillStyle = 'rgba(16,22,30,0.6)'; ctx.beginPath(); ctx.arc(hn.x, hn.y, hn.r, 0, TAU); ctx.fill(); text('HORN', hn.x, hn.y, 15, '#fff', 'center', '800');
+    const on = r => [...touches.values()].some(t => t.role === r);
+    pedal(UI.brake, 'BRAKE', on('brake'), 'rgba(255,120,100,1)'); pedal(UI.gas, 'GAS', on('gas'), 'rgba(120,230,140,1)');
+    if (c.x < 12 && !on('gas')) { const k = (S.t * 1.6) % 1; ctx.strokeStyle = `rgba(160,255,170,${1 - k})`; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(UI.gas.x, UI.gas.y, UI.gas.r + 6 + k * 30, 0, TAU); ctx.stroke(); } // GAS pulses until you set off
+  } else text('Right: gas   Left: brake   R: milestone   H: horn', W / 2, H - 22, 17, 'rgba(255,255,255,0.85)', 'center', '700');
+  if (S.t < 5 && c.x < 12) textOut(usedTouch ? 'Hold GAS to set off' : 'Hold Right arrow to set off', W / 2, 290, 30, '#ffffff');
+  if (S.msg) { ctx.globalAlpha = clamp(S.msg.t / 0.4, 0, 1); textOut(S.msg.s, W / 2, 210, 32, S.msg.c); ctx.globalAlpha = 1; }
+}
+
+// ---- Menus ---------------------------------------------------------------------------------------------
+function button(label, x, y, w, h, go, hot, off) {
+  buttons.push({ x, y, w, h, go: off ? () => {} : go });
+  rrect(x, y, w, h, h / 2); ctx.fillStyle = off ? 'rgba(255,255,255,0.05)' : hot ? '#ffd24a' : 'rgba(16,22,30,0.75)'; ctx.fill();
+  ctx.strokeStyle = hot ? '#ffd24a' : 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2; ctx.stroke();
+  text(label, x + w / 2, y + h / 2 + 1, 22, off ? 'rgba(255,255,255,0.4)' : hot ? '#2a1400' : '#ffffff', 'center', '800');
+}
+function backdrop(si = 0) { // a still of the road behind the menus
+  if (!state || state.stage !== si) reset(si);
+  state.cam.x = 60; state.cam.y = ground(55) + 1; state.cam.s = 40; CAMV = { x: 60, y: ground(55) + 1, s: 40 };
+  drawSky(REG[road.st.region]); drawRoad(REG[road.st.region]);
+  ctx.fillStyle = 'rgba(10,16,24,0.45)'; ctx.fillRect(0, 0, W, H);
+}
+function vehicleIcon(kind, x, y, s, S) { // a vehicle on its wheels, for the menus
+  const V = VEH[kind], fake = S || { mood: 1, load: V.load.map(l => Object.assign({ left: 1, wob: 0, gone: false }, l)), t: 0, veh: kind };
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, -s);
+  [V.rear, V.front].forEach((an, wi) => { const r = wi === 0 ? V.wheelR : V.frontR; ctx.save(); ctx.scale(1, -1); wheelAt(an[0], -(an[1] - V.rest + 0.02), r, 0); ctx.restore(); });
+  if (kind === 'auto') drawAutoBody(fake); else drawScooterBody(fake);
+  const roofY = kind === 'auto' ? 1.16 : 0.42;
+  for (const l of fake.load) { ctx.save(); ctx.translate(l.x, kind === 'auto' ? roofY : (l.x < 0 ? 0.42 : 0.1)); loadItem(l.kind, l.w, l.h); ctx.restore(); }
+  ctx.restore(); base();
+}
+function startStage(i) { reset(i); scene = 'play'; buttons = []; touches.clear(); say(`${road.st.name}: ${VEH[state.veh].name}`, 2, '#ffffff'); }
+const scenes = {
+  figures: {
+    update(dt) { if (!state) reset(0); state.t += dt; },
+    draw() {
+      if (!state) reset(0);
+      clear('#1d2a36'); textOut('The vehicles, the load and the road', W / 2, 50, 34, '#ffe27a');
+      vehicleIcon('auto', 230, 300, 90); text('Auto rickshaw, two passengers', 230, 400, 20, '#fff');
+      vehicleIcon('scooter', 560, 300, 100); text('Scooter, rider and pillion', 560, 400, 20, '#fff');
+      ['trunk', 'sack', 'bundle', 'crate', 'bag'].forEach((k, i) => { ctx.save(); ctx.translate(800 + i * 95, 300); ctx.scale(110, -110); loadItem(k, 0.55, 0.4); ctx.restore(); base(); text(k, 800 + i * 95, 400, 18, '#fff'); });
+      drawCan(150, 560, 70, 0); text('Fuel can', 150, 600, 18, '#fff');
+      CAMV = { x: 0, y: 0, s: 60 };
+      [['hairpin', 330], ['horn', 520], ['bump', 710]].forEach(([k, x]) => { ctx.save(); ctx.translate(x, 600); const s = 60; ctx.fillStyle = '#6a6a6a'; ctx.fillRect(-0.04 * s, -2.2 * s, 0.08 * s, 2.2 * s);
+        if (k === 'hairpin') { ctx.translate(0, -2.3 * s); ctx.rotate(Math.PI / 4); ctx.fillStyle = '#f2c21a'; ctx.fillRect(-0.42 * s, -0.42 * s, 0.84 * s, 0.84 * s); }
+        else { ctx.fillStyle = k === 'horn' ? '#f4f0e6' : '#f2c21a'; rrect(-0.9 * s, -2.9 * s, 1.8 * s, 0.8 * s, 6); ctx.fill(); text(k === 'horn' ? 'HORN PLEASE' : 'BUMP AHEAD', 0, -2.5 * s, 15, '#1c1c1c', 'center', '800'); }
+        ctx.restore(); base(); text(k === 'hairpin' ? 'Hairpin sign' : k === 'horn' ? 'Horn Please' : 'Bump ahead', x, 630, 18, '#fff'); });
+      ctx.save(); ctx.translate(950, 600); const s = 60; ctx.fillStyle = '#f4f2ec'; ctx.beginPath(); ctx.moveTo(-0.3 * s, 0); ctx.lineTo(-0.3 * s, -0.75 * s); ctx.arc(0, -0.75 * s, 0.3 * s, Math.PI, 0); ctx.lineTo(0.3 * s, 0); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#f2c21a'; ctx.beginPath(); ctx.arc(0, -0.75 * s, 0.3 * s, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.restore(); text('Milestone', 950, 630, 18, '#fff');
+      moodFace(1120, 560, 28, 1); moodFace(1180, 560, 28, 0.5); moodFace(1240, 560, 28, 0.1); text('Passenger mood', 1180, 610, 18, '#fff');
+    },
+  },
+  title: {
+    update() { if (pressed('Enter') || pressed('Space')) scene = 'map'; },
+    draw() {
+      buttons = []; backdrop(0);
+      textOut('GHAT CHADHAI', W / 2, 140, 88, '#ffd24a', 'center', '#2a1a0a');
+      text('Up the ghat road with a full load', W / 2, 210, 30, '#ffffff', 'center', '700');
+      vehicleIcon('auto', W / 2, 350, 72);
+      CONTROLS.forEach((c, i) => text(c, W / 2, 460 + i * 32, 21, '#eef4f8', 'center', '700'));
+      text('On a phone: hold GAS on the right, BRAKE on the left', W / 2, 460 + CONTROLS.length * 32, 19, '#d8e6f0', 'center', '600');
+      button('Play', W / 2 - 120, 640, 240, 56, () => { scene = 'map'; }, true);
+    },
+  },
+  map: {
+    update() {
+      if (pressed('ArrowRight') || pressed('KeyD')) mapSel = Math.min(STAGES.length - 1, mapSel + 1);
+      if (pressed('ArrowLeft') || pressed('KeyA')) mapSel = Math.max(0, mapSel - 1);
+      if (pressed('ArrowDown')) mapSel = Math.min(STAGES.length - 1, mapSel + 3);
+      if (pressed('ArrowUp')) mapSel = Math.max(0, mapSel - 3);
+      if ((pressed('Enter') || pressed('Space')) && unlocked(mapSel)) startStage(mapSel);
+      if (pressed('KeyG')) scene = 'shop';
+      if (pressed('KeyV') && scooterOpen()) { save.veh = save.veh === 'scooter' ? 'auto' : 'scooter'; keep(); }
+      if (pressed('Escape')) scene = 'title';
+    },
+    draw() {
+      buttons = []; backdrop(Math.min(mapSel, STAGES.length - 1));
+      textOut('Pick a road', W / 2, 52, 44, '#ffd24a');
+      const total = save.stars.reduce((a, b) => a + b, 0);
+      text(`Rs ${save.coins} saved · ${total} of ${STAGES.length * 3} stars`, W / 2, 94, 21, '#ffffff', 'center', '700');
+      STAGES.forEach((st, i) => {
+        const col = Math.floor(i / 2), row = i % 2, cx = 70 + col * 390, cy = 124 + row * 210, w = 360, h = 190, open = unlocked(i), R = REG[st.region];
+        buttons.push({ x: cx, y: cy, w, h, go: () => { mapSel = i; if (open) startStage(i); } });
+        rrect(cx, cy, w, h, 18); const g = ctx.createLinearGradient(0, cy, 0, cy + h); g.addColorStop(0, R.sky[0]); g.addColorStop(1, R.near); ctx.fillStyle = g; ctx.fill();
+        ctx.save(); rrect(cx, cy, w, h, 18); ctx.clip(); ctx.fillStyle = R.mid; ctx.beginPath(); ctx.moveTo(cx, cy + h); for (let x = 0; x <= w; x += 12) ctx.lineTo(cx + x, cy + h - 60 - x * 0.18 - Math.sin(x * 0.05 + i) * 10); ctx.lineTo(cx + w, cy + h); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(10,16,24,' + (open ? 0.35 : 0.7) + ')'; ctx.fillRect(cx, cy, w, h); ctx.restore();
+        ctx.strokeStyle = i === mapSel ? '#ffd24a' : 'rgba(255,255,255,0.3)'; ctx.lineWidth = i === mapSel ? 4 : 2; rrect(cx, cy, w, h, 18); ctx.stroke();
+        text(R.name.toUpperCase() + ' · ' + (row + 1) + ' of 2', cx + 20, cy + 26, 16, '#e8f0f6', 'left', '800');
+        text(st.name, cx + 20, cy + 58, 24, '#ffffff', 'left', '800');
+        text(`${st.len} m · fare Rs ${st.fare}`, cx + 20, cy + 90, 17, '#e8f0f6', 'left', '600');
+        for (let k = 0; k < 3; k++) star(cx + w - 96 + k * 32, cy + 28, 12, save.stars[i] > k);
+        if (!open) { text('Reach the stage before first', cx + w / 2, cy + h - 30, 17, '#d8e6f0', 'center', '700'); ctx.fillStyle = '#d8e6f0'; rrect(cx + w / 2 - 16, cy + 112, 32, 26, 5); ctx.fill(); ctx.strokeStyle = '#d8e6f0'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx + w / 2, cy + 112, 10, Math.PI, TAU); ctx.stroke(); }
+      });
+      button('Garage (G)', 70, 560, 300, 58, () => { scene = 'shop'; }, false);
+      const vname = (save.veh === 'scooter' && scooterOpen()) ? 'Scooter' : 'Auto rickshaw';
+      button(scooterOpen() ? `Riding: ${vname} (V)` : 'Scooter: reach Shimla', 400, 560, 380, 58, () => { save.veh = save.veh === 'scooter' ? 'auto' : 'scooter'; keep(); }, false, !scooterOpen());
+      button('Drive', 810, 560, 400, 58, () => { if (unlocked(mapSel)) startStage(mapSel); }, true);
+      text('Arrows choose · Enter drive · tap a road', W / 2, H - 30, 18, '#e8f0f6', 'center', '600');
+    },
+  },
+  shop: {
+    update() {
+      if (pressed('ArrowDown')) shopSel = Math.min(UPS.length - 1, shopSel + 1);
+      if (pressed('ArrowUp')) shopSel = Math.max(0, shopSel - 1);
+      if (pressed('Enter') || pressed('Space')) buy(UPS[shopSel][0]);
+      if (pressed('Escape') || pressed('KeyG')) scene = 'map';
+    },
+    draw() {
+      buttons = []; backdrop(0);
+      textOut('The garage', W / 2, 56, 46, '#ffd24a'); text(`Rs ${save.coins} to spend`, W / 2, 100, 24, '#ffffff', 'center', '800');
+      UPS.forEach(([k, name, what], i) => {
+        const y = 132 + i * 92, lv = save.up[k], price = PRICES[lv], max = lv >= PRICES.length;
+        rrect(170, y, 940, 80, 16); ctx.fillStyle = 'rgba(16,22,30,0.8)'; ctx.fill(); ctx.strokeStyle = i === shopSel ? '#ffd24a' : 'rgba(255,255,255,0.2)'; ctx.lineWidth = i === shopSel ? 3 : 2; ctx.stroke();
+        text(name, 200, y + 28, 24, '#fff', 'left', '800'); text(what, 200, y + 58, 17, '#d8e6f0', 'left', '600');
+        for (let p = 0; p < PRICES.length; p++) { ctx.fillStyle = p < lv ? '#6fe08a' : 'rgba(255,255,255,0.18)'; rrect(620 + p * 44, y + 28, 36, 24, 6); ctx.fill(); }
+        button(max ? 'Full' : `Rs ${price}`, 830, y + 12, 250, 56, () => { shopSel = i; buy(k); }, !max && save.coins >= price, max || save.coins < price);
+      });
+      button('Back to the roads', W / 2 - 170, 610, 340, 58, () => { scene = 'map'; }, false);
+    },
+  },
+  play: {
+    update(dt) { if (pressed('KeyP') || pressed('Escape')) { scene = 'pause'; touches.clear(); return; } update(dt); },
+    draw() { drawWorld(); if (params.get('hud') !== '0') drawHUD(); }, // ?hud=0 draws the world alone, for pictures
+  },
+  pause: {
+    update() { if (pressed('KeyP') || pressed('Escape') || pressed('Enter')) scene = 'play'; },
+    draw() {
+      drawWorld(); buttons = []; ctx.fillStyle = 'rgba(10,16,24,0.6)'; ctx.fillRect(0, 0, W, H);
+      textOut('Paused', W / 2, 240, 64, '#fff');
+      button('Carry on', W / 2 - 150, 320, 300, 58, () => { scene = 'play'; }, true);
+      button('Back to the milestone', W / 2 - 150, 394, 300, 58, () => { scene = 'play'; knockDown('You went back to the milestone'); });
+      button('Start the stage again', W / 2 - 150, 468, 300, 58, () => startStage(state.stage));
+      button('Pick a road', W / 2 - 150, 542, 300, 58, () => { scene = 'map'; });
+    },
+  },
+  results: {
+    update() {
+      if (pressed('Enter')) { const n = state.stage + 1; if (n < STAGES.length && unlocked(n)) startStage(n); else startStage(state.stage); }
+      if (pressed('KeyG')) scene = 'shop';
+      if (pressed('Escape')) scene = 'map';
+    },
+    draw() {
+      drawWorld(); buttons = []; ctx.fillStyle = 'rgba(10,16,24,0.62)'; ctx.fillRect(0, 0, W, H);
+      const S = state, p = S.pay;
+      textOut(`You reached ${road.st.place}!`, W / 2, 96, 52, '#ffd24a');
+      for (let i = 0; i < 3; i++) star(W / 2 - 80 + i * 80, 170, 30, S.newStars > i);
+      const rows = [['Fare', '+Rs ' + p.fare], [`Luggage kept: ${p.kept} of ${p.of}`, '+Rs ' + p.cargo], [`Passengers' tip (mood ${Math.round(S.mood * 100)}%)`, '+Rs ' + p.tip]];
+      rows.push([`On time: ${p.time} s, par ${p.par} s`, p.bonus ? '+Rs ' + p.bonus : 'late']);
+      if (p.cost) rows.push([`Back to the milestone x${S.retries}`, '-Rs ' + p.cost]);
+      rows.forEach(([a, b], i) => { text(a, W / 2 - 250, 240 + i * 38, 24, '#eef4f8', 'left', '700'); text(b, W / 2 + 250, 240 + i * 38, 24, b[0] === '-' || b === 'late' ? '#ff9a7a' : '#9effa0', 'right', '800'); });
+      const ty = 240 + rows.length * 38 + 14; ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.fillRect(W / 2 - 250, ty - 14, 500, 2);
+      text('Earned', W / 2 - 250, ty + 12, 28, '#ffffff', 'left', '800'); text('Rs ' + p.total, W / 2 + 250, ty + 12, 30, '#ffe27a', 'right', '800');
+      text(S.newStars < 3 ? 'Three stars: arrive with all the luggage and happy passengers.' : 'A perfect run: every bag on the roof and smiles all round.', W / 2, ty + 56, 19, '#d8e6f0', 'center', '600');
+      const n = S.stage + 1, next = n < STAGES.length && unlocked(n);
+      if (next) button('Next road', W / 2 - 420, 590, 260, 58, () => startStage(n), true);
+      button('Garage', next ? W / 2 - 130 : W / 2 - 280, 590, 260, 58, () => { scene = 'shop'; }, false);
+      button('Again', next ? W / 2 + 160 : W / 2 + 20, 590, 260, 58, () => startStage(S.stage), !next);
+      if (n === STAGES.length && S.newStars) text('That was Darjeeling: the last road. Three stars on every one?', W / 2, 670, 19, '#9effa0', 'center', '600');
+    },
+  },
+};
+function buy(k) { const lv = save.up[k], price = PRICES[lv]; if (lv >= PRICES.length || save.coins < price) { tone(160, 0.15, 'square', 0.08); return; } save.coins -= price; save.up[k] = lv + 1; keep(); tone(660, 0.1, 'triangle', 0.2); tone(990, 0.2, 'triangle', 0.15); events.push({ type: 'buy', k, lv: lv + 1 }); }
+
+// ---- Loop -------------------------------------------------------------------------------------------
+function step() {
+  if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
+  scenes[scene].update(STEP); hit.clear(); soundLoop();
+}
+let last, acc = 0, ALPHA = 1;
+function tick() {
+  const now = clock.now();
+  acc += Math.min(now - last, 0.25); last = now;
+  while (acc >= STEP) { step(); acc -= STEP; }
+  ALPHA = acc / STEP;
+  drawFrame();
+}
+function drawFrame() {
+  base(); scenes[scene].draw();
+  if (muted) text('Muted (M)', W - 20, H - 14, 14, '#e8f0f6', 'right', '600');
+  if (usedTouch && innerHeight > innerWidth) { ctx.fillStyle = 'rgba(10,16,24,0.94)'; ctx.fillRect(0, 0, W, H); textOut('Turn your phone sideways', W / 2, H / 2, 54, '#ffd24a'); }
+}
+function frame() { tick(); requestAnimationFrame(frame); }
+function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
+
+window.game = {
+  get scene() { return scene; },
+  get state() { return state; },
+  get road() { return road; },
+  press(code) { hit.add(code); },
+  hold(code, on) { on ? down.add(code) : down.delete(code); },
+  get events() { return events; },
+  step(n = 1, draw = true, alpha = 1) {
+    for (let i = 0; i < n; i++) step();
+    if (draw) { ALPHA = alpha; drawFrame(); }
+  },
+  start(i = 0) { startStage(i); },
+};
+
+reset(0);
+scene = params.get('scene') || 'title';
+if (scene === 'play') startStage(Number(params.get('stage')) || 0);
+last = clock.now();
+if (params.get('manual') === '1') drawFrame();
+else { requestAnimationFrame(frame); setInterval(timer, 50); }
+</script>
+<!-- seo-body --><section id="about" class="pyg-about" hidden aria-labelledby="pyg-about-h"><div class="in"><h1 id="pyg-about-h" tabindex="-1">Ghat Chadhai: Free Hill Climb Auto Rickshaw Game</h1><p class="pyg-lead">Free to play in your browser on a phone, tablet or computer. No sign-up, no download, no ads. Also in Hindi, Bengali, Odia, Tamil, Telugu and Kannada.</p><div class="pyg-acts"><a class="pyg-play" href="/ghat-chadhai/">&#9654; Play Ghat Chadhai</a><button type="button" class="pyg-share">Share</button></div><h2>About Ghat Chadhai</h2><p>Ghat Chadhai is a side-on hill climb game: drive a loaded auto rickshaw up two ghat roads each to Shimla, Munnar and Darjeeling. Full gas on a steep bit lifts the nose, and a hard landing off a culvert shakes the luggage tied on the roof. Lose it and you lose its pay; jolt the passengers and their tip shrinks. Arrive within par time for a bonus, then spend your fares in the garage. A scooter opens after the second road.</p><h2>How to play</h2><ol><li>Hold gas to climb. On steep bits, ease off when the nose lifts.</li><li>In the air, gas tips the nose down and brake tips it up: land on both wheels.</li><li>Slow down for culverts and bumps so the luggage on the roof holds on, and pick up the red fuel cans.</li><li>Reach the hill station for the fare, the luggage pay and the passengers' tip. Spend it in the garage.</li></ol><h2>Controls</h2><h3>Phone and tablet</h3><p>Hold GAS on the right and BRAKE on the left. HORN sounds the horn, the round arrow takes you back to the milestone and II pauses. Play with the phone held sideways.</p><h3>Keyboard and mouse</h3><p>Right arrow or D for gas, Left arrow or A to brake and then reverse. H sounds the horn, R takes you back to the milestone, P or Esc pauses, M mutes.</p><h2>Tips</h2><ul><li>Watch the JOLT meter next to the passengers' face: a red flick means the luggage just loosened.</li><li>Brake before a culvert rather than jumping it at full speed; a red rope means that bag is about to fall.</li><li>Buy roof ropes and suspension first if you keep losing luggage, and the engine if the steep bits slow you down.</li></ul><h2>Common questions</h2><h3>What happens when I tip over?</h3><p>You go back to the last milestone with at least 70% of a tank. Each time costs a little of the fare.</p><h3>How do I get three stars?</h3><p>Arrive with all the luggage still on the roof and the passengers happy.</p><h3>How do I get the scooter?</h3><p>Reach Shimla on the second road. Then press V on the road map, or tap the riding button, to switch between the auto and the scooter.</p><h2>Why you&#8217;ll like it</h2><p>Every road is a choice between arriving on time and arriving with all the luggage.</p><h2>Play more games</h2><ul class="pyg-more"><li><a href="/mohalla-match/" data-rec="mohalla-match"><img src="/img/mohalla-match.jpg" alt="Mohalla Match: a batter facing a delivery in a 3D gully cricket match" width="640" height="360" loading="lazy"><b>Mohalla Match</b><span>Cricket game</span></a></li><li><a href="/sarpat/" data-rec="sarpat"><img src="/img/sarpat.jpg" alt="Sarpat: horses and riders racing past the crowd at the Pushkar fair" width="640" height="360" loading="lazy"><b>Sarpat</b><span>Horse racing game</span></a></li><li><a href="/ek-tappa/" data-rec="ek-tappa"><img src="/img/ek-tappa.jpg" alt="Ek Tappa: a batter in a narrow Indian lane hitting a tennis ball towards a painted wall" width="640" height="360" loading="lazy"><b>Ek Tappa</b><span>Gully cricket game</span></a></li><li><a href="/barf-ladai/" data-rec="barf-ladai"><img src="/img/barf-ladai.jpg" alt="Barf Ladai: kids throwing snowballs from behind snow walls in a Himalayan town" width="640" height="360" loading="lazy"><b>Barf Ladai</b><span>Snowball fight game</span></a></li></ul><p><a href="/">All free games on Play Your Game</a> &middot; <a href="/privacy.html">Privacy</a></p></div></section><!-- /seo-body -->
+<script src="/nav.js" defer></script>
+</body>
+</html>

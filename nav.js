@@ -44,6 +44,8 @@
   // m: the moods used by the home page filters; similar games share them
   var GAMES = [
     { slug: 'mohalla-match', name: 'Mohalla Match', tag: 'Cricket', acc: '#7dff6a', m: 'cricket quick friends' },
+    { slug: 'maut-ka-kuan', name: 'Maut ka Kuan', tag: 'Stunt riding', acc: '#ff8a3d', m: 'quick' },
+    { slug: 'ghat-chadhai', name: 'Ghat Chadhai', tag: 'Hill climb', acc: '#ffd21f', m: 'quick' },
     { slug: 'shatranj', name: 'Shatranj', tag: 'Chess', acc: '#f0c25a', m: 'classic friends' },
     { slug: 'nahar', name: 'Nahar', tag: 'Puzzle', acc: '#5fc4ff', m: 'chill' },
     { slug: 'sarpat', name: 'Sarpat', tag: 'Horse racing', acc: '#ffb03a', m: 'quick' },

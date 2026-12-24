@@ -10,6 +10,8 @@ Free little browser games for a quick break: https://playyourgame.online
 | Scooter Safar | `scooter-safar/` | Scooter racing across 12 Indian places, each in its own season, plus free rides in any season |
 | Last Light | `last-light/` | Dusk fishing off an old pier |
 | Mohalla Match | `mohalla-match/` | 3D gully cricket: 4, 6 or 10-over matches vs the computer (bat and bowl) with live commentary, plus the daily Last Over chase. `aakhri-over/` only forwards old links here |
+| Maut ka Kuan | `maut-ka-kuan/` | Stunt riding round the mela's well of death: keep above the grip mark, catch the crowd's notes, pass riders close; 6 shows with scooter, auto and car |
+| Ghat Chadhai | `ghat-chadhai/` | Side-on hill climb: a loaded auto rickshaw up 6 ghat roads to Shimla, Munnar and Darjeeling without tipping or losing the roof luggage; garage upgrades, a scooter after road 2 |
 | Striker Saga | `striker-saga/` | Carrom: a daily trick-shot board with par, plus matches vs the computer or 2 players on one phone |
 | Ludo Quest | `ludo-quest/` | Ludo: 8 levels of smarter computer players, or 2-4 players and bots on one screen |
 | Chhota Chef | `chhota-chef/` | Desi kitchen cooking: nine hands-on steps across 8 dishes, a daily special with a twist, streaks, coins and a kitchen shop |
