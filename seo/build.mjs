@@ -68,12 +68,41 @@ function nextPage(html, block, title, desc, f) {
 function picture(slug) {
   return fs.existsSync(path.join(ROOT, 'img', 'share', slug + '.png')) ? { image: `${SITE}/img/share/${slug}.png`, w: 1200, h: 630 } : { image: `${SITE}/img/${slug}.jpg`, w: 640, h: 360 };
 }
-// other games most like this one: the most shared moods first, then the order of the menu
-function related(slug, n = 4) {
-  const mine = (menu[slug] || { m: [] }).m;
-  return games.filter(g => g.slug !== slug).map((g, i) => ({ g, i, sc: ((menu[g.slug] || { m: [] }).m).filter(x => mine.includes(x)).length }))
-    .sort((a, b) => b.sc - a.sc || a.i - b.i).slice(0, n).map(o => o.g);
-}
+// "Play more games": four links on every game page. Search engines follow them, so no game may be left without any:
+// each is picked by at least MIN_IN other games, and none by more than MAX_IN, so the popular ones don't take every place.
+// Games of the same kind come first, then those that share moods in the menu (nav.js). A new game needs a place in KINDS.
+const MIN_IN = 3, MAX_IN = 5, PICKS = 4;
+const KINDS = {
+  cricket: 'mohalla-match ek-tappa', race: 'maut-ka-kuan ghat-chadhai sarpat scooter-safar tuktuk-dash drone-rush garma-garam jyoti-daud',
+  board: 'shatranj ludo-quest striker-saga gyaan-yatra', puzzle: 'nahar navratna rangoli-drop shatranj', calm: 'hariyali last-light chhota-chef gudiya-ghar gudiya-ki-shaadi rangoli-drop nahar',
+  aim: 'gulel lakshya mela-darts kanche barf-ladai striker-saga', action: 'baoli chhalaang murga-jhapat gully-rumble barf-ladai jyoti-daud', street: 'bokaata kanche gulel chhupan-chhupai ek-tappa murga-jhapat',
+};
+// Mohalla Match's page is rendered by its own project (see seo/README.md), so its links stay as they are there.
+const FIXED = { 'mohalla-match': ['ek-tappa', 'striker-saga', 'shatranj', 'sarpat'] };
+const PICKED = (() => {
+  const kinds = {}; for (const [k, v] of Object.entries(KINDS)) for (const x of v.split(' ')) (kinds[x] ||= []).push(k);
+  const all = games.map(g => g.slug), moods = x => (menu[x] || { m: [] }).m, both = (a, b) => a.filter(x => b.includes(x)).length;
+  for (const x of all) if (!kinds[x]) say(`${x}: not in KINDS (seo/build.mjs), so its similar games are only a guess`);
+  const like = (a, b) => 3 * both(kinds[a] || [], kinds[b] || []) + both(moods(a), moods(b));
+  const out = {}, into = Object.fromEntries(all.map(x => [x, 0]));
+  const add = (a, b) => { out[a].push(b); into[b]++; };
+  for (const x of all) { out[x] = []; if (FIXED[x]) FIXED[x].forEach(y => add(x, y)); }
+  // one place at a time for every game, the closest first; among equals, the game with fewest links so far
+  for (let n = 0; n < PICKS; n++) for (const x of all) if (out[x].length <= n) {
+    const free = all.filter(y => y !== x && !out[x].includes(y) && into[y] < MAX_IN).sort((p, q) => like(x, q) - like(x, p) || into[p] - into[q] || all.indexOf(p) - all.indexOf(q));
+    if (free[0]) add(x, free[0]);
+  }
+  // any game still short takes a place from one that can spare it, where that costs the least likeness
+  for (const y of all) while (into[y] < MIN_IN) {
+    let best = null;
+    for (const x of all) if (x !== y && !FIXED[x] && !out[x].includes(y)) out[x].forEach((z, i) => { const cost = like(x, z) - like(x, y); if (into[z] > MIN_IN && (!best || cost < best.cost)) best = { x, i, z, cost }; });
+    if (!best) { say(`${y}: only ${into[y]} other games link to it`); break; }
+    out[best.x][best.i] = y; into[best.z]--; into[y]++;
+  }
+  for (const x of all) if (!FIXED[x]) out[x].sort((p, q) => like(x, q) - like(x, p));
+  return out;
+})();
+const related = slug => PICKED[slug].map(x => games.find(g => g.slug === x));
 const words = s => s.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
 // The About section: hidden until the menu's "About & how to play" (or a link to #about) opens it as a panel.
 // With a language code, the same section in that language, linking to that language's pages where they exist.
