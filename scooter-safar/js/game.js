@@ -243,6 +243,7 @@ const RIDERS = [
 ];
 function addCar(car) { car.seg = findSegment(car.z); car.seg.cars.push(car); state.cars.push(car); }
 function newRace(pid, sid, lvl = null, chase = null) {
+  asked = false; // each ride may ask for the full screen again, in case the player left it
   PL = PLACES[PID[pid]]; SN = seasonAt(PL, sid); rid = pid + ':' + sid; careerLvl = lvl; chaseLvl = chase; raceArgs = [pid, sid, lvl, chase]; GRIP = typeof SN.grip === 'string' ? tune[SN.grip] : SN.grip; setColours(); buildTrack();
   const u = chase !== null ? chase / (PLACES.length - 1) : lvl === null ? tune.free_level : lvl / (PLACES.length - 1), pace = lerp(tune.rival_pace_start, tune.rival_pace_end, u), amount = lerp(tune.traffic_start, tune.traffic_end, u) * trafficMul();
   state = { upT: -9, t: 0, position: 0, playerX: 0, vx: 0, speed: 0, wobble: 0, dir: 1, down: 0, hop: 0, josh: 0.3, boosting: false, lap: 1, lapStart: 0, lapTimes: [], raceTime: 0, countdown: 3.5, hornCd: 0, honks: 0, falls: 0, bumps: 0, passes: 0, combo: 0, comboT: 0, slip: 0, shake: 0, gustT: tune.gust_every * 0.7, gust: null, cars: [], rivals: [], cop: null, copRest: 0, challans: [], escapes: 0, heat: 0, wantT: chase !== null ? tune.chase_delay : tune.wanted_delay, busted: false, limit: 0, slip2: null, finished: false, finishOrder: [], msg: '', msgT: 0, skyOff: 0, hillOff: 0, treeOff: 0, steer: 0, lastZ: 0, grace: 0 };
@@ -597,7 +598,7 @@ function drawResults() {
   if (s.unlockedNew) txt((ch ? 'New chase: ' : 'New stop: ') + PLACES[s.nextLvl].name + ', in ' + SEASONS[PLACES[s.nextLvl].home].name, W / 2, y0 + 190, 18, LIME, 'center', 800); else if (ch && !good) txt('Escape the police to open the next chase', W / 2, y0 + 190, 16, SOFT, 'center', 600); else if (careerLvl !== null && !good) txt('Finish in the top 3 to open the next stop', W / 2, y0 + 190, 16, SOFT, 'center', 600);
   const opts = (s.nextLvl != null ? [[ch ? 'Next chase' : 'Next stop', goNext]] : []).concat([['Ride again', restartRace], ['All stops', toMenu]]), n = opts.length, bw = PORT ? w - 68 : 156; opts.forEach(([l, fn], i) => PORT ? button(x + 34, T + h - 12 - (n - i) * 48, bw, 42, l, fn, i ? null : GOLD, i ? CREAM : INK, 18) : button(W / 2 - (n * bw + (n - 1) * 14) / 2 + i * (bw + 14), T + h - 62, bw, 46, l, fn, i ? null : GOLD, i ? CREAM : INK, 18));
 }
-function drawPause() { c.fillStyle = 'rgba(18,14,28,0.55)'; c.fillRect(0, 0, W, H); const y0 = H / 2 - 170; panel(W / 2 - 170, y0, 340, 340, 0.76, 16); txt('Paused', W / 2, y0 + 44, 42, CREAM, 'center', 900); ['Resume', 'Restart race', 'All stops'].forEach((l, i) => { const y = y0 + 90 + i * 56, on = i === pauseSel; zone(W / 2 - 130, y - 4, 260, 52, () => pauseAction(i)); c.fillStyle = on ? GOLD : 'rgba(246,236,214,0.12)'; rr(W / 2 - 130, y, 260, 44, 12); c.fill(); txt(l, W / 2, y + 23, 19, on ? INK : CREAM, 'center', 800); }); button(W / 2 - 130, y0 + 268, 124, 44, muted ? 'Sound: off' : 'Sound: on', () => { muted = !muted; }, null, CREAM, 15); button(W / 2 + 6, y0 + 268, 124, 44, 'Camera: ' + ZOOMS[zoomIdx], () => setZoom((zoomIdx + 1) % 4), null, CREAM, 14); }
+function drawPause() { c.fillStyle = 'rgba(18,14,28,0.55)'; c.fillRect(0, 0, W, H); const ph = touchMode ? 392 : 340, y0 = H / 2 - ph / 2; panel(W / 2 - 170, y0, 340, ph, 0.76, 16); txt('Paused', W / 2, y0 + 44, 42, CREAM, 'center', 900); ['Resume', 'Restart race', 'All stops'].forEach((l, i) => { const y = y0 + 90 + i * 56, on = i === pauseSel; zone(W / 2 - 130, y - 4, 260, 52, () => pauseAction(i)); c.fillStyle = on ? GOLD : 'rgba(246,236,214,0.12)'; rr(W / 2 - 130, y, 260, 44, 12); c.fill(); txt(l, W / 2, y + 23, 19, on ? INK : CREAM, 'center', 800); }); button(W / 2 - 130, y0 + 268, 102, 44, muted ? 'Sound: off' : 'Sound: on', () => { muted = !muted; }, null, CREAM, 15); button(W / 2 - 20, y0 + 268, 150, 44, 'Camera: ' + ZOOMS[zoomIdx], () => setZoom((zoomIdx + 1) % 4), null, CREAM, 13); if (touchMode) button(W / 2 - 130, y0 + 324, 260, 44, STICK ? 'Steering: joystick' : 'Steering: slider', () => setStick(!STICK), null, CREAM, 15); }
 function drawFigures() {
   rid = params.get('look') || 'jaipur:sharad'; c.fillStyle = '#e9dcc4'; c.fillRect(0, 0, W, H); const L = [['You', 'scooty', Object.assign({}, HERO, { season: 'sharad' })], ...RIDERS.map((r, i) => [r.name, 'scooty', Object.assign({}, r, { season: 'sharad', k: i })])];
   for (const k of ['auto', 'bus', 'taxi', 'car', 'jeep', 'truck', 'scooter', 'bike', 'cycle', 'rickshaw', 'cart', 'tractor', 'cow', 'camel', 'yak', 'goat', 'ped', 'copbike']) L.push([k, k, { k: 1, pillion: k === 'bike' ? '#e86aa0' : null }]); for (const k of ['chai', 'nariyal', 'nimbu', 'lassi', 'kahwa']) L.push([k, 'drink', { kind: k }]); if (params.get('page') === '2') { L.length = 0; for (const k of Object.keys(PNT.SIZES)) if (PNT.SC[k]) L.push([k, k, { k: 1, color: '#e9a96a', text: k === 'milestone' ? 'SAFAR 12' : 'CHAI EXPRESS' }]); }
@@ -614,17 +615,23 @@ let TURN = false, turnT = 0, asked = false, touchMode = matchMedia('(pointer: co
 const zone = (x, y, w, h, fn) => zones.push({ x, y, w, h, fn });
 function button(x, y, w, h, label, fn, bg, fg, size) { if (bg) { c.fillStyle = bg; rr(x, y, w, h, 14); c.fill(); } else panel(x, y, w, h, 0.6, 14); txt(label, x + w / 2, y + h / 2 + 1, size, fg, 'center', 900); zone(x - 4, y - 4, w + 8, h + 8, fn); }
 let PADS = {}, SLIDER = [0, 0, 0, 0]; // SLIDER: the steering pad's centre x, y and half width, height
-// phones steer with a slider: put a thumb down anywhere on it and slide; how far from where it landed sets how hard you steer
-let steerPtr = null, steerX0 = 0, touchSteer = null;
+// phones steer with a joystick that starts wherever the left thumb lands, or with the older slider (the pause menu has the choice).
+// either way: how far from where the thumb landed sets how hard you steer, and lifting it rides straight
+const STICK_KEY = 'scootersafar.stick'; let STICK = (() => { const q = params.get('stick'); if (q === '1' || q === '0') return q === '1'; try { return localStorage.getItem(STICK_KEY) !== '0'; } catch (e) { return true; } })();
+function setStick(v) { STICK = v; letGoAll(); try { localStorage.setItem(STICK_KEY, v ? '1' : '0'); } catch (e) { /* ignore */ } sfx.click(); }
+let steerPtr = null, steerX0 = 0, steerY0 = 0, touchSteer = null, STICK_AT = [130, 436]; // STICK_AT: where the joystick rests
 const keySteer = () => (held.has('right') ? 1 : 0) - (held.has('left') ? 1 : 0), steerNow = () => touchSteer !== null ? touchSteer : keySteer();
-const onSlider = p => { const [x, y, hw, hh] = SLIDER; return Math.abs(p.x - x) < hw + 24 && p.y > y - hh - 44 && p.y < H + 10; };
-function slideTo(px) { const d = (px - steerX0) / tune.touch_steer_range, m = Math.abs(d), dz = tune.touch_steer_dead; touchSteer = Math.sign(d) * clamp((m - dz) / (1 - dz), 0, 1); }
+const onSlider = p => { const [x, y, hw, hh] = SLIDER; if (STICK) return p.x < W * 0.46 && p.y > H * 0.36; return Math.abs(p.x - x) < hw + 24 && p.y > y - hh - 44 && p.y < H + 10; };
+function slideTo(px) {
+  if (STICK) { const R = tune.touch_stick_reach, z = tune.touch_stick_dead; steerX0 = clamp(steerX0, px - R, px + R); /* past the rim the ring comes along, so turning back is quick */ const q = (px - steerX0) / R; touchSteer = Math.sign(q) * Math.pow(clamp((Math.abs(q) - z) / (1 - z), 0, 1), tune.touch_stick_curve); return; }
+  const d = (px - steerX0) / tune.touch_steer_range, m = Math.abs(d), dz = tune.touch_steer_dead; touchSteer = Math.sign(d) * clamp((m - dz) / (1 - dz), 0, 1); }
 function slideEnd() { steerPtr = null; touchSteer = null; }
+function letGoAll() { ptrs.clear(); slideEnd(); syncTouch(); } // when the touches cannot be trusted any more: the page lost focus, or the picture turned
 function fit() { // fills the window either way up; the road keeps its shape
-  let iw = Math.max(1, innerWidth), ih = Math.max(1, innerHeight); const was = PORT; TURN = touchMode && ih > iw * 1.05; if (TURN) [iw, ih] = [ih, iw]; // a phone held upright shows the game sideways
+  let iw = Math.max(1, innerWidth), ih = Math.max(1, innerHeight); const was = PORT, turned = TURN; TURN = touchMode && ih > iw * 1.05; if (turned !== TURN && ptrs.size) letGoAll(); if (TURN) [iw, ih] = [ih, iw]; // a phone held upright shows the game sideways
   PORT = ih > iw * 1.05;
-  if (PORT) { W = 540; H = clamp(Math.round(540 * ih / iw), 760, 1240); XS = 340; YS = 400; CY = Math.round(H * 0.45); SLIDER = [146, H - 122, 124, 56]; PADS = { down: [340, H - 74, 44], up: [462, H - 122, 70], boost: [466, H - 268, 50], horn: [346, H - 190, 42] }; }
-  else { H = 540; W = clamp(Math.round(540 * iw / ih), 860, 1260); XS = 480; YS = 270; CY = 262; SLIDER = [164, H - 84, 140, 54]; PADS = { down: [W - 218, H - 62, 48], up: [W - 88, H - 104, 72], horn: [W - 190, H - 176, 42], boost: [W - 70, H - 244, 50] }; }
+  if (PORT) { W = 540; H = clamp(Math.round(540 * ih / iw), 760, 1240); XS = 340; YS = 400; CY = Math.round(H * 0.45); SLIDER = [146, H - 122, 124, 56]; STICK_AT = [112, H - 122]; PADS = { down: [340, H - 74, 44], up: [462, H - 122, 70], boost: [466, H - 268, 50], horn: [346, H - 190, 42] }; }
+  else { H = 540; W = clamp(Math.round(540 * iw / ih), 860, 1260); XS = 480; YS = 270; CY = 262; SLIDER = [164, H - 84, 140, 54]; STICK_AT = [130, H - 104]; PADS = { down: [W - 218, H - 62, 48], up: [W - 88, H - 104, 72], horn: [W - 190, H - 176, 42], boost: [W - 70, H - 244, 50] }; }
   const z = Math.min(iw / W, ih / H); cv.style.width = W * z + 'px'; cv.style.height = H * z + 'px'; cv.style.transform = 'translate(-50%,-50%)' + (TURN ? ' rotate(90deg)' : ''); RES = LITE ? 1 : Math.min(sharp, Math.max(1, z * (devicePixelRatio || 1))); cv.width = Math.round(W * RES); cv.height = Math.round(H * RES); if (was !== PORT) paintKey = null;
 }
 const ptrs = new Map(); let touchHeld = new Set();
@@ -638,17 +645,21 @@ function syncTouch() { const now = new Set(); if (scene !== 'race') slideEnd(); 
 cv.addEventListener('pointerdown', e => {
   e.preventDefault(); if (e.pointerType !== 'mouse' && !touchMode) { touchMode = true; fit(); } audioInit(); if (ac && ac.state === 'suspended') ac.resume(); const p = toCanvas(e);
   for (let i = zones.length - 1; i >= 0; i--) { const z = zones[i]; if (p.x >= z.x && p.x <= z.x + z.w && p.y >= z.y && p.y <= z.y + z.h) { z.fn(); return; } } // a tap on a button never also steers
-  if (scene === 'race' && touchMode && steerPtr === null && onSlider(p)) { steerPtr = e.pointerId; steerX0 = p.x; touchSteer = 0; }
+  if (scene === 'race' && touchMode && steerPtr === null && onSlider(p)) { steerPtr = e.pointerId; steerX0 = p.x; steerY0 = p.y; touchSteer = 0; }
   ptrs.set(e.pointerId, p); if (scene === 'race' && touchMode && e.pointerId !== steerPtr && padAt(p) === 'horn') pressed.add('horn'); syncTouch();
 });
 cv.addEventListener('pointermove', e => { if (!ptrs.has(e.pointerId)) return; const p = toCanvas(e); ptrs.set(e.pointerId, p); if (e.pointerId === steerPtr) slideTo(p.x); syncTouch(); });
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { ptrs.delete(e.pointerId); if (e.pointerId === steerPtr) slideEnd(); syncTouch(); if (t === 'pointerup') goWide(); });
 cv.addEventListener('contextmenu', e => e.preventDefault());
-document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseRace(); if (ac) ac.suspend(); } else if (ac) ac.resume(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { letGoAll(); pauseRace(); if (ac) ac.suspend(); } else if (ac) ac.resume(); });
+addEventListener('blur', letGoAll);
 addEventListener('resize', () => { fit(); if (MANUAL) draw(); });
 function drawTouchPads() {
   const s = state, pad = (k, on, fn, dim) => { const [x, y, r] = PADS[k]; c.globalAlpha = dim ? 0.5 : 1; c.fillStyle = on ? 'rgba(255,214,107,0.62)' : 'rgba(22,18,32,0.42)'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = on ? GOLD : 'rgba(246,236,214,0.7)'; c.lineWidth = 3; c.stroke(); fn(x, y, on ? INK : CREAM); c.globalAlpha = 1; };
-  { const [x, y, hw, hh] = SLIDER, on = touchSteer !== null, v = on ? touchSteer : keySteer(), kx = x + v * (hw - hh * 0.62), kr = hh * 0.62; c.fillStyle = 'rgba(22,18,32,0.42)'; rr(x - hw, y - hh * 0.5, hw * 2, hh, hh * 0.5); c.fill(); c.strokeStyle = on ? GOLD : 'rgba(246,236,214,0.7)'; c.lineWidth = 3; c.stroke();
+  if (STICK) { const on = steerPtr !== null, R = tune.touch_stick_reach, x = on ? steerX0 : STICK_AT[0], y = on ? steerY0 : STICK_AT[1], p = on && ptrs.get(steerPtr), kx = x + (p ? clamp(p.x - x, -R, R) : keySteer() * R), v = on ? touchSteer : keySteer();
+    c.globalAlpha = on ? 1 : 0.8; c.fillStyle = 'rgba(22,18,32,0.42)'; c.beginPath(); c.arc(x, y, R, 0, 7); c.fill(); c.strokeStyle = on ? GOLD : 'rgba(246,236,214,0.7)'; c.lineWidth = 3; c.stroke(); for (const m of [-1, 1]) { c.globalAlpha = v * m > 0.05 ? 1 : 0.55; tri(x + m * (R - 16), y, 14, m, CREAM); } c.globalAlpha = 1;
+    c.fillStyle = on ? 'rgba(255,214,107,0.9)' : 'rgba(246,236,214,0.85)'; c.beginPath(); c.arc(kx, y, R * 0.46, 0, 7); c.fill(); c.strokeStyle = on ? '#8a5a14' : 'rgba(30,16,20,0.45)'; c.lineWidth = 2; c.stroke(); if (!on) { txt('STEER', kx, y + 1, 12, INK, 'center', 900); if (s.t < 6) txt('slide to steer', x, y - R - 14, 13, CREAM, 'center', 800); } }
+  else { const [x, y, hw, hh] = SLIDER, on = touchSteer !== null, v = on ? touchSteer : keySteer(), kx = x + v * (hw - hh * 0.62), kr = hh * 0.62; c.fillStyle = 'rgba(22,18,32,0.42)'; rr(x - hw, y - hh * 0.5, hw * 2, hh, hh * 0.5); c.fill(); c.strokeStyle = on ? GOLD : 'rgba(246,236,214,0.7)'; c.lineWidth = 3; c.stroke();
     for (const m of [-1, 1]) { c.globalAlpha = v * m > 0.05 ? 1 : 0.55; tri(x + m * (hw - 22), y, 18, m, CREAM); } c.globalAlpha = 1; c.fillStyle = 'rgba(246,236,214,0.35)'; for (let i = -3; i <= 3; i++) if (i) { c.beginPath(); c.arc(x + i * (hw - 50) / 3, y, 2.4, 0, 7); c.fill(); }
     c.fillStyle = on ? 'rgba(255,214,107,0.9)' : 'rgba(246,236,214,0.85)'; c.beginPath(); c.arc(kx, y, kr, 0, 7); c.fill(); c.strokeStyle = on ? '#8a5a14' : 'rgba(30,16,20,0.45)'; c.lineWidth = 2; c.stroke(); txt(on ? '' : 'STEER', kx, y + 1, 12, INK, 'center', 900); if (!on && s.t < 6) txt('slide to steer', x, y - hh * 0.5 - 14, 13, CREAM, 'center', 800); } pad('down', held.has('down'), (x, y, q) => txt('BRAKE', x, y + 1, 15, q, 'center', 900)); pad('up', held.has('up'), (x, y, q) => txt('GAS', x, y + 1, 28, q, 'center', 900)); pad('horn', s.hornCd > tune.horn_cooldown - 0.25, (x, y, q) => txt('HORN', x, y + 1, 15, q, 'center', 900));
   pad('boost', s.boosting, (x, y, q) => txt('BOOST', x, y + 1, 19, q, 'center', 900), s.josh < 0.12); const [bx, by, br] = PADS.boost; c.strokeStyle = GOLD; c.lineWidth = 6; c.beginPath(); c.arc(bx, by, br + 1, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * s.josh); c.stroke();
@@ -674,6 +685,7 @@ window.game = {
   shop: openShop, get save() { return save; },
   get scene() { return scene === 'race' ? 'play' : scene; }, get state() { return state; }, get place() { return PL; },
   start(p, s) { newRace(p, s); }, level(i) { startStop(i); }, chaseStop(i) { startChaseStop(i); }, police(i) { if (i != null) PO = i; return POLICE[PO]; }, get chasing() { return chasing(); }, menu(m, i, f) { scene = 'menu'; mode = m; sel = i; if (f != null) freeS = f; }, placeNow,
+  get pads() { return { stick: STICK_AT, slider: SLIDER, ...PADS, W, H, TURN, on: STICK, steer: touchSteer, held: [...held] }; },
   press(k) { const q = KEYS[k] || k; pressed.add(q); held.add(q); taps.add(q); }, hold(k, down = true) { const q = KEYS[k] || k; down ? held.add(q) : held.delete(q); },
   step(n = 1) { for (let i = 0; i < n; i++) update(STEP); draw(); }, sim(n = 1) { for (let i = 0; i < n; i++) update(STEP); },
   segAhead(n) { return segments[(findSegment(state.position + PLAYER_Z).index + n) % segments.length]; },

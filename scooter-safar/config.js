@@ -15,6 +15,9 @@ window.CONFIG = {
   steer_response:  { value: 11,   min: 2,    max: 30,  step: 0.5 },   // how fast the scooter answers the bars on a dry road, per second
   touch_steer_range: { value: 80, min: 30, max: 200, step: 5 },  // phone slider: px of slide (on the 540-high canvas) for full lock
   touch_steer_dead:  { value: 0.1, min: 0, max: 0.4, step: 0.02 }, // phone slider: the share of that slide that still rides straight
+  touch_stick_reach: { value: 70, min: 40, max: 140, step: 5 },  // phone joystick: px from its middle (on the 540-high canvas) for full lock
+  touch_stick_dead:  { value: 0.08, min: 0, max: 0.4, step: 0.02 }, // phone joystick: the share of that push that still rides straight
+  touch_stick_curve: { value: 1.4, min: 1, max: 3, step: 0.1 },  // phone joystick: above 1, a small push steers gently
   centrifugal:     { value: 0.24, min: 0,    max: 1,   step: 0.02 },  // push to the outside of a bend
   hill_drag:       { value: 0.8,  min: 0,    max: 3,   step: 0.05 },
   // wobble and falls
