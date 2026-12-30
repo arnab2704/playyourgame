@@ -4,6 +4,7 @@ Free little browser games for a quick break: https://playyourgame.online
 
 | Game | Folder | |
 |---|---|---|
+| Vallam Kali | `vallam-kali/` | 3D Kerala snake boat race on a drum beat: 3 rivers, 3 levels of rivals, a championship with a trophy. Built by `node site.mjs` in its prototype folder; the art is in `art.pack` |
 | Mausam | `mausam/` | 3D car racing through snow, monsoon, dust, fog and sun: 5 roads, 4 cars, 5 cups. Built by `node site.mjs` in its prototype folder; the art is in `art.pack` |
 | Tuktuk Dash | `tuktuk-dash/` | Tuktuk racing through Indian streets, 8-level career |
 | Navratna | `navratna/` | Gem matching with the nine navratna stones, unlimited levels |

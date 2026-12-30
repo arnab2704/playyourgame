@@ -1087,5 +1087,38 @@
         "Yes. In a single race you can put snow, rain, dust, fog or sun on any of the five roads."
       ]
     ]
+  },
+  "vallam-kali": {
+    "about": "Vallam Kali is a 3D snake boat race on the backwaters of Kerala. Forty-two rowers sit in your boat, and one drum keeps them together. Tap on the beat and the crew pulls as one; miss it and you can see them fall out of time. Race three rival crews on a golden morning, in monsoon wind and rain, and on a lake lit by floating lamps, then win the trophy in a three-race championship.",
+    "how": [
+      "Tap ROW as the ring closes on the drum. The nearer the beat, the harder the crew pulls. With Easy rowing you can hold it down.",
+      "Steer round the green water hyacinth, and start each turn early: the boat is thirty metres long.",
+      "Perfect strokes fill the AARPPO! shout. Let it out and the whole crew surges for eight strokes.",
+      "In the monsoon an arrow warns you of each gust: steer against it. On lamp night, row through the floating lamps to fill the shout.",
+      "Race all three rivers in the championship for 10, 7, 5 or 3 points a race. The most points take the trophy."
+    ],
+    "touch": "Left thumb: the stick steers. Right thumb: tap or hold ROW, and tap AARPPO! when it is full.",
+    "keys": "Space rows, A and D or the left and right arrows steer, Shift shouts AARPPO!, C changes the camera, M mutes, P or Esc pauses.",
+    "why": "You drive the boat with rhythm instead of a speed button, and the crew you see is the crew you row: in time they fly, out of time they struggle.",
+    "shot": "a long black Kerala snake boat with a crew in red rowing past palm trees and a red-roofed house",
+    "tips": [
+      "Listen to the drum as well as watching the ring. It gets faster near the finish.",
+      "Save the AARPPO! shout for the last stretch.",
+      "Learn with Easy rowing and easy rivals, then try Expert rowing for a tighter beat."
+    ],
+    "faq": [
+      [
+        "Is there an easy way to row?",
+        "Yes. Easy rowing is on from the start: hold ROW or Space and the crew keeps rowing. Tapping on the beat pushes harder than holding."
+      ],
+      [
+        "How do I win the championship?",
+        "Collect the most points over three races: 10 for first, 7 for second, 5 for third and 3 for fourth."
+      ],
+      [
+        "What does AARPPO! do?",
+        "It is the crew's shout. When it is full, let it out and every stroke is perfect for eight beats."
+      ]
+    ]
   }
 }
