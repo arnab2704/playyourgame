@@ -4,6 +4,7 @@ Free little browser games for a quick break: https://playyourgame.online
 
 | Game | Folder | |
 |---|---|---|
+| Mausam | `mausam/` | 3D car racing through snow, monsoon, dust, fog and sun: 5 roads, 4 cars, 5 cups. Built by `node site.mjs` in its prototype folder; the art is in `art.pack` |
 | Tuktuk Dash | `tuktuk-dash/` | Tuktuk racing through Indian streets, 8-level career |
 | Navratna | `navratna/` | Gem matching with the nine navratna stones, unlimited levels |
 | Garma Garam | `garma-garam/` | Food delivery by scooter across 8 Indian cities, 24 shifts |

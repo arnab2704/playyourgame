@@ -1054,5 +1054,38 @@
         "Reach Shimla on the second road. Then press V on the road map, or tap the riding button, to switch between the auto and the scooter."
       ]
     ]
+  },
+  "mausam": {
+    "about": "Mausam is a 3D car racing game where the weather is the track. Race three rivals over Rohtang Pass in snowfall, Marine Drive in the monsoon, the Sam dunes in a dust storm, the Grand Trunk Road in dense fog and the wet ghats of Munnar. Bad weather fills a pot, and a full pot is yours: open it in a later race and it can snow in Mumbai.",
+    "how": [
+      "Pick a road and a car, then steer and keep your speed. Grip changes with every patch of ice, water and sand.",
+      "Drive through the glowing lamps: each is the next note of a raga and fills your nitro.",
+      "Tuck in behind a car in fog or dust. The air behind it is clear.",
+      "Tap the horn twice and slow drivers wave you by. Hold it down and they block the middle.",
+      "Spend coins on engine, tyres, nitro and pot, buy new cars, and win five championship cups."
+    ],
+    "touch": "The car accelerates by itself. Left thumb: the ‹ › pads steer. Right thumb: Nitro, Brake and Horn. Tap the pot to let out its weather.",
+    "keys": "Arrow keys or WASD drive, Space is nitro, H is the horn, E opens the pot, Z and X move the camera, C changes the view, M mutes, Esc pauses.",
+    "why": "Each road looks, sounds and grips differently, and it remembers you: the line you drive stays on the road for your next race.",
+    "shot": "an orange sports car racing in snowfall along Marine Drive in Mumbai at night",
+    "tips": [
+      "Stay behind a rival in fog, then use nitro to pass once you can see the road.",
+      "Save a pot of snow for a road with sharp bends: you lose only half the grip your rivals do.",
+      "Buy tyres first. Grip helps in every weather."
+    ],
+    "faq": [
+      [
+        "How do I fill my pot?",
+        "Drive through bad weather. When the pot is full it goes on your shelf at the end of the race, and you can carry it into the next one."
+      ],
+      [
+        "How do I unlock the next cup?",
+        "Finish in the first three of a championship cup. Single races on all five roads are open from the start."
+      ],
+      [
+        "Can I choose the weather?",
+        "Yes. In a single race you can put snow, rain, dust, fog or sun on any of the five roads."
+      ]
+    ]
   }
 }

@@ -73,7 +73,7 @@ function picture(slug) {
 // Games of the same kind come first, then those that share moods in the menu (nav.js). A new game needs a place in KINDS.
 const MIN_IN = 3, MAX_IN = 5, PICKS = 4;
 const KINDS = {
-  cricket: 'mohalla-match ek-tappa', race: 'maut-ka-kuan ghat-chadhai sarpat scooter-safar tuktuk-dash drone-rush garma-garam jyoti-daud',
+  cricket: 'mohalla-match ek-tappa', race: 'mausam maut-ka-kuan ghat-chadhai sarpat scooter-safar tuktuk-dash drone-rush garma-garam jyoti-daud',
   board: 'shatranj ludo-quest striker-saga gyaan-yatra', puzzle: 'nahar navratna rangoli-drop shatranj', calm: 'hariyali last-light chhota-chef gudiya-ghar gudiya-ki-shaadi rangoli-drop nahar',
   aim: 'gulel lakshya mela-darts kanche barf-ladai striker-saga', action: 'baoli chhalaang murga-jhapat gully-rumble barf-ladai jyoti-daud', street: 'bokaata kanche gulel chhupan-chhupai ek-tappa murga-jhapat',
 };
