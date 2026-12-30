@@ -77,14 +77,18 @@
  <div id="kit"><div id="fillPot"><div class="lota"></div><span></span></div><div id="sur"><i></i><span>Sur</span><b>0</b></div><div id="myPot" hidden><div class="lota"></div><span></span></div></div>
  <div id="shout" aria-live="polite"><b></b><span></span></div>
  <div id="count" aria-live="assertive"></div>
- <div id="touch"><button data-k="left" aria-label="Steer left">‹</button><button data-k="right" aria-label="Steer right">›</button><button data-k="down">Brake</button><button data-k="boost">Nitro</button><button data-k="horn">Horn</button><button data-k="pot"><div class="lota"></div></button></div>
+ <div id="touch"><div id="stick" role="slider" aria-label="Steer" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><div id="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M20 50L10 60L20 70M100 50L110 60L100 70"/></svg><i></i></div><span id="slide">Slide to steer</span></div><button data-k="left" aria-label="Steer left">‹</button><button data-k="right" aria-label="Steer right">›</button><button data-k="down">Brake</button><button data-k="boost">Nitro</button><button data-k="horn">Horn</button><button data-k="pot"><div class="lota"></div></button></div>
 </section>
+
+<section id="turnMe" hidden><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="38" y="14" width="44" height="80" rx="7"/><path d="M92 74A40 40 0 0 1 66 106M66 106L77 107M66 106L70 96"/></svg><h2>Turn your phone sideways</h2><p>You see far more of the road that way.</p><button id="upright">Play upright anyway</button></section>
 
 <section id="pause" class="sheet" hidden><h2>Paused</h2>
  <button id="resume" class="go">Carry on</button><button id="again">Restart race</button><button id="change">Choose another road</button>
  <label><input type="checkbox" id="sound" checked> Sound</label>
  <label><input type="checkbox" id="tune" checked> Music</label>
  <label><input type="checkbox" id="auto"> Drive for me</label>
+ <label class="fingers"><input type="checkbox" id="stickOn" checked> Steer with the joystick</label>
+ <label class="fingers"><input type="checkbox" id="wideOn" checked> Turn sideways for races</label>
  <label><input type="checkbox" id="light"> Lighter graphics</label>
  <p class="keys">Arrow keys or WASD to drive. Space for nitro. H is the horn: two quick taps ask a slow driver to let you by, holding it down makes them cross. E lets out the weather you carry. Z moves the camera closer, X farther, C steps through every view. M mutes. Esc pauses.</p></section>
 
