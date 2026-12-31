@@ -51,3 +51,5 @@ html:is([lang=ta],[lang=kn],[lang=te]) :is(#rivers,#levels,#rows) button{font-si
 @media(max-width:560px){html:is([lang=ta],[lang=kn],[lang=te]) .set h2{display:none}}
 @media(max-height:520px){.site #pyg-rec:not(.open){top:10px;bottom:auto}.site #pyg-rec:not(.open) .wa{display:none}}
 @media(max-height:520px){html[lang=ta] .site :is(#end,#cup) .card{left:206px}html[lang=ta] .site #says{display:none}}
+/* the website's nav.js allows page panning on html and body, and a phone then cancels every drag: refuse it in the race itself */
+#race,#race *{touch-action:none}
