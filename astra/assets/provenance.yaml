@@ -1,0 +1,144 @@
+# Where each file in assets/ and vendor/ came from, one entry per file. The field names are the
+# provenance record's, so the entries carry over when the game grows.
+# - path: assets/hit.wav      # relative to this game's folder
+#   origin: ai                # ai | bought | cc0 | you | outsourced | template | plugin | licensed | code | unknown
+#   tool: "what made or fetched it: the generator, or the script for code"
+#   model: "the model ID, when a model made it or an AI wrote its code"
+#   source: {vendor: "who made or sold it", product: "its name", url: "https://github.com/makehumancommunity/makehuman and https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/"}   # a download
+#   licence: {id: CC0-1.0}    # a download: the SPDX id where one exists
+#   date: 2026-01-31
+#   ships: true               # false for a file only the build uses
+#   placeholder: true         # until it is replaced; leave the line out otherwise
+- path: vendor/three.js
+  origin: licensed
+  source: {product: three.js, version: "0.186.1", url: https://threejs.org}
+  licence: {id: MIT}
+  tool: "esbuild 0.28.2, one plain script for play from a file"
+  date: 2026-12-30
+  ships: true
+- path: vendor/jolt.js
+  origin: licensed
+  source: {product: jolt-physics, version: "1.1.2", url: https://github.com/jrouwe/JoltPhysics.js}
+  licence: {id: MIT}
+  tool: "the npm package's wasm-compat build, its export line changed so it plays from a file"
+  date: 2026-12-30
+  ships: true
+- path: assets/rama.js
+  origin: licensed
+  source: {product: "MakeHuman base mesh, body shape targets, bone weights and a skin photo (young_asian_male)", vendor: "MakeHuman Community; Data Collection AB, Joel Palmius, Jonas Hauquier", url: "https://github.com/makehumancommunity/makehuman and https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/"}
+  licence: {id: CC0-1.0}
+  tool: "tools/rama: body.py shapes the body, cloth.py drapes the dhoti in Blender, build.py dresses him, paintbody.py paints him"
+  date: 2026-12-31
+  ships: true
+- path: assets/kumbha.js
+  origin: licensed
+  source: {product: "MakeHuman base mesh, body shape targets, bone weights and a skin photo (middleage_darkskinned_male_diffuse)", vendor: "MakeHuman Community; Data Collection AB, Joel Palmius, Jonas Hauquier", url: "https://github.com/makehumancommunity/makehuman and https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/"}
+  licence: {id: CC0-1.0}
+  tool: "tools/rama: body.py shapes the body, cloth.py drapes the trousers in Blender, giants.py dresses him, giantpaint.py and paintbody.py paint him"
+  date: 2026-12-31
+  ships: true
+- path: assets/nikumbha.js
+  origin: licensed
+  source: {product: "MakeHuman base mesh, body shape targets, bone weights and a skin photo (middleage_lightskinned_male_diffuse)", vendor: "MakeHuman Community; Data Collection AB, Joel Palmius, Jonas Hauquier", url: "https://github.com/makehumancommunity/makehuman and https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/"}
+  licence: {id: CC0-1.0}
+  tool: "tools/rama: body.py shapes the body, cloth.py drapes the trousers in Blender, giants.py dresses him, giantpaint.py and paintbody.py paint him"
+  date: 2026-12-31
+  ships: true
+- path: assets/raider.js
+  origin: licensed
+  source: {product: "MakeHuman base mesh, body shape targets, bone weights and a skin photo (middleage_darkskinned_male_diffuse)", vendor: "MakeHuman Community; Data Collection AB, Joel Palmius, Jonas Hauquier", url: "https://github.com/makehumancommunity/makehuman and https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/"}
+  licence: {id: CC0-1.0}
+  tool: "tools/rama: body.py shapes the body, rakshasas.py and wear.py dress it, giantpaint.py and paintbody.py paint it"
+  date: 2026-12-31
+  ships: true
+- path: assets/archer.js
+  origin: licensed
+  source: {product: "MakeHuman base mesh, body shape targets, bone weights and a skin photo (old_darkskinned_male_diffuse)", vendor: "MakeHuman Community; Data Collection AB, Joel Palmius, Jonas Hauquier", url: "https://github.com/makehumancommunity/makehuman and https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/"}
+  licence: {id: CC0-1.0}
+  tool: "tools/rama: body.py shapes the body, rakshasas.py and wear.py dress it, giantpaint.py and paintbody.py paint it"
+  date: 2026-12-31
+  ships: true
+- path: assets/brute.js
+  origin: licensed
+  source: {product: "MakeHuman base mesh, body shape targets, bone weights and a skin photo (old_lightskinned_male_diffuse)", vendor: "MakeHuman Community; Data Collection AB, Joel Palmius, Jonas Hauquier", url: "https://github.com/makehumancommunity/makehuman and https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/"}
+  licence: {id: CC0-1.0}
+  tool: "tools/rama: body.py shapes the body, rakshasas.py and wear.py dress it, giantpaint.py and paintbody.py paint it"
+  date: 2026-12-31
+  ships: true
+- path: assets/shade.js
+  origin: licensed
+  source: {product: "MakeHuman base mesh, body shape targets, bone weights and a skin photo (old_darkskinned_male_diffuse)", vendor: "MakeHuman Community; Data Collection AB, Joel Palmius, Jonas Hauquier", url: "https://github.com/makehumancommunity/makehuman and https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/"}
+  licence: {id: CC0-1.0}
+  tool: "tools/rama: body.py shapes the body, rakshasas.py and wear.py dress it, giantpaint.py and paintbody.py paint it"
+  date: 2026-12-31
+  ships: true
+- path: assets/khara.js
+  origin: licensed
+  source: {product: "MakeHuman base mesh, body shape targets, bone weights and a skin photo (middleage_lightskinned_male_diffuse)", vendor: "MakeHuman Community; Data Collection AB, Joel Palmius, Jonas Hauquier", url: "https://github.com/makehumancommunity/makehuman and https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/"}
+  licence: {id: CC0-1.0}
+  tool: "tools/rama: body.py shapes the body, lords.py and wear.py dress it, giantpaint.py and paintbody.py paint it"
+  date: 2026-12-31
+  ships: true
+- path: assets/dushana.js
+  origin: licensed
+  source: {product: "MakeHuman base mesh, body shape targets, bone weights and a skin photo (middleage_darkskinned_male_diffuse)", vendor: "MakeHuman Community; Data Collection AB, Joel Palmius, Jonas Hauquier", url: "https://github.com/makehumancommunity/makehuman and https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/"}
+  licence: {id: CC0-1.0}
+  tool: "tools/rama: body.py shapes the body, lords.py and wear.py dress it, giantpaint.py and paintbody.py paint it"
+  date: 2026-12-31
+  ships: true
+- path: assets/viradha.js
+  origin: licensed
+  source: {product: "MakeHuman base mesh, body shape targets, bone weights and a skin photo (old_darkskinned_male_diffuse)", vendor: "MakeHuman Community; Data Collection AB, Joel Palmius, Jonas Hauquier", url: "https://github.com/makehumancommunity/makehuman and https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/"}
+  licence: {id: CC0-1.0}
+  tool: "tools/rama: body.py shapes the body, lords.py and wear.py dress it, giantpaint.py and paintbody.py paint it"
+  date: 2026-12-31
+  ships: true
+- path: assets/trishira.js
+  origin: licensed
+  source: {product: "MakeHuman base mesh, body shape targets, bone weights and a skin photo (middleage_lightskinned_male_diffuse)", vendor: "MakeHuman Community; Data Collection AB, Joel Palmius, Jonas Hauquier", url: "https://github.com/makehumancommunity/makehuman and https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/"}
+  licence: {id: CC0-1.0}
+  tool: "tools/rama: body.py shapes the body, lords.py and wear.py dress it, giantpaint.py and paintbody.py paint it"
+  date: 2026-12-31
+  ships: true
+- path: assets/sage.js
+  origin: licensed
+  source: {product: "MakeHuman base mesh, body shape targets, bone weights and a skin photo (old_lightskinned_male_diffuse)", vendor: "MakeHuman Community; Data Collection AB, Joel Palmius, Jonas Hauquier", url: "https://github.com/makehumancommunity/makehuman and https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/"}
+  licence: {id: CC0-1.0}
+  tool: "tools/rama: body.py shapes the body, holy.py and wear.py dress it, giantpaint.py and paintbody.py paint it"
+  date: 2026-12-31
+  ships: true
+- path: assets/deva.js
+  origin: licensed
+  source: {product: "MakeHuman base mesh, body shape targets, bone weights and a skin photo (young_lightskinned_male_diffuse3)", vendor: "MakeHuman Community; Data Collection AB, Joel Palmius, Jonas Hauquier", url: "https://github.com/makehumancommunity/makehuman and https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/"}
+  licence: {id: CC0-1.0}
+  tool: "tools/rama: body.py shapes the body, holy.py and wear.py dress it, giantpaint.py and paintbody.py paint it"
+  date: 2026-12-31
+  ships: true
+- path: assets/heads.js
+  origin: licensed
+  source: {product: "MakeHuman base mesh, shape targets and system assets (skins, teeth, tongue, eyelashes)", vendor: "MakeHuman Community; Data Collection AB, Joel Palmius, Jonas Hauquier", url: "https://github.com/makehumancommunity/makehuman and https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/"}
+  licence: {id: CC0-1.0}
+  tool: "tools/faces/build.py shapes, paints and packs them; the faces are invented in tools/faces/cast.py, the hair is grown by tools/faces/hair.py"
+  date: 2026-12-30
+  ships: true
+- path: assets/heads-LICENSE-CC0.md
+  origin: licensed
+  source: {product: "MakeHuman's asset licence text", url: "https://github.com/makehumancommunity/makehuman"}
+  licence: {id: CC0-1.0}
+  date: 2026-12-30
+  ships: true
+- path: assets/motion.js
+  origin: licensed
+  source: {product: "CMU Graphics Lab Motion Capture Database: walks, runs, stops and jumps of subjects 16 and 49, in Bruce Hahne's BVH conversion", vendor: "Carnegie Mellon University", url: "http://mocap.cs.cmu.edu, downloaded from https://github.com/una-dinosauria/cmu-mocap"}
+  licence: {id: LicenseRef-CMU-Mocap, terms: "This data is free for use in research and commercial projects worldwide (the university's words, quoted in the copy's READMEFIRST.txt)"}
+  credit: "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+  tool: "tools/rama/motion.py fits the recordings to his bones"
+  date: 2026-12-31
+  ships: true
+- path: assets/forest.js
+  origin: licensed
+  source: {product: "Poly Haven textures bark_brown_02, bark_willow, japanese_camphor_bark, palm_bark, forest_leaves_03, forest_ground_04, leafy_grass, ganges_river_pebbles, mossy_rock, cliff_side; ambientCG LeafSet005, LeafSet007, LeafSet024, LeafSet029, Foliage001, Foliage003, Foliage006, FlowerSet001", vendor: "Poly Haven; ambientCG (Lennart Demes)", url: "https://polyhaven.com/textures and https://ambientcg.com"}
+  licence: {id: CC0-1.0}
+  tool: "tools/forest/pack.py lights the bumps, builds the boughs, ferns, ivy, grass and flowers from single leaves, and packs them"
+  date: 2026-12-31
+  ships: true
