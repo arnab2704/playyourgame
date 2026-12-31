@@ -133,7 +133,7 @@ function aboutSection(g, lc) {
       `<h2>${esc(U.more)}</h2><ul class="pyg-more">${more}</ul>` +
       `<p><a href="/${lc}/">${esc(U.all)}</a> &middot; <a href="/privacy.html">${esc(U.privacy)}</a></p>`
     : `<h1 id="pyg-about-h" tabindex="-1">${esc(g.name)}: ${esc(sub)}</h1>` +
-      `<p class="pyg-lead">Free to play in your browser on a phone, tablet or computer. No sign-up, no download, no ads. Also in Hindi, Bengali, Odia, Tamil, Telugu and Kannada.</p>` +
+      `<p class="pyg-lead">Free to play in your browser on a phone, tablet or computer. No sign-up, no download. Also in Hindi, Bengali, Odia, Tamil, Telugu and Kannada.</p>` +
       `<div class="pyg-acts"><a class="pyg-play" href="/${g.slug}/">&#9654; Play ${esc(g.name)}</a><button type="button" class="pyg-share">Share</button></div>` +
       `<h2>About ${esc(g.name)}</h2><p>${esc(c.about)}</p>` +
       `<h2>How to play</h2><ol>${c.how.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` +
@@ -229,7 +229,7 @@ for (const g of games) {
 // 2. Home page: the site, who runs it, and the list of games
 {
   const title = `${BRAND} – Free Online Games: Cricket, Ludo, Carrom`;
-  const desc = 'Free games that start in a tap: gully cricket, ludo, carrom, kanche, quizzes, racing and more. No sign-up, no download, no ads. On any phone or laptop.';
+  const desc = 'Free games that start in a tap: gully cricket, ludo, carrom, kanche, quizzes, racing and more. No sign-up, no download. On any phone or laptop.';
   const data = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebSite', '@id': SITE + '/#site', name: BRAND, alternateName: 'PlayYourGame', url: SITE + '/', description: desc, inLanguage: LANGS, publisher: { '@id': SITE + '/#org' } },
     publisher,
@@ -259,7 +259,7 @@ for (const g of games) {
 // 3. Privacy page: its own title and description, nothing more
 {
   let html = read('privacy.html').replace(/\n?<!-- seo -->[\s\S]*?<!-- \/seo -->/g, '').replace(/<title>[\s\S]*?<\/title>/i, '').replace(/<meta name="description"[^>]*>/gi, '').replace(/<link rel="canonical"[^>]*>/gi, '');
-  html = putHead(html, ['<!-- seo -->', `<title>Privacy · ${BRAND}</title>`, `<meta name="description" content="What ${BRAND} keeps: game progress on your device, anonymous play counts, level ratings and the notes you choose to send. No accounts, no ads, no advertising trackers.">`, `<link rel="canonical" href="${SITE}/privacy.html">`, '<!-- /seo -->'].join('\n'), 'privacy.html');
+  html = putHead(html, ['<!-- seo -->', `<title>Privacy · ${BRAND}</title>`, `<meta name="description" content="What ${BRAND} keeps: game progress on your device, anonymous play counts, level ratings and the notes you choose to send. No accounts and no advertising trackers.">`, `<link rel="canonical" href="${SITE}/privacy.html">`, '<!-- /seo -->'].join('\n'), 'privacy.html');
   write('privacy.html', html);
 }
 
