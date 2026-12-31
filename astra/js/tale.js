@@ -6,9 +6,9 @@
 
 const NARR = ''; // the teller has no name on screen
 const TALE = {
-  start: [[NARR, 'Fourteen years of exile. A promise made by a father, and kept by his son.'], [NARR, 'In Dandaka the sages no longer light their fires. Khara\'s host comes to the smoke.'], ['Rama', 'Then I will light them again.']],
+  start: [[NARR, 'Rama entered the great forest of Dandaka, steady and unafraid, and saw the hermitages of the sages.', VERSES.start], [NARR, 'Fourteen years of exile. A promise made by a father, and kept by his son.'], [NARR, 'In Dandaka the sages no longer light their fires. Khara\'s host comes to the smoke.'], ['Rama', 'Then I will light them again.']],
   agastya: [['Agastya', 'Three generals hold this forest. While they stand, the gate of Janasthana stays shut.'], ['Agastya', 'The gods left gifts at their shrines for the one who would ask. Go and ask.'], ['Rama', 'And when the gate opens?'], ['Agastya', 'Then Khara will learn your name.']],
-  gate: [[NARR, 'Far to the north, a gate that no one closed begins to open.'], ['Rama', 'He knows I am coming. Good.']],
+  gate: [[NARR, 'Far to the north, a gate that no one closed begins to open.'], ['Rama', 'He knows I am coming. Good.'], [NARR, 'Rama is dharma in a human body: kind, and brave in the truth.', VERSES.gate]],
 };
 const LORDS = { // when he comes, when he rages, when he falls
   viradha: { come: [['Viradha', 'No weapon ever made can open this hide. Come closer, little prince.']], rage: [['Viradha', 'You scratch! Nothing has scratched me in a hundred years!']], fall: [['Viradha', 'I sang in heaven once, before the curse. I remember the song. Thank you, Rama.']] },
@@ -22,7 +22,7 @@ const DAWN = [['Agastya', 'Listen. No drums. Light your fires, all of you, and s
 
 /** What the player has chosen, kept apart from the journey so that a new journey does not undo it. */
 const setup = {
-  level: 1, KEYS: ['volume', 'mouse_speed', 'cam_shake', 'power_cam'],
+  level: 1, KEYS: ['volume', 'music_volume', 'mouse_speed', 'cam_shake', 'power_cam'],
   load() { if (params.get('manual')) return; try { const o = JSON.parse(localStorage.getItem('astra-set')); if (!o) return; if (o.level >= 0 && o.level < LEVELS.length) this.level = o.level; for (const k of this.KEYS) { const c = CONFIG[k]; if (typeof o[k] === 'number' && isFinite(o[k])) c.value = clamp(o[k], c.min, c.max); } } catch (e) { /* nothing kept yet */ } },
   save() { this.show(); if (params.get('manual')) return; const o = { level: this.level }; for (const k of this.KEYS) o[k] = CONFIG[k].value; try { localStorage.setItem('astra-set', JSON.stringify(o)); } catch (e) { /* private window */ } },
   next() { this.level = (this.level + 1) % LEVELS.length; this.save(); },
@@ -38,15 +38,15 @@ const GRADES = ['Yoddha', 'Rathi', 'Atirathi', 'Maharathi'];
 {
   const P = Game.prototype, was = { intro: P.intro, arrive: P.arrive, enter: P.enter, journey: P.journey, slay: P.slay, cleared: P.cleared, camStep: P.camStep, goal: P.goal, aim: P.aim };
   /** Speaks lines one after another. A new speech replaces the one before it. */
-  P.tell = function (lines, wait = 0) { this.talk = lines.map(l => ({ who: l[0], line: l[1], t: 1.7 + l[1].length * 0.052 })); this.talkT = wait; };
-  P.talkStep = function (dt) { if (!this.talk || !this.talk.length || (this.talkT -= dt) > 0) return; const l = this.talk.shift(); ui.say(l.who, l.line, l.t); this.speak = { who: l.who, line: l.line, age: 0, len: Math.min(l.t, 0.35 + l.line.length * 0.058) }; this.talkT = l.t + 0.25; };
-  P.intro = function () { was.intro.call(this); this.tell(TALE.start, 3.6); };
+  P.tell = function (lines, wait = 0) { this.talk = lines.map(l => ({ who: l[0], line: l[1], v: l[2], t: 1.7 + l[1].length * 0.052 + (l[2] ? 2 : 0) })); this.talkT = wait; };
+  P.talkStep = function (dt) { if (!this.talk || !this.talk.length || (this.talkT -= dt) > 0) return; const l = this.talk.shift(); ui.say(l.who, l.line, l.t, l.v); this.speak = { who: l.who, line: l.line, age: 0, len: Math.min(l.t, 0.35 + l.line.length * 0.058) }; this.talkT = l.t + 0.25; };
+  P.intro = function () { was.intro.call(this); this.tell(TALE.start, 4.4); };
   P.arrive = function (id) { this.talk = null; ui.st = 0; this.state.echo = false; was.arrive.call(this, id); };
   P.enter = function (a) { was.enter.call(this, a); const L = LORDS[a.id === 'moon' ? 'kumbha' : a.id]; if (L && !this.state.echo) this.tell(L.come, 0.9); };
   P.slay = function (e, ...q) { const first = !e.dead; was.slay.call(this, e, ...q); const L = LORDS[e.kind]; if (first && e.dead && e.boss && L && L.fall && !this.state.echo && (!e.D.twin || this.brothers().length)) this.tell(L.fall, 0.5); };
   P.cleared = function () {
     const s = this.state, id = s.site, a = SITE[id], echo = s.echo, gate = GENERALS.every(g => s.done[g]); was.cleared.call(this); s.echo = false; s.marks = s.marks || {}; const r = this.grade(s.peak, s.taken); if (a.kind === 'lair' && !(GRADES.indexOf(s.marks[id]) >= GRADES.indexOf(r))) { s.marks[id] = r; this.save(); }
-    if (echo) return; if (s.status === 'won') { this.cine = { kind: 'dawn', t: 0, len: this.won, h: this.hero.pos.clone() }; const left = this.talk || []; this.tell(DAWN); this.talk = [...left, ...this.talk]; this.talkT = 1.2; } else if (!gate && GENERALS.every(g => s.done[g])) { const more = this.talk && this.talk.length ? this.talk : []; this.talk = [...more, ...TALE.gate.map(l => ({ who: l[0], line: l[1], t: 1.7 + l[1].length * 0.052 }))]; this.talkT = Math.max(this.talkT || 0, 3.4); }
+    if (echo) return; if (s.status === 'won') { this.cine = { kind: 'dawn', t: 0, len: this.won, h: this.hero.pos.clone() }; const left = this.talk || []; this.tell(DAWN); this.talk = [...left, ...this.talk]; this.talkT = 1.2; } else if (!gate && GENERALS.every(g => s.done[g])) { const more = this.talk && this.talk.length ? this.talk : []; this.talk = [...more, ...TALE.gate.map(l => ({ who: l[0], line: l[1], v: l[2], t: 1.7 + l[1].length * 0.052 + (l[2] ? 2 : 0) }))]; this.talkT = Math.max(this.talkT || 0, 3.4); }
   };
   P.journey = function (dt) {
     const s = this.state, had = s.got.agastya; was.journey.call(this, dt); this.talkStep(dt); if (!had && s.got.agastya) this.tell(TALE.agastya, 3.2);

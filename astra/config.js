@@ -6,6 +6,7 @@
 window.CONFIG = {
   seed: 1, // every gameplay random call reads rng(), seeded from this (or ?seed= in the address)
   volume: { value: 0.5, min: 0, max: 1, step: 0.05 },
+  music_volume: { value: 0.8, min: 0, max: 1, step: 0.05 },       // tanpura, flute, drums and the Om chant
 
   // Movement
   run_speed: { value: 6.4, min: 3, max: 12, step: 0.1 },        // m/s

@@ -11,9 +11,16 @@
 <style>
   :root { --gold: #f3c56b; --gold2: #b9853a; --ink: #0b1220; --cream: #fbeed2; --saff: #ff9632; }
   html, body { margin: 0; height: 100%; background: #0b1220; overflow: hidden; }
-  body { font: 18px 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif; color: var(--cream); font-variant-numeric: tabular-nums; user-select: none; }
+  @font-face { font-family: 'Yatra One'; src: url(assets/fonts/yatra-one-latin.woff2) format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+20B9, U+2212; }
+  @font-face { font-family: 'Yatra One'; src: url(assets/fonts/yatra-one-devanagari.woff2) format('woff2'); font-display: swap; unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+25CC, U+A830-A839, U+A8E0-A8FF; }
+  @font-face { font-family: 'Tiro Sanskrit'; src: url(assets/fonts/tiro-devanagari-sanskrit-latin.woff2) format('woff2'); font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+20B9, U+2212; }
+  @font-face { font-family: 'Tiro Sanskrit'; src: url(assets/fonts/tiro-devanagari-sanskrit-devanagari.woff2) format('woff2'); font-display: swap; unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+25CC, U+A830-A839, U+A8E0-A8FF; }
+  body { font: 18px/1.3 'Tiro Sanskrit', 'Palatino Linotype', Georgia, serif; font-synthesis: weight; color: var(--cream); font-variant-numeric: tabular-nums; user-select: none; }
   canvas#game { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
-  .dev { font-family: 'Nirmala UI', 'Noto Sans Devanagari', 'Kohinoor Devanagari', Mangal, serif; }
+  .dev { font-family: 'Tiro Sanskrit', 'Nirmala UI', 'Noto Sans Devanagari', 'Kohinoor Devanagari', Mangal, serif; } .dev:empty, #subM:empty { display: none; }
+  h1, h2, #banT, #banD, #astS, #astN, #grT, #grD, #rkN, #mv, #rsG, #title .dev, #boD, #boss2 .dev, #subW { font-family: 'Yatra One', 'Tiro Sanskrit', 'Nirmala UI', Georgia, serif !important; font-style: normal !important; }
+  #banD { font-size: 38px; line-height: 1.25; color: #ff9d45; } #grD { font-size: 34px; line-height: 1.2; color: #ffb45e; } #boD { color: #ffb45e; margin-right: 12px; } #mapV { font-size: 24px; color: #ffab58; line-height: 1.2; }
+  #subD { font-size: 27px; line-height: 1.5; color: #ffd89a; max-width: 1000px; margin: 0 auto; } #subM { font-size: 17px; color: #e0d0aa; margin-bottom: 4px; } #sub { width: max-content; max-width: 96vw; margin: 0 auto; padding: 6px 110px 10px; box-sizing: border-box; background: linear-gradient(90deg, transparent, rgba(6, 9, 20, .62) 22%, rgba(6, 9, 20, .62) 78%, transparent); } #inv { display: none; } .s-load #inv { display: block; margin: 0 0 14px; } #title #inv .dev { font: 24px/1.5 'Tiro Sanskrit', 'Nirmala UI', serif !important; color: #ffd89a; } #inv p, #rsV p { font-size: 17px !important; color: #cdbb94; margin: 2px 0 0 !important; } #rsV { margin: 0 0 20px; } #rsV .dev { font-size: 27px; color: #ffd89a; }
   kbd { font: 600 15px 'Segoe UI', system-ui, sans-serif; color: #2a1905; background: linear-gradient(#ffe6ac, #dba648); border-radius: 5px; padding: 2px 9px 3px; margin: 0 3px; box-shadow: 0 2px 0 #7a5420; white-space: nowrap; }
   #shade { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(6, 9, 22, .6) 100%); }
   #vig, #flash { position: fixed; inset: 0; pointer-events: none; opacity: 0; }
@@ -103,6 +110,7 @@
   .touch .mid { zoom: .72; } .touch #pause .mid { zoom: .8; display: grid; grid-template-columns: auto auto; gap: 8px 34px; width: max-content; align-items: center; } .touch #pause h2 { grid-column: 1 / 3; font-size: 40px; margin: 0; } .touch #pause .btn { grid-column: 1; margin: 0; } .touch #pause .keys { grid-column: 2; grid-row: 2 / 6; margin: 0; gap: 18px 16px; } .touch input[type=range] { height: 34px; }
   .touch #map .wrap { gap: 26px; } .touch #map .side { width: 230px; } .touch #map h2 { font-size: 24px; } .touch #map p { font-size: 15px; margin: 5px 0; } .touch #mapG { margin-bottom: 8px !important; padding-bottom: 6px; } .touch #mapB { margin: 8px 0; } .touch .mp i::after { content: ''; position: absolute; inset: -16px; }
   @media (orientation: portrait) { .touch #ast4 { top: 170px; right: 14px; } .touch #cpw { top: 112px; } .touch #qv { top: 210px; } .touch #boss, .touch #boss2 { top: 184px; width: 80vw; } .touch #tip { bottom: 330px; max-width: 480px; } .touch #sub { bottom: 400px; } .touch #title .in { zoom: .8; } .touch #pause .mid { display: block; } .touch #pause .keys { margin-top: 18px; } .touch #pause .btn { margin: 12px auto; } .touch #map .wrap { flex-direction: column; gap: 14px; } #tz { top: 45%; } }
+  .touch #subL, .touch #subD { max-width: 520px; } .touch #sub { padding: 6px 40px 10px; } .touch #subM { font-size: 20px; max-width: 520px; margin: 0 auto 4px; } .touch #boss h3 { font-size: 16px; white-space: nowrap; letter-spacing: 0; } @media (orientation: landscape) { .touch #boss, .touch #boss2 { top: 10px; left: 250px; right: 130px; width: auto; transform: none; } } .touch #ban { top: 37%; } .touch #gr { top: 40%; }
 </style>
 </head>
 <body class="s-load">
@@ -123,34 +131,34 @@
     <div class="as" id="b_brahma" style="--c:#ffd257"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21"/><path d="M24 5l16 28H8zM24 43L8 15h32z"/><circle cx="24" cy="24" r="4"/></svg><b><kbd>R</kbd></b></div>
   </div>
   <div id="rk" class="fade" data-r="0"><div id="rkN"></div><div class="m"><i id="rkf"></i></div><div id="cb" class="fade"><span id="cbN">0</span> hits</div></div>
-  <div id="boss2" class="fade"><div class="tw" id="tw0"><h3>Kumbha</h3><div class="hp"><i id="twg0"></i><i id="twf0"></i></div><div class="po"><i id="twp0"></i></div></div><div class="tw" id="tw1"><h3>Nikumbha</h3><div class="hp"><i id="twg1"></i><i id="twf1"></i></div><div class="po"><i id="twp1"></i></div></div></div>
-  <div id="boss" class="fade"><h3 id="boT"></h3><div class="hp"><i id="bog"></i><i id="bof"></i></div><div class="po"><i id="bop"></i></div></div>
+  <div id="boss2" class="fade"><div class="tw" id="tw0"><h3><span class="dev" style="color:#ffb45e">कुम्भः</span> Kumbha</h3><div class="hp"><i id="twg0"></i><i id="twf0"></i></div><div class="po"><i id="twp0"></i></div></div><div class="tw" id="tw1"><h3><span class="dev" style="color:#ffb45e">निकुम्भः</span> Nikumbha</h3><div class="hp"><i id="twg1"></i><i id="twf1"></i></div><div class="po"><i id="twp1"></i></div></div></div>
+  <div id="boss" class="fade"><h3><span id="boD"></span><span id="boT"></span></h3><div class="hp"><i id="bog"></i><i id="bof"></i></div><div class="po"><i id="bop"></i></div></div>
   <div id="aim" class="fade"><i></i><i></i><i></i><span id="aimc"></span></div>
   <div id="lock" class="fade"><svg viewBox="0 0 46 46"><path d="M23 3l5 7h-10zM23 43l5-7h-10zM3 23l7-5v10zM43 23l-7-5v10z"/><circle cx="23" cy="23" r="13" stroke-dasharray="11 9.4"/></svg></div>
   <div id="way" class="fade"><svg viewBox="0 0 28 28"><path d="M14 2c6 7 9 9 9 14a9 9 0 0 1-18 0c0-5 3-7 9-14z"/></svg><span id="wayD"></span></div>
   <div id="qv" style="display:none"><div><span id="qvN"></span> <kbd>C</kbd></div><div id="qvs"></div></div>
   <div id="cpw" class="fade"><div id="cps"></div><div id="objT"></div><div id="objD"></div></div>
   <div id="act" class="fade"><kbd>E</kbd> <span id="actT"></span></div>
-  <div id="sub" class="big fade"><div id="subW"></div><div id="subL"></div></div>
+  <div id="sub" class="big fade"><div id="subW"></div><div id="subD" class="dev"></div><div id="subM"></div><div id="subL"></div></div>
   <div id="tip" class="fade"></div>
-  <div id="ban" class="big fade"><h2 id="banT"></h2><p id="banS"></p></div><div id="note" class="big fade"></div>
-  <div id="mv" class="big fade"></div><div id="ast" class="big fade"><div id="astS" class="dev"></div><div id="astN"></div></div><div id="gr" class="big fade"><div id="grT"></div><div id="grS"></div></div>
+  <div id="ban" class="big fade"><div id="banD"></div><h2 id="banT"></h2><p id="banS"></p></div><div id="note" class="big fade"></div>
+  <div id="mv" class="big fade"></div><div id="ast" class="big fade"><div id="astS" class="dev"></div><div id="astN"></div></div><div id="gr" class="big fade"><div id="grD"></div><div id="grT"></div><div id="grS"></div></div>
 </div>
 <div id="flash"></div>
 <div id="title" class="scr"><div class="in">
-  <div class="dev">अस्त्र</div><h1>Astra</h1><p class="sub">The Dandaka Trial, from the Ramayana</p><p id="wait">The forest is waking</p>
+  <div class="dev">अस्त्र</div><h1>Astra</h1><p class="sub">The Dandaka Trial, from the Ramayana</p><div id="inv"><div class="dev">रामाय रामभद्राय रामचन्द्राय वेधसे ।<br>रघुनाथाय नाथाय सीतायाः पतये नमः ॥</div><p>Homage to Rama, lord of the Raghus, lord of Sita. Rama Raksha Stotra</p></div><p id="wait">The forest is waking</p>
   <button class="btn" data-go="load" id="load" style="display:none">Continue</button> <button class="btn" data-go="start" id="new">Enter the forest</button> <button class="btn q" data-go="temple">Face the night temple</button> <button class="btn q lv" data-go="level"></button>
   <p id="touch">Left thumb walks, right thumb looks and fights. Best held sideways.</p>
   <div class="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Move, and the mouse to look</span><span><kbd>Left click</kbd></span><span>Blade combo, hold to launch</span><span><kbd>Right click</kbd></span><span>Hold to aim; add left click for endless arrows</span><span><kbd>C</kbd></span><span>Change arrow, or use the wheel</span><span><kbd>Space</kbd></span><span>Jump, and again in the air</span><span><kbd>Shift</kbd></span><span>Dodge, keep holding to sprint</span><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></span><span>Fire, wind, water, storm of arrows</span><span><kbd>F</kbd></span><span>Kavacha, the shield</span><span><kbd>R</kbd></span><span>Brahmastra</span><span><kbd>E</kbd><kbd>Tab</kbd></span><span>Pray or travel, map</span><span><kbd>Q</kbd></span><span>Lock on</span><span><kbd>Esc</kbd><kbd>M</kbd></span><span>Pause, mute</span></div>
 </div></div>
 <div id="pause" class="scr"><div class="mid"><h2>Paused</h2>
   <button class="btn" data-go="resume">Continue</button><button class="btn q" data-go="retry">Return to the last lamp</button><button class="btn q lv" data-go="level"></button><button class="btn q" data-go="title">Leave to title</button>
-  <div class="keys"><span>Sound</span><input type="range" id="oVol" min="0" max="1" step="0.05"><span>Look speed</span><input type="range" id="oMs" min="0.2" max="3" step="0.05"><span>Camera shake</span><input type="range" id="oSh" min="0" max="2" step="0.1"><span>Power camera</span><input type="range" id="oPc" min="0" max="1" step="0.05"><span class="nomouse">No mouse?</span><span class="nomouse" style="text-align:left"><kbd>J</kbd> blade <kbd>K</kbd> bow <kbd>Arrows</kbd> look</span></div>
+  <div class="keys"><span>Sound</span><input type="range" id="oVol" min="0" max="1" step="0.05"><span>Music and chants</span><input type="range" id="oMu" min="0" max="1" step="0.05"><span>Look speed</span><input type="range" id="oMs" min="0.2" max="3" step="0.05"><span>Camera shake</span><input type="range" id="oSh" min="0" max="2" step="0.1"><span>Power camera</span><input type="range" id="oPc" min="0" max="1" step="0.05"><span class="nomouse">No mouse?</span><span class="nomouse" style="text-align:left"><kbd>J</kbd> blade <kbd>K</kbd> bow <kbd>Arrows</kbd> look</span></div>
 </div></div>
 <div id="over" class="scr"><div class="mid"><h2>Rama falls</h2><p>The last lamp still burns. Nothing you have won is lost.</p><button class="btn" data-go="retry">Rise again</button><button class="btn q" data-go="title">Leave to title</button></div></div>
-<div id="results" class="scr"><div class="mid"><p style="margin:0">Khara is slain. The sages of Dandaka are free.</p><div id="rsG"></div><div class="st"><span><b id="rsT"></b>time</span><span><b id="rsK"></b>rakshasas</span><span><b id="rsP"></b>perfect dodges</span><span><b id="rsD"></b>falls</span><span><b id="rsS"></b>score</span></div><button class="btn" data-go="roam">Walk the free forest</button><button class="btn q" data-go="title">Leave to title</button></div></div>
+<div id="results" class="scr"><div class="mid"><p style="margin:0">Khara is slain. The sages of Dandaka are free.</p><div id="rsG"></div><div id="rsV"><div class="dev">धर्मो रक्षति रक्षितः</div><p>Dharma protects those who protect it</p></div><div class="st"><span><b id="rsT"></b>time</span><span><b id="rsK"></b>rakshasas</span><span><b id="rsP"></b>perfect dodges</span><span><b id="rsD"></b>falls</span><span><b id="rsS"></b>score</span></div><button class="btn" data-go="roam">Walk the free forest</button><button class="btn q" data-go="title">Leave to title</button></div></div>
 <div id="map" class="scr"><div class="wrap"><div id="mapP"><canvas id="mapC"></canvas><div id="mapH"><svg viewBox="0 0 28 32"><path d="M14 2l11 27-11-7-11 7z" fill="#2f7fd0" stroke="#fff6dc" stroke-width="2.5"/></svg></div></div>
-  <div class="side"><p id="mapG"></p><h2 id="mapN"></h2><p id="mapS"></p><p id="mapI"></p><p id="mapD"></p><button class="btn" id="mapB"></button><p class="nomouse"><kbd>Arrows</kbd> choose <kbd>Enter</kbd> go <kbd>Tab</kbd> close</p><button class="btn q onlytouch" data-go="resume">Close</button></div></div></div>
+  <div class="side"><p id="mapG"></p><div id="mapV" class="dev"></div><h2 id="mapN"></h2><p id="mapS"></p><p id="mapI"></p><p id="mapD"></p><button class="btn" id="mapB"></button><p class="nomouse"><kbd>Arrows</kbd> choose <kbd>Enter</kbd> go <kbd>Tab</kbd> close</p><button class="btn q onlytouch" data-go="resume">Close</button></div></div></div>
 <div id="figs"></div>
 
 <script>
@@ -243,6 +251,8 @@ addEventListener('tune', () => setMuted(muted)); // the tweak panel (an add-on),
 <script src="js/forest.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/audio.js"></script>
+<script src="js/music.js"></script>
+<script src="js/sanskrit.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/game.js"></script>
 <script src="js/saga.js"></script>
@@ -284,14 +294,14 @@ ui.init(); addEventListener('resize', fit); fit();
 
 // ---- Scenes ----------------------------------------------------------------------------------
 let scene, state, awake = false, sure = false; // sure: a second press is needed before an old journey is erased
-function go(s) { if (s !== 'title') HEADS.rush(); if (s === 'title') { const o = G.saved(); $('load').style.display = o ? '' : 'none'; $('new').textContent = o ? 'Begin anew' : 'Enter the forest'; $('new').classList.toggle('q', !!o); sure = false; } menu.off(); pad.drop(); scene = s; document.body.className = (awake ? 's-' : 's-load s-') + s + (s === 'play' ? ' playing' : ''); if (s !== 'play') { down.clear(); if (document.pointerLockElement) document.exitPointerLock(); } if (s === 'pause') { $('oVol').value = tune.volume; $('oMs').value = tune.mouse_speed; $('oPc').value = tune.power_cam; $('oSh').value = tune.cam_shake; } }
+function go(s) { if (s !== 'title') HEADS.rush(); if (s === 'title') { const o = G.saved(); $('load').style.display = o ? '' : 'none'; $('new').textContent = o ? 'Begin anew' : 'Enter the forest'; $('new').classList.toggle('q', !!o); sure = false; } menu.off(); pad.drop(); scene = s; document.body.className = (awake ? 's-' : 's-load s-') + s + (s === 'play' ? ' playing' : ''); if (s !== 'play') { down.clear(); if (document.pointerLockElement) document.exitPointerLock(); } if (s === 'pause') { $('oVol').value = tune.volume; $('oMu').value = tune.music_volume; $('oMs').value = tune.mouse_speed; $('oPc').value = tune.power_cam; $('oSh').value = tune.cam_shake; } }
 function reset() { seed = Number(params.get('seed')) || CONFIG.seed; G.reset(); phys.reset(); state = G.state; ui.calm(); }
 function begin(cine) { reset(); go('play'); if (cine) G.intro(); }
 const actions = {
   start() { sfx.play('ui'); if (G.saved() && !sure) { sure = true; $('new').textContent = 'Erase the old journey? Press again'; return; } G.wipe(); begin(true); grab(); }, load() { const o = G.saved(); if (!o) return actions.start(); sfx.play('ui'); begin(false); G.restore(o); grab(); }, temple() { sfx.play('ui'); begin(false); G.trialMoon(); grab(); }, map() { go('map'); atlas.open(G); sfx.play('ui'); }, resume() { sfx.play('ui'); go('play'); grab(); }, title() { reset(); go('title'); }, level() { sfx.play('ui'); setup.next(); }, roam() { sfx.play('ui'); G.arrive('khara'); G.won = 0; G.save(); go('play'); grab(); }, retry() { sfx.play('ui'); if (G.state.status === 'won') begin(false); else G.retry(); go('play'); grab(); },
 };
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { b.blur(); actions[b.dataset.go](); }));
-$('mapB').addEventListener('click', () => atlas.act()); $('oVol').addEventListener('input', e => { CONFIG.volume.value = +e.target.value; setup.save(); setMuted(false); }); $('oMs').addEventListener('input', e => { CONFIG.mouse_speed.value = +e.target.value; setup.save(); }); $('oPc').addEventListener('input', e => { CONFIG.power_cam.value = +e.target.value; setup.save(); }); $('oSh').addEventListener('input', e => { CONFIG.cam_shake.value = +e.target.value; setup.save(); });
+$('mapB').addEventListener('click', () => atlas.act()); $('oVol').addEventListener('input', e => { CONFIG.volume.value = +e.target.value; setup.save(); setMuted(false); }); $('oMu').addEventListener('input', e => { CONFIG.music_volume.value = +e.target.value; setup.save(); }); $('oMs').addEventListener('input', e => { CONFIG.mouse_speed.value = +e.target.value; setup.save(); }); $('oPc').addEventListener('input', e => { CONFIG.power_cam.value = +e.target.value; setup.save(); }); $('oSh').addEventListener('input', e => { CONFIG.cam_shake.value = +e.target.value; setup.save(); });
 
 const scenes = {
   figures: { // the whole cast side by side
@@ -328,7 +338,7 @@ function tick() {
   acc += Math.min(now - last, 0.1); last = now; // a stall never fast-forwards the game
   while (acc >= STEP) { step(); acc -= STEP; }
   ALPHA = acc / STEP; // draw between steps, so the view never judders
-  drawFrame(); music.update(scene === 'play' && G.hot, scene === 'play' && G.hot && G.foes.some(e => e.boss));
+  drawFrame(); music.update();
 }
 function drawFrame() { phys.draw(camera.position); HEADS.detail(camera.position); scenes[scene].draw(); }
 function frame() { tick(); requestAnimationFrame(frame); }

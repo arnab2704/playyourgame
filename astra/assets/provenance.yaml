@@ -142,3 +142,31 @@
   tool: "tools/forest/pack.py lights the bumps, builds the boughs, ferns, ivy, grass and flowers from single leaves, and packs them"
   date: 2026-12-31
   ships: true
+- path: assets/fonts/yatra-one-latin.woff2
+  origin: licensed
+  source: {product: "Yatra One, latin letters", vendor: "Fontsource, package @fontsource/yatra-one 6.0.0", url: "https://fontsource.org/fonts/yatra-one"}
+  licence: {id: OFL-1.1, terms: "Copyright 2014 The Yatra Project Authors. Open Font License 1.1, https://openfontlicense.org: may be packed into a game, never sold on its own"}
+  tool: "the package's own file, unchanged"
+  date: 2026-12-31
+  ships: true
+- path: assets/fonts/yatra-one-devanagari.woff2
+  origin: licensed
+  source: {product: "Yatra One, devanagari letters", vendor: "Fontsource, package @fontsource/yatra-one 6.0.0", url: "https://fontsource.org/fonts/yatra-one"}
+  licence: {id: OFL-1.1, terms: "Copyright 2014 The Yatra Project Authors. Open Font License 1.1, https://openfontlicense.org: may be packed into a game, never sold on its own"}
+  tool: "the package's own file, unchanged"
+  date: 2026-12-31
+  ships: true
+- path: assets/fonts/tiro-devanagari-sanskrit-latin.woff2
+  origin: licensed
+  source: {product: "Tiro Devanagari Sanskrit, latin letters", vendor: "Fontsource, package @fontsource/tiro-devanagari-sanskrit 6.0.2", url: "https://fontsource.org/fonts/tiro-devanagari-sanskrit"}
+  licence: {id: OFL-1.1, terms: "Copyright 2020 The Indigo Project Authors (https://github.com/TiroTypeworks/Indigo). Open Font License 1.1, https://openfontlicense.org: may be packed into a game, never sold on its own"}
+  tool: "the package's own file, unchanged"
+  date: 2026-12-31
+  ships: true
+- path: assets/fonts/tiro-devanagari-sanskrit-devanagari.woff2
+  origin: licensed
+  source: {product: "Tiro Devanagari Sanskrit, devanagari letters", vendor: "Fontsource, package @fontsource/tiro-devanagari-sanskrit 6.0.2", url: "https://fontsource.org/fonts/tiro-devanagari-sanskrit"}
+  licence: {id: OFL-1.1, terms: "Copyright 2020 The Indigo Project Authors (https://github.com/TiroTypeworks/Indigo). Open Font License 1.1, https://openfontlicense.org: may be packed into a game, never sold on its own"}
+  tool: "the package's own file, unchanged"
+  date: 2026-12-31
+  ships: true

@@ -1,7 +1,7 @@
 // PROTOTYPE - NOT FOR PRODUCTION
 // Question: Do movement, combat and astras feel great together for ten minutes?
 // Date: 2026-12-30
-// Sound: every effect and the music are synthesised here, no files.
+// Sound: every effect is synthesised here, no files. The music is in music.js.
 'use strict';
 
 const sfx = {
@@ -71,22 +71,6 @@ const sfx = {
       case 'lamp': [588, 784, 1176].forEach((f, i) => this.bell(f, 0.12, 1.5, i * 0.09)); break;
       case 'blessing': [147, 220, 294, 370, 440].forEach((f, i) => { this.tone(f, f, 1.2, 3.4, 0.07, 'sine', i * 0.16); this.bell(f * 2, 0.07, 2.6, 0.3 + i * 0.28); }); break;
       case 'ui': this.bell(880, 0.07, 0.25); break;
-    }
-  },
-};
-// ---- Music: a drone, a plucked line in a dark raga, and drums that wake with the fight ------------------
-const music = {
-  next: 0, i: 0, heat: 0, sc: [0, 1, 4, 5, 7, 8, 11, 12, 13, 16], pos: 4,
-  pluck(f, t, v, d = 1.1) { const ac = audio.ac, o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), l = ac.createBiquadFilter(); o.type = 'sawtooth'; o2.type = 'triangle'; o.frequency.setValueAtTime(f * 1.014, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.05); o2.frequency.value = f * 2.003; l.type = 'lowpass'; l.Q.value = 5; l.frequency.setValueAtTime(f * 9, t); l.frequency.exponentialRampToValueAtTime(f * 1.6, t + d * 0.6); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(l); o2.connect(l); l.connect(g).connect(audio.out); o.start(t); o2.start(t); o.stop(t + d); o2.stop(t + d); },
-  drum(t, f, v, d, slap) { const ac = audio.ac, o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(f * 1.9, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.045); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(audio.out); o.start(t); o.stop(t + d); if (slap) sfx.air(2600, 1400, 0.001, 0.045, v * 0.5, 1.5, 'bandpass', Math.max(0, t - ac.currentTime)); },
-  update(hot, boss) {
-    if (!audio || muted || audio.ac.state !== 'running') return; const ac = audio.ac, now = ac.currentTime; this.heat += ((hot ? 1 : 0) - this.heat) * 0.02; if (this.next < now - 0.5) this.next = now + 0.1;
-    while (this.next < now + 0.22) {
-      const t = this.next, i = this.i++, b = i % 16, root = boss ? 65.4 : 73.4, h = this.heat, beat = (60 / (boss ? 132 : hot ? 118 : 84)) / 4;
-      if (i % 8 === 0) [root * 1.5, root * 2, root * 2.004, root][(i / 8) % 4] && this.pluck([root * 1.5, root * 2, root * 2.004, root][(i / 8) % 4], t, 0.075, 3.4);
-      const play = h > 0.5 ? [0, 3, 6, 8, 11, 14].includes(b) : b % 4 === 0 && fxr() < 0.62; if (play && (i >> 6) % 4 !== 3) { this.pos = clamp(this.pos + Math.round((fxr() - 0.5) * 4.4), 0, 9); if (b === 0) this.pos = [0, 4, 7][Math.floor(fxr() * 3)]; this.pluck(root * 4 * 2 ** (this.sc[this.pos] / 12), t, 0.055 + h * 0.015, h > 0.5 ? 0.5 : 1.5); }
-      if (h > 0.25) { if ([0, 6, 10].includes(b)) this.drum(t, 52, 0.55 * h, 0.32); if ([4, 12].includes(b)) this.drum(t, 128, 0.32 * h, 0.13, true); if ([2, 3, 7, 9, 13, 14, 15].includes(b) && fxr() < 0.72) this.drum(t, 215, 0.12 * h, 0.07, true); if (boss && b % 8 === 0) this.pluck(root / 2, t, 0.13, 0.9); }
-      this.next += beat;
     }
   },
 };
