@@ -71,6 +71,7 @@
     <div class="box"><div class="kpi" id="kpi"></div><div id="chart" role="img"></div><div class="ends soft"><span id="c0"></span><span>Visitors each day</span><span id="c1"></span></div></div>
   </div>
   <section class="box"><h2>Games</h2><div class="scroll"><table id="games"></table></div><p class="soft" style="margin-top:12px">“Left without playing” is the share of visits that closed the game before starting a round. It turns pink above 30%, once a game has 20 visits.</p></section>
+  <section class="box"><h2>Where visitors come from</h2><div class="scroll"><table id="srcs"></table></div><p class="soft" style="margin-top:12px">Counted from 1 January 2027. WhatsApp hides itself: only links shared with the site’s own button, or ending in <b>?from=wa</b>, are known to be from there. The rest show as “Typed or unknown”.</p></section>
   <section class="three">
     <div class="box"><h2>Languages</h2><div id="langs"></div><p class="soft">Share of rounds started</p></div>
     <div class="box"><h2>Devices</h2><div id="devs"></div><div id="apps" style="margin-top:14px"></div><p class="soft">Share of daily visitors</p></div>
@@ -151,6 +152,12 @@
     });
     t.append(hd, b); s.append(t); return s;
   }
+  function sources(l) {
+    const N = { instagram: 'Instagram', facebook: 'Facebook', whatsapp: 'WhatsApp', share: 'Shared by a player', search: 'Search engines', other: 'Other websites', direct: 'Typed or unknown' };
+    l = l.filter(x => x.visitors).sort((a, b) => b.visitors - a.visitors); if (!l.length) return $('srcs').replaceChildren(el('caption', 'Nothing counted yet.'));
+    const h = el('thead'), hr = el('tr'), b = el('tbody'); ['From', 'Visitors', 'Played a round', 'Share who played'].forEach(t => { const th = el('th', t, 'soft'); th.scope = 'col'; th.style.padding = '0 8px 8px'; hr.append(th); }); h.append(hr);
+    l.forEach(x => { const tr = el('tr'); [N[x.source], num(x.visitors), num(x.players), pct(x.players, x.visitors) + '%'].forEach(t => tr.append(el('td', t))); b.append(tr); }); $('srcs').replaceChildren(h, b);
+  }
   function draw() {
     now(); table(); const sum = k => data.games.reduce((a, g) => a + g[k], 0);
     $('kpi').replaceChildren(...[
@@ -161,6 +168,7 @@
     ].map(([t, n, s]) => { const d = el('div'); d.append(el('p', t, 'soft'), el('p', n, 'big'), el('p', s, 'soft')); return d; }));
     cols($('chart'), data.byDay.map(d => [date(d.day), d.visitors])); $('c0').textContent = data.days > 1 ? date(data.byDay[0].day) : ''; $('c1').textContent = date(data.byDay.at(-1).day);
     bars($('langs'), data.langs, LANG); bars($('devs'), data.devices, DEV); if (Object.keys(data.apps).length) bars($('apps'), data.apps, DEV); else $('apps').replaceChildren();
+    sources(data.sources || []);
     cols($('hours'), Array.from({ length: 24 }, (_, i) => [(i % 12 || 12) + (i < 12 ? ' am' : ' pm'), data.hours[String(i).padStart(2, '0')] || 0]));
     $('rates').replaceChildren(ratings(data.ratings));
   }

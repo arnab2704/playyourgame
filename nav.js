@@ -4,7 +4,7 @@
 // that never blocks the game. Each game page loads this with <script src="/nav.js" defer></script>; it reads
 // window.game.scene.
 (function () {
-  if (window.top !== window || document.getElementById('pyg-nav')) return; // not inside test frames
+  if (window.top !== window && !window.PYG_TURNED || document.getElementById('pyg-nav')) return; // not inside test frames
   var cs = document.createElement('script'); cs.src = '/count.js'; document.head.appendChild(cs); // anonymous play counts
   // "Get the app" (install.js); the browser's install offer can come before it loads
   addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.PYG_BIP = e; });
@@ -101,7 +101,7 @@
     // a language page's About heading starts with the game's own name there: 'कंचे (Kanche): ...'
     var h = about && about.querySelector('h1'), nm = me && h && h.textContent.indexOf(' (' + me.name + ')') > 0 ? h.textContent.split(' (' + me.name + ')')[0] : me && me.name;
     var line = me ? T('Play {} free in your browser. No sign-up, no download.').replace('{}', nm) : document.title;
-    return 'https://wa.me/?text=' + encodeURIComponent(line + '\n' + url);
+    return 'https://wa.me/?text=' + encodeURIComponent(line + '\n' + url + (url.indexOf('?') < 0 ? '?from=wa' : ''));
   }
   function waLink(cls, label, where) {
     var a = document.createElement('a'); a.className = cls; a.href = waHref(); a.target = '_blank'; a.rel = 'noopener'; a.textContent = label;

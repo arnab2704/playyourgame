@@ -36,6 +36,7 @@
 <meta name="twitter:image" content="https://playyourgame.online/img/last-light.jpg">
 <meta name="twitter:image:alt" content="లాస్ట్ లైట్: సంధ్యా సమయంలో పాత జెట్టీ నుంచి వేసిన గాలం">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["VideoGame","WebApplication"],"@id":"https://playyourgame.online/te/last-light/#game","name":"లాస్ట్ లైట్","url":"https://playyourgame.online/te/last-light/","description":"పాత జెట్టీ నుంచి చేపలు పట్టండి, ప్రతి స్థాయీ ఒక సాయంత్రం. మామూలు చేపలు మధ్యాహ్నం కొరుకుతాయి, జెల్ల చేప రాత్రి వస్తుంది, రెండు అరుదైన చేపలు ఎదురుచూస్తాయి.","image":"https://playyourgame.online/img/last-light.jpg","genre":["Casual","Fishing"],"playMode":"SinglePlayer","gamePlatform":"Web browser","applicationCategory":"GameApplication","operatingSystem":"Any (runs in a web browser)","browserRequirements":"Requires JavaScript and a modern browser","inLanguage":"te","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR","category":"free"},"publisher":{"@id":"https://playyourgame.online/#org"},"alternateName":"Last Light"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Play Your Game","item":"https://playyourgame.online/te/"},{"@type":"ListItem","position":2,"name":"లాస్ట్ లైట్","item":"https://playyourgame.online/te/last-light/"}]},{"@type":"Organization","@id":"https://playyourgame.online/#org","name":"Play Your Game","url":"https://playyourgame.online/","logo":"https://playyourgame.online/img/icon-512.png"},{"@type":"FAQPage","@id":"https://playyourgame.online/te/last-light/#faq","inLanguage":"te","mainEntity":[{"@type":"Question","name":"ఏ చేపలు పట్టవచ్చు?","acceptedAnswer":{"@type":"Answer","text":"సాధారణ చేపలు మధ్యాహ్నమంతా కొరుకుతాయి, రాత్రి క్యాట్‌ఫిష్ వస్తుంది, డస్క్‌ఫిన్, ఎంబర్ పైక్ అనే రెండు అరుదైన చేపలు ఓపిక ఉన్నవారి కోసం ఎదురుచూస్తాయి."}},{"@type":"Question","name":"ఎన్ని స్థాయిలు?","acceptedAnswer":{"@type":"Answer","text":"ఐదు, ఒక్కొక్కటి ఒక సాయంత్రం."}},{"@type":"Question","name":"ఎలా లాగాలి?","acceptedAnswer":{"@type":"Answer","text":"బెండును చూసి, మునగగానే Action (Space) తట్టండి."}}]}]}</script>
+<script src="/turn.js"></script>
 <!-- /seo -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -116,7 +117,7 @@
     <p class="eyebrow">LAST LIGHT · FISHING LOG</p>
     <h2 id="username-heading">Who's fishing tonight?</h2>
     <label for="username-input">Angler name
-      <input id="username-input" name="username" type="text" maxlength="20" autocomplete="nickname" required>
+      <input id="username-input" name="username" type="text" maxlength="20" autocomplete="nickname" placeholder="Angler">
     </label>
     <div id="profile-preview" aria-live="polite"></div>
     <button type="submit">Start fishing</button>
@@ -208,7 +209,7 @@ function savePlayerStats() {
 function updateProfilePreview() {
   const name = usernameInput.value.trim().replace(/\s+/g, ' ');
   const stats = readPlayerStats(name);
-  profilePreview.textContent = name ? `Best ${stats.highScore.toFixed(1)} pts · ${stats.fishCount} fish · best streak ×${stats.bestStreak}` : 'Enter a name to start a fishing log';
+  profilePreview.textContent = name ? `Best ${stats.highScore.toFixed(1)} pts · ${stats.fishCount} fish · best streak ×${stats.bestStreak}` : 'A name is optional. It keeps your own fishing log.';
 }
 function showUsernameDialog() {
   if (!usernameOverlay.hidden) return;
@@ -218,13 +219,12 @@ function showUsernameDialog() {
   usernameInput.value = playerName;
   updateProfilePreview();
   usernameOverlay.hidden = false;
-  requestAnimationFrame(() => usernameInput.focus({ preventScroll: true }));
+  if (!matchMedia('(pointer: coarse)').matches) requestAnimationFrame(() => usernameInput.focus({ preventScroll: true })); // no keyboard over the game on a phone
 }
 usernameInput.addEventListener('input', updateProfilePreview);
 usernameForm.addEventListener('submit', e => {
   e.preventDefault();
-  playerName = usernameInput.value.trim().replace(/\s+/g, ' ').slice(0, 20);
-  if (!playerName) { usernameInput.focus(); return; }
+  playerName = usernameInput.value.trim().replace(/\s+/g, ' ').slice(0, 20) || 'Angler';
   playerStats = readPlayerStats(playerName);
   savePlayerStats();
   usernameOverlay.hidden = true;

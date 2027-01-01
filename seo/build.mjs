@@ -29,14 +29,14 @@ function alternates(enUrl, langUrl, langs) {
 }
 
 const publisher = { '@type': 'Organization', '@id': SITE + '/#org', name: BRAND, url: SITE + '/', logo: SITE + '/img/icon-512.png' };
-function headBlock({ title, desc, url, image, alt, data, w = 640, h = 360, locale = 'en_IN', alts = [] }) {
+function headBlock({ title, desc, url, image, alt, data, w = 640, h = 360, locale = 'en_IN', alts = [], upright }) {
   return ['<!-- seo -->', `<title>${esc(title)}</title>`, `<meta name="description" content="${esc(desc)}">`, `<link rel="canonical" href="${url}">`,
     ...alts.map(a => `<link rel="alternate" hreflang="${a.hl}" href="${a.href}">`),
     `<meta property="og:site_name" content="${BRAND}">`, '<meta property="og:type" content="website">', `<meta property="og:locale" content="${locale}">`,
     `<meta property="og:url" content="${url}">`, `<meta property="og:title" content="${esc(title)}">`, `<meta property="og:description" content="${esc(desc)}">`,
     `<meta property="og:image" content="${image}">`, `<meta property="og:image:width" content="${w}">`, `<meta property="og:image:height" content="${h}">`, `<meta property="og:image:alt" content="${esc(alt)}">`,
     '<meta name="twitter:card" content="summary_large_image">', `<meta name="twitter:title" content="${esc(title)}">`, `<meta name="twitter:description" content="${esc(desc)}">`, `<meta name="twitter:image" content="${image}">`, `<meta name="twitter:image:alt" content="${esc(alt)}">`,
-    ld(data), '<!-- /seo -->'].join('\n');
+    ld(data), ...(upright ? [`<script src="/turn.js"${upright === 'card' ? ' data-cover' : ''}></script>`] : []), '<!-- /seo -->'].join('\n'); // turn.js: a sideways game on an upright phone
 }
 // Takes out what the block replaces, wherever an earlier version or the game's own build put it.
 function clean(html) {
@@ -191,9 +191,9 @@ for (const g of games) {
       { ...data['@graph'][0], '@id': lurl + '#game', name: T.name, alternateName: g.name, url: lurl, description: T.desc, inLanguage: lc },
       { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: BRAND, item: `${SITE}/${lc}/` }, { '@type': 'ListItem', position: 2, name: T.name, item: lurl }] },
       publisher, ...faqData(T, lurl, lc)] };
-    return { T, lfull, block: headBlock({ title: lfull, desc: T.desc, url: lurl, image, w: pic.w, h: pic.h, alt: `${T.name}: ${T.shot}`, data: ldata, locale: L[lc].locale, alts }) };
+    return { T, lfull, block: headBlock({ title: lfull, desc: T.desc, url: lurl, image, w: pic.w, h: pic.h, alt: `${T.name}: ${T.shot}`, data: ldata, locale: L[lc].locale, alts, upright: g.upright }) };
   };
-  const block = headBlock({ title: full, desc: g.desc, url, image, w: pic.w, h: pic.h, alt: shot ? `${g.name}: ${shot}` : `${g.name}, a free game on ${BRAND}`, data, alts });
+  const block = headBlock({ title: full, desc: g.desc, url, image, w: pic.w, h: pic.h, alt: shot ? `${g.name}: ${shot}` : `${g.name}, a free game on ${BRAND}`, data, alts, upright: g.upright });
   const sec = aboutSection(g);
   let html = read(f);
   if (html.includes('/_next/static/')) { // a Next.js page: React checks the page against its own copy, so its section is rendered by React

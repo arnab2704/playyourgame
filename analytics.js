@@ -23,7 +23,7 @@
 (function () {
   var PROVIDER = { name: '' }; // ← fill in as described above; '' means off
 
-  if (window.top !== window) return; // not inside test frames
+  if (window.top !== window && !window.PYG_TURNED) return; // not inside test frames
   var stub = window.PYGA && window.PYGA.q ? window.PYGA : null;
   if (window.PYGA && !stub) return; // already loaded
   var EVENTS = { page_view: 1, game_page_view: 1, game_start: 1, game_complete: 1, game_restart: 1, game_pause: 1, game_share: 1,
@@ -35,7 +35,7 @@
   var log = [];
 
   var ua = n.userAgent || '';
-  var device = /iPad|Tablet|PlayBook|Silk|Android(?!.*Mobile)/i.test(ua) || (/Macintosh/.test(ua) && n.maxTouchPoints > 1) ? 'tablet' : /Mobi|iPhone|Android/i.test(ua) ? 'phone' : 'computer';
+  var device = /iPad|Tablet|PlayBook|Silk|^(?!.*Mobile).*Android/i.test(ua) || (/Macintosh/.test(ua) && n.maxTouchPoints > 1) ? 'tablet' : /Mobi|iPhone|Android/i.test(ua) ? 'phone' : 'computer';
   function pageOf(path) { var p = String(path || '').replace(/^\/(hi|bn|or|ta|te|kn)(?=\/)/, '').split('/').filter(Boolean)[0] || 'home'; return p === 'index.html' ? 'home' : p.replace(/\.html$/, ''); }
   var page = pageOf(location.pathname);
   // where this visit came from: another page of the site, another site, or nowhere (typed, app icon, bookmark)

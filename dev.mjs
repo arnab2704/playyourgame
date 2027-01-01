@@ -36,11 +36,11 @@ async function makeDemo() {
     const people = Math.round((20 + (90 - i) * 1.6) * (.8 + rnd() * .5) * (i === 0 ? .5 : 1));
     for (let k = 0; k < people; k++) {
       const id = 'p' + Math.floor(rnd() * (200 + (90 - i) * 25)); if (u[id]) continue; u[id] = 1; inc(h, 'g:home:o', 1);
-      if (!met[id]) { met[id] = 1; inc(h, 'new', 1); } inc(h, 'v:' + pick({ phone: 78, computer: 17, tablet: 5 }), 1); inc(h, rnd() < .12 ? 'a:app' : 'a:web', 1);
+      if (!met[id]) { met[id] = 1; inc(h, 'new', 1); } inc(h, 'v:' + pick({ phone: 78, computer: 17, tablet: 5 }), 1); inc(h, rnd() < .12 ? 'a:app' : 'a:web', 1); const src = pick({ instagram: 40, facebook: 18, whatsapp: 14, search: 8, other: 3, direct: 17 }); (D[`pyg:u:${day}:from:${src}`] ||= { v: {} }).v[id] = 1;
       const lang = pick({ en: 30, hi: 34, bn: 12, ta: 8, te: 8, kn: 5, or: 3 });
       for (let n = 1 + Math.floor(rnd() * 3); n--;) {
         const g = pick(like); inc(h, `g:${g}:o`, 1); (D[`pyg:u:${day}:${g}`] ||= { v: {} }).v[id] = 1; inc(h, `g:${g}:t`, Math.round(15 + rnd() * 30)); if (rnd() < leave[g]) continue;
-        const r = 1 + Math.floor(rnd() * 4), f = Math.round(r * (.5 + rnd() * .5)); play[id] = 1;
+        const r = 1 + Math.floor(rnd() * 4), f = Math.round(r * (.5 + rnd() * .5)); play[id] = 1; (D[`pyg:u:${day}:from:${src}:play`] ||= { v: {} }).v[id] = 1;
         inc(h, `g:${g}:p`, 1); inc(h, `g:${g}:s`, r); inc(h, `g:${g}:f`, f); inc(h, `g:${g}:t`, Math.round(r * (50 + rnd() * 110))); inc(h, 'l:' + lang, r);
         inc(h, 'h:' + String((15 + Math.floor((rnd() + rnd() + rnd()) * 8) - 6) % 24).padStart(2, '0'), r);
       }

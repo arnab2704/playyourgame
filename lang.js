@@ -80,7 +80,7 @@
     v = v === s.trim() ? s : a + v + b;
     if (cache.size > 4000) cache.clear(); cache.set(s, v); return v;
   }
-  function set(l) { if (!LANGS[l]) return; try { localStorage.setItem(KEY, l); } catch (e) {} var u = new URL(location.href); u.searchParams.delete('lang'); if (at && l !== at[1]) u.pathname = u.pathname.replace(PRE, '') || '/'; u.href === location.href ? location.reload() : location.replace(u.href); }
+  function set(l) { if (!LANGS[l]) return; try { localStorage.setItem(KEY, l); } catch (e) {} var u = new URL(location.href); u.searchParams.delete('lang'); if (at && l !== at[1]) u.pathname = u.pathname.replace(PRE, '') || '/'; var w = window.PYG_TURNED ? parent : window; u.href === location.href ? w.location.reload() : w.location.replace(u.href); }
   window.PYG = { lang: lang, LANGS: LANGS, t: t, raw: raw, add: add, set: set, missing: missing };
   if (lang === 'en') return;
 

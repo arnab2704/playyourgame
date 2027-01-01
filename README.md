@@ -43,6 +43,12 @@ Plain static files, no build step. Vercel serves the repo as it is.
    That is the in-game "Games" button (back to the hub or on to another game). It hides while `window.game.scene` is `play`, `race` or `vs`.
 6. Add the game to `seo/games.json` and `seo/pages.json` and run `node seo/build.mjs`: its search title, description, share card, About & how to play section and sitemap entry. See `seo/README.md`.
 
+## Games drawn sideways, on a phone held upright
+
+`turn.js` lets them be played without turning the screen: an upright start card (picture, name, Play), then the game in a frame turned a quarter. Set `"upright": "frame"` for the game in `seo/games.json` and run `node seo/build.mjs`, which puts the script in its pages; `"upright": "card"` shows only the card, for a game that turns its own picture. Inside the frame `window.PYG_TURNED` is 1. Search engines, computers and phones held sideways get the page without it.
+
+When you post a link, end it with `?from=ig`, `?from=fb` or `?from=wa`: `/admin/` then shows under "Where visitors come from" how many came from Instagram, Facebook or WhatsApp, and how many of them played.
+
 ## Updating a game
 
 Re-run step 1, replace the game's folder, re-add the `nav.js` script tag (step 5), run `node seo/build.mjs` (step 6), bump `CACHE` in `sw.js`.

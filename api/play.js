@@ -4,9 +4,9 @@
 // "Playing now" (pyg:live) holds a number made fresh for each page, for a few minutes.
 // A message made offline carries at (when it was made) and is counted on that day and hour; it never touches
 // "playing now". Older than 7 days, or in the future, it is thanked and dropped.
-import { GAMES, LIVE_MS, P, bodyOf, india, ipOf, ownPage, ready, run } from './_store.js';
+import { GAMES, LIVE_MS, P, SOURCES, bodyOf, india, ipOf, ownPage, ready, run } from './_store.js';
 const KNOWN = new Set([...GAMES, 'home']), LANGS = new Set(['en', 'hi', 'bn', 'or', 'ta', 'te', 'kn']), DEVS = new Set(['phone', 'tablet', 'computer']);
-const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|whatsapp|python|curl|wget/i, ID = /^[0-9a-f]{24}$/;
+const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|^whatsapp|python|curl|wget/i, ID = /^[0-9a-f]{24}$/;
 const DAY = 86400, KEEP_TOTALS = 400 * DAY, KEEP_SKETCH = 100 * DAY;
 
 // per server copy, in memory only. Many phones in India share one network address, so this is generous
@@ -28,6 +28,9 @@ export default async function handler(req, res) {
     if (at && (at > now + 10 * 60e3 || at < now - 7 * DAY * 1000)) return res.status(200).json({ ok: true, dropped: true });
     const { day, hour } = india(late ? at : now), p = P(), d = `${p}d:${day}`, u = `${p}u:${day}`, live = `${p}live`, g = b.game, cmds = [];
     const add = (f, n) => { if (n) cmds.push(['HINCRBY', d, f, n]); };
+    const src = SOURCES.includes(b.src) ? `${u}:from:${b.src}` : null; // about how many browsers each kind of link brought, and how many of them played
+    if (src && b.open) cmds.push(['PFADD', src, b.id], ['EXPIRE', src, KEEP_SKETCH]);
+    if (src && b.play && g !== 'home') cmds.push(['PFADD', src + ':play', b.id], ['EXPIRE', src + ':play', KEEP_SKETCH]);
     if (b.open) {
       const [isNew] = await run([['PFADD', u, b.id], ['HINCRBY', d, `g:${g}:o`, 1]]);
       if (isNew) { // this browser's first page today

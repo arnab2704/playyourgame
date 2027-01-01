@@ -6,7 +6,7 @@
 (function () {
   if (window.PYGFeedback) return;
   var n = navigator;
-  var DEV = /iPad|Tablet|PlayBook|Silk|Android(?!.*Mobile)/i.test(n.userAgent) || (/Macintosh/.test(n.userAgent) && n.maxTouchPoints > 1) ? 'tablet' : /Mobi|iPhone|Android/i.test(n.userAgent) ? 'phone' : 'computer';
+  var DEV = /iPad|Tablet|PlayBook|Silk|^(?!.*Mobile).*Android/i.test(n.userAgent) || (/Macintosh/.test(n.userAgent) && n.maxTouchPoints > 1) ? 'tablet' : /Mobi|iPhone|Android/i.test(n.userAgent) ? 'phone' : 'computer';
   var KINDS = [['translation', 'Translation fix'], ['bug', 'Something is wrong'], ['idea', 'An idea'], ['other', 'Other']];
   var css =
     '#pyg-fb{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));background:rgba(4,5,14,.72);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f9f8ff;touch-action:manipulation}' +

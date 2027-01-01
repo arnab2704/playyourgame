@@ -2,7 +2,7 @@
 // POST { password } signs in, POST { out: true } signs out, GET ?days=7 gives the numbers, GET ?live=1 only who is playing now.
 // GET ?notes=1 gives players' feedback; POST { note: id, set: 'done' | 'open' | 'delete' } changes one (signed in).
 import { createHmac } from 'node:crypto';
-import { GAMES, LIVE_MS, P, bodyOf, india, ipOf, ownPage, passwordSet, ready, run, same, sign, signedIn, table } from './_store.js';
+import { GAMES, LIVE_MS, P, SOURCES, bodyOf, india, ipOf, ownPage, passwordSet, ready, run, same, sign, signedIn, table } from './_store.js';
 import { hasStore, readDoc } from './reviews.js';
 import { changeNote, listNotes } from './feedback.js';
 const HOURS = 12, TRIES = 10, DAYS = new Set([1, 7, 30, 90]);
@@ -14,7 +14,7 @@ async function playing() {
 }
 async function numbers(days) {
   const p = P(), list = Array.from({ length: days }, (_, i) => india(Date.now() - (days - 1 - i) * 86400e3).day), u = list.map(d => `${p}u:${d}`);
-  const r = await run([...list.map(d => ['HGETALL', `${p}d:${d}`]), ...u.map(k => ['PFCOUNT', k]), ['PFCOUNT', ...u], ['PFCOUNT', ...u.map(k => k + ':play')], ...GAMES.map(g => ['PFCOUNT', ...u.map(k => `${k}:${g}`)])]);
+  const r = await run([...list.map(d => ['HGETALL', `${p}d:${d}`]), ...u.map(k => ['PFCOUNT', k]), ['PFCOUNT', ...u], ['PFCOUNT', ...u.map(k => k + ':play')], ...GAMES.map(g => ['PFCOUNT', ...u.map(k => `${k}:${g}`)]), ...SOURCES.flatMap(s => [['PFCOUNT', ...u.map(k => `${k}:from:${s}`)], ['PFCOUNT', ...u.map(k => `${k}:from:${s}:play`)]])]);
   const tot = {}, byDay = list.map((day, i) => {
     const h = table(r[i]); let rounds = 0;
     for (const f in h) { tot[f] = (tot[f] || 0) + h[f]; if (/^g:.*:s$/.test(f)) rounds += h[f]; }
@@ -22,7 +22,8 @@ async function numbers(days) {
   });
   const at = days * 2, part = k => Object.fromEntries(Object.entries(tot).filter(([f]) => f.startsWith(k + ':')).map(([f, n]) => [f.slice(k.length + 1), n]));
   const games = GAMES.map((g, i) => { const t = k => tot[`g:${g}:${k}`] || 0; return { game: g, players: r[at + 2 + i], opens: t('o'), played: Math.min(t('p'), t('o')), starts: t('s'), finishes: Math.min(t('f'), t('s')), secs: t('t') }; });
-  return { days, byDay, visitors: r[at], players: r[at + 1], fresh: Math.min(tot.new || 0, r[at]), games, langs: part('l'), devices: part('v'), apps: part('a'), hours: part('h') };
+  const at2 = at + 2 + GAMES.length, sources = SOURCES.map((s, i) => ({ source: s, visitors: r[at2 + i * 2], players: Math.min(r[at2 + i * 2 + 1], r[at2 + i * 2]) }));
+  return { days, byDay, sources, visitors: r[at], players: r[at + 1], fresh: Math.min(tot.new || 0, r[at]), games, langs: part('l'), devices: part('v'), apps: part('a'), hours: part('h') };
 }
 async function ratings() {
   try {
