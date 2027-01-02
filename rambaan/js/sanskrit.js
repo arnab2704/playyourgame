@@ -5,7 +5,7 @@
 'use strict';
 
 const DEV = {
-  'The Dandaka Trial': 'दण्डकारण्यम्', Panchavati: 'पञ्चवटी', 'The Ashram of Agastya': 'अगस्त्याश्रमः', 'The Altar of Agni': 'अग्निवेदी', 'The Steps of Varuna': 'वरुणतीर्थम्', 'The Pillar of Indra': 'इन्द्रस्तम्भः', 'The Peak of Vayu': 'वायुशिखरम्', 'The Well of the Nagas': 'नागकूपः', 'The Bone Hollow': 'अस्थिगह्वरम्', 'The Iron Camp': 'लोहशिबिरम्', 'The Hollow of Shades': 'छायागह्वरम्', Janasthana: 'जनस्थानम्', 'The Drowned Moon': 'निमग्नचन्द्रः',
+  'The Forest War': 'दण्डकारण्यम्', Panchavati: 'पञ्चवटी', 'The Ashram of Agastya': 'अगस्त्याश्रमः', 'The Altar of Agni': 'अग्निवेदी', 'The Steps of Varuna': 'वरुणतीर्थम्', 'The Pillar of Indra': 'इन्द्रस्तम्भः', 'The Peak of Vayu': 'वायुशिखरम्', 'The Well of the Nagas': 'नागकूपः', 'The Bone Hollow': 'अस्थिगह्वरम्', 'The Iron Camp': 'लोहशिबिरम्', 'The Hollow of Shades': 'छायागह्वरम्', Janasthana: 'जनस्थानम्', 'The Drowned Moon': 'निमग्नचन्द्रः',
   Viradha: 'विराधः', Dushana: 'दूषणः', Trishira: 'त्रिशिराः', Khara: 'खरः', Kumbha: 'कुम्भः', Nikumbha: 'निकुम्भः', 'Kumbha and Nikumbha': 'कुम्भनिकुम्भौ',
   Yoddha: 'योद्धा', Rathi: 'रथी', Atirathi: 'अतिरथी', Maharathi: 'महारथी',
 };

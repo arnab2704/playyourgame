@@ -38,6 +38,21 @@
   ],
   "redirects": [
     {
+      "source": "/astra",
+      "destination": "/rambaan/",
+      "permanent": false
+    },
+    {
+      "source": "/astra/",
+      "destination": "/rambaan/",
+      "permanent": false
+    },
+    {
+      "source": "/astra/:path+",
+      "destination": "/rambaan/:path+",
+      "permanent": false
+    },
+    {
       "source": "/desi-defenders",
       "destination": "/",
       "permanent": false

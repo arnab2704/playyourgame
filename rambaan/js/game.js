@@ -220,7 +220,7 @@ class Game {
     this.world.snuff(); this.world.dark.value = 0; this.darkT = 0; this.lastKind = ''; this.tips = {}; this.comboT = 0; this.won = this.lostT = this.roarIn = 0; this.hot = false; if (this.deva) this.deva.group.visible = false; this.arrive('panchavati'); this.world.light(SITE.panchavati);
   }
   clearFoes() { for (const e of this.foes) if (!e.limp) e.dispose(); phys.clear(); this.foes = []; for (const a of this.arrows) this.scene.remove(a.m); this.arrows = []; for (const t of this.things) if (t.drop) t.drop(); this.things = []; if (this.fx) this.fx.clear(); }
-  intro() { this.cine = { kind: 'intro', t: 0, len: 4.6 }; ui.banner('The Dandaka Trial', 'Rama walks into exile, and into the dark'); }
+  intro() { this.cine = { kind: 'intro', t: 0, len: 4.6 }; ui.banner('The Forest War', 'Rama walks into exile, and into the dark'); }
   shots() { return this.foes.filter(e => e.st === 'atk' && (e.kind === 'archer' || e.kind === 'shade')).length; }
 
   // ---- One step of the world
