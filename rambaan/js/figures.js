@@ -496,7 +496,7 @@ class Ribbon {
     }
     for (let it = 0; it < 3; it++) for (let i = 1; i < this.n; i++) {
       const A = Q[i - 1].p, C = Q[i].p; _b.subVectors(C, A); if (M) { const hz = Math.hypot(_b.x, _b.z), k = Math.min(1, reach / (hz || 1)); _b.x *= k; _b.z *= k; _b.y = -Math.sqrt(Math.max(0, this.seg * this.seg - hz * hz * k * k)); } const l = _b.length() || 1e-4; C.copy(A).addScaledVector(_b, this.seg / l);
-      const dx = C.x - pos.x, dz = C.z - pos.z, bk = dx * bx + dz * bz, lim = (this.cloak ? 0.20 + 0.17 * smooth(0.3, 0.9, i / this.n) : 0.19) * sc; if (bk < lim && C.y < a.y + 0.1) { C.x += bx * (lim - bk); C.z += bz * (lim - bk); }
+      const dx = C.x - pos.x, dz = C.z - pos.z, bk = dx * bx + dz * bz, lim = (this.cloak ? 0.20 + 0.17 * smooth(0.3, 0.9, i / this.n) : 0.11 + 0.08 * Math.min(1, i / 4)) * sc; if (bk < lim && C.y < a.y + 0.1) { C.x += bx * (lim - bk); C.z += bz * (lim - bk); }
       if (C.y < pos.y - 0.6 + 0.62) C.y = pos.y + 0.02;
     }
     this.lay(time, yaw, bx, bz);
@@ -511,6 +511,14 @@ class Ribbon {
   }
 }
 const _a = new V3(), _b = new V3(), _c = new V3();
+/** The hilt at his hip: a copy of the sword's grip and guard, seen in the scabbard while the blade is not in his hand. */
+function sheathed(fig) {
+  const M = fig.M, H = window.MODEL_DATA[fig.kind].hip, g = M.geo.attributes, ix = M.geo.index.array, m = M.inv[B.weapR], nm = new THREE.Matrix3().setFromMatrix4(m), map = new Map(), F = [], src = [], v = new V3();
+  const ok = i => g.skinIndex.getX(i) === B.weapR && v.fromBufferAttribute(g.position, i).applyMatrix4(m).z < 0.16; for (let i = 0; i < ix.length; i += 3) if (ok(ix[i]) && ok(ix[i + 1]) && ok(ix[i + 2])) for (let k = 0; k < 3; k++) { const a = ix[i + k]; if (!map.has(a)) { map.set(a, src.length); src.push(a); } F.push(map.get(a)); }
+  const o = new THREE.BufferGeometry(), put = (k, s, f) => { const a = new Float32Array(src.length * s); src.forEach((i, n) => { f(i); v.toArray(a, n * 3); }); o.setAttribute(k, new THREE.BufferAttribute(a, s)); }, one = k => o.setAttribute(k, new THREE.BufferAttribute(Float32Array.from(src, i => g[k].getX(i)), 1));
+  put('position', 3, i => v.fromBufferAttribute(g.position, i).applyMatrix4(m)); put('normal', 3, i => v.fromBufferAttribute(g.normal, i).applyMatrix3(nm).normalize()); put('color', 3, i => v.fromBufferAttribute(g.color, i)); one('aG'); one('aAO'); o.setAttribute('uv', new THREE.Float32BufferAttribute(src.flatMap(i => [g.uv.getX(i), g.uv.getY(i)]), 2)); o.setIndex(F);
+  const s = new THREE.Mesh(o, suitMaterial(M.suit, 0xffb469, 0.5)), d = new V3(...H.d); s.material.userData.u.uFill.value = 0.36; s.quaternion.setFromUnitVectors(new V3(0, 0, 1), d); s.position.set(...H.p).addScaledVector(d, -0.1); s.castShadow = true; s.frustumCulled = false; fig.bones[0].add(s); return s;
+}
 /** Rama's scarves and the lords' cloaks: the same trailing points, drawn as gathered cloth with its woven border. at: its place in the wearer's picture */
 class Scarf extends Ribbon {
   constructor(scene, fig, bone, off, n, seg, width, at, cloak) {
