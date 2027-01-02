@@ -166,15 +166,15 @@
 const PHONE = matchMedia('(hover: none) and (pointer: coarse)').matches; // thumbs, and pictures at half size so they fit in a phone
 if (PHONE) document.documentElement.classList.add('touch');
 { // how much has come over the internet; from a folder on the same computer there is nothing to count
-  const ALL = 53e6, w = document.getElementById('wait'), sum = () => performance.getEntriesByType('resource').reduce((a, r) => a + (r.decodedBodySize || 0), 0);
+  const ALL = 53e6, w = document.getElementById('wait'), sum = () => (window.GOT || 0);
   const iv = setInterval(() => { if (!document.body.classList.contains('s-load')) return clearInterval(iv); const n = sum(); if (n > 1e5 && !w.dataset.bad) w.textContent = 'The forest is waking ' + Math.min(99, Math.round(n / ALL * 100)) + '%'; }, 200);
   addEventListener('error', e => { if (!e.target || e.target.tagName !== 'SCRIPT' || w.dataset.bad) return; w.dataset.bad = 1; w.innerHTML = 'Part of the forest did not arrive. <button class="again">Try again</button>'; w.firstElementChild.onclick = () => location.reload(); }, true);
 }
 </script>
-<script src="vendor/three.js"></script>
-<script src="vendor/jolt.js"></script>
-<script src="config.js"></script>
-<script>
+<script type="later" data-src="vendor/three.js"></script>
+<script type="later" data-src="vendor/jolt.js"></script>
+<script type="later" data-src="config.js"></script>
+<script type="later">
 'use strict';
 // ---- Built to be checked ----------------------------------------------------------------
 const params = new URLSearchParams(location.search);
@@ -226,47 +226,47 @@ function startAudio() {
 function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
 addEventListener('tune', () => setMuted(muted)); // the tweak panel (an add-on), when added, moved a value: the volume follows
 </script>
-<script>window.MODEL_DATA = {}; /* each figure's own file adds itself */</script>
-<script src="assets/rama.js"></script>
-<script src="assets/motion.js"></script>
-<script src="assets/sage.js"></script>
-<script src="assets/deva.js"></script>
-<script src="assets/kumbha.js"></script>
-<script src="assets/nikumbha.js"></script>
-<script src="assets/raider.js"></script>
-<script src="assets/archer.js"></script>
-<script src="assets/brute.js"></script>
-<script src="assets/shade.js"></script>
-<script src="assets/khara.js"></script>
-<script src="assets/dushana.js"></script>
-<script src="assets/viradha.js"></script>
-<script src="assets/trishira.js"></script>
-<script src="assets/heads.js"></script>
-<script src="js/figures.js"></script>
-<script src="js/stride.js"></script>
-<script src="js/heads.js"></script>
-<script src="js/face.js"></script>
-<script src="assets/forest.js"></script>
-<script src="js/world.js"></script>
-<script src="js/forest.js"></script>
-<script src="js/fx.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/music.js"></script>
-<script src="js/sanskrit.js"></script>
-<script src="js/ui.js"></script>
-<script src="js/game.js"></script>
-<script src="js/saga.js"></script>
-<script src="js/bodies.js"></script>
-<script src="js/temple.js"></script>
-<script src="js/sky.js"></script>
-<script src="js/weather.js"></script>
-<script src="js/film.js"></script>
-<script src="js/tale.js"></script>
-<script src="js/pad.js"></script>
-<script src="js/touch.js"></script>
-<script src="js/powers.js"></script>
-<script src="js/portrait.js"></script>
-<script>
+<script type="later">window.MODEL_DATA = {}; /* each figure's own file adds itself */</script>
+<script type="later" data-src="assets/rama.js"></script>
+<script type="later" data-src="assets/motion.js"></script>
+<script type="later" data-src="assets/sage.js"></script>
+<script type="later" data-src="assets/deva.js"></script>
+<script type="later" data-src="assets/kumbha.js"></script>
+<script type="later" data-src="assets/nikumbha.js"></script>
+<script type="later" data-src="assets/raider.js"></script>
+<script type="later" data-src="assets/archer.js"></script>
+<script type="later" data-src="assets/brute.js"></script>
+<script type="later" data-src="assets/shade.js"></script>
+<script type="later" data-src="assets/khara.js"></script>
+<script type="later" data-src="assets/dushana.js"></script>
+<script type="later" data-src="assets/viradha.js"></script>
+<script type="later" data-src="assets/trishira.js"></script>
+<script type="later" data-src="assets/heads.js"></script>
+<script type="later" data-src="js/figures.js"></script>
+<script type="later" data-src="js/stride.js"></script>
+<script type="later" data-src="js/heads.js"></script>
+<script type="later" data-src="js/face.js"></script>
+<script type="later" data-src="assets/forest.js"></script>
+<script type="later" data-src="js/world.js"></script>
+<script type="later" data-src="js/forest.js"></script>
+<script type="later" data-src="js/fx.js"></script>
+<script type="later" data-src="js/audio.js"></script>
+<script type="later" data-src="js/music.js"></script>
+<script type="later" data-src="js/sanskrit.js"></script>
+<script type="later" data-src="js/ui.js"></script>
+<script type="later" data-src="js/game.js"></script>
+<script type="later" data-src="js/saga.js"></script>
+<script type="later" data-src="js/bodies.js"></script>
+<script type="later" data-src="js/temple.js"></script>
+<script type="later" data-src="js/sky.js"></script>
+<script type="later" data-src="js/weather.js"></script>
+<script type="later" data-src="js/film.js"></script>
+<script type="later" data-src="js/tale.js"></script>
+<script type="later" data-src="js/pad.js"></script>
+<script type="later" data-src="js/touch.js"></script>
+<script type="later" data-src="js/powers.js"></script>
+<script type="later" data-src="js/portrait.js"></script>
+<script type="later">
 'use strict';
 // ---- Screen ---------------------------------------------------------------------------
 const canvas = document.getElementById('game');
@@ -378,5 +378,20 @@ Promise.all([HEADS.warm(Object.keys(MODEL_DATA), renderer), built()]).then(() =>
   else { hit.clear(); requestAnimationFrame(frame); setInterval(timer, 50); }
 });
 </script>
+<script>(async function () {
+  const QUIET = 4000, ALONE = 15000, TRIES = 8, LANES = 4, all = [...document.querySelectorAll('script[type="later"]')], jobs = all.filter(s => s.dataset.src), got = new Map(), ring = new Map(); window.GOT = 0;
+  let beat = performance.now(); // when anything at all last arrived: a slow line still moves, a dead one does not
+  const nap = ms => new Promise(r => setTimeout(r, ms));
+  const once = async url => {
+    const stop = new AbortController(); let n = 0, mine = performance.now(); const from = mine, t = setInterval(() => { const now = performance.now(); if (now - Math.max(beat, from) > QUIET || now - mine > ALONE) stop.abort(); }, 250), wake = () => { beat = mine = performance.now(); };
+    try { const r = await fetch(url, { signal: stop.signal }); wake(); if (!r.ok) throw new Error(r.status); const rd = r.body.getReader(), parts = []; for (;;) { const { done, value } = await rd.read(); if (done) break; wake(); parts.push(value); n += value.length; window.GOT += value.length; } return new Blob(parts, { type: 'text/javascript' }); }
+    catch (e) { window.GOT -= n; throw e; } finally { clearInterval(t); }
+  };
+  const fetchOne = async s => { for (let i = 1; ; i++) try { return await once(s.dataset.src); } catch (e) { (window.AGAIN = window.AGAIN || []).push(s.dataset.src); if (i >= TRIES) throw e; await nap(250); } };
+  const run = (s, blob) => new Promise((ok, no) => { const e = document.createElement('script'); if (!blob) { e.textContent = s.textContent; s.replaceWith(e); return ok(); } const u = URL.createObjectURL(blob); e.onload = () => { URL.revokeObjectURL(u); ok(); }; e.onerror = no; e.src = u; s.replaceWith(e); });
+  for (const s of jobs) got.set(s, new Promise((ok, no) => ring.set(s, [ok, no]))); got.forEach(p => p.catch(() => {}));
+  const queue = jobs.slice(); for (let i = 0; i < LANES; i++) (async () => { for (let s; (s = queue.shift());) await fetchOne(s).then(ring.get(s)[0], ring.get(s)[1]); })();
+  try { for (const s of all) { await run(s, s.dataset.src && await got.get(s)); got.delete(s); } } catch (e) { document.body.appendChild(document.createElement('script')).dispatchEvent(new Event('error')); }
+})();</script>
 </body>
 </html>
