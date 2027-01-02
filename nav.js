@@ -52,6 +52,7 @@
   // m: the moods used by the home page filters; similar games share them
   var GAMES = [
     { slug: 'mohalla-match', name: 'Mohalla Match', tag: 'Cricket', acc: '#7dff6a', m: 'cricket quick friends' },
+    { slug: 'rambaan', name: 'Rambaan', tag: 'Ramayana action', acc: '#f3a53b', m: 'classic' },
     { slug: 'vallam-kali', name: 'Vallam Kali', tag: 'Boat race', acc: '#f2c14a', m: 'quick classic' },
     { slug: 'mausam', name: 'Mausam', tag: 'Racing', acc: '#f7b500', m: 'quick' },
     { slug: 'maut-ka-kuan', name: 'Maut ka Kuan', tag: 'Stunt riding', acc: '#ff8a3d', m: 'quick' },

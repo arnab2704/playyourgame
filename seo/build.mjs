@@ -75,7 +75,7 @@ const MIN_IN = 3, MAX_IN = 5, PICKS = 4;
 const KINDS = {
   cricket: 'mohalla-match ek-tappa', race: 'vallam-kali mausam maut-ka-kuan ghat-chadhai sarpat scooter-safar tuktuk-dash drone-rush garma-garam jyoti-daud',
   board: 'shatranj ludo-quest striker-saga gyaan-yatra', puzzle: 'nahar navratna rangoli-drop shatranj', calm: 'hariyali last-light chhota-chef gudiya-ghar gudiya-ki-shaadi rangoli-drop nahar',
-  aim: 'gulel lakshya mela-darts kanche barf-ladai striker-saga', action: 'baoli chhalaang murga-jhapat gully-rumble barf-ladai jyoti-daud', street: 'bokaata kanche gulel chhupan-chhupai ek-tappa murga-jhapat',
+  aim: 'gulel lakshya rambaan mela-darts kanche barf-ladai striker-saga', action: 'rambaan baoli chhalaang murga-jhapat gully-rumble barf-ladai jyoti-daud', street: 'bokaata kanche gulel chhupan-chhupai ek-tappa murga-jhapat',
 };
 // Mohalla Match's page is rendered by its own project (see seo/README.md), so its links stay as they are there.
 const FIXED = { 'mohalla-match': ['ek-tappa', 'striker-saga', 'shatranj', 'sarpat'] };

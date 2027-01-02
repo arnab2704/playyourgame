@@ -5,7 +5,9 @@
 'use strict';
 
 const $ = id => document.getElementById(id);
-const K = s => `<kbd>${s}</kbd>`;
+const K = s => `<kbd data-k="${s}">${s}</kbd>`;
+/** A line with keys in it, in the player's language when the website offers one (window.PYG). The keys go in as [Shift] and come back as keys. */
+const inWords = h => { const P = window.PYG; if (!P || P.lang === 'en') return h; const keys = {}; return P.t(h.replace(/<(kbd|b)\b[^>]*>(.*?)<\/\1>/g, (m, _, x) => { keys[x] = m; return `[${x}]`; })).replace(/\[(.*?)\]/g, (m, x) => keys[x] || x); };
 const TIPS = {
   move: `${K('W')}${K('A')}${K('S')}${K('D')} walk the lamp-lit path. Move the mouse to look.`,
   blade: `${K('Left click')} blade. Keep clicking for a combo; hold it to launch them.`,
@@ -63,7 +65,7 @@ const ui = {
     const go = s.status === 'travel' && s.t > 6 && !g.cine && !g.hot; this.on('cpw', s.status !== 'fight' && !g.cine); if (s.status !== 'fight') this.compass(g); if (go) { const a = g.goal(), d = dist2(h.pos, a), q = Math.min(1, 90 / d); v.set(lerp(h.pos.x, a.x, q), Math.max(lerp(h.pos.y, a.y, q), h.pos.y) + 4 + q, lerp(h.pos.z, a.z, q)).project(g.camera); const inF = d > 24 && v.z < 1 && Math.abs(v.x) < 0.9 && Math.abs(v.y) < 0.8; this.on('way', inF); if (inF) { $('way').style.transform = `translate(${(v.x + 1) / 2 * W}px,${(1 - v.y) / 2 * H}px)`; const m = Math.round(d); if (this.m !== m) { this.m = m; $('wayD').textContent = m + ' m'; } } } else this.on('way', false);
     if (this.pr !== s.prompt) { this.pr = s.prompt; if (s.prompt) $('actT').textContent = s.prompt; } this.on('act', !!s.prompt && !g.cine);
     // words that come and go
-    if (this.tq.length) { if (this.tt === 0) { $('tip').innerHTML = TIPS[this.tq[0]]; this.re($('tip')); } this.tt += dt; if (this.tt > 7) this.tq = []; } this.on('tip', this.tq.length > 0 && !g.cine); for (const [k, id] of [['bt', 'ban'], ['nt', 'note'], ['at', 'ast'], ['gt', 'gr'], ['st', 'sub'], ['mt', 'mv']]) { this[k] = Math.max(0, this[k] - dt); this.on(id, this[k] > 0); } this.on('cine', !!g.cine); $('hud').classList.toggle('dim', !!g.cine);
+    if (this.tq.length) { if (this.tt === 0) { $('tip').innerHTML = inWords(TIPS[this.tq[0]]); this.re($('tip')); } this.tt += dt; if (this.tt > 7) this.tq = []; } this.on('tip', this.tq.length > 0 && !g.cine); for (const [k, id] of [['bt', 'ban'], ['nt', 'note'], ['at', 'ast'], ['gt', 'gr'], ['st', 'sub'], ['mt', 'mv']]) { this[k] = Math.max(0, this[k] - dt); this.on(id, this[k] > 0); } this.on('cine', !!g.cine); $('hud').classList.toggle('dim', !!g.cine);
   },
   /** Two bars, one for each brother. */
   twins(g, dt) { const L = g.foes.filter(e => e.D.twin), on = g.state.site === 'moon' && L.some(e => !e.dead) && !(g.cine && g.cine.kind === 'twin'); this.two = on; this.on('boss2', on); if (!on) return; ['kumbha', 'nikumbha'].forEach((k, i) => { const e = L.find(q => q.kind === k), v = e ? clamp(e.hp / e.max * 100, 0, 100) : 0, G2 = this.tg || (this.tg = [100, 100]); G2[i] = v > G2[i] ? v : G2[i] + (v - G2[i]) * damp(3, dt); this.css($('twf' + i), 'width', v.toFixed(1) + '%'); this.css($('twg' + i), 'width', G2[i].toFixed(1) + '%'); this.css($('twp' + i), 'width', (e ? clamp(e.poise / e.D.poise * 100, 0, 100) : 0).toFixed(0) + '%'); $('tw' + i).classList.toggle('gone', !e || e.dead); $('tw' + i).classList.toggle('rage', !!e && !e.dead && e.phase > 1); }); },

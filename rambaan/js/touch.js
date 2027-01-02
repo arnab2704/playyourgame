@@ -12,7 +12,8 @@ const touch = {
     bow: 'Hold <b>Bow</b>, drag to aim, let go to loose.', agni: 'Your power is full. Tap the flame to call Agni.', quiver: 'Your quivers never empty. Hold <b>Stream</b> and drag to aim. The falling arrows call the rain.',
     divine: 'Draw fully and let go: the gifted arrow flies. Tap its name to change it.', gift: 'The way to the altar is open. Walk up and tap the words.', map: '<b>Map</b>, top right, shows what waits: gold and coloured for gifts, red for generals.',
     shield: 'The dome raises the Kavacha. What strikes it comes back to them.', sprint: 'Keep <b>Dodge</b> held to sprint. <b>Jump</b> twice to leap high.', storm: 'Vayu, the wind, gathers them. Send Agni into the storm and it burns.',
-    lift: 'Shades dive from above. Arrows bring them down. Varuna, the water, heals you.', ult: 'The Brahmastra is ready. Tap the great star.',
+    lift: 'Shades dive from above. Arrows bring them down. Varuna, the water, heals you.', ult: 'The Brahmastra is ready. Tap the great star.', tide: '<b>Jump</b> the violet rings as they pass under you.',
+    trialmoon: 'Every gift is yours here. The dome raises the Kavacha; tap the arrow\'s name to change it.',
   },
   /** Turns the thumb controls on, once. */
   start() {

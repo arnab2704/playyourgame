@@ -1120,5 +1120,38 @@
         "It is the crew's shout. When it is full, let it out and every stroke is perfect for eight beats."
       ]
     ]
+  },
+  "rambaan": {
+    "about": "Rambaan is a 3D action adventure from the forest chapters of the Ramayana. Rama walks freely through the Dandaka forest and fights the rakshasas who keep the sages from lighting their fires. Strike with the blade, aim the bow, and win arrows from the gods. Three generals hold the forest, Khara waits behind a sealed gate, and two giants guard a drowned moon.",
+    "how": [
+      "Follow the compass to the ashram of Agastya. Light each lamp on the way: it heals you, saves your journey, and lets you travel back to it.",
+      "Strike with the blade for quick combos, and draw the bow for enemies far away or in the air. From Agastya on, your arrows never run out.",
+      "Dodge at the last moment and time slows. Blows and dodges fill your power, which calls fire, wind, water and a shield.",
+      "Free the shrines to win gifted arrows from Agni, Vayu, Varuna, Indra and the Nagas. Draw the bow fully to let one fly.",
+      "Defeat Viradha, Dushana and Trishira to open the gate of Janasthana, then face Khara."
+    ],
+    "touch": "Left thumb walks. Drag on the right side to look. Tap Blade, hold Bow and drag to aim, and use Dodge and Jump; the astras are on the right.",
+    "keys": "W, A, S, D move and the mouse looks. Left click strikes, right click aims, Space jumps, Shift dodges, 1 to 4 call the astras, F is the shield, R the Brahmastra, Tab opens the map.",
+    "why": "You choose the road, in any order, through sun, rain and night, with lines of old Sanskrit verse on the way.",
+    "shot": "Rama with his bow facing two giant rakshasas in a temple at night",
+    "tips": [
+      "Use Wi-Fi the first time: the forest is about 24 MB to download.",
+      "Win a few gifted arrows before you face Viradha. No weapon cuts his hide, but gifted arrows do.",
+      "New to action games? Press Challenge on the first screen and choose Pilgrim for lighter blows."
+    ],
+    "faq": [
+      [
+        "How do I open the gate to Khara?",
+        "Defeat the three generals, Viradha, Dushana and Trishira, in any order. The gate of Janasthana then opens."
+      ],
+      [
+        "Is my journey saved?",
+        "Yes. It is saved on your device each time you light a lamp, so you can close the game and continue later."
+      ],
+      [
+        "Can I play on a phone?",
+        "Yes. It plays in the phone's browser, held sideways, with touch controls. There is nothing to install."
+      ]
+    ]
   }
 }
