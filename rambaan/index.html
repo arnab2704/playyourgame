@@ -380,11 +380,12 @@ Promise.all([HEADS.warm(Object.keys(MODEL_DATA), renderer), built()]).then(() =>
 </script>
 <script>(async function () {
   const QUIET = 4000, ALONE = 15000, TRIES = 8, LANES = 4, all = [...document.querySelectorAll('script[type="later"]')], jobs = all.filter(s => s.dataset.src), got = new Map(), ring = new Map(); window.GOT = 0;
+  let side = 0, turned = 0; // browsers keep one line for requests with cookies and another for those without: when one goes dead, use the other
   let beat = performance.now(); // when anything at all last arrived: a slow line still moves, a dead one does not
   const nap = ms => new Promise(r => setTimeout(r, ms));
   const once = async url => {
-    const stop = new AbortController(); let n = 0, mine = performance.now(); const from = mine, t = setInterval(() => { const now = performance.now(); if (now - Math.max(beat, from) > QUIET || now - mine > ALONE) stop.abort(); }, 250), wake = () => { beat = mine = performance.now(); };
-    try { const r = await fetch(url, { signal: stop.signal }); wake(); if (!r.ok) throw new Error(r.status); const rd = r.body.getReader(), parts = []; for (;;) { const { done, value } = await rd.read(); if (done) break; wake(); parts.push(value); n += value.length; window.GOT += value.length; } return new Blob(parts, { type: 'text/javascript' }); }
+    const stop = new AbortController(); let n = 0, mine = performance.now(); const from = mine, t = setInterval(() => { const now = performance.now(); if (now - Math.max(beat, from) > QUIET || now - mine > ALONE) { if (now - turned > 2000) { side ^= 1; turned = now; } stop.abort(); } }, 250), wake = () => { beat = mine = performance.now(); };
+    try { const r = await fetch(url, { signal: stop.signal, credentials: side ? 'omit' : 'same-origin' }); wake(); if (!r.ok) throw new Error(r.status); const rd = r.body.getReader(), parts = []; for (;;) { const { done, value } = await rd.read(); if (done) break; wake(); parts.push(value); n += value.length; window.GOT += value.length; } return new Blob(parts, { type: 'text/javascript' }); }
     catch (e) { window.GOT -= n; throw e; } finally { clearInterval(t); }
   };
   const fetchOne = async s => { for (let i = 1; ; i++) try { return await once(s.dataset.src); } catch (e) { (window.AGAIN = window.AGAIN || []).push(s.dataset.src); if (i >= TRIES) throw e; await nap(250); } };
