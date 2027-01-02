@@ -103,14 +103,14 @@ class World {
   block(x, z, r, brk) { const a = Math.floor((x - r) / 8), b = Math.floor((x + r) / 8), c = Math.floor((z - r) / 8), d = Math.floor((z + r) / 8); for (let i = a; i <= b; i++) for (let j = c; j <= d; j++) { const k = i * 1000 + j; (this.solid[k] = this.solid[k] || []).push([x, z, r, brk]); } }
   sky() {
     const m = new THREE.ShaderMaterial({
-      side: THREE.BackSide, depthWrite: false, uniforms: { nT: { value: noiseTex }, t: windU, sun: { value: sunDir }, dark: this.dark = { value: 0 }, night: this.night, tint: { value: this.tint }, over: this.over = { value: 0 }, air: { value: this.fogT } },
+      side: THREE.BackSide, depthWrite: false, uniforms: { nT: { value: noiseTex }, t: windU, sun: { value: sunDir }, dark: this.dark = { value: 0 }, night: this.night, tint: { value: this.tint }, over: this.over = { value: 0 }, air: { value: this.fogT }, ...skyU },
       vertexShader: 'varying vec3 d; void main(){ d = position; vec4 p = projectionMatrix * mat4(mat3(modelViewMatrix)) * vec4(position,1.); gl_Position = p.xyww; }',
-      fragmentShader: `varying vec3 d; uniform sampler2D nT; uniform float t, dark, night, over; uniform vec3 sun, tint, air;
+      fragmentShader: `varying vec3 d; uniform sampler2D nT; uniform float t, dark, night, over, cov, gold, bow, flash; uniform vec3 sun, tint, air, at;
         float ridge(float a, float s, float k){ return texture2D(nT, vec2(a*s, k)).r*.7 + texture2D(nT, vec2(a*s*3.7, k+.3)).g*.3; }
         void main(){ vec3 v = normalize(d); float y = v.y, sd = max(dot(v, sun), 0.);
-          vec3 c = mix(vec3(.34,.56,.80), vec3(.035,.15,.46), smoothstep(0.,.62,y)); c = mix(c, vec3(1.0,.74,.46), pow(sd,4.)*.62*(1.-smoothstep(.0,.8,y)*.6)); c += vec3(1.,.86,.6)*(pow(sd,28.)*.6 + pow(sd,500.)*5.)*(1.-over);
-          vec2 q = v.xz/(max(y,.02)+.18); float cl = texture2D(nT, q*.09 + t*.0016).r*.65 + texture2D(nT, q*.27 - t*.001).g*.35; cl = smoothstep(.47,.72,cl)*smoothstep(.02,.22,y);
-          c = mix(c, mix(vec3(.62,.68,.76), vec3(1.4,1.1,.82), pow(sd,2.)*.9+.1), cl*.8); c = mix(c, air*(.75+.9*texture2D(nT, q*.06 + t*.003).r)*(1.+.5*pow(sd,5.)), over*.97);
+          vec3 c = mix(vec3(.34,.56,.80), vec3(.035,.15,.46), smoothstep(0.,.62,y)); c = mix(c, vec3(1.0,.74,.46), pow(sd,4.)*.62*(1.-smoothstep(.0,.8,y)*.6)); c = mix(c, mix(vec3(1.05,.52,.24), vec3(.46,.40,.56), smoothstep(-.02,.5,y)), gold*.62*(.45+.55*pow(sd,1.5))); c += vec3(1.,.86,.6)*(pow(sd,28.)*.6 + pow(sd,500.)*5.)*(1.-over);
+          vec2 q = v.xz/(max(y,.02)+.18); float cl = texture2D(nT, q*.09 + t*.0016).r*.65 + texture2D(nT, q*.27 - t*.001).g*.35; cl = smoothstep(.47-cov*.17,.72-cov*.1,cl)*smoothstep(.02,.22,y);
+          c = mix(c, mix(vec3(.62,.68,.76), mix(vec3(1.4,1.1,.82), vec3(1.5,.78,.42), gold), pow(sd,2.)*.9+.1)*(1.-cov*.28*(1.-sd)), cl*.84); if (bow > .01) { float b = (dot(v, normalize(vec3(-sun.x,-.16,-sun.z)))-.735)/.05; vec3 rb = smoothstep(.5,.0,abs(vec3(b)-vec3(.22,.5,.78))*1.9); c += rb*vec3(.42,.34,.42)*bow*(1.-over)*smoothstep(.0,.12,y)*smoothstep(.75,.3,y); } c = mix(c, air*(.75+.9*texture2D(nT, q*.06 + t*.003).r)*(1.+.5*pow(sd,5.)), over*.97); c += vec3(.55,.68,1.)*flash*(.10+.55*pow(max(dot(v,at),0.),9.))*(.5+cl);
           float a = atan(v.x, v.z)/6.2832; float m1 = ridge(a,1.,.13)*.42-.08, m2 = ridge(a,2.,.61)*.27-.06;
           vec3 mist = mix(air, vec3(1.,.8,.56), pow(sd,5.)*.7*(1.-over));
           c = mix(c, mix(mist, vec3(.13,.22,.33), .55*(1.-over)), smoothstep(m1+.006, m1-.006, y)); c = mix(c, mix(mist, vec3(.07,.15,.14), .5*(1.-over*.8)), smoothstep(m2+.005, m2-.005, y));
@@ -218,7 +218,7 @@ class World {
     const x = clamp(p.x, -EDGE, EDGE), z = clamp(p.z, -EDGE, EDGE); if (x !== p.x || z !== p.z) { p.x = x; p.z = z; hit = true; } return hit;
   }
   update(dt, time, hero, cam) {
-    windU.value = time; heroU.value.copy(hero); const shut = this.gate && this.gate.shut && this.locked < 0 && Math.hypot(hero.x - SITE.khara.x, hero.z - SITE.khara.z) < 70; if (shut) { const a = SITE.khara; this.bar.visible = true; this.bar.scale.set(a.R + 3, 2, a.R + 3); this.bar.position.set(a.x, a.y + 5, a.z); } this.barK += ((this.locked >= 0 || shut ? 1 : 0) - this.barK) * damp(4, dt); this.barM.uniforms.k.value = this.barK; if (this.barK < 0.01 && this.locked < 0 && !shut) this.bar.visible = false;
+    windU.value = time + SKY.blow; heroU.value.copy(hero); const shut = this.gate && this.gate.shut && this.locked < 0 && Math.hypot(hero.x - SITE.khara.x, hero.z - SITE.khara.z) < 70; if (shut) { const a = SITE.khara; this.bar.visible = true; this.bar.scale.set(a.R + 3, 2, a.R + 3); this.bar.position.set(a.x, a.y + 5, a.z); } this.barK += ((this.locked >= 0 || shut ? 1 : 0) - this.barK) * damp(4, dt); this.barM.uniforms.k.value = this.barK; if (this.barK < 0.01 && this.locked < 0 && !shut) this.bar.visible = false;
     this.sun.target.position.copy(hero); this.sun.position.copy(hero).addScaledVector(sunDir, 32); sunView.value.copy(sunDir).transformDirection(cam.matrixWorldInverse); upView.value.set(0, 1, 0).transformDirection(cam.matrixWorldInverse);
     this.weather(dt, time, hero, cam); this.templeStep(dt, time, hero);
     for (const id in this.gifts) { const g = this.gifts[id]; g.m.visible = g.on; if (g.on) { g.m.rotation.y = time * 1.3; g.m.position.y = g.y + Math.sin(time * 1.7) * 0.16; } }

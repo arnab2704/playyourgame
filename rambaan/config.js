@@ -31,6 +31,7 @@ window.CONFIG = {
   gloom: { value: 1, min: 0, max: 1, step: 0.1 },               // how dark and foggy it gets where rakshasas are
   heal_time: { value: 9, min: 2, max: 40, step: 1 },            // s for a land to flower once its lord falls
   forest_weather: { value: 1, min: 0, max: 1, step: 0.1 },      // rain, falling leaves, butterflies; 0 = none
+  film: { value: 1, min: 0, max: 1, step: 0.5 },                // the film look: 1 = glow, sun rays and colour, 0.5 = colour only, 0 = none (fastest)
   forest_grass: { value: 1, min: 0.2, max: 1, step: 0.1 },      // how thick the grass stands; less is faster
   forest_near: { value: 40, min: 24, max: 70, step: 2 },        // m within which trees are drawn whole; less is faster
   portrait_wait: { value: 5, min: 0, max: 30, step: 0.5 },      // s of rest before the camera comes round to his face; 0 = never

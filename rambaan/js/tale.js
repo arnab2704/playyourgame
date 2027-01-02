@@ -22,7 +22,7 @@ const DAWN = [['Agastya', 'Listen. No drums. Light your fires, all of you, and s
 
 /** What the player has chosen, kept apart from the journey so that a new journey does not undo it. */
 const setup = {
-  level: 1, KEYS: ['volume', 'music_volume', 'mouse_speed', 'cam_shake', 'power_cam'],
+  level: 1, KEYS: ['volume', 'music_volume', 'mouse_speed', 'cam_shake', 'power_cam', 'film'],
   load() { if (params.get('manual')) return; try { const o = JSON.parse(localStorage.getItem('astra-set')); if (!o) return; if (o.level >= 0 && o.level < LEVELS.length) this.level = o.level; for (const k of this.KEYS) { const c = CONFIG[k]; if (typeof o[k] === 'number' && isFinite(o[k])) c.value = clamp(o[k], c.min, c.max); } } catch (e) { /* nothing kept yet */ } },
   save() { this.show(); if (params.get('manual')) return; const o = { level: this.level }; for (const k of this.KEYS) o[k] = CONFIG[k].value; try { localStorage.setItem('astra-set', JSON.stringify(o)); } catch (e) { /* private window */ } },
   next() { this.level = (this.level + 1) % LEVELS.length; this.save(); },
